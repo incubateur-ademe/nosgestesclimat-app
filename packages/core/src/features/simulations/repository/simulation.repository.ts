@@ -5,7 +5,10 @@ import type { Result } from '../../../lib/result.ts'
 import { failure, success } from '../../../lib/result.ts'
 import type { Transaction } from '../../../lib/transaction.ts'
 import { prisma } from '../../../prisma/client.ts'
-import type { Prisma } from '../../../prisma/generated/client.ts'
+import type {
+  Prisma,
+  SimulationStatus,
+} from '../../../prisma/generated/client.ts'
 import { isPrismaErrorNotFound } from '../../../prisma/utils.ts'
 import type { ModelString } from '../../models/helpers/model-versions.ts'
 import { serializeModel } from '../../models/helpers/model-versions.ts'

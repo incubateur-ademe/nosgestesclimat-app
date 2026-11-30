@@ -13,7 +13,9 @@ import modelFunFacts from '@incubateur-ademe/nosgestesclimat/public/funFactsRule
 import * as v from 'valibot'
 import { toError } from '../../../../lib/to-error.ts'
 import { prisma } from '../../../../prisma/client.ts'
+import type { SimulationStatus } from '../../../../prisma/generated/client.ts'
 import type { Logger } from '../../../logger/index.ts'
+import { isSimulationCompleted } from '../../../simulations/helpers/simulation-guards.ts'
 import {
   COMPLETED_SIMULATION_STATUSES,
   isSimulationCompleted,
