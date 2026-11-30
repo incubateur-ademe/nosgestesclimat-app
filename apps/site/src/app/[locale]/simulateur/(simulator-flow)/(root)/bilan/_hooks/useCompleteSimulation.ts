@@ -13,16 +13,15 @@ export function useCompleteSimulation() {
     isPending,
     completeSimulation() {
       startTransition(async () => {
-        const { id, model, progression, status, situation, foldedSteps } =
+        const { id, model, progression, situation, foldedSteps } =
           currentSimulation
         // An incomplete simulation is not filtered out here on purpose: the
-        // action answers with an `invalid_payload` failure, which no side
+        // server answers with a `simulation_incomplete` failure, which no side
         // reports.
         await completeSimulationAction({
           id,
           model,
           progression,
-          status,
           situation: situation as CompleteSimulationPayload['situation'],
           foldedSteps,
           computedResults: getComputedResults(engine),
