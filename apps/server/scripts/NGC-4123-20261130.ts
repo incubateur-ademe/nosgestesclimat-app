@@ -33,8 +33,7 @@ const STATUS_FROM_PROGRESSION_SQL = /* sql */ `CASE
 /** The rows whose status differs from the mapping of their progression. */
 const MISMATCHED_ROWS_SQL = /* sql */ `
   SELECT "id" FROM "ngc"."Simulation"
-  WHERE "status" IS DISTINCT FROM (${STATUS_FROM_PROGRESSION_SQL})
-  ORDER BY "id"`
+  WHERE "status" IS DISTINCT FROM (${STATUS_FROM_PROGRESSION_SQL})`
 
 export interface SimulationStatusBackfillResult {
   dry: boolean
@@ -67,13 +66,20 @@ export const backfillSimulationStatus = async ({
   }
 
   let total = 0
+  // Keyset cursor: each batch scans forward only, never the rows already done.
+  let cursor: string | undefined
   for (;;) {
+    const after = cursor ? `AND "id" > '${cursor}'` : ''
+    const batch = await client.$queryRawUnsafe<{ id: string }[]>(
+      `${MISMATCHED_ROWS_SQL} ${after} ORDER BY "id" LIMIT ${limit}`
+    )
+    if (batch.length === 0) return { dry, matched: total }
+    cursor = batch[batch.length - 1].id
     const affected = await client.$executeRawUnsafe(
       `UPDATE "ngc"."Simulation"
        SET "status" = ${STATUS_FROM_PROGRESSION_SQL}
-       WHERE "id" IN (${MISMATCHED_ROWS_SQL} LIMIT ${limit})`
+       WHERE "id" IN (${batch.map(({ id }) => `'${id}'`).join(', ')})`
     )
-    if (affected === 0) return { dry, matched: total }
     total += affected
     onBatch?.(affected, total)
   }
