@@ -32,7 +32,7 @@ export default function OurTools() {
             <ButtonLink
               className="mt-auto w-full justify-center align-bottom"
               variant="outlined"
-              href="https://accelerateur-transition-ecologique-ademe.notion.site/Kit-de-communication-Nos-Gestes-Climat-1156523d57d780fbb2a2dd413aef2681"
+              href="https://impactco2.fr/outils/kit-rse/calendrier"
               target="_blank"
               aria-label={t(
                 'Télécharger le kit, ouvrir dans un nouvel onglet'
