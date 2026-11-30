@@ -4,5 +4,5 @@
 -- CONCURRENTLY as in 20260918111000: the table is written on every autosave,
 -- and a plain CREATE INDEX takes a SHARE lock that would block those writes for
 -- the whole build.
-CREATE INDEX CONCURRENTLY "Simulation_status_idx"
+CREATE INDEX CONCURRENTLY IF NOT EXISTS "Simulation_status_idx"
   ON "ngc"."Simulation" ("status");
