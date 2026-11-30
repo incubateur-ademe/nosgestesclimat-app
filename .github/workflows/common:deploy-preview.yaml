@@ -14,6 +14,7 @@ jobs:
   resolve-pr:
     name: Resolve PR info
     runs-on: ubuntu-latest
+    if: github.event_name == 'workflow_dispatch' || github.actor != 'dependabot[bot]'
     environment: Preview app
     outputs:
       pr_number: ${{ steps.resolve.outputs.pr_number }}
@@ -55,7 +56,7 @@ jobs:
     environment: Preview app
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
 
       - name: Ensure server review app exists
         env:
@@ -82,7 +83,7 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
 
       - name: Deploy to Scalingo
         uses: ./.github/actions/deploy-scalingo
@@ -102,7 +103,7 @@ jobs:
       url: ${{ needs.resolve-pr.outputs.site_url }}
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
 
       - name: Deploy to Scalingo
         uses: ./.github/actions/deploy-scalingo
