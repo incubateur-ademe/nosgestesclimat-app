@@ -10,7 +10,6 @@ import {
   type ModelLocale,
   type ModelRegion,
 } from '../../models/types/model.ts'
-import { simulationStatusFromProgression } from '../helpers/simulation-status.ts'
 import type { Simulation } from '../types/simulation.ts'
 import {
   computedResultsFactory,
@@ -111,21 +110,13 @@ class SimulationFactory extends Factory<
 }
 
 export const simulationFactory = SimulationFactory.define(
-  ({ onCreate, afterBuild, transientParams }) => {
-    const progression = faker.number.float({ min: 0, max: 1 })
-
-    // Keeps `status` consistent with whatever progression the caller sets.
-    afterBuild((data) => {
-      data.status = simulationStatusFromProgression(data.progression)
-    })
-
+  ({ onCreate, transientParams }) => {
     onCreate(async (data) => {
       await prisma.simulation.create({
         data: {
           id: data.id,
           date: data.date,
           progression: data.progression,
-          status: data.status,
           model: serializeModel(data.model),
           computedResults:
             data.computedResults as unknown as Prisma.InputJsonValue,
@@ -142,8 +133,7 @@ export const simulationFactory = SimulationFactory.define(
     return {
       id: faker.string.uuid(),
       userId: null,
-      progression,
-      status: simulationStatusFromProgression(progression),
+      progression: faker.number.float({ min: 0, max: 1 }),
       date: new Date(),
       createdAt: new Date(),
       updatedAt: new Date(),

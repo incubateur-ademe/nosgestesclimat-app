@@ -32,7 +32,7 @@ export default function DocumentationRouter({
 
   if (
     isDocumentationClient ||
-    (currentSimulation && currentSimulation.status !== 'not_started')
+    (currentSimulation && currentSimulation.progression > 0)
   )
     return (
       <EngineProvider

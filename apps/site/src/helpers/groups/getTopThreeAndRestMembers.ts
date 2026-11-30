@@ -1,7 +1,6 @@
 import type { Metric } from '@/publicodes-state/types'
 import type { Participant } from '@/types/groups'
 import type { Metrics } from '@incubateur-ademe/nosgestesclimat'
-import { isSimulationCompleted } from '@nosgestesclimat/core/features/simulations/helpers/simulation-guards'
 import { getParticipantFootprint } from './getParticipantFootprint'
 import { sortParticipantsByFootprint } from './sortParticipantsByFootprint'
 
@@ -30,7 +29,7 @@ export const getTopThreeAndRestMembers = (
     membersWithUncompletedSimulations: Participant[]
   }>(
     (acc, member) => {
-      if (!isSimulationCompleted(member.simulation)) {
+      if (member.simulation.progression !== 1) {
         acc.membersWithUncompletedSimulations.push(member)
         return acc
       }
