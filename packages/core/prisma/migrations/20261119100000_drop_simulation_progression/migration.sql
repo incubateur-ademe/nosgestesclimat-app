@@ -11,14 +11,11 @@
 -- declares; CREATE OR REPLACE VIEW only allows appending it at the end.
 
 -- The event counter query scans completed simulations by creation date. The old
--- index is partial on the `progression` column that this migration drops:
--- rebuild it on `status` first, so the materialized view below does not scan the
--- whole table. Prisma applies migration files without a transaction, which is
--- what CREATE INDEX CONCURRENTLY requires.
-DROP INDEX CONCURRENTLY IF EXISTS "ngc"."Simulation_createdAt_id_idx";
-CREATE INDEX CONCURRENTLY "Simulation_createdAt_id_idx"
-  ON "ngc"."Simulation" ("createdAt", "id")
-  WHERE "status" = 'full_result_seen';
+-- index was partial on the `progression` column this migration drops: it is
+-- rebuilt on `status` beforehand, in 20261119090000 and 20261119091000, so the
+-- materialized view below does not scan the whole table. Those two statements
+-- live in files of their own because PostgreSQL refuses CONCURRENTLY inside the
+-- implicit transaction block it builds for a multi-statement query.
 
 -- Build the new materialized view under a temporary name, outside the swap
 -- transaction: readers keep hitting the old view while this runs. The
