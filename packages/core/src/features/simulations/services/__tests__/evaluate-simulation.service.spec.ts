@@ -829,7 +829,9 @@ describe('evaluateSimulation', () => {
 
       expect(await evaluate(engine, rules)).toEqual(success())
 
-      const otherSimulation = await simulationFactory.completed().create()
+      const otherSimulation = await simulationFactory
+        .withStatus('full_result_seen')
+        .create()
       const result = await transaction((session) =>
         evaluateSimulation(engine, otherSimulation.id, rules, { session })
       )

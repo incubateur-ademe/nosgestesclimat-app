@@ -1,5 +1,4 @@
 import { prisma } from '../../../prisma/client.ts'
-import type { SimulationStatus } from '../../../prisma/generated/client.ts'
 import type { ModelString } from '../../models/helpers/model-versions.ts'
 import {
   COMPLETED_SIMULATION_STATUSES,
