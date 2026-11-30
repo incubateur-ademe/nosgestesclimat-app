@@ -32,18 +32,26 @@ export default function useProgression({
     [relevantQuestions, remainingQuestions]
   )
 
+  // Primitive dependencies: `updateCurrentSimulation` replaces the simulation
+  // object on every write, so depending on `currentStored` itself would re-run
+  // this effect indefinitely.
+  const storedProgression = currentStored?.progression
+  const storedStatus = currentStored?.status
+
   // Updates the progression stored in the user object / hook
   useEffect(() => {
     const status = simulationStatusFromProgression(progression)
 
+    if (storedProgression === progression && storedStatus === status) return
+
     // Never retrograde a simulation which is already completed
     if (
-      currentStored &&
-      isSimulationCompleted(currentStored) &&
+      storedStatus !== undefined &&
+      isSimulationCompleted({ status: storedStatus }) &&
       !isSimulationCompleted({ status })
     )
       return
 
     updateCurrentSimulation({ progression, status })
-  }, [progression, updateCurrentSimulation, currentStored])
+  }, [progression, updateCurrentSimulation, storedProgression, storedStatus])
 }
