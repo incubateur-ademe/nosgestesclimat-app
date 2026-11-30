@@ -13,8 +13,8 @@ import logger, { errorMeta } from '../src/logger.ts'
  * run the script against its own database.
  */
 export interface SimulationStatusBackfillClient {
-  $executeRawUnsafe(query: string): Promise<number>
-  $queryRawUnsafe<T = unknown>(query: string): Promise<T>
+  $executeRawUnsafe(query: string, ...values: unknown[]): Promise<number>
+  $queryRawUnsafe<T = unknown>(query: string, ...values: unknown[]): Promise<T>
 }
 
 /** Rows rewritten per statement; each statement is its own transaction. */
@@ -43,8 +43,9 @@ export interface SimulationStatusBackfillResult {
 }
 
 /**
- * Only mismatched rows are touched, so a re-run resumes where a previous one
- * stopped and never rewrites an already-correct row.
+ * Only mismatched rows are touched, so a re-run never rewrites an already-correct
+ * row. Batches walk the primary key forward (keyset) rather than rescanning from
+ * the start, so the cost stays linear in the number of rows.
  */
 export const backfillSimulationStatus = async ({
   dry = true,
@@ -67,14 +68,25 @@ export const backfillSimulationStatus = async ({
   }
 
   let total = 0
+  let lastId = '00000000-0000-0000-0000-000000000000'
   for (;;) {
+    const rows = await client.$queryRawUnsafe<{ id: string }[]>(
+      `SELECT "id" FROM "ngc"."Simulation"
+       WHERE "id" > $1 AND "status" IS DISTINCT FROM (${STATUS_FROM_PROGRESSION_SQL})
+       ORDER BY "id" LIMIT $2`,
+      lastId,
+      limit
+    )
+    if (rows.length === 0) return { dry, matched: total }
+    const ids = rows.map((row) => row.id)
     const affected = await client.$executeRawUnsafe(
       `UPDATE "ngc"."Simulation"
        SET "status" = ${STATUS_FROM_PROGRESSION_SQL}
-       WHERE "id" IN (${MISMATCHED_ROWS_SQL} LIMIT ${limit})`
+       WHERE "id" = ANY($1::uuid[])`,
+      ids
     )
-    if (affected === 0) return { dry, matched: total }
     total += affected
+    lastId = ids[ids.length - 1]
     onBatch?.(affected, total)
   }
 }

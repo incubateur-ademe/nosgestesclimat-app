@@ -43,10 +43,10 @@ const runMigrations = async (
 }
 
 const clientOf = (pg: PGlite): SimulationStatusBackfillClient => ({
-  $queryRawUnsafe: async <T>(query: string): Promise<T> =>
-    (await pg.query(query)).rows as T,
-  $executeRawUnsafe: async (query: string) =>
-    (await pg.exec(query))[0]?.affectedRows ?? 0,
+  $queryRawUnsafe: async <T>(query: string, ...values: unknown[]): Promise<T> =>
+    (await pg.query(query, values)).rows as T,
+  $executeRawUnsafe: async (query: string, ...values: unknown[]) =>
+    (await pg.query(query, values)).affectedRows ?? 0,
 })
 
 const seedSimulations = (progressions: number[]): string => `
