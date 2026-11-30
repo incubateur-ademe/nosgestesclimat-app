@@ -372,7 +372,7 @@ server {
     }
 
     # Fichiers statiques racine servis par l'app : favicon, icônes Apple,
-    # manifeste, robots/sitemap et les scripts d'iframe.
+    # manifeste, robots/sitemap, security.txt et les scripts d'iframe.
     #
     # Next.js les renvoie en `Cache-Control: max-age=0`, donc le catch-all ne
     # les cache jamais : ils sont reproxyés à chaque chargement de page (~3000
@@ -381,7 +381,7 @@ server {
     #
     # Noms non hashés → TTL court (un déploiement se voit en 15 min). Identiques
     # pour tous → pas de dimension d'auth dans la clé.
-    location ~* ^/(favicon(\.ico|\.png)?|apple-touch-icon(-precomposed)?\.png|manifest\.webmanifest|robots\.txt|sitemap\.xml|scripts/iframeSimulation\.js|iframeSimulation\.js)$ {
+    location ~* ^/(favicon(\.ico|\.png)?|apple-touch-icon(-precomposed)?\.png|manifest\.webmanifest|robots\.txt|sitemap\.xml|\.well-known/security\.txt|scripts/iframeSimulation\.js|iframeSimulation\.js)$ {
         proxy_pass https://scalingo;
         proxy_ignore_headers Cache-Control Expires;
         proxy_cache_valid 200 15m;
