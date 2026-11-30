@@ -304,9 +304,6 @@ importers:
       '@tanstack/react-query':
         specifier: ^5.108.1
         version: 5.108.1(@types/react@19.3.0)(react@19.3.1)
-      axios:
-        specifier: ^1.20.0
-        version: 1.21.1
       cn:
         specifier: ^0.5.2
         version: 0.5.2
