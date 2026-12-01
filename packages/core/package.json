@@ -62,7 +62,7 @@
     "fishery": "^2.4.0",
     "jose": "^6.2.18",
     "jsonwebtoken": "^9.0.2",
-    "posthog-node": "^5.30.6",
+    "posthog-node": "^6.0.6",
     "prisma": "^7.10.1",
     "publicodes": "^1.10.4",
     "schema-dts": "^2.1.0",
@@ -73,7 +73,7 @@
   "devDependencies": {
     "@electric-sql/pglite": "^0.3.16",
     "@types/jsonwebtoken": "^9.0.9",
-    "pglite-prisma-adapter": "^0.6.1",
-    "typescript": "^5.9.3"
+    "pglite-prisma-adapter": "^0.7.2",
+    "typescript": "^6.0.3"
   }
 }
