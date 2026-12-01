@@ -11,6 +11,7 @@ import { EmailRequestError } from '../../../emails/errors.ts'
 import { mapComputedResultsToContactAttributes } from '../../../simulations/emails/map-computed-results-to-contact-attributes.ts'
 import { computedResultsFactory } from '../../../simulations/factories/computed-results.factory.ts'
 import { simulationFactory } from '../../../simulations/factories/simulation.factory.ts'
+import type { Simulation } from '../../../simulations/types/simulation.ts'
 import { userFactory } from '../../../users/factories/user.factory.ts'
 import { findVerifiedUserByEmail } from '../../../users/repositories/users.repository.ts'
 import { InvalidVerificationCodeError } from '../../errors/login.error.ts'
@@ -34,6 +35,20 @@ vi.mock(
     createReconcileSimulationsAfterLogin: () => reconcileSimulationsAfterLogin,
   })
 )
+
+const { createReadSimulations, readSimulations } = vi.hoisted(() => {
+  const readSimulations = vi.fn((simulations: Simulation[]) =>
+    Promise.resolve(simulations)
+  )
+  return {
+    readSimulations,
+    createReadSimulations: vi.fn(() => readSimulations),
+  }
+})
+
+vi.mock('../../../simulations/services/read-simulations.service.ts', () => ({
+  createReadSimulations,
+}))
 
 const logger = createTestLogger()
 const sendEmail = vi.fn().mockResolvedValue(success())
@@ -594,6 +609,43 @@ describe('login', () => {
             ...mapComputedResultsToContactAttributes(computedResults, 'fr'),
           },
         })
+      })
+
+      it('builds the simulation completed email from the simulation the read step serves', async () => {
+        const verificationCode = await verificationCodeFactory.create()
+        const unverifiedUser = await userFactory.create()
+        const simulation = await simulationFactory
+          .params({ userId: unverifiedUser.id })
+          .completed()
+          .withValidComputedResults()
+          .create()
+        const servedComputedResults = computedResultsFactory
+          .withCarboneBilan(42)
+          .build()
+        readSimulations.mockResolvedValueOnce([
+          { ...simulation, computedResults: servedComputedResults },
+        ])
+
+        const result = await login({
+          email: verificationCode.email,
+          code: verificationCode.code,
+          locale: 'fr',
+          intent: 'save-simulation',
+          sessionUserId: unverifiedUser.id,
+        })
+        await flushBackgroundTasks()
+
+        expect.assert(result.success)
+        expect(createReadSimulations).toHaveBeenCalledWith({ logger })
+        expect(readSimulations).toHaveBeenCalledWith([simulation])
+        expect(sendEmail).toHaveBeenCalledWith(
+          expect.objectContaining({
+            templateId: TemplateIds.fr.SIGN_UP_SIMULATION_COMPLETED,
+            params: expect.objectContaining(
+              mapComputedResultsToContactAttributes(servedComputedResults, 'fr')
+            ),
+          })
+        )
       })
 
       it('sends the simulation completed email in the language of the request', async () => {
