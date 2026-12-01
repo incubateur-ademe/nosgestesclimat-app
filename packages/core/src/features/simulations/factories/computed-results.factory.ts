@@ -1,4 +1,5 @@
 import { Factory } from 'fishery'
+import { emptyComputedResults } from '../helpers/empty-computed-results.ts'
 import type { ComputedResults } from '../validators/computed-results.schema.ts'
 
 /**
@@ -45,18 +46,8 @@ class ComputedResultsFactory extends Factory<ComputedResults> {
   }
 }
 
-export const computedResultsFactory = ComputedResultsFactory.define(() => ({
-  carbone: {
-    bilan: 0,
-    categories: zeroedCategories(),
-    subcategories: {},
-  },
-  eau: {
-    bilan: 0,
-    categories: zeroedCategories(),
-    subcategories: {},
-  },
-}))
+export const computedResultsFactory =
+  ComputedResultsFactory.define(emptyComputedResults)
 
 /**
  * The pre carbone/eau shape still found in database for legacy simulations. It
@@ -66,11 +57,3 @@ export const computedResultsFactory = ComputedResultsFactory.define(() => ({
 export const deprecatedComputedResults = {
   bilan: 1000,
 } as unknown as ComputedResults
-
-const zeroedCategories = () => ({
-  alimentation: 0,
-  transport: 0,
-  logement: 0,
-  divers: 0,
-  'services sociétaux': 0,
-})
