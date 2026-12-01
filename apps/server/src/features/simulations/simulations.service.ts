@@ -1,4 +1,3 @@
-import { isSimulationCompleted } from '@nosgestesclimat/core/features/simulations/helpers/simulation-guards'
 import { ComputedResultsSchema } from '@nosgestesclimat/core/features/simulations/validators/computed-results.schema'
 import { prisma } from '@nosgestesclimat/core/prisma/client'
 import dayjs from 'dayjs'
@@ -50,12 +49,12 @@ export const getPollSimulationsExcelData = async (
       select: {
         date: true,
         computedResults: true,
-        status: true,
+        progression: true,
       },
     },
     session
   )) {
-    if (!isSimulationCompleted(simulation)) {
+    if (simulation.progression !== 1) {
       continue
     }
     const computedResults = v.safeParse(

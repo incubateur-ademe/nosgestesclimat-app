@@ -1,5 +1,4 @@
 import type { Logger } from '../../logger/index.ts'
-import { isSimulationCompleted } from '../../simulations/helpers/simulation-guards.ts'
 import { SimulationNotFinishedError } from '../errors/simulation-computation.error.ts'
 import { isModelSupported } from '../model-support/is-model-supported.ts'
 import { createSimulationComputation } from '../repositories/simulation-computations.repository.ts'
@@ -21,7 +20,7 @@ export function createProgramSimulationComputation(
     })
     const simulation = await getSimulationById(simulationId)
 
-    if (!isSimulationCompleted(simulation)) {
+    if (simulation.progression !== 1) {
       throw new SimulationNotFinishedError({
         simulationId: simulation.id,
         progression: simulation.progression,

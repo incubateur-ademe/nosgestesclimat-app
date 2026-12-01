@@ -1,0 +1,4 @@
+Contact: mailto:tech.nosgestesclimat@incubateur.ademe.fr
+Expires: 2027-11-01T00:00:00.000Z
+Preferred-Languages: fr, en
+Canonical: https://nosgestesclimat.fr/.well-known/security.txt

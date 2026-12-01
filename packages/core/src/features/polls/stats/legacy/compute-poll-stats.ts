@@ -13,9 +13,7 @@ import modelFunFacts from '@incubateur-ademe/nosgestesclimat/public/funFactsRule
 import * as v from 'valibot'
 import { toError } from '../../../../lib/to-error.ts'
 import { prisma } from '../../../../prisma/client.ts'
-import type { SimulationStatus } from '../../../../prisma/generated/client.ts'
 import type { Logger } from '../../../logger/index.ts'
-import { isSimulationCompleted } from '../../../simulations/helpers/simulation-guards.ts'
 import {
   ComputedResultsSchema,
   type ComputedResults,
@@ -59,17 +57,17 @@ const getEmptyComputedResults = (): ComputedResults => ({
 })
 
 type SimulationToCompute = {
-  status: SimulationStatus
+  progression: number
   computedResults: ComputedResults
   situation: Situation
 }
 
 const isValidSimulation = (simulation: {
-  status: SimulationStatus
+  progression: number
   computedResults: unknown
   situation: unknown
 }): simulation is SimulationToCompute => {
-  if (!isSimulationCompleted(simulation)) {
+  if (simulation.progression !== 1) {
     return false
   }
 
@@ -105,7 +103,7 @@ async function* batchPollSimulations(pollId: string) {
         simulationId: true,
         simulation: {
           select: {
-            status: true,
+            progression: true,
             computedResults: true,
             situation: true,
           },

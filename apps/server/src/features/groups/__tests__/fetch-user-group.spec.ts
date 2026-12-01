@@ -189,14 +189,10 @@ describe('Given a NGC user', () => {
               name: group.administrator.name,
             },
             participants: participants.map(
-              ({
-                id,
-                simulation: { computedResults, progression, status },
-                name,
-              }) => ({
+              ({ id, simulation: { computedResults, progression }, name }) => ({
                 id,
                 name,
-                simulation: { computedResults, progression, status },
+                simulation: { computedResults, progression },
               })
             ),
           })

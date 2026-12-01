@@ -1,4 +1,3 @@
-import { isSimulationCompleted } from '@nosgestesclimat/core/features/simulations/helpers/simulation-guards'
 import { simulationStatusFromProgression } from '@nosgestesclimat/core/features/simulations/helpers/simulation-status'
 import type { Prisma } from '../../adapters/prisma/generated.ts'
 import {
@@ -34,15 +33,13 @@ export const createParticipantSimulation = async <
   },
   { session }: { session: Session }
 ) => {
-  const incomingStatus = simulationStatusFromProgression(progression)
-
   const existingSimulation = await session.simulation.findUnique({
     where: {
       id,
     },
     select: {
       id: true,
-      status: true,
+      progression: true,
       userId: true,
     },
   })
@@ -51,11 +48,7 @@ export const createParticipantSimulation = async <
     throw new ForbiddenException('Simulation does not belong to the user')
   }
 
-  if (
-    existingSimulation &&
-    isSimulationCompleted(existingSimulation) &&
-    !isSimulationCompleted({ status: incomingStatus })
-  ) {
+  if (existingSimulation?.progression === 1 && progression !== 1) {
     throw new ImmutableSimulationException()
   }
 
@@ -70,7 +63,7 @@ export const createParticipantSimulation = async <
     situation,
     foldedSteps,
     progression,
-    status: incomingStatus,
+    status: simulationStatusFromProgression(progression),
     computedResults,
     ...(additionalQuestionsAnswers?.length
       ? {

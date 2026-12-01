@@ -73,7 +73,6 @@ describe('updateSimulationSituation', () => {
         situation,
         foldedSteps,
         progression: 0.5,
-        status: 'answering_major_questions',
         computedResults,
         date: new Date('2024-01-01'),
       })
@@ -234,7 +233,6 @@ describe('updateSimulationSituation', () => {
       simulationId: simulation.id,
       ...payload,
       progression: 1,
-      status: 'full_result_seen',
     })
 
     expect(result).toEqual({
@@ -293,7 +291,6 @@ const payload = {
   situation,
   foldedSteps,
   progression: 0.5,
-  status: 'answering_major_questions',
   computedResults,
 } satisfies Omit<
   Parameters<typeof updateSimulationSituation>[0],

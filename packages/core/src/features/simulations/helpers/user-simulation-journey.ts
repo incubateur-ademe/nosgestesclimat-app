@@ -1,13 +1,8 @@
 import type {
   ActiveUserSimulationJourney,
   CompletedUserSimulationJourney,
-  SimulationProgress,
   UserSimulationJourney,
 } from '../types/simulation-progress.ts'
-import { isSimulationCompleted } from './simulation-guards.ts'
-
-const isStarted = (simulation: SimulationProgress) =>
-  simulation.status !== 'not_started'
 
 export const hasSimulation = (
   journey: UserSimulationJourney
@@ -17,20 +12,19 @@ export const hasSimulation = (
 export const hasUnstartedSimulation = (
   journey: UserSimulationJourney
 ): journey is ActiveUserSimulationJourney | CompletedUserSimulationJourney =>
-  !!journey.currentSimulation && !isStarted(journey.currentSimulation)
+  journey.currentSimulation?.progression === 0
 
 export const hasCurrentSimulationInProgress = (
   journey: UserSimulationJourney
 ): journey is ActiveUserSimulationJourney | CompletedUserSimulationJourney =>
   !!journey.currentSimulation &&
-  isStarted(journey.currentSimulation) &&
-  !isSimulationCompleted(journey.currentSimulation)
+  journey.currentSimulation.progression > 0 &&
+  journey.currentSimulation.progression < 1
 
 export const hasCompletedCurrentSimulation = (
   journey: UserSimulationJourney
 ): journey is CompletedUserSimulationJourney =>
-  !!journey.currentSimulation &&
-  isSimulationCompleted(journey.currentSimulation)
+  journey.currentSimulation?.progression === 1
 
 export const hasCompletedSimulation = (
   journey: UserSimulationJourney
