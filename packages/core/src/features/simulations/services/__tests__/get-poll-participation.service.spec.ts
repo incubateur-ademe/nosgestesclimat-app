@@ -1,14 +1,27 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { prisma } from '../../../../prisma/client.ts'
 import { emptyDatabase } from '../../../../test-utils/empty-database.ts'
+import { createTestLogger } from '../../../../test-utils/logger.ts'
 import { pollFactory } from '../../../polls/factories/poll.factory.ts'
 import { userFactory } from '../../../users/factories/user.factory.ts'
+import { computedResultsFactory } from '../../factories/computed-results.factory.ts'
 import { simulationFactory } from '../../factories/simulation.factory.ts'
+import type { Simulation } from '../../types/simulation.ts'
 import { getPollParticipation } from '../get-poll-participation.service.ts'
 
-vi.mock('../../helpers/migrate-simulation.ts', () => ({
-  migrateSimulationIfNeeded: vi.fn((simulation) => simulation),
-}))
+const { createReadSimulations, readSimulations } = vi.hoisted(() => {
+  const readSimulations = vi.fn((simulations: Simulation[]) =>
+    Promise.resolve(simulations)
+  )
+  return {
+    readSimulations,
+    createReadSimulations: vi.fn(() => readSimulations),
+  }
+})
+
+vi.mock('../read-simulations.service.ts', () => ({ createReadSimulations }))
+
+const logger = createTestLogger()
 
 describe('getPollParticipation', () => {
   beforeEach(() => {
@@ -26,6 +39,7 @@ describe('getPollParticipation', () => {
     const result = await getPollParticipation({
       userId: user.id,
       pollIdOrSlug: poll.id,
+      logger,
     })
 
     expect(result).toBeNull()
@@ -45,6 +59,7 @@ describe('getPollParticipation', () => {
     const result = await getPollParticipation({
       userId: user.id,
       pollIdOrSlug: poll.id,
+      logger,
     })
 
     expect(result?.id).toBe(simulation.id)
@@ -64,6 +79,7 @@ describe('getPollParticipation', () => {
     const result = await getPollParticipation({
       userId: user.id,
       pollIdOrSlug: poll.slug,
+      logger,
     })
 
     expect(result?.id).toBe(simulation.id)
@@ -85,6 +101,7 @@ describe('getPollParticipation', () => {
     const result = await getPollParticipation({
       userId: user.id,
       pollIdOrSlug: poll.id,
+      logger,
     })
 
     expect(result).toBeNull()
@@ -106,6 +123,7 @@ describe('getPollParticipation', () => {
     const result = await getPollParticipation({
       userId: user.id,
       pollIdOrSlug: poll.id,
+      logger,
     })
 
     expect(result).toBeNull()
@@ -142,30 +160,37 @@ describe('getPollParticipation', () => {
     const result = await getPollParticipation({
       userId: user.id,
       pollIdOrSlug: poll.id,
+      logger,
     })
 
     expect(result?.id).toBe(latest.id)
   })
 
-  it('delegates migration to migrateSimulationIfNeeded', async () => {
-    const { migrateSimulationIfNeeded } =
-      await import('../../helpers/migrate-simulation.ts')
+  it('serves the simulation through the read step', async () => {
     const user = await userFactory.create()
     const poll = await pollFactory.create()
     const simulation = await simulationFactory
       .withModelRegion('FR')
-      .withProgression(0.5)
+      .completed()
       .withValidComputedResults()
       .params({ userId: user.id })
       .create()
     await attachToPoll({ simulationId: simulation.id, pollId: poll.id })
+    const served = {
+      ...simulation,
+      computedResults: computedResultsFactory.withCarboneBilan(42).build(),
+    }
+    readSimulations.mockResolvedValueOnce([served])
 
-    await getPollParticipation({ userId: user.id, pollIdOrSlug: poll.id })
+    const result = await getPollParticipation({
+      userId: user.id,
+      pollIdOrSlug: poll.id,
+      logger,
+    })
 
-    expect(migrateSimulationIfNeeded).toHaveBeenCalledTimes(1)
-    expect(migrateSimulationIfNeeded).toHaveBeenCalledWith(
-      expect.objectContaining({ id: simulation.id, userId: user.id })
-    )
+    expect(createReadSimulations).toHaveBeenCalledWith({ logger })
+    expect(readSimulations).toHaveBeenCalledExactlyOnceWith([simulation])
+    expect(result).toEqual(served)
   })
 })
 

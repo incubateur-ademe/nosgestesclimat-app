@@ -1,14 +1,26 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { prisma } from '../../../../prisma/client.ts'
 import { emptyDatabase } from '../../../../test-utils/empty-database.ts'
+import { createTestLogger } from '../../../../test-utils/logger.ts'
 import { userFactory } from '../../../users/factories/user.factory.ts'
 import { computedResultsFactory } from '../../factories/computed-results.factory.ts'
 import { simulationFactory } from '../../factories/simulation.factory.ts'
+import type { Simulation } from '../../types/simulation.ts'
 import { listCompletedSimulations } from '../list-completed-simulations.service.ts'
 
-vi.mock('../../helpers/migrate-simulation.ts', () => ({
-  migrateSimulationIfNeeded: vi.fn((simulation) => simulation),
-}))
+const { createReadSimulations, readSimulations } = vi.hoisted(() => {
+  const readSimulations = vi.fn((simulations: Simulation[]) =>
+    Promise.resolve(simulations)
+  )
+  return {
+    readSimulations,
+    createReadSimulations: vi.fn(() => readSimulations),
+  }
+})
+
+vi.mock('../read-simulations.service.ts', () => ({ createReadSimulations }))
+
+const logger = createTestLogger()
 
 describe('listCompletedSimulations', () => {
   beforeEach(() => {
@@ -22,7 +34,7 @@ describe('listCompletedSimulations', () => {
   it('returns an empty array when the user has no simulations', async () => {
     const user = await userFactory.create()
 
-    const result = await listCompletedSimulations({ userId: user.id })
+    const result = await listCompletedSimulations({ userId: user.id, logger })
 
     expect(result).toEqual([])
   })
@@ -39,7 +51,7 @@ describe('listCompletedSimulations', () => {
       })
       .create()
 
-    const result = await listCompletedSimulations({ userId: user.id })
+    const result = await listCompletedSimulations({ userId: user.id, logger })
 
     expect(result).toEqual([])
   })
@@ -67,7 +79,7 @@ describe('listCompletedSimulations', () => {
         .create(),
     ])
 
-    const result = await listCompletedSimulations({ userId: user.id })
+    const result = await listCompletedSimulations({ userId: user.id, logger })
 
     expect(result).toEqual([
       {
@@ -113,7 +125,7 @@ describe('listCompletedSimulations', () => {
         .create(),
     ])
 
-    const result = await listCompletedSimulations({ userId: user.id })
+    const result = await listCompletedSimulations({ userId: user.id, logger })
 
     expect(result).toHaveLength(1)
     expect(result[0].id).toBe(completed.id)
@@ -130,7 +142,7 @@ describe('listCompletedSimulations', () => {
       .params({ userId: other.id })
       .create()
 
-    const result = await listCompletedSimulations({ userId: user.id })
+    const result = await listCompletedSimulations({ userId: user.id, logger })
 
     expect(result).toEqual([])
   })
@@ -170,6 +182,7 @@ describe('listCompletedSimulations', () => {
     const result = await listCompletedSimulations({
       userId: user.id,
       limit: 2,
+      logger,
     })
 
     expect(result).toHaveLength(2)
@@ -198,7 +211,7 @@ describe('listCompletedSimulations', () => {
       )
     )
 
-    const result = await listCompletedSimulations({ userId: user.id })
+    const result = await listCompletedSimulations({ userId: user.id, logger })
 
     expect(result).toHaveLength(10)
   })
@@ -211,7 +224,7 @@ describe('listCompletedSimulations', () => {
       .params({ userId: user.id })
       .create()
 
-    const result = await listCompletedSimulations({ userId: user.id })
+    const result = await listCompletedSimulations({ userId: user.id, logger })
 
     expect(result).toEqual([])
   })
@@ -229,50 +242,37 @@ describe('listCompletedSimulations', () => {
       data: { model: 'FR-de-1.2.3' },
     })
 
-    const result = await listCompletedSimulations({ userId: user.id })
+    const result = await listCompletedSimulations({ userId: user.id, logger })
 
     expect(result).toEqual([])
   })
 
-  it('delegates migration to migrateSimulationIfNeeded for each simulation', async () => {
-    const { migrateSimulationIfNeeded } =
-      await import('../../helpers/migrate-simulation.ts')
+  it('serves the simulations through the read step as one batch', async () => {
     const user = await userFactory.create()
     const [older, newer] = await Promise.all([
       simulationFactory
         .withModelRegion('FR')
         .completed()
         .withValidComputedResults()
-        .params({
-          userId: user.id,
-          date: new Date('2024-01-01'),
-        })
+        .params({ userId: user.id, date: new Date('2024-01-01') })
         .create(),
       simulationFactory
         .withModelRegion('FR')
         .completed()
         .withValidComputedResults()
-        .params({
-          userId: user.id,
-          date: new Date('2024-02-01'),
-        })
+        .params({ userId: user.id, date: new Date('2024-02-01') })
         .create(),
     ])
+    const served = [newer, older].map((simulation) => ({
+      ...simulation,
+      computedResults: computedResultsFactory.withCarboneBilan(42).build(),
+    }))
+    readSimulations.mockResolvedValueOnce(served)
 
-    await listCompletedSimulations({ userId: user.id })
+    const result = await listCompletedSimulations({ userId: user.id, logger })
 
-    expect(migrateSimulationIfNeeded).toHaveBeenCalledTimes(2)
-    expect(migrateSimulationIfNeeded).toHaveBeenCalledWith(
-      expect.objectContaining({
-        id: newer.id,
-        situation: newer.situation,
-      })
-    )
-    expect(migrateSimulationIfNeeded).toHaveBeenCalledWith(
-      expect.objectContaining({
-        id: older.id,
-        situation: older.situation,
-      })
-    )
+    expect(createReadSimulations).toHaveBeenCalledWith({ logger })
+    expect(readSimulations).toHaveBeenCalledExactlyOnceWith([newer, older])
+    expect(result).toEqual(served)
   })
 })
