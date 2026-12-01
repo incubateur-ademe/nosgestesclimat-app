@@ -74,7 +74,7 @@
   "devDependencies": {
     "@electric-sql/pglite": "^0.3.16",
     "@types/jsonwebtoken": "^9.0.9",
-    "pglite-prisma-adapter": "^0.6.1",
+    "pglite-prisma-adapter": "^0.7.2",
     "typescript": "^6.0.3"
   }
 }
