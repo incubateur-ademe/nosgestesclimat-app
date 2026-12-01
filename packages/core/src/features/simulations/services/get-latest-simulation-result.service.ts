@@ -1,8 +1,6 @@
 import type { Logger } from '../../logger/index.ts'
 import { migrateSimulationIfNeeded } from '../helpers/migrate-simulation.ts'
 import { findCompletedSimulations } from '../repository/simulation.repository.ts'
-import type { Simulation } from '../types/simulation.ts'
-import type { ComputedResults } from '../validators/computed-results.schema.ts'
 import {
   findSimulationResultGroup,
   type SimulationResult,
@@ -12,10 +10,9 @@ import { createResolveComputedResults } from './resolve-computed-results.service
 
 /**
  * Returns the user's latest completed simulation with its `computedResults`
- * resolved from its rule evaluations — the value the results page displays and
- * the tendency compares. The previous simulation is loaded and resolved too
- * when `withTendency` is set, so the tendency compares the same resolved
- * `carbone.bilan` values that are displayed.
+ * resolved from its rule evaluations. When `withTendency` is set, the previous
+ * simulation is resolved as well and the tendency compares the two resolved
+ * `carbone.bilan` values.
  */
 export const getLatestSimulationResult = async ({
   userId,
@@ -29,19 +26,18 @@ export const getLatestSimulationResult = async ({
   const resolveComputedResults = createResolveComputedResults({ logger })
 
   const limit = withTendency ? 2 : 1
-  const simulations = await findCompletedSimulations({ userId, limit })
+  const rawSimulations = await findCompletedSimulations({ userId, limit })
+  if (rawSimulations.length === 0) return null
 
-  const rawSimulation = simulations[0] ?? null
-  if (!rawSimulation) return null
-
-  const simulation = await resolveSimulation(rawSimulation, {
-    resolveComputedResults,
-  })
-
-  const rawPreviousSimulation = simulations[1] ?? null
-  const previousSimulation: Simulation | null = rawPreviousSimulation
-    ? await resolveSimulation(rawPreviousSimulation, { resolveComputedResults })
-    : null
+  const [simulation, previousSimulation = null] = await Promise.all(
+    rawSimulations.map(async (rawSimulation) => {
+      const migrated = migrateSimulationIfNeeded(rawSimulation)
+      return {
+        ...migrated,
+        computedResults: await resolveComputedResults(migrated),
+      }
+    })
+  )
 
   const group = await findSimulationResultGroup(simulation)
 
@@ -57,23 +53,6 @@ export const getLatestSimulationResult = async ({
     simulation,
     group,
     tendency,
-  }
-}
-
-/** Migrates a simulation, then resolves its `computedResults` from its rule
- * evaluations: the value the caller displays and compares. */
-const resolveSimulation = async (
-  rawSimulation: Simulation,
-  {
-    resolveComputedResults,
-  }: {
-    resolveComputedResults: (simulation: Simulation) => Promise<ComputedResults>
-  }
-): Promise<Simulation> => {
-  const simulation = migrateSimulationIfNeeded(rawSimulation)
-  return {
-    ...simulation,
-    computedResults: await resolveComputedResults(simulation),
   }
 }
 

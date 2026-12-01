@@ -3,13 +3,11 @@ import { findSimulationComputation } from '../../simulation-computation/reposito
 import { toComputedResults } from '../helpers/to-computed-results.ts'
 import { findRuleEvaluationsBySimulation } from '../repository/rule-evaluations.repository.ts'
 import type { Simulation } from '../types/simulation.ts'
-import type { ComputedResults } from '../validators/computed-results.schema.ts'
-
-/** The `ComputedResults` keys, one per stored metric: `carbone` is the default
- * (stored as null), `eau` the water metric. */
-const METRICS = ['carbone', 'eau'] as const
-
-type Category = keyof ComputedResults[(typeof METRICS)[number]]['categories']
+import {
+  CATEGORIES,
+  COMPUTED_RESULTS_METRICS,
+  type ComputedResults,
+} from '../validators/computed-results.schema.ts'
 
 /** A leaf of a `ComputedResults` where the aggregate and the stored column
  * disagree: `bilan`, a category or a subcategory key, per metric. */
@@ -78,7 +76,7 @@ const diffComputedResults = (
 ): ComputedResultsDiff[] => {
   const diffs: ComputedResultsDiff[] = []
 
-  for (const metric of METRICS) {
+  for (const metric of COMPUTED_RESULTS_METRICS) {
     const aggregatedMetric = aggregate[metric]
     const storedMetric = stored[metric]
 
@@ -90,9 +88,7 @@ const diffComputedResults = (
       })
     }
 
-    for (const category of Object.keys(
-      aggregatedMetric.categories
-    ) as Category[]) {
+    for (const category of CATEGORIES) {
       const aggregatedValue = aggregatedMetric.categories[category]
       const storedValue = storedMetric.categories[category]
       if (aggregatedValue !== storedValue) {

@@ -1,40 +1,21 @@
 import type { RuleEvaluation } from '../../models/types/rule-evaluation.ts'
 import type { Metric } from '../../models/types/rule.ts'
-import type { ComputedResults } from '../validators/computed-results.schema.ts'
+import {
+  CATEGORIES,
+  COMPUTED_RESULTS_METRICS,
+  type ComputedResults,
+  type ComputedResultsMetric,
+} from '../validators/computed-results.schema.ts'
 import { emptyComputedResults } from './empty-computed-results.ts'
 
 const BILAN_RULE_NAME = 'bilan'
 
-/** The model's output-contract categories: the top-level rules the `bilan`
- * rule sums, exposed as the `categories` of a `ComputedResults`. */
-const CATEGORIES = [
-  'alimentation',
-  'transport',
-  'logement',
-  'divers',
-  'services sociétaux',
-] as const
-
 /** The stored metric of each `ComputedResults` key: the default metric is
  * stored as null and maps to `carbone`, the water metric to `eau`. */
-const METRICS: { key: 'carbone' | 'eau'; metric: Metric | null }[] = [
-  { key: 'carbone', metric: null },
-  { key: 'eau', metric: 'water' },
-]
-
-/** A subcategory line: not the `bilan`, not one of the categories. */
-const isSubcategoryLine = (name: string) =>
-  name !== BILAN_RULE_NAME && !(CATEGORIES as readonly string[]).includes(name)
-
-/**
- * The numeric value of an evaluation, mirroring the client-side computation
- * where a non-number becomes 0: a not applicable or not defined line counts
- * as 0, and so does an absent one.
- */
-const numericValue = (evaluation: RuleEvaluation | undefined): number =>
-  evaluation?.applicable === true && typeof evaluation.value === 'number'
-    ? evaluation.value
-    : 0
+const STORED_METRIC: Record<ComputedResultsMetric, Metric | null> = {
+  carbone: null,
+  eau: 'water',
+}
 
 /**
  * Aggregates a simulation's rule evaluations into the `computedResults`
@@ -51,11 +32,11 @@ export const toComputedResults = (
 ): ComputedResults => {
   const results = emptyComputedResults()
 
-  for (const { key, metric } of METRICS) {
+  for (const key of COMPUTED_RESULTS_METRICS) {
     const metricResults = results[key]
     const byName = new Map(
       evaluations
-        .filter((evaluation) => evaluation.metric === metric)
+        .filter((evaluation) => evaluation.metric === STORED_METRIC[key])
         .map((evaluation) => [evaluation.name, evaluation])
     )
 
@@ -79,3 +60,17 @@ export const toComputedResults = (
 
   return results
 }
+
+/** A subcategory line: not the `bilan`, not one of the categories. */
+const isSubcategoryLine = (name: string) =>
+  name !== BILAN_RULE_NAME && !(CATEGORIES as string[]).includes(name)
+
+/**
+ * The numeric value of an evaluation, mirroring the client-side computation
+ * where a non-number becomes 0: a not applicable or not defined line counts
+ * as 0, and so does an absent one.
+ */
+const numericValue = (evaluation: RuleEvaluation | undefined): number =>
+  evaluation?.applicable === true && typeof evaluation.value === 'number'
+    ? evaluation.value
+    : 0

@@ -247,20 +247,23 @@ export function createCompleteSimulation({
   )
 }
 
-/** Delays before each status read: 1s, then 500ms four times, then 1s twice —
- * one read after each delay, at 1s, 1.5s, 2s, 2.5s, 3s, 4s and 5s. */
+/**
+ * Delays before each status read.
+ *
+ * Avoid too frequent polling as it is a hot path.
+ *
+ * P50 is slightly below 1s
+ * P9x is slightly below 3s
+ *
+ * Timeout at 5s.
+ */
 const COMPUTATION_POLL_DELAYS_MS = [
   1000, 500, 500, 500, 500, 1000, 1000,
 ] as const
 
 /**
- * Waits, bounded to 5 seconds, for the simulation's computation job to reach a
- * terminal status, so the completion response carries the rule evaluations the
- * job writes. Reads the computation row only through the repository's
- * find-by-simulation method, one read after each poll delay, and stops early
- * on `completed` or `failed`. When the cap is hit while the job is still
- * running, logs one warning with the simulation id and the last seen status
- * and returns normally: the completion proceeds anyway.
+ * Waits up to 5s for the computation to reach a terminal status.
+ * On timeout, logs a warning and returns — completion proceeds anyway.
  */
 const waitForSimulationComputation = async ({
   logger,
