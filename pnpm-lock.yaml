@@ -75,8 +75,8 @@ importers:
   apps/e2e:
     dependencies:
       '@incubateur-ademe/nosgestesclimat':
-        specifier: 4.18.1
-        version: 4.18.1(publicodes@1.10.4)
+        specifier: 4.20.0
+        version: 4.20.0(publicodes@1.10.4)
       '@mswjs/http-middleware':
         specifier: ^0.10.3
         version: 0.10.3(msw@2.12.14(@types/node@26.6.6)(typescript@6.0.3))
@@ -115,8 +115,8 @@ importers:
         specifier: ^3.1175.0
         version: 3.1175.0
       '@incubateur-ademe/nosgestesclimat':
-        specifier: 4.18.1
-        version: 4.18.1(publicodes@1.10.4)
+        specifier: 4.20.0
+        version: 4.20.0(publicodes@1.10.4)
       '@nosgestesclimat/core':
         specifier: workspace:*
         version: link:../../packages/core
@@ -239,8 +239,8 @@ importers:
   apps/site:
     dependencies:
       '@incubateur-ademe/nosgestesclimat':
-        specifier: 4.18.1
-        version: 4.18.1(publicodes@1.10.4)
+        specifier: 4.20.0
+        version: 4.20.0(publicodes@1.10.4)
       '@next/mdx':
         specifier: ^16.4.6
         version: 16.4.6(@mdx-js/loader@3.1.1(webpack@5.113.0(esbuild@0.28.2)(postcss@8.5.33)))(@mdx-js/react@3.1.1(@types/react@19.3.0)(react@19.3.1))
@@ -546,11 +546,8 @@ importers:
         specifier: ^10.6.0
         version: 10.6.0
       '@incubateur-ademe/nosgestesclimat':
-        specifier: 4.18.1
-        version: 4.18.1(publicodes@1.10.4)
-      '@incubateur-ademe/nosgestesclimat-previous':
-        specifier: npm:@incubateur-ademe/nosgestesclimat@4.17.2
-        version: '@incubateur-ademe/nosgestesclimat@4.17.2(publicodes@1.10.4)'
+        specifier: 4.20.0
+        version: 4.20.0(publicodes@1.10.4)
       '@prisma/adapter-pg':
         specifier: ^7.10.1
         version: 7.10.1
@@ -2229,14 +2226,8 @@ packages:
   '@incubateur-ademe/nosgestesclimat-scripts@0.8.0':
     resolution: {integrity: sha512-Jc3d3SAWDDBQNLG1d7+ao+5QPMpiEZg2tfY0EDmray0UBpP9lj0LvWG0uwWoA0waeYFroYNuK58yBrbqGRQMLg==}
 
-  '@incubateur-ademe/nosgestesclimat@4.17.2':
-    resolution: {integrity: sha512-lUaZuLP+eX/QETm3w2Ub80rl8HVNvEu2/amV0pyxP+MZTxjE7XNZAFgCl0G2Z7++HDk14RlCfV9XHpQOBU39MQ==}
-    engines: {node: '>=24'}
-    peerDependencies:
-      publicodes: ^1.8.5
-
-  '@incubateur-ademe/nosgestesclimat@4.18.1':
-    resolution: {integrity: sha512-ACCjWsecPrKmD286wl+pPuNgVNOPJcaA4NrQhNXbCfvFndch2pvKmLIRDMQyyXuyEoDTuzbUWKk5nE+hhlPqRQ==}
+  '@incubateur-ademe/nosgestesclimat@4.20.0':
+    resolution: {integrity: sha512-/8c2CXReGSPz3oy8O11s+NBFlCpc5//FdASXPxUwPB58Hy7qYHJyWinpuc2b1MrcSbaYHdaGdjwR5O5kuSfIMA==}
     engines: {node: '>=24'}
     peerDependencies:
       publicodes: ^1.8.5
@@ -7065,9 +7056,6 @@ packages:
 
   fflate@0.4.9:
     resolution: {integrity: sha512-zdxgIEddhfsyCaWpJ2SdXEP8ZMrKJ6+5jl4OupODcywU0IhRk6gdXuVGcPICyfx2H97hVK7xmJtRLPjkxAX8Vw==}
-
-  fflate@0.8.2:
-    resolution: {integrity: sha512-cPJU47OaAoCbg0pBvzsgpTPhmhqI5eJjh/JIu8tPj5q+T7iLvW/JAYUqmE7KOB4R1ZyEhzBaIQpQpardBF5z8A==}
 
   fflate@0.8.3:
     resolution: {integrity: sha512-tbZNuJrLwGUp3zshBtdy4W+ORxZuIh8a5ilyIEQDC5rY1f3U20JMry0Ll3WBzU58EZKsEuJFXhb5gwv8CsPvgA==}
@@ -13146,11 +13134,7 @@ snapshots:
       - encoding
       - supports-color
 
-  '@incubateur-ademe/nosgestesclimat@4.17.2(publicodes@1.10.4)':
-    dependencies:
-      publicodes: 1.10.4
-
-  '@incubateur-ademe/nosgestesclimat@4.18.1(publicodes@1.10.4)':
+  '@incubateur-ademe/nosgestesclimat@4.20.0(publicodes@1.10.4)':
     dependencies:
       publicodes: 1.10.4
 
@@ -16533,7 +16517,7 @@ snapshots:
   '@vitest/ui@4.1.4(vitest@4.1.4)':
     dependencies:
       '@vitest/utils': 4.1.4
-      fflate: 0.8.2
+      fflate: 0.8.3
       flatted: 3.4.4
       pathe: 2.0.3
       sirv: 3.0.2
@@ -18674,9 +18658,6 @@ snapshots:
   fecha@4.2.3: {}
 
   fflate@0.4.9: {}
-
-  fflate@0.8.2:
-    optional: true
 
   fflate@0.8.3: {}
 
