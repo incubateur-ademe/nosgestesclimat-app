@@ -2,15 +2,28 @@ import { randomUUID } from 'node:crypto'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { prisma } from '../../../../prisma/client.ts'
 import { emptyDatabase } from '../../../../test-utils/empty-database.ts'
+import { createTestLogger } from '../../../../test-utils/logger.ts'
 import { groupFactory } from '../../../groups/factories/group.factory.ts'
 import { pollFactory } from '../../../polls/factories/poll.factory.ts'
 import { userFactory } from '../../../users/factories/user.factory.ts'
+import { computedResultsFactory } from '../../factories/computed-results.factory.ts'
 import { simulationFactory } from '../../factories/simulation.factory.ts'
+import type { Simulation } from '../../types/simulation.ts'
 import { getSimulationResult } from '../get-simulation-result.service.ts'
 
-vi.mock('../../helpers/migrate-simulation.ts', () => ({
-  migrateSimulationIfNeeded: vi.fn((simulation) => simulation),
-}))
+const { createReadSimulations, readSimulations } = vi.hoisted(() => {
+  const readSimulations = vi.fn((simulations: Simulation[]) =>
+    Promise.resolve(simulations)
+  )
+  return {
+    readSimulations,
+    createReadSimulations: vi.fn(() => readSimulations),
+  }
+})
+
+vi.mock('../read-simulations.service.ts', () => ({ createReadSimulations }))
+
+const logger = createTestLogger()
 
 describe('getSimulationResult', () => {
   beforeEach(() => {
@@ -27,6 +40,7 @@ describe('getSimulationResult', () => {
     const result = await getSimulationResult({
       id: randomUUID(),
       userId: user.id,
+      logger,
     })
 
     expect(result).toBeNull()
@@ -46,6 +60,7 @@ describe('getSimulationResult', () => {
     const result = await getSimulationResult({
       id: simulation.id,
       userId: user.id,
+      logger,
     })
 
     expect(result).toBeNull()
@@ -62,6 +77,7 @@ describe('getSimulationResult', () => {
     const result = await getSimulationResult({
       id: simulation.id,
       userId: user.id,
+      logger,
     })
 
     expect(result).toEqual(
@@ -88,6 +104,7 @@ describe('getSimulationResult', () => {
     const result = await getSimulationResult({
       id: simulation.id,
       userId: user.id,
+      logger,
     })
 
     expect(result?.group).toEqual({
@@ -111,6 +128,7 @@ describe('getSimulationResult', () => {
     const result = await getSimulationResult({
       id: simulation.id,
       userId: user.id,
+      logger,
     })
 
     expect(result?.group).toEqual({
@@ -145,6 +163,7 @@ describe('getSimulationResult', () => {
     const result = await getSimulationResult({
       id: simulation.id,
       userId: user.id,
+      logger,
     })
 
     expect(result?.group).toEqual(
@@ -155,21 +174,28 @@ describe('getSimulationResult', () => {
     )
   })
 
-  it('delegates migration to migrateSimulationIfNeeded', async () => {
-    const { migrateSimulationIfNeeded } =
-      await import('../../helpers/migrate-simulation.ts')
+  it('serves the simulation through the read step', async () => {
     const user = await userFactory.create()
     const simulation = await simulationFactory
       .withModelRegion('FR')
+      .completed()
       .withValidComputedResults()
       .params({ userId: user.id })
       .create()
+    const served = {
+      ...simulation,
+      computedResults: computedResultsFactory.withCarboneBilan(42).build(),
+    }
+    readSimulations.mockResolvedValueOnce([served])
 
-    await getSimulationResult({ id: simulation.id, userId: user.id })
+    const result = await getSimulationResult({
+      id: simulation.id,
+      userId: user.id,
+      logger,
+    })
 
-    expect(migrateSimulationIfNeeded).toHaveBeenCalledTimes(1)
-    expect(migrateSimulationIfNeeded).toHaveBeenCalledWith(
-      expect.objectContaining({ id: simulation.id, userId: user.id })
-    )
+    expect(createReadSimulations).toHaveBeenCalledWith({ logger })
+    expect(readSimulations).toHaveBeenCalledExactlyOnceWith([simulation])
+    expect(result?.simulation).toEqual(served)
   })
 })

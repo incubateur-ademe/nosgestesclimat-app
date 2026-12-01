@@ -1,16 +1,16 @@
 import { findManyGroupsBySimulationId } from '../../groups/repositories/group.repository.ts'
 import type { Group } from '../../groups/types/group.ts'
+import type { Logger } from '../../logger/index.ts'
 import { findManyPollSummariesBySimulationId } from '../../polls/repositories/poll.repository.ts'
 import type { PollSummary } from '../../polls/types/poll.ts'
-import { migrateSimulationIfNeeded } from '../helpers/migrate-simulation.ts'
 import { findSimulationById } from '../repository/simulation.repository.ts'
 import type { Simulation } from '../types/simulation.ts'
+import { createReadSimulations } from './read-simulations.service.ts'
 
 export type Tendency = 'increase' | 'decrease'
 
 export type SimulationResultGroupInfo =
-  | { type: 'group'; value: Group }
-  | { type: 'poll'; value: PollSummary }
+  { type: 'group'; value: Group } | { type: 'poll'; value: PollSummary }
 
 export interface SimulationResult {
   simulation: Simulation
@@ -21,18 +21,22 @@ export interface SimulationResult {
 export const getSimulationResult = async ({
   id,
   userId,
+  logger,
 }: {
   id: string
   userId: string
+  logger: Logger
 }): Promise<SimulationResult | null> => {
-  const simulation = await findSimulationById({ id, userId })
-  if (!simulation) return null
+  const readSimulations = createReadSimulations({ logger })
 
-  const migratedSimulation = migrateSimulationIfNeeded(simulation)
-  const group = await findSimulationResultGroup(migratedSimulation)
+  const loaded = await findSimulationById({ id, userId })
+  if (!loaded) return null
+
+  const [simulation] = await readSimulations([loaded])
+  const group = await findSimulationResultGroup(simulation)
 
   return {
-    simulation: migratedSimulation,
+    simulation,
     group,
     tendency: null,
   }

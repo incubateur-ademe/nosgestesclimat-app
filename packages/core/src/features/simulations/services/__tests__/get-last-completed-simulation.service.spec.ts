@@ -1,14 +1,26 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { prisma } from '../../../../prisma/client.ts'
 import { emptyDatabase } from '../../../../test-utils/empty-database.ts'
+import { createTestLogger } from '../../../../test-utils/logger.ts'
 import { userFactory } from '../../../users/factories/user.factory.ts'
 import { computedResultsFactory } from '../../factories/computed-results.factory.ts'
 import { simulationFactory } from '../../factories/simulation.factory.ts'
+import type { Simulation } from '../../types/simulation.ts'
 import { getLastCompletedSimulation } from '../get-last-completed-simulation.service.ts'
 
-vi.mock('../../helpers/migrate-simulation.ts', () => ({
-  migrateSimulationIfNeeded: vi.fn((simulation) => simulation),
-}))
+const { createReadSimulations, readSimulations } = vi.hoisted(() => {
+  const readSimulations = vi.fn((simulations: Simulation[]) =>
+    Promise.resolve(simulations)
+  )
+  return {
+    readSimulations,
+    createReadSimulations: vi.fn(() => readSimulations),
+  }
+})
+
+vi.mock('../read-simulations.service.ts', () => ({ createReadSimulations }))
+
+const logger = createTestLogger()
 
 describe('getLastCompletedSimulation', () => {
   beforeEach(() => {
@@ -22,7 +34,7 @@ describe('getLastCompletedSimulation', () => {
   it('returns null when the user has no simulations', async () => {
     const user = await userFactory.create()
 
-    const result = await getLastCompletedSimulation({ userId: user.id })
+    const result = await getLastCompletedSimulation({ userId: user.id, logger })
 
     expect(result).toBeNull()
   })
@@ -39,7 +51,7 @@ describe('getLastCompletedSimulation', () => {
       })
       .create()
 
-    const result = await getLastCompletedSimulation({ userId: user.id })
+    const result = await getLastCompletedSimulation({ userId: user.id, logger })
 
     expect(result).toBeNull()
   })
@@ -67,7 +79,7 @@ describe('getLastCompletedSimulation', () => {
         .create(),
     ])
 
-    const result = await getLastCompletedSimulation({ userId: user.id })
+    const result = await getLastCompletedSimulation({ userId: user.id, logger })
 
     expect(result).toEqual({
       id: latest.id,
@@ -110,7 +122,7 @@ describe('getLastCompletedSimulation', () => {
         .create(),
     ])
 
-    const result = await getLastCompletedSimulation({ userId: user.id })
+    const result = await getLastCompletedSimulation({ userId: user.id, logger })
 
     expect(result).toEqual(
       expect.objectContaining({ id: completed.id, progression: 1 })
@@ -128,7 +140,7 @@ describe('getLastCompletedSimulation', () => {
       .params({ userId: other.id })
       .create()
 
-    const result = await getLastCompletedSimulation({ userId: user.id })
+    const result = await getLastCompletedSimulation({ userId: user.id, logger })
 
     expect(result).toBeNull()
   })
@@ -141,7 +153,7 @@ describe('getLastCompletedSimulation', () => {
       .params({ userId: user.id })
       .create()
 
-    const result = await getLastCompletedSimulation({ userId: user.id })
+    const result = await getLastCompletedSimulation({ userId: user.id, logger })
 
     expect(result).toBeNull()
   })
@@ -159,14 +171,12 @@ describe('getLastCompletedSimulation', () => {
       data: { model: 'FR-de-1.2.3' },
     })
 
-    const result = await getLastCompletedSimulation({ userId: user.id })
+    const result = await getLastCompletedSimulation({ userId: user.id, logger })
 
     expect(result).toBeNull()
   })
 
-  it('delegates migration to migrateSimulationIfNeeded', async () => {
-    const { migrateSimulationIfNeeded } =
-      await import('../../helpers/migrate-simulation.ts')
+  it('serves the simulation through the read step', async () => {
     const user = await userFactory.create()
     const simulation = await simulationFactory
       .withModelRegion('FR')
@@ -174,16 +184,16 @@ describe('getLastCompletedSimulation', () => {
       .withValidComputedResults()
       .params({ userId: user.id })
       .create()
+    const served = {
+      ...simulation,
+      computedResults: computedResultsFactory.withCarboneBilan(42).build(),
+    }
+    readSimulations.mockResolvedValueOnce([served])
 
-    await getLastCompletedSimulation({ userId: user.id })
+    const result = await getLastCompletedSimulation({ userId: user.id, logger })
 
-    expect(migrateSimulationIfNeeded).toHaveBeenCalledTimes(1)
-    expect(migrateSimulationIfNeeded).toHaveBeenCalledWith(
-      expect.objectContaining({
-        id: simulation.id,
-        userId: user.id,
-        situation: simulation.situation,
-      })
-    )
+    expect(createReadSimulations).toHaveBeenCalledWith({ logger })
+    expect(readSimulations).toHaveBeenCalledExactlyOnceWith([simulation])
+    expect(result).toEqual(served)
   })
 })

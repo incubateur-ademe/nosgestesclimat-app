@@ -33,7 +33,7 @@ export default async function DetailledResultsWaterPage({
 
   const { t } = await getServerTranslation()
 
-  const simulationResult = await getSimulationResult(simulationId)
+  const simulationResult = await getSimulationResult({ id: simulationId })
 
   return (
     <>

@@ -1,6 +1,7 @@
 import { simulationFactory } from '@nosgestesclimat/core/features/simulations/factories/simulation.factory'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { serverLoggerMock } from '@/helpers/tests/mockLogger'
 import { getUserSession } from '@/services/auth/get-user-session'
 import { mockAuthenticatedSession } from '../../../helpers/tests/mockAuthenticatedSession'
 import { listCompletedSimulations } from '../list-completed-simulations'
@@ -9,6 +10,8 @@ import { toSimulationDto } from '../simulation.dto'
 const serviceMock = vi.hoisted(() => ({
   listCompletedSimulations: vi.fn(),
 }))
+
+vi.mock('@/logger/logger.server', () => ({ default: serverLoggerMock }))
 
 vi.mock('@/services/auth/get-user-session', () => ({
   getUserSession: vi.fn(),
@@ -29,7 +32,7 @@ describe('listCompletedSimulations', () => {
   it('returns an empty array when there is no session', async () => {
     vi.mocked(getUserSession).mockResolvedValue(null)
 
-    const result = await listCompletedSimulations()
+    const result = await listCompletedSimulations({})
 
     expect(result).toEqual([])
     expect(serviceMock.listCompletedSimulations).not.toHaveBeenCalled()
@@ -39,12 +42,13 @@ describe('listCompletedSimulations', () => {
     const userId = mockAuthenticatedSession()
     serviceMock.listCompletedSimulations.mockResolvedValue([])
 
-    const result = await listCompletedSimulations()
+    const result = await listCompletedSimulations({})
 
     expect(result).toEqual([])
     expect(serviceMock.listCompletedSimulations).toHaveBeenCalledWith({
       userId,
       limit: undefined,
+      logger: serverLoggerMock,
     })
   })
 
@@ -57,11 +61,12 @@ describe('listCompletedSimulations', () => {
     ]
     serviceMock.listCompletedSimulations.mockResolvedValue([newer, older])
 
-    const result = await listCompletedSimulations()
+    const result = await listCompletedSimulations({})
 
     expect(serviceMock.listCompletedSimulations).toHaveBeenCalledWith({
       userId,
       limit: undefined,
+      logger: serverLoggerMock,
     })
     expect(result).toEqual([newer, older].map(toSimulationDto))
   })
@@ -75,6 +80,7 @@ describe('listCompletedSimulations', () => {
     expect(serviceMock.listCompletedSimulations).toHaveBeenCalledWith({
       userId,
       limit: 2,
+      logger: serverLoggerMock,
     })
   })
 })

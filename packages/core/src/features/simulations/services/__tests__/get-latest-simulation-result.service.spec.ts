@@ -3,19 +3,35 @@ import { prisma } from '../../../../prisma/client.ts'
 import { emptyDatabase } from '../../../../test-utils/empty-database.ts'
 import { createTestLogger } from '../../../../test-utils/logger.ts'
 import { groupFactory } from '../../../groups/factories/group.factory.ts'
-import { ruleFactory } from '../../../models/factories/rule.factory.ts'
 import { pollFactory } from '../../../polls/factories/poll.factory.ts'
 import { userFactory } from '../../../users/factories/user.factory.ts'
 import { computedResultsFactory } from '../../factories/computed-results.factory.ts'
 import { simulationFactory } from '../../factories/simulation.factory.ts'
-import { evaluateRule } from '../../test-utils/rule-evaluations.ts'
+import type { Simulation } from '../../types/simulation.ts'
 import { getLatestSimulationResult } from '../get-latest-simulation-result.service.ts'
 
-vi.mock('../../helpers/migrate-simulation.ts', () => ({
-  migrateSimulationIfNeeded: vi.fn((simulation) => simulation),
-}))
+const { createReadSimulations, readSimulations } = vi.hoisted(() => {
+  const readSimulations = vi.fn((simulations: Simulation[]) =>
+    Promise.resolve(simulations)
+  )
+  return {
+    readSimulations,
+    createReadSimulations: vi.fn(() => readSimulations),
+  }
+})
+
+vi.mock('../read-simulations.service.ts', () => ({ createReadSimulations }))
 
 const logger = createTestLogger()
+
+/** The simulation as the read step serves it, with the given carbon bilan. */
+const servedWithBilan = (
+  simulation: Simulation,
+  bilan: number
+): Simulation => ({
+  ...simulation,
+  computedResults: computedResultsFactory.withCarboneBilan(bilan).build(),
+})
 
 describe('getLatestSimulationResult', () => {
   beforeEach(() => {
@@ -190,280 +206,6 @@ describe('getLatestSimulationResult', () => {
     expect(result).toEqual(expect.objectContaining({ tendency: 'decrease' }))
   })
 
-  it('displays the aggregate of the rule evaluations when it matches the stored column', async () => {
-    const user = await userFactory.create()
-    const column = computedResultsFactory.build({
-      carbone: {
-        bilan: 1000,
-        categories: { transport: 400 },
-        subcategories: { 'transport . voiture': 123.5 },
-      },
-      eau: { bilan: 500 },
-    })
-    const simulation = await simulationFactory
-      .withModelRegion('FR')
-      .completed()
-      .withCompletedComputation()
-      .params({ userId: user.id, computedResults: column })
-      .create()
-
-    await evaluateRule(
-      simulation,
-      await ruleFactory.create({ name: 'bilan', appliesToWaterMetric: false }),
-      {
-        applicable: true,
-        value: 1000,
-      }
-    )
-    await evaluateRule(
-      simulation,
-      await ruleFactory.create({ name: 'bilan', appliesToWaterMetric: true }),
-      {
-        applicable: true,
-        value: 500,
-      }
-    )
-    await evaluateRule(
-      simulation,
-      await ruleFactory.create({
-        name: 'transport',
-        appliesToWaterMetric: false,
-      }),
-      {
-        applicable: true,
-        value: 400,
-      }
-    )
-    await evaluateRule(
-      simulation,
-      await ruleFactory.create({
-        name: 'transport . voiture',
-        appliesToWaterMetric: false,
-      }),
-      { applicable: true, value: 123.5 }
-    )
-
-    const result = await getLatestSimulationResult({
-      userId: user.id,
-      withTendency: false,
-      logger,
-    })
-
-    expect(result?.simulation.computedResults).toEqual(column)
-    expect(logger.warn).not.toHaveBeenCalled()
-  })
-
-  it('warns and falls back to the stored column when the latest simulation has no rule evaluations', async () => {
-    const user = await userFactory.create()
-    const simulation = await simulationFactory
-      .withModelRegion('FR')
-      .completed()
-      .withFailedComputation()
-      .withValidComputedResults()
-      .params({ userId: user.id })
-      .create()
-
-    const result = await getLatestSimulationResult({
-      userId: user.id,
-      withTendency: false,
-      logger,
-    })
-
-    expect(result?.simulation.computedResults).toEqual(
-      simulation.computedResults
-    )
-    expect(logger.warn).toHaveBeenCalledTimes(1)
-    expect(logger.warn).toHaveBeenCalledWith(expect.any(String), {
-      simulationId: simulation.id,
-      computationStatus: 'failed',
-    })
-  })
-
-  it('warns once per differing leaf and prefers the stored column', async () => {
-    const user = await userFactory.create()
-    const stored = computedResultsFactory.build({
-      carbone: {
-        bilan: 999,
-        categories: { transport: 400 },
-        subcategories: { 'transport . voiture': 100 },
-      },
-      eau: { bilan: 500 },
-    })
-    const simulation = await simulationFactory
-      .withModelRegion('FR')
-      .completed()
-      .withCompletedComputation()
-      .params({ userId: user.id, computedResults: stored })
-      .create()
-
-    await evaluateRule(
-      simulation,
-      await ruleFactory.create({ name: 'bilan', appliesToWaterMetric: false }),
-      {
-        applicable: true,
-        value: 1000,
-      }
-    )
-    await evaluateRule(
-      simulation,
-      await ruleFactory.create({ name: 'bilan', appliesToWaterMetric: true }),
-      {
-        applicable: true,
-        value: 500,
-      }
-    )
-    await evaluateRule(
-      simulation,
-      await ruleFactory.create({
-        name: 'transport',
-        appliesToWaterMetric: false,
-      }),
-      {
-        applicable: true,
-        value: 400,
-      }
-    )
-    await evaluateRule(
-      simulation,
-      await ruleFactory.create({
-        name: 'transport . voiture',
-        appliesToWaterMetric: false,
-      }),
-      { applicable: true, value: 123.5 }
-    )
-
-    const result = await getLatestSimulationResult({
-      userId: user.id,
-      withTendency: false,
-      logger,
-    })
-
-    expect(result?.simulation.computedResults).toEqual(stored)
-    expect(logger.warn).toHaveBeenCalledTimes(2)
-    expect(logger.warn).toHaveBeenCalledWith(expect.any(String), {
-      simulationId: simulation.id,
-      path: 'carbone.bilan',
-      aggregatedValue: 1000,
-      storedValue: 999,
-    })
-    expect(logger.warn).toHaveBeenCalledWith(expect.any(String), {
-      simulationId: simulation.id,
-      path: 'carbone.subcategories[transport . voiture]',
-      aggregatedValue: 123.5,
-      storedValue: 100,
-    })
-  })
-
-  it('resolves the previous simulation as well when withTendency is set', async () => {
-    const user = await userFactory.create()
-    const previous = await simulationFactory
-      .withModelRegion('FR')
-      .completed()
-      .withValidComputedResults()
-      .params({ userId: user.id, date: new Date('2024-01-01') })
-      .create()
-    const latest = await simulationFactory
-      .withModelRegion('FR')
-      .completed()
-      .withValidComputedResults()
-      .params({ userId: user.id, date: new Date('2024-02-01') })
-      .create()
-
-    const result = await getLatestSimulationResult({
-      userId: user.id,
-      withTendency: true,
-      logger,
-    })
-
-    expect(result?.simulation.id).toBe(latest.id)
-    expect(logger.warn).toHaveBeenCalledTimes(2)
-    expect(logger.warn).toHaveBeenCalledWith(
-      expect.any(String),
-      expect.objectContaining({ simulationId: latest.id })
-    )
-    expect(logger.warn).toHaveBeenCalledWith(
-      expect.any(String),
-      expect.objectContaining({ simulationId: previous.id })
-    )
-  })
-
-  it('resolves only the latest simulation when withTendency is false', async () => {
-    const user = await userFactory.create()
-    await simulationFactory
-      .withModelRegion('FR')
-      .completed()
-      .withValidComputedResults()
-      .params({ userId: user.id, date: new Date('2024-01-01') })
-      .create()
-    const latest = await simulationFactory
-      .withModelRegion('FR')
-      .completed()
-      .withValidComputedResults()
-      .params({ userId: user.id, date: new Date('2024-02-01') })
-      .create()
-
-    const result = await getLatestSimulationResult({
-      userId: user.id,
-      withTendency: false,
-      logger,
-    })
-
-    expect(result?.simulation.id).toBe(latest.id)
-    expect(logger.warn).toHaveBeenCalledTimes(1)
-    expect(logger.warn).toHaveBeenCalledWith(expect.any(String), {
-      simulationId: latest.id,
-      computationStatus: null,
-    })
-  })
-
-  it('computes the tendency from the resolved bilans', async () => {
-    const user = await userFactory.create()
-    const zeroedColumn = (bilan: number) =>
-      computedResultsFactory.withCarboneBilan(bilan).build()
-    const previous = await simulationFactory
-      .withModelRegion('FR')
-      .completed()
-      .withCompletedComputation()
-      .params({
-        userId: user.id,
-        date: new Date('2024-01-01'),
-        computedResults: zeroedColumn(800),
-      })
-      .create()
-    const latest = await simulationFactory
-      .withModelRegion('FR')
-      .completed()
-      .withCompletedComputation()
-      .params({
-        userId: user.id,
-        date: new Date('2024-02-01'),
-        computedResults: zeroedColumn(1200),
-      })
-      .create()
-    const bilanCarbon = await ruleFactory.create({
-      name: 'bilan',
-      appliesToWaterMetric: false,
-    })
-    await evaluateRule(previous, bilanCarbon, {
-      applicable: true,
-      value: 800,
-    })
-    await evaluateRule(latest, bilanCarbon, {
-      applicable: true,
-      value: 1200,
-    })
-
-    const result = await getLatestSimulationResult({
-      userId: user.id,
-      withTendency: true,
-      logger,
-    })
-
-    expect(result?.simulation.computedResults.carbone.bilan).toBe(1200)
-    expect(result?.tendency).toBe('increase')
-    expect(logger.warn).not.toHaveBeenCalled()
-  })
-
   it('returns a plain result when withTendency is true but there is no previous completed simulation', async () => {
     const user = await userFactory.create()
     const simulation = await simulationFactory
@@ -602,16 +344,52 @@ describe('getLatestSimulationResult', () => {
     })
   })
 
-  it('delegates migration to migrateSimulationIfNeeded', async () => {
-    const { migrateSimulationIfNeeded } =
-      await import('../../helpers/migrate-simulation.ts')
+  it('serves the latest and previous simulations through the read step when withTendency is set', async () => {
     const user = await userFactory.create()
-    const simulation = await simulationFactory
-      .withModelRegion('FR')
-      .completed()
-      .withValidComputedResults()
-      .params({ userId: user.id })
-      .create()
+    const [previous, latest] = await Promise.all([
+      simulationFactory
+        .completed()
+        .withValidComputedResults()
+        .params({ userId: user.id, date: new Date('2024-01-01') })
+        .create(),
+      simulationFactory
+        .completed()
+        .withValidComputedResults()
+        .params({ userId: user.id, date: new Date('2024-02-01') })
+        .create(),
+    ])
+    const served = servedWithBilan(latest, 42)
+    readSimulations.mockResolvedValueOnce([
+      served,
+      servedWithBilan(previous, 42),
+    ])
+
+    const result = await getLatestSimulationResult({
+      userId: user.id,
+      withTendency: true,
+      logger,
+    })
+
+    expect(createReadSimulations).toHaveBeenCalledWith({ logger })
+    expect(readSimulations).toHaveBeenCalledTimes(1)
+    expect(readSimulations).toHaveBeenCalledWith([latest, previous])
+    expect(result?.simulation).toEqual(served)
+  })
+
+  it('serves only the latest simulation through the read step when withTendency is false', async () => {
+    const user = await userFactory.create()
+    const [, latest] = await Promise.all([
+      simulationFactory
+        .completed()
+        .withValidComputedResults()
+        .params({ userId: user.id, date: new Date('2024-01-01') })
+        .create(),
+      simulationFactory
+        .completed()
+        .withValidComputedResults()
+        .params({ userId: user.id, date: new Date('2024-02-01') })
+        .create(),
+    ])
 
     await getLatestSimulationResult({
       userId: user.id,
@@ -619,9 +397,43 @@ describe('getLatestSimulationResult', () => {
       logger,
     })
 
-    expect(migrateSimulationIfNeeded).toHaveBeenCalledTimes(1)
-    expect(migrateSimulationIfNeeded).toHaveBeenCalledWith(
-      expect.objectContaining({ id: simulation.id, userId: user.id })
-    )
+    expect(readSimulations).toHaveBeenCalledTimes(1)
+    expect(readSimulations).toHaveBeenCalledWith([latest])
+  })
+
+  it('computes the tendency from the bilans the read step serves, not the stored ones', async () => {
+    const user = await userFactory.create()
+    const [previous, latest] = await Promise.all([
+      simulationFactory
+        .completed()
+        .params({
+          userId: user.id,
+          date: new Date('2024-01-01'),
+          computedResults: computedResultsFactory.withCarboneBilan(800).build(),
+        })
+        .create(),
+      simulationFactory
+        .completed()
+        .params({
+          userId: user.id,
+          date: new Date('2024-02-01'),
+          computedResults: computedResultsFactory
+            .withCarboneBilan(1200)
+            .build(),
+        })
+        .create(),
+    ])
+    readSimulations.mockResolvedValueOnce([
+      servedWithBilan(latest, 700),
+      servedWithBilan(previous, 900),
+    ])
+
+    const result = await getLatestSimulationResult({
+      userId: user.id,
+      withTendency: true,
+      logger,
+    })
+
+    expect(result?.tendency).toBe('decrease')
   })
 })

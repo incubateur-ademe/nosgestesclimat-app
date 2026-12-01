@@ -6,6 +6,7 @@ import { simulationFactory } from '@nosgestesclimat/core/features/simulations/fa
 import { v4 as randomUUID } from 'uuid'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { serverLoggerMock } from '@/helpers/tests/mockLogger'
 import { getUserSession } from '@/services/auth/get-user-session'
 import { getPollResult } from '../get-poll-result'
 
@@ -13,6 +14,8 @@ const serviceMock = vi.hoisted(() => ({
   getPollResultService: vi.fn(),
   isOrganisationAdministrator: vi.fn(),
 }))
+
+vi.mock('@/logger/logger.server', () => ({ default: serverLoggerMock }))
 
 vi.mock('@/services/auth/get-user-session', () => ({
   getUserSession: vi.fn(),
@@ -75,6 +78,7 @@ describe('getPollResult', () => {
       organisationSlug: 'my-org',
       pollIdOrSlug: 'my-poll',
       userId: null,
+      logger: serverLoggerMock,
     })
     expect(serviceMock.isOrganisationAdministrator).not.toHaveBeenCalled()
     expect(result.isAdmin).toBe(false)
@@ -96,6 +100,7 @@ describe('getPollResult', () => {
       organisationSlug: 'my-org',
       pollIdOrSlug: 'my-poll',
       userId,
+      logger: serverLoggerMock,
     })
     expect(serviceMock.isOrganisationAdministrator).not.toHaveBeenCalled()
     expect(result.isAdmin).toBe(false)
@@ -119,6 +124,7 @@ describe('getPollResult', () => {
       organisationSlug: 'my-org',
       pollIdOrSlug: 'my-poll',
       userId,
+      logger: serverLoggerMock,
     })
     expect(serviceMock.isOrganisationAdministrator).toHaveBeenCalledWith({
       organisationSlug: 'my-org',

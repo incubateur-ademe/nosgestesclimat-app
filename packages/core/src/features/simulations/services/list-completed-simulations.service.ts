@@ -1,15 +1,20 @@
-import { migrateSimulationIfNeeded } from '../helpers/migrate-simulation.ts'
+import type { Logger } from '../../logger/index.ts'
 import { findCompletedSimulations } from '../repository/simulation.repository.ts'
 import type { Simulation } from '../types/simulation.ts'
+import { createReadSimulations } from './read-simulations.service.ts'
 
 export const listCompletedSimulations = async ({
   userId,
   limit = 10,
+  logger,
 }: {
   userId: string
   limit?: number
+  logger: Logger
 }): Promise<Simulation[]> => {
-  const simulations = await findCompletedSimulations({ userId, limit })
+  const readSimulations = createReadSimulations({ logger })
 
-  return simulations.map((simulation) => migrateSimulationIfNeeded(simulation))
+  const loaded = await findCompletedSimulations({ userId, limit })
+
+  return readSimulations(loaded)
 }

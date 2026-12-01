@@ -4,7 +4,10 @@ import type { Transaction } from '../../../lib/transaction.ts'
 import { prisma } from '../../../prisma/client.ts'
 import { isPrismaErrorUniqueConstraintFailed } from '../../../prisma/utils.ts'
 import { ComputationAlreadyExistsError } from '../errors/simulation-computation.error.ts'
-import type { SimulationComputationStatus } from '../types/computation.ts'
+import type {
+  SimulationComputation,
+  SimulationComputationStatus,
+} from '../types/computation.ts'
 import { mapSimulation } from './simulation.mapper.ts'
 
 const STALE_PROCESSING_TIMEOUT_SECONDS = 30
@@ -42,6 +45,15 @@ export const createSimulationComputation = async (
 export const findSimulationComputation = async (simulationId: string) =>
   prisma.simulationComputation.findUnique({
     where: { simulationId },
+  })
+
+/** The computation status of every given simulation that has a computation row, in one query. */
+export const findSimulationComputationsBySimulations = async (
+  simulationIds: string[]
+): Promise<Pick<SimulationComputation, 'simulationId' | 'status'>[]> =>
+  prisma.simulationComputation.findMany({
+    where: { simulationId: { in: simulationIds } },
+    select: { simulationId: true, status: true },
   })
 
 /**

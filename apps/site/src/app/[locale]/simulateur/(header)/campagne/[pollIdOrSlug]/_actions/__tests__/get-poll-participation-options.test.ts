@@ -4,6 +4,7 @@ import type { Simulation } from '@nosgestesclimat/core/features/simulations/type
 import { v4 as randomUUID } from 'uuid'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { serverLoggerMock } from '@/helpers/tests/mockLogger'
 import { getUserSession } from '@/services/auth/get-user-session'
 import { getPollSummary } from '@/services/polls/get-poll-summary'
 import { getPollParticipationOptions } from '../get-poll-participation-options'
@@ -15,6 +16,8 @@ const serviceMock = vi.hoisted(() => ({
 const notFoundMock = vi.hoisted(() => vi.fn())
 const redirectMock = vi.hoisted(() => vi.fn())
 const toSimulationDtoMock = vi.hoisted(() => vi.fn())
+
+vi.mock('@/logger/logger.server', () => ({ default: serverLoggerMock }))
 
 vi.mock('@/services/auth/get-user-session', () => ({
   getUserSession: vi.fn(),
@@ -61,16 +64,16 @@ describe('getPollParticipationOptions', () => {
   it('calls notFound when the poll does not exist', async () => {
     vi.mocked(getPollSummary).mockResolvedValue(null)
 
-    await expect(getPollParticipationOptions('unknown')).rejects.toThrow(
-      'NEXT_NOT_FOUND'
-    )
+    await expect(
+      getPollParticipationOptions({ pollIdOrSlug: 'unknown' })
+    ).rejects.toThrow('NEXT_NOT_FOUND')
     expect(serviceMock.getPollParticipationOptions).not.toHaveBeenCalled()
   })
 
   it('returns early without calling the core service when there is no session', async () => {
     vi.mocked(getUserSession).mockResolvedValue(null)
 
-    const result = await getPollParticipationOptions('poll-1')
+    const result = await getPollParticipationOptions({ pollIdOrSlug: 'poll-1' })
 
     expect(result).toEqual({
       poll,
@@ -95,9 +98,9 @@ describe('getPollParticipationOptions', () => {
       canReuseExistingSimulation: false,
     })
 
-    await expect(getPollParticipationOptions('poll-1')).rejects.toThrow(
-      'NEXT_REDIRECT'
-    )
+    await expect(
+      getPollParticipationOptions({ pollIdOrSlug: 'poll-1' })
+    ).rejects.toThrow('NEXT_REDIRECT')
     expect(redirectMock).toHaveBeenCalledWith('/simulateur/bilan')
     expect(toSimulationDtoMock).not.toHaveBeenCalled()
   })
@@ -117,11 +120,12 @@ describe('getPollParticipationOptions', () => {
       canReuseExistingSimulation: false,
     })
 
-    const result = await getPollParticipationOptions('poll-1')
+    const result = await getPollParticipationOptions({ pollIdOrSlug: 'poll-1' })
 
     expect(serviceMock.getPollParticipationOptions).toHaveBeenCalledWith({
       poll,
       userId,
+      logger: serverLoggerMock,
     })
     expect(result).toEqual({
       poll,
@@ -148,11 +152,12 @@ describe('getPollParticipationOptions', () => {
       reusableSimulationPolls: reusablePolls,
     })
 
-    const result = await getPollParticipationOptions('poll-1')
+    const result = await getPollParticipationOptions({ pollIdOrSlug: 'poll-1' })
 
     expect(serviceMock.getPollParticipationOptions).toHaveBeenCalledWith({
       poll,
       userId,
+      logger: serverLoggerMock,
     })
     expect(toSimulationDtoMock).toHaveBeenCalledWith(reusableSimulation)
     expect(result).toEqual({

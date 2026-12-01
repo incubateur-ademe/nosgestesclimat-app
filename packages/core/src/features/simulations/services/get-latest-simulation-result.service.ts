@@ -1,18 +1,16 @@
 import type { Logger } from '../../logger/index.ts'
-import { migrateSimulationIfNeeded } from '../helpers/migrate-simulation.ts'
 import { findCompletedSimulations } from '../repository/simulation.repository.ts'
 import {
   findSimulationResultGroup,
   type SimulationResult,
   type Tendency,
 } from './get-simulation-result.service.ts'
-import { createResolveComputedResults } from './resolve-computed-results.service.ts'
+import { createReadSimulations } from './read-simulations.service.ts'
 
 /**
- * Returns the user's latest completed simulation with its `computedResults`
- * resolved from its rule evaluations. When `withTendency` is set, the previous
- * simulation is resolved as well and the tendency compares the two resolved
- * `carbone.bilan` values.
+ * Returns the user's latest completed simulation as the read step serves it.
+ * When `withTendency` is set, the previous simulation is read as well and the
+ * tendency compares the two served `carbone.bilan` values.
  */
 export const getLatestSimulationResult = async ({
   userId,
@@ -23,21 +21,13 @@ export const getLatestSimulationResult = async ({
   withTendency: boolean
   logger: Logger
 }): Promise<SimulationResult | null> => {
-  const resolveComputedResults = createResolveComputedResults({ logger })
+  const readSimulations = createReadSimulations({ logger })
 
   const limit = withTendency ? 2 : 1
-  const rawSimulations = await findCompletedSimulations({ userId, limit })
-  if (rawSimulations.length === 0) return null
+  const loaded = await findCompletedSimulations({ userId, limit })
+  if (loaded.length === 0) return null
 
-  const [simulation, previousSimulation = null] = await Promise.all(
-    rawSimulations.map(async (rawSimulation) => {
-      const migrated = migrateSimulationIfNeeded(rawSimulation)
-      return {
-        ...migrated,
-        computedResults: await resolveComputedResults(migrated),
-      }
-    })
-  )
+  const [simulation, previousSimulation = null] = await readSimulations(loaded)
 
   const group = await findSimulationResultGroup(simulation)
 
