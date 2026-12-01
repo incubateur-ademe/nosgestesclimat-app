@@ -3,12 +3,15 @@ import { simulationFactory } from '@nosgestesclimat/core/features/simulations/fa
 import { v4 as randomUUID } from 'uuid'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { serverLoggerMock } from '@/helpers/tests/mockLogger'
 import { getUserSession } from '@/services/auth/get-user-session'
 import { getPollParticipation } from '../get-poll-participation'
 
 const serviceMock = vi.hoisted(() => ({
   getPollParticipation: vi.fn(),
 }))
+
+vi.mock('@/logger/logger.server', () => ({ default: serverLoggerMock }))
 
 vi.mock('@/services/auth/get-user-session', () => ({
   getUserSession: vi.fn(),
@@ -29,7 +32,7 @@ describe('getPollParticipation', () => {
   it('returns undefined when there is no session', async () => {
     vi.mocked(getUserSession).mockResolvedValue(null)
 
-    const result = await getPollParticipation('some-poll')
+    const result = await getPollParticipation({ pollIdOrSlug: 'some-poll' })
 
     expect(result).toBeUndefined()
     expect(serviceMock.getPollParticipation).not.toHaveBeenCalled()
@@ -44,12 +47,13 @@ describe('getPollParticipation', () => {
     })
     serviceMock.getPollParticipation.mockResolvedValue(null)
 
-    const result = await getPollParticipation('some-poll')
+    const result = await getPollParticipation({ pollIdOrSlug: 'some-poll' })
 
     expect(result).toBeUndefined()
     expect(serviceMock.getPollParticipation).toHaveBeenCalledWith({
       userId,
       pollIdOrSlug: 'some-poll',
+      logger: serverLoggerMock,
     })
   })
 
@@ -64,11 +68,12 @@ describe('getPollParticipation', () => {
     const entity = simulationFactory.withModelRegion('FR').build()
     serviceMock.getPollParticipation.mockResolvedValue(entity)
 
-    const result = await getPollParticipation('some-poll')
+    const result = await getPollParticipation({ pollIdOrSlug: 'some-poll' })
 
     expect(serviceMock.getPollParticipation).toHaveBeenCalledWith({
       userId,
       pollIdOrSlug: 'some-poll',
+      logger: serverLoggerMock,
     })
     expect(result).toEqual({
       id: entity.id,

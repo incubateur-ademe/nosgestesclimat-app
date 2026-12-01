@@ -2,6 +2,7 @@ import { serializeModel } from '@nosgestesclimat/core/features/models/helpers/mo
 import { simulationFactory } from '@nosgestesclimat/core/features/simulations/factories/simulation.factory'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { serverLoggerMock } from '@/helpers/tests/mockLogger'
 import { getUserSession } from '@/services/auth/get-user-session'
 import { mockAuthenticatedSession } from '../../../helpers/tests/mockAuthenticatedSession'
 import { getCurrentSimulation } from '../get-current-simulation'
@@ -9,6 +10,8 @@ import { getCurrentSimulation } from '../get-current-simulation'
 const serviceMock = vi.hoisted(() => ({
   getCurrentSimulation: vi.fn(),
 }))
+
+vi.mock('@/logger/logger.server', () => ({ default: serverLoggerMock }))
 
 vi.mock('@/services/auth/get-user-session', () => ({
   getUserSession: vi.fn(),
@@ -42,7 +45,10 @@ describe('getCurrentSimulation', () => {
     const result = await getCurrentSimulation()
 
     expect(result).toBeUndefined()
-    expect(serviceMock.getCurrentSimulation).toHaveBeenCalledWith({ userId })
+    expect(serviceMock.getCurrentSimulation).toHaveBeenCalledWith({
+      userId,
+      logger: serverLoggerMock,
+    })
   })
 
   it('maps the entity to a DTO', async () => {
@@ -53,7 +59,10 @@ describe('getCurrentSimulation', () => {
 
     const result = await getCurrentSimulation()
 
-    expect(serviceMock.getCurrentSimulation).toHaveBeenCalledWith({ userId })
+    expect(serviceMock.getCurrentSimulation).toHaveBeenCalledWith({
+      userId,
+      logger: serverLoggerMock,
+    })
     expect(result).toEqual({
       id: entity.id,
       date: entity.date.toISOString(),
