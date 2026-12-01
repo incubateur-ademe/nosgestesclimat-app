@@ -12,7 +12,7 @@
 
 -- The event counter query scans completed simulations by creation date. The old
 -- index was partial on the `progression` column this migration drops: it is
--- rebuilt on `status` beforehand, in 20261119090000 and 20261119091000, so the
+-- rebuilt on `status` beforehand, in 20261201120000 and 20261201121000, so the
 -- materialized view below does not scan the whole table. Those two statements
 -- live in files of their own because PostgreSQL refuses CONCURRENTLY inside the
 -- implicit transaction block it builds for a multi-statement query.

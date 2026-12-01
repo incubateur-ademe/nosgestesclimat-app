@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test'
+import type { ConsoleMessage, Page } from '@playwright/test'
 
 /**
  * Matches what React (and Next.js, which forwards its recoverable errors) raises
@@ -19,6 +19,10 @@ export interface HydrationMismatch {
   path: string
   /** The browser error itself. */
   detail: string
+  /** Throwing stack (pageerror); minified in prod, but locates the frame. */
+  stack?: string
+  /** Serialized console arguments — React/Next carry the componentStack here. */
+  args?: string[]
 }
 
 /**
@@ -32,16 +36,19 @@ export interface HydrationMismatch {
 export function watchHydrationMismatches(page: Page): HydrationMismatch[] {
   const mismatches: HydrationMismatch[] = []
 
-  const record = (detail: string) => {
-    mismatches.push({
+  const record = (detail: string): HydrationMismatch => {
+    const mismatch: HydrationMismatch = {
       path: safePathname(page.url()),
       detail: detail.slice(0, 4000),
-    })
+    }
+    mismatches.push(mismatch)
+    return mismatch
   }
 
   page.on('pageerror', (error) => {
     if (HYDRATION_MISMATCH_PATTERN.test(error.message)) {
-      record(`[pageerror] ${error.message.split('\n')[0]}`)
+      const mismatch = record(`[pageerror] ${error.message.split('\n')[0]}`)
+      mismatch.stack = error.stack?.slice(0, 4000)
     }
   })
 
@@ -50,11 +57,27 @@ export function watchHydrationMismatches(page: Page): HydrationMismatch[] {
       message.type() === 'error' &&
       HYDRATION_MISMATCH_PATTERN.test(message.text())
     ) {
-      record(`[console] ${message.text()}`)
+      const mismatch = record(`[console] ${message.text()}`)
+      void consoleArgs(message).then((args) => {
+        mismatch.args = args
+      })
     }
   })
 
   return mismatches
+}
+
+/** Serializes a console message's arguments; React/Next pass the componentStack there. */
+async function consoleArgs(message: ConsoleMessage): Promise<string[]> {
+  return Promise.all(
+    message.args().map(async (handle) => {
+      try {
+        return JSON.stringify(await handle.jsonValue()) ?? handle.toString()
+      } catch {
+        return handle.toString()
+      }
+    })
+  )
 }
 
 function safePathname(url: string) {

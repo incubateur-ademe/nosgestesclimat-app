@@ -15,6 +15,7 @@ describe('isStaticRequest', () => {
     '/manifest.webmanifest',
     '/robots.txt',
     '/sitemap.xml?get=1',
+    '/.well-known/security.txt',
   ])('recognises %s as a file, which serves no operation', (url) => {
     expect(isStaticRequest(url)).toBe(true)
   })

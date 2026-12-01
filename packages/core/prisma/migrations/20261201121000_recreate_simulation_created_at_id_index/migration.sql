@@ -1,4 +1,4 @@
--- Rebuild of the index dropped by 20261119090000, now partial on `status`
+-- Rebuild of the index dropped by 20261201120000, now partial on `status`
 -- instead of `progression`. Kept in a file of its own for the same reason as
 -- the drop: CONCURRENTLY cannot run in the implicit transaction block
 -- PostgreSQL builds for a multi-statement query.
