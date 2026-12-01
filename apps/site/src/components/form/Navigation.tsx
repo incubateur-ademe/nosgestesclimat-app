@@ -12,6 +12,7 @@ import { useClientTranslation } from '@/hooks/useClientTranslation'
 import { useIframe } from '@/hooks/useIframe'
 import { useIsDisabledByBounds } from '@/hooks/useIsDisabledByBounds'
 import { useMagicKey } from '@/hooks/useMagicKey'
+import { useMealsSurveyGate } from '@/hooks/useMealsSurveyGate'
 import logger from '@/logger/logger.browser'
 import {
   useCurrentSimulation,
@@ -103,6 +104,9 @@ export default function Navigation({
   } = useFormState()
 
   const { goToNextQuestion, isIntercalaireNext } = useGotoNextQuestion()
+
+  // Temporary hook to remove after meals Posthog survey is closed
+  const { shouldTemporaryBlockNavigation } = useMealsSurveyGate(question)
 
   // Determines if the current question is the last one of the test
   const isLastQuestion = isEmbedded
@@ -260,6 +264,10 @@ export default function Navigation({
 
       const timeSpentOnQuestion = Date.now() - startTime
 
+      if (!shouldTemporaryBlockNavigation()) {
+        return
+      }
+
       trackNextNavigation(timeSpentOnQuestion)
 
       if (isMissing) {
@@ -281,6 +289,7 @@ export default function Navigation({
       }
     },
     [
+      shouldTemporaryBlockNavigation,
       startTime,
       trackNextNavigation,
       isMissing,
