@@ -63,7 +63,7 @@
     "fishery": "^2.4.0",
     "jose": "^6.2.18",
     "jsonwebtoken": "^9.0.2",
-    "posthog-node": "^5.30.6",
+    "posthog-node": "^6.0.6",
     "prisma": "^7.10.1",
     "publicodes": "^1.10.4",
     "schema-dts": "^2.1.0",
