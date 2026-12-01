@@ -1,5 +1,5 @@
 import { DropdownMenu as DropdownMenuPrimitive } from 'radix-ui'
-import * as React from 'react'
+import type * as React from 'react'
 
 import { cn } from '@/utils/cn'
 import { CheckIcon, ChevronRightIcon } from 'lucide-react'
