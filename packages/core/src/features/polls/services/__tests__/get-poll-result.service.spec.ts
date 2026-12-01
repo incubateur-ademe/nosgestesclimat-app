@@ -1,14 +1,36 @@
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { prisma } from '../../../../prisma/client.ts'
 import { emptyDatabase } from '../../../../test-utils/empty-database.ts'
+import { createTestLogger } from '../../../../test-utils/logger.ts'
 import { organisationFactory } from '../../../organisations/factories/organisation.factory.ts'
 import { pollFactory } from '../../../polls/factories/poll.factory.ts'
 import { computedResultsFactory } from '../../../simulations/factories/computed-results.factory.ts'
 import { simulationFactory } from '../../../simulations/factories/simulation.factory.ts'
+import type { Simulation } from '../../../simulations/types/simulation.ts'
 import { userFactory } from '../../../users/factories/user.factory.ts'
 import { getPollResult } from '../get-poll-result.service.ts'
 
+const { createReadSimulations, readSimulations } = vi.hoisted(() => {
+  const readSimulations = vi.fn((simulations: Simulation[]) =>
+    Promise.resolve(simulations)
+  )
+  return {
+    readSimulations,
+    createReadSimulations: vi.fn(() => readSimulations),
+  }
+})
+
+vi.mock('../../../simulations/services/read-simulations.service.ts', () => ({
+  createReadSimulations,
+}))
+
+const logger = createTestLogger()
+
 describe('getPollResult', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+  })
+
   afterEach(async () => {
     await emptyDatabase(prisma)
   })
@@ -20,6 +42,7 @@ describe('getPollResult', () => {
       organisationSlug: organisation.slug,
       pollIdOrSlug: 'does-not-exist',
       userId: null,
+      logger,
     })
 
     expect(result).toBeNull()
@@ -34,6 +57,7 @@ describe('getPollResult', () => {
       organisationSlug: otherOrganisation.slug,
       pollIdOrSlug: poll.slug,
       userId: null,
+      logger,
     })
 
     expect(result).toBeNull()
@@ -50,6 +74,7 @@ describe('getPollResult', () => {
       organisationSlug: organisation.slug,
       pollIdOrSlug: poll.slug,
       userId: null,
+      logger,
     })
 
     expect(result?.poll.id).toBe(poll.id)
@@ -64,6 +89,7 @@ describe('getPollResult', () => {
       organisationSlug: organisation.slug,
       pollIdOrSlug: poll.id,
       userId: null,
+      logger,
     })
 
     expect(result?.poll.id).toBe(poll.id)
@@ -77,6 +103,7 @@ describe('getPollResult', () => {
       organisationSlug: organisation.slug,
       pollIdOrSlug: poll.slug,
       userId: null,
+      logger,
     })
 
     expect(result?.userParticipation).toBeNull()
@@ -96,9 +123,38 @@ describe('getPollResult', () => {
       organisationSlug: organisation.slug,
       pollIdOrSlug: poll.slug,
       userId: user.id,
+      logger,
     })
 
     expect(result?.userParticipation?.id).toBe(simulation.id)
+  })
+
+  it('serves the user participation through the read step', async () => {
+    const organisation = await organisationFactory.create()
+    const poll = await pollFactory.withOrganisation(organisation).create()
+    const user = await userFactory.create()
+    const simulation = await simulationFactory
+      .completed()
+      .withPollId(poll.id)
+      .withValidComputedResults()
+      .params({ userId: user.id })
+      .create()
+    const served: Simulation = {
+      ...simulation,
+      computedResults: computedResultsFactory.withCarboneBilan(42).build(),
+    }
+    readSimulations.mockResolvedValueOnce([served])
+
+    const result = await getPollResult({
+      organisationSlug: organisation.slug,
+      pollIdOrSlug: poll.slug,
+      userId: user.id,
+      logger,
+    })
+
+    expect(createReadSimulations).toHaveBeenCalledWith({ logger })
+    expect(readSimulations).toHaveBeenCalledWith([simulation])
+    expect(result?.userParticipation).toEqual(served)
   })
 
   it('ignores a participation that is still being answered', async () => {
@@ -115,6 +171,7 @@ describe('getPollResult', () => {
       organisationSlug: organisation.slug,
       pollIdOrSlug: poll.slug,
       userId: user.id,
+      logger,
     })
 
     expect(result?.userParticipation).toBeNull()
@@ -139,6 +196,7 @@ describe('getPollResult', () => {
       organisationSlug: organisation.slug,
       pollIdOrSlug: poll.slug,
       userId: user.id,
+      logger,
     })
 
     expect(result?.userParticipation?.id).toBe(mostRecent.id)
@@ -152,6 +210,7 @@ describe('getPollResult', () => {
       organisationSlug: organisation.slug,
       pollIdOrSlug: poll.slug,
       userId: null,
+      logger,
     })
 
     // The default tiers recompute immediately below 100 participants.
@@ -170,6 +229,7 @@ describe('getPollResult', () => {
       organisationSlug: organisation.slug,
       pollIdOrSlug: poll.slug,
       userId: null,
+      logger,
     })
 
     expect(result?.participantsCount).toBe(belowThreshold)
@@ -192,6 +252,7 @@ describe('getPollResult', () => {
       organisationSlug: organisation.slug,
       pollIdOrSlug: poll.slug,
       userId: null,
+      logger,
     })
 
     expect(result?.anonymity).toEqual({ minParticipants: 3, isReached: true })
@@ -209,6 +270,7 @@ describe('getPollResult', () => {
       organisationSlug: organisation.slug,
       pollIdOrSlug: poll.slug,
       userId: null,
+      logger,
     })
 
     expect(result?.anonymity.isReached).toBe(true)

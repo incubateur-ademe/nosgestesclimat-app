@@ -14,6 +14,7 @@ import type { ISOSupportedLanguage } from '../../geo/types/language.ts'
 import type { Logger } from '../../logger/index.ts'
 import { createSimulationCompletedEmail } from '../../simulations/emails/simulation-emails.ts'
 import { findLatestCompletedSimulation } from '../../simulations/repository/simulation.repository.ts'
+import { createReadSimulations } from '../../simulations/services/read-simulations.service.ts'
 import {
   createOrUpdateUser,
   findUserById,
@@ -231,6 +232,8 @@ export function createLogin({
           })
       )
 
+      const readSimulations = createReadSimulations({ logger: userLogger })
+
       runSideEffect(
         'signUpEmail',
         { logger: userLogger, backgroundTaskRunner },
@@ -242,10 +245,13 @@ export function createLogin({
           // finishing a simulation to save it. Every other intent signs
           // up for something else - a poll, a group, an organisation, a
           // plain account - and only gets the welcome email.
-          const lastCompletedSimulation =
+          const loadedSimulation =
             intent === 'save-simulation'
               ? await findLatestCompletedSimulation({ userId: user.id })
               : null
+          const [lastCompletedSimulation = null] = await readSimulations(
+            loadedSimulation ? [loadedSimulation] : []
+          )
 
           if (intent === 'save-simulation' && !lastCompletedSimulation) {
             // The user signed up to save a simulation, yet none is found:

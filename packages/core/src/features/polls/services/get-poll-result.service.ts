@@ -1,4 +1,7 @@
+import type { Logger } from '../../logger/index.ts'
 import { findLatestCompletedPollSimulation } from '../../simulations/repository/simulation.repository.ts'
+import { createReadSimulations } from '../../simulations/services/read-simulations.service.ts'
+import type { Simulation } from '../../simulations/types/simulation.ts'
 import { resolveAnonymity } from '../helpers/anonymity-policy.ts'
 import { findPollByIdOrSlugInOrganisation } from '../repositories/poll.repository.ts'
 import { resolveCooldownSeconds } from '../stats/helpers/cooldown-policy.ts'
@@ -14,15 +17,32 @@ export const getPollResult = async ({
   organisationSlug,
   pollIdOrSlug,
   userId,
+  logger,
 }: {
   organisationSlug: string
   pollIdOrSlug: string
   userId: string | null
+  logger: Logger
 }): Promise<PollResult | null> => {
+  const readSimulations = createReadSimulations({ logger })
+
+  const readUserParticipation = async (
+    userId: string
+  ): Promise<Simulation | null> => {
+    const loaded = await findLatestCompletedPollSimulation({
+      userId,
+      pollIdOrSlug,
+    })
+    const [userParticipation = null] = await readSimulations(
+      loaded ? [loaded] : []
+    )
+    return userParticipation
+  }
+
   // The participation does not depend on the poll, so both are read at once.
   const [poll, userParticipation] = await Promise.all([
     findPollByIdOrSlugInOrganisation({ pollIdOrSlug, organisationSlug }),
-    userId ? findLatestCompletedPollSimulation({ userId, pollIdOrSlug }) : null,
+    userId ? readUserParticipation(userId) : null,
   ])
   if (!poll) return null
 
