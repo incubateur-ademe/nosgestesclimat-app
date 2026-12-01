@@ -2,7 +2,7 @@
 
 import useScrollReveal from '@/design-system/scroll-reveal/useScrollReveal'
 import { motion } from 'framer-motion'
-import React from 'react'
+import type React from 'react'
 
 const COUNTER_BLOCK_ANIMATION_DELAY = 1500
 
