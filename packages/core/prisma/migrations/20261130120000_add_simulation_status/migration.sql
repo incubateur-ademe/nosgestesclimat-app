@@ -1,10 +1,8 @@
 -- CreateEnum
 -- Idempotent: this migration may run on a database where the type and column
--- already exist. The values match the enum declared in ngc.prisma: `status` is
--- the only lifecycle information stored, so the intermediate states the
--- progression used to encode are no longer distinct.
+-- already exist.
 DO $$ BEGIN
-  CREATE TYPE "ngc"."SimulationStatus" AS ENUM ('not_started', 'answering_major_questions', 'full_result_seen');
+  CREATE TYPE "ngc"."SimulationStatus" AS ENUM ('not_started', 'answering_major_questions', 'major_questions_result_seen', 'answering_minor_questions', 'full_result_seen');
 EXCEPTION
   WHEN duplicate_object THEN NULL;
 END $$;
