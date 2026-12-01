@@ -25,7 +25,7 @@ export default async function CampagnePage({
   }
   const searchParams = await _searchParams
 
-  const data = await getPollParticipationOptions(pollIdOrSlug)
+  const data = await getPollParticipationOptions({ pollIdOrSlug })
   const poll = data.poll
 
   async function createNewSimulation() {
