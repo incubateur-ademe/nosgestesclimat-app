@@ -16,15 +16,28 @@ import {
   mapRuleEvaluation,
 } from './rule-evaluation.mapper.ts'
 
+const RULE_EVALUATION_INCLUDE = {
+  rule: { select: { name: true, appliesToWaterMetric: true } },
+} as const
+
 /** Missing variables are not read: they are links, and reading them would join every evaluation. */
 export const findRuleEvaluationsBySimulation = async (
   simulationId: string
 ): Promise<RuleEvaluation[]> => {
   const rows = await prisma.ruleEvaluation.findMany({
     where: { simulationId },
-    include: {
-      rule: { select: { name: true, appliesToWaterMetric: true } },
-    },
+    include: RULE_EVALUATION_INCLUDE,
+  })
+  return rows.map(mapRuleEvaluation)
+}
+
+/** The evaluations of every given simulation, in one query, each carrying its simulation id. */
+export const findRuleEvaluationsBySimulations = async (
+  simulationIds: string[]
+): Promise<RuleEvaluation[]> => {
+  const rows = await prisma.ruleEvaluation.findMany({
+    where: { simulationId: { in: simulationIds } },
+    include: RULE_EVALUATION_INCLUDE,
   })
   return rows.map(mapRuleEvaluation)
 }
