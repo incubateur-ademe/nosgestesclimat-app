@@ -14,7 +14,7 @@ import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
  * getNamespace(null) // null
  *
  */
-export default function getNamespace(
+export function getNamespace(
   rule: DottedName | undefined | null,
   level = 1
 ): DottedName | undefined {

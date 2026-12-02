@@ -17,7 +17,7 @@ export type QuestionKind =
 
 const booleanSecureTypes = ['présent', 'propriétaire']
 
-export default function getQuestionKind({
+export function getQuestionKind({
   dottedName,
   rule,
   evaluation,

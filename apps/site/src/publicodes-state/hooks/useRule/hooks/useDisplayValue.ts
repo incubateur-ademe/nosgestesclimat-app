@@ -1,8 +1,8 @@
 'use client'
 
 import type { NodeValue } from '@incubateur-ademe/nosgestesclimat'
-import getDisplayValue from '@nosgestesclimat/simulator/getDisplayValue'
-import type { QuestionKind } from '@nosgestesclimat/simulator/getQuestionKind'
+import type { QuestionKind } from '@nosgestesclimat/simulator'
+import { getDisplayValue } from '@nosgestesclimat/simulator'
 import { useMemo } from 'react'
 
 interface Props {

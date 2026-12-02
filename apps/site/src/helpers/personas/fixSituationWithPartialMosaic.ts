@@ -1,6 +1,6 @@
 import type { SafeEvaluate, Situation } from '@/publicodes-state/types'
 import type { DottedName, NGCRuleNode } from '@incubateur-ademe/nosgestesclimat'
-import getQuestionKind from '@nosgestesclimat/simulator/getQuestionKind'
+import { getQuestionKind } from '@nosgestesclimat/simulator'
 
 interface Props {
   situation: Situation

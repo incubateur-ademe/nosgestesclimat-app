@@ -2,7 +2,7 @@
 
 import type { Situation } from '@/publicodes-state/types'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
-import getIsMissing from '@nosgestesclimat/simulator/getIsMissing'
+import { getIsMissing } from '@nosgestesclimat/simulator'
 import { useMemo } from 'react'
 
 interface Props {
