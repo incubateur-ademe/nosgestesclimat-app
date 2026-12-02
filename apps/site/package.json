@@ -52,6 +52,7 @@
     "@incubateur-ademe/nosgestesclimat": "4.20.2",
     "@next/mdx": "^16.4.6",
     "@nosgestesclimat/core": "workspace:*",
+    "@nosgestesclimat/simulator": "workspace:*",
     "@opentelemetry/api": "^1.10.0",
     "@opentelemetry/api-logs": "^0.223.0",
     "@opentelemetry/core": "^2.11.0",
