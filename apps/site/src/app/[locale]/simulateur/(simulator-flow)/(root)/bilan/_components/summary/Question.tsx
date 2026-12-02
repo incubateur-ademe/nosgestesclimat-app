@@ -35,7 +35,7 @@ export default function Question({
     value,
     displayValue,
     unit,
-    type,
+    kind,
     category,
   } = useRule(question)
 
@@ -91,7 +91,7 @@ export default function Question({
       <div className={cn('text-sm md:w-2/3 md:text-base')}>
         {isDebug ? (
           <>
-            {question} ({type}, {missingVariables[question] ?? 0})
+            {question} ({kind}, {missingVariables[question] ?? 0})
           </>
         ) : (
           label
@@ -105,11 +105,11 @@ export default function Question({
               isMissing ? 'text-gray-300' : 'text-primary-700',
               getBorderColor(category)
             )}>
-            {type === 'number' && (
+            {kind === 'number' && (
               <NumberValue displayValue={displayValue} unit={unit} />
             )}
-            {type === 'boolean' && displayValue}
-            {type === 'choices' &&
+            {kind === 'boolean' && displayValue}
+            {kind === 'choices' &&
               (value ? (
                 <ChoicesValue value={value} question={question} />
               ) : null)}

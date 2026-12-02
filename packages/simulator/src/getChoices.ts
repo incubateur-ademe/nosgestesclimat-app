@@ -1,19 +1,20 @@
 import type { DottedName, NGCRuleNode } from '@incubateur-ademe/nosgestesclimat'
+import type { QuestionKind } from './getQuestionKind.ts'
 import type { Engine, SafeEvaluate } from './types.ts'
 interface Props {
   rule: NGCRuleNode | undefined
-  type: string | undefined
+  kind: QuestionKind | undefined
   engine: Engine | undefined
   safeEvaluate: SafeEvaluate
 }
 
 export default function getChoices({
   rule,
-  type,
+  kind,
   engine,
   safeEvaluate,
 }: Props): (string | number)[] | null {
-  if (type === 'choices' && engine) {
+  if (kind === 'choices' && engine) {
     const possibilities = engine
       .getPossibilitiesFor(rule?.dottedName as DottedName)
       ?.filter(({ dottedName: possibilityDottedName }) => {
