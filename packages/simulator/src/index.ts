@@ -31,6 +31,7 @@ export {
   NUMBER_MOSAIC_WITHOUT_BUTTONS,
   PRIORITY_QUESTIONS,
 } from './questions.ts'
+export { suggestionAnswer } from './suggestionAnswer.ts'
 export type {
   Engine,
   Entries,

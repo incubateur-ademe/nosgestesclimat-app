@@ -4,7 +4,7 @@ import Question from '@/components/form/Question'
 import { captureSubQuestion } from '@/constants/tracking/trackers'
 import Button from '@/design-system/buttons/Button'
 import { useClientTranslation } from '@/hooks/useClientTranslation'
-import { useRule, useUser } from '@/publicodes-state'
+import { useAnswers, useRule } from '@/publicodes-state'
 import { trackEvent } from '@/utils/analytics/trackEvent'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import { cn } from 'cn'
@@ -28,16 +28,17 @@ export default function Textile({ question, ...props }: Props) {
   const { numericValue: totalPiecesTextile } = useRule(
     'divers . textile . nombre total'
   )
-  const { value: preciseChoice, setValue: setPreciseChoice } = useRule(
-    'divers . textile . choix précis'
-  )
-  const { isFolded, setValue } = useRule(question)
+  const { value: preciseChoice } = useRule('divers . textile . choix précis')
 
   const { isMissing: isMissingMosaic } = useRule(
     'divers . textile . empreinte précise'
   )
 
-  const { updateCurrentSimulation } = useUser()
+  const { answerQuestions, commitAnswers } = useAnswers()
+  const answerProfile = (profile: DottedName) =>
+    answerQuestions({
+      [question]: { kind: 'choices', value: utils.nameLeaf(profile) },
+    })
 
   useEffect(() => {
     // if mosaic answer is missing, we don't update question
@@ -45,27 +46,17 @@ export default function Textile({ question, ...props }: Props) {
 
     // 0 is considered as minimal (model logic)
     if (totalPiecesTextile <= 15) {
-      setValue(utils.nameLeaf(POSSIBLE_ANSWERS.minimum))
+      answerProfile(POSSIBLE_ANSWERS.minimum)
     }
     if (totalPiecesTextile > 15 && totalPiecesTextile <= 35) {
-      setValue(utils.nameLeaf(POSSIBLE_ANSWERS['renouvellement occasionnel']))
+      answerProfile(POSSIBLE_ANSWERS['renouvellement occasionnel'])
     }
     if (totalPiecesTextile > 35) {
-      setValue(utils.nameLeaf(POSSIBLE_ANSWERS['accro au shopping']))
-    }
-
-    // Must be after situation update, "parent" question must be folded is precise choice.
-    if (!isFolded) {
-      updateCurrentSimulation({
-        foldedStepToAdd: {
-          foldedStep: question,
-          isMosaicParent: true,
-        },
-      })
+      answerProfile(POSSIBLE_ANSWERS['accro au shopping'])
     }
 
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [preciseChoice, totalPiecesTextile, isFolded, isMissingMosaic])
+  }, [preciseChoice, totalPiecesTextile, isMissingMosaic])
 
   return (
     <>
@@ -90,7 +81,12 @@ export default function Textile({ question, ...props }: Props) {
                   state: preciseChoice ? 'closed' : 'opened',
                 })
               )
-              setPreciseChoice(preciseChoice ? 'non' : 'oui')
+              commitAnswers({
+                'divers . textile . choix précis': {
+                  kind: 'boolean',
+                  value: !preciseChoice,
+                },
+              })
             }}
             className="mt-1 md:mt-0 md:ml-2">
             {preciseChoice ? (

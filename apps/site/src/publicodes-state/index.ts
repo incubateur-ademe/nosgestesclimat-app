@@ -2,6 +2,7 @@ export { default as EngineProvider } from './providers/engineProvider/provider'
 export { default as FormProvider } from './providers/formProvider/provider'
 export { default as UserProvider } from './providers/userProvider/provider'
 
+export { default as useAnswers } from './hooks/useAnswers/useAnswers'
 export {
   EMPTY_FOLDED_STEPS,
   EMPTY_SITUATION,

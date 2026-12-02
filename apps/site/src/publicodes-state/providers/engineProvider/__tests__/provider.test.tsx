@@ -4,6 +4,7 @@ import rules from '@incubateur-ademe/nosgestesclimat/public/co2-model.FR-lang.fr
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
+import useAnswers from '../../../hooks/useAnswers/useAnswers'
 import useCurrentSimulation from '../../../hooks/useCurrentSimulation/useCurrentSimulation'
 import useRule from '../../../hooks/useRule/useRule'
 import UserProvider from '../../userProvider/provider'
@@ -33,8 +34,13 @@ const simulation = {
 
 function Probe() {
   const { numericValue } = useRule('bilan')
-  const { setValue: setCarUser } = useRule(CAR_USER_QUESTION)
-  const { setValue: setCarKm } = useRule(CAR_KM_QUESTION)
+  const { answerQuestions } = useAnswers()
+  const answerCarUser = () =>
+    answerQuestions({
+      [CAR_USER_QUESTION]: { kind: 'choices', value: 'propriétaire' },
+    })
+  const answerCarKm = () =>
+    answerQuestions({ [CAR_KM_QUESTION]: { kind: 'number', value: 60_000 } })
   const { value: carConsumption } = useRule(CAR_CONSUMPTION_QUESTION)
   const { situation, foldedSteps } = useCurrentSimulation()
 
@@ -46,27 +52,15 @@ function Probe() {
       <span data-testid="folded-steps">{JSON.stringify(foldedSteps)}</span>
       <button
         onClick={() => {
-          // Both setters come from the same render, as when an answer lands
+          // Both writes come from the same render, as when an answer lands
           // after the next question has rendered.
-          setCarUser('propriétaire', { questionDottedName: CAR_USER_QUESTION })
-          setCarKm(60_000, { questionDottedName: CAR_KM_QUESTION })
+          answerCarUser()
+          answerCarKm()
         }}>
         answer car user and km in one tick
       </button>
-      <button
-        onClick={() =>
-          setCarUser('propriétaire', {
-            questionDottedName: CAR_USER_QUESTION,
-          })
-        }>
-        answer car user
-      </button>
-      <button
-        onClick={() =>
-          setCarKm(60_000, { questionDottedName: CAR_KM_QUESTION })
-        }>
-        answer car km
-      </button>
+      <button onClick={answerCarUser}>answer car user</button>
+      <button onClick={answerCarKm}>answer car km</button>
     </>
   )
 }
