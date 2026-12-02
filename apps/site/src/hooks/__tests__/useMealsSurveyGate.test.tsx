@@ -22,7 +22,8 @@ vi.mock('@/publicodes-state', () => ({
   useEngine: () => ({ getNumericValue: mockGetNumericValue }),
 }))
 
-const MEALS_QUESTION = 'alimentation . plats' as DottedName
+const MEALS_QUESTION =
+  'alimentation . déjeuner et dîner . par semaine' as DottedName
 const OTHER_QUESTION = 'logement . surface' as DottedName
 
 const EVENT_NAME =
@@ -31,12 +32,12 @@ const EVENT_NAME =
 const SURVEY_SHOWN_STORAGE_KEY = 'meals-survey-shown'
 
 const MEAL_FIELDS = {
-  vegetalian: 'alimentation . plats . végétalien . nombre',
-  vegetarian: 'alimentation . plats . végétarien . nombre',
-  whiteMeat: 'alimentation . plats . viande blanche . nombre',
-  redMeat: 'alimentation . plats . viande rouge . nombre',
-  fattyFish: 'alimentation . plats . poisson gras . nombre',
-  whiteFish: 'alimentation . plats . poisson blanc . nombre',
+  vegetalian: 'alimentation . déjeuner et dîner . végétalien . nombre',
+  vegetarian: 'alimentation . déjeuner et dîner . végétarien . nombre',
+  whiteMeat: 'alimentation . déjeuner et dîner . viande blanche . nombre',
+  redMeat: 'alimentation . déjeuner et dîner . viande rouge . nombre',
+  fattyFish: 'alimentation . déjeuner et dîner . poisson gras . nombre',
+  whiteFish: 'alimentation . déjeuner et dîner . poisson blanc . nombre',
 } as const
 
 type Meals = Record<keyof typeof MEAL_FIELDS, number>
