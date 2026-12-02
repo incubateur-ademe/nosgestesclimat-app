@@ -1,25 +1,26 @@
 import type { NodeValue } from '@incubateur-ademe/nosgestesclimat'
+import type { QuestionKind } from './getQuestionKind.ts'
 
 interface Props {
   value: NodeValue
-  type: string | undefined
+  kind: QuestionKind | undefined
 }
 
-export default function getDisplayValue({ value, type }: Props): string {
-  if (type === 'choices') {
+export default function getDisplayValue({ value, kind }: Props): string {
+  if (kind === 'choices') {
     const stringValue = String(value)
     return stringValue.startsWith("'")
       ? stringValue.substring(1, stringValue.length - 1)
       : stringValue
   }
-  if (type === 'boolean') {
+  if (kind === 'boolean') {
     return value === true
       ? 'oui'
       : value === false || value === null // `value` is null when `ruleDisabledByItsParent` knowing that the parent becomes `null` according to this value.
         ? 'non'
         : ''
   }
-  if (type === 'numberMosaic' || type === 'selectMosaic') {
+  if (kind === 'numberMosaic' || kind === 'selectMosaic') {
     return 'mosaic'
   }
   if (Number(value) === value) {

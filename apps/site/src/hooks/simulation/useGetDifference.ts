@@ -21,7 +21,7 @@ export function useGetDifference({ metric }: { metric: Metrics }): {
 
   const { currentQuestion } = useFormState()
 
-  const { type } = useRule(currentQuestion!)
+  const { kind } = useRule(currentQuestion!)
 
   const prevValue = useRef(numericValue)
   const prevQuestion = useRef(currentQuestion)
@@ -75,7 +75,7 @@ export function useGetDifference({ metric }: { metric: Metrics }): {
 
   // The question contains a number input
   // User hasn't updated twice his/her answer
-  if (countValueUpdate <= 1 || type === 'numberMosaic' || type === 'number') {
+  if (countValueUpdate <= 1 || kind === 'numberMosaic' || kind === 'number') {
     return {
       difference: 0,
       updateKey: keyFromNumericValue,
