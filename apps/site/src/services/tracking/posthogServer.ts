@@ -30,7 +30,7 @@ class PosthogServer {
     distinctId?: string,
     properties?: Record<string, string>
   ): void {
-    this.client.captureException(error, distinctId, properties)
+    this.client.captureException(error, { distinctId, properties })
   }
 
   async shutdown(): Promise<void> {

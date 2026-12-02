@@ -1,6 +1,6 @@
 import { cn } from 'cn'
 import { Dialog as DialogPrimitive } from 'radix-ui'
-import * as React from 'react'
+import type * as React from 'react'
 
 import Trans from '@/components/translation/trans/TransClient'
 import { XIcon } from 'lucide-react'

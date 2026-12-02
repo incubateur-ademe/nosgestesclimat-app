@@ -7,7 +7,6 @@
     "lib": ["dom", "dom.iterable", "esnext"],
     "types": ["node"],
     "allowImportingTsExtensions": true,
-    "baseUrl": ".",
     // Type-only imports of the app under test (e.g. the feature flags
     // contract). Never import values from there: the suite must stay a
     // black box at runtime.

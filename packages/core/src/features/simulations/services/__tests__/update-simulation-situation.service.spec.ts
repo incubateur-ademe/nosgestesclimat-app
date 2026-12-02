@@ -73,10 +73,17 @@ describe('updateSimulationSituation', () => {
         situation,
         foldedSteps,
         progression: 0.5,
+        status: 'answering_major_questions',
         computedResults,
         date: new Date('2024-01-01'),
       })
     )
+    expect(
+      await prisma.simulation.findUnique({
+        where: { id: simulation.id },
+        select: { status: true },
+      })
+    ).toEqual({ status: 'answering_major_questions' })
   })
 
   it('leaves the model unchanged when none is supplied', async () => {
@@ -227,6 +234,7 @@ describe('updateSimulationSituation', () => {
       simulationId: simulation.id,
       ...payload,
       progression: 1,
+      status: 'full_result_seen',
     })
 
     expect(result).toEqual({
@@ -285,6 +293,7 @@ const payload = {
   situation,
   foldedSteps,
   progression: 0.5,
+  status: 'answering_major_questions',
   computedResults,
 } satisfies Omit<
   Parameters<typeof updateSimulationSituation>[0],

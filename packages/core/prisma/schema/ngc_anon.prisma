@@ -11,6 +11,7 @@ view AnonSimulation {
   user            AnonUser               @relation(fields: [userId], references: [id])
   polls           AnonSimulationPoll[]
   groups          AnonGroupParticipant[]
+  ruleEvaluations AnonRuleEvaluation[]
   createdAt       DateTime
   updatedAt       DateTime
 
@@ -32,11 +33,11 @@ view AnonUser {
 }
 
 view AnonVerifiedUser {
-  id                       String   @unique
-  user_id                  String   @db.Uuid
-  user                     AnonUser @relation(fields: [user_id], references: [id])
+  userId                   String   @unique @db.Uuid
+  user                     AnonUser @relation(fields: [userId], references: [id])
   // name and telephone are left out: the view is exported to the PostHog
-  // warehouse, see 20260923123000.
+  // warehouse, see 20260923123000. The identity is the shared user id: no
+  // column here is derived from the email.
   position                 String?
   optedInForCommunications Boolean
   createdAt                DateTime
@@ -64,7 +65,7 @@ view AnonOrganisation {
 
 view AnonOrganisationAdministrator {
   id             String           @unique
-  userEmail      String
+  userId         String           @unique @db.Uuid
   organisationId String
   organisation   AnonOrganisation @relation(fields: [organisationId], references: [id])
   createdAt      DateTime
@@ -188,5 +189,49 @@ view AnonEventComputation {
   // organisationId): declaring it enables relations on the view.
   @@unique([eventId, organisationId])
   @@map("event_computation")
+  @@schema("ngc_anon")
+}
+
+view AnonRule {
+  id                   Int                                 @unique
+  name                 String
+  public               Boolean
+  appliesToWaterMetric Boolean
+  title                String?
+  description          String?
+  evaluations          AnonRuleEvaluation[]
+  missingVariableOf    AnonRuleEvaluationMissingVariable[]
+
+  @@map("Rule")
+  @@schema("ngc_anon")
+}
+
+view AnonRuleEvaluation {
+  simulationId     String                              @db.Uuid
+  simulation       AnonSimulation                      @relation(fields: [simulationId], references: [id])
+  ruleId           Int
+  rule             AnonRule                            @relation(fields: [ruleId], references: [id])
+  applicable       Boolean?
+  valueNumber      Float?
+  valueBoolean     Boolean?
+  valueString      String?
+  createdAt        DateTime                            @db.Timestamptz(3)
+  missingVariables AnonRuleEvaluationMissingVariable[] @relation("AnonRuleEvaluation")
+
+  @@unique([simulationId, ruleId])
+  @@map("RuleEvaluation")
+  @@schema("ngc_anon")
+}
+
+view AnonRuleEvaluationMissingVariable {
+  simulationId    String             @db.Uuid
+  ruleId          Int
+  evaluation      AnonRuleEvaluation @relation("AnonRuleEvaluation", fields: [simulationId, ruleId], references: [simulationId, ruleId])
+  missingRuleId   Int
+  missingVariable AnonRule           @relation(fields: [missingRuleId], references: [id])
+  weight          Int
+
+  @@unique([simulationId, ruleId, missingRuleId])
+  @@map("RuleEvaluationMissingVariable")
   @@schema("ngc_anon")
 }

@@ -44,7 +44,12 @@ const test = base.extend<{ hydrationGuard: void }>({
       }
 
       const summary = mismatches
-        .map(({ path, detail }) => `${path} — ${detail}`)
+        .map(({ path, detail, stack, args }) => {
+          const lines = [`${path} — ${detail}`]
+          if (stack) lines.push(`stack: ${stack}`)
+          if (args?.length) lines.push(`args: ${args.join(' | ')}`)
+          return lines.join('\n')
+        })
         .join('\n')
 
       console.warn(

@@ -97,6 +97,7 @@ export const config = {
      * - videos (public videos directory)
      * - robots.txt (robots file)
      * - sitemap.xml (root sitemap file)
+     * - .well-known (RFC 9116 security.txt)
      * - datashare (iframe datashare modal)
      * - app-crash (error page outside i18n, served by nginx on upstream outage)
      *
@@ -106,7 +107,7 @@ export const config = {
      */
     {
       source:
-        '/((?!_next/static|_next/image|_static|favicon.ico|favicon.png|images|manifest.webmanifest|scripts|demos|misc|videos|robots.txt|sitemap.xml|datashare|app-crash).*)',
+        '/((?!_next/static|_next/image|_static|favicon.ico|favicon.png|images|manifest.webmanifest|scripts|demos|misc|videos|robots.txt|sitemap.xml|datashare|app-crash|\\.well-known).*)',
     },
   ],
 }

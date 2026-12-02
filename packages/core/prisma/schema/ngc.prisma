@@ -221,8 +221,8 @@ model Organisation {
 
 model OrganisationAdministrator {
   id             String       @id @default(uuid())
-  user           VerifiedUser @relation(fields: [userEmail], references: [email])
-  userEmail      String       @unique
+  user           VerifiedUser @relation(fields: [userId], references: [id])
+  userId         String       @unique @db.Uuid
   organisation   Organisation @relation(fields: [organisationId], onDelete: Cascade, references: [id])
   organisationId String
   createdAt      DateTime     @default(now())
@@ -397,10 +397,21 @@ model SeoMetadata {
   @@schema("ngc")
 }
 
+enum SimulationStatus {
+  not_started
+  answering_major_questions
+  major_questions_result_seen
+  answering_minor_questions
+  full_result_seen
+
+  @@schema("ngc")
+}
+
 model Simulation {
   id                         String                               @id @default(uuid()) @db.Uuid
   date                       DateTime
   progression                Float                                @db.Real
+  status                     SimulationStatus
   model                      String                               @default("FR-fr-0.0.0")
   computedResults            Json
   /// @deprecated replaced by the ActionAssessment relation
@@ -425,6 +436,7 @@ model Simulation {
   @@index([createdAt, id])
   // Read by the PostHog warehouse sync and ordered by the retention sweep.
   @@index([updatedAt])
+  @@index([status])
   @@schema("ngc")
 }
 
@@ -529,8 +541,8 @@ model VerificationCode {
 }
 
 model VerifiedUser {
-  email                    String                      @id
-  id                       String                      @db.Uuid
+  id                       String                      @id @db.Uuid
+  email                    String                      @unique
   user                     User                        @relation(fields: [id], references: [id], onDelete: Cascade)
   name                     String?
   telephone                String?
