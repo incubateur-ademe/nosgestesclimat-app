@@ -1,7 +1,7 @@
 'use client'
 
 import { checkIfDottedNameShouldNotBeIgnored } from '@nosgestesclimat/simulator/checkIfDottedNameShouldNotBeIgnored'
-import getType from '@nosgestesclimat/simulator/getType'
+import getQuestionKind from '@nosgestesclimat/simulator/getQuestionKind'
 
 import type {
   MissingVariables,
@@ -70,7 +70,7 @@ export default function useSetValue({
               ...accumulator,
               [mosaicChildDottedName]: checkValueValidity({
                 value: value[partialMosaicChildDottedName],
-                type: getType({
+                type: getQuestionKind({
                   rule,
                   evaluation,
                   dottedName: mosaicChildDottedName,
