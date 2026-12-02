@@ -42,7 +42,7 @@ export default function Question({
   beforeInputsHelpText,
 }: Props) {
   const {
-    type,
+    kind,
     label,
     description,
     unit,
@@ -126,9 +126,9 @@ export default function Question({
         {beforeInputsHelpText}
         {isOpen && (
           <>
-            {type === 'number' && <NumberInput {...numberInputProps} />}
+            {kind === 'number' && <NumberInput {...numberInputProps} />}
 
-            {type === 'boolean' && (
+            {kind === 'boolean' && (
               <BooleanInput
                 value={situationValue}
                 setValue={(value: string | undefined) =>
@@ -142,7 +142,7 @@ export default function Question({
               />
             )}
 
-            {type === 'choices' && (
+            {kind === 'choices' && (
               <ChoicesInput
                 question={question}
                 choices={choices}
@@ -158,7 +158,7 @@ export default function Question({
               />
             )}
 
-            {(type === 'numberMosaic' || type === 'selectMosaic') && (
+            {(kind === 'numberMosaic' || kind === 'selectMosaic') && (
               <Mosaic
                 question={question}
                 questionsOfMosaic={questionsOfMosaicFromParent}
