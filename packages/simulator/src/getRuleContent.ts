@@ -3,7 +3,7 @@ import type {
   NGCRuleNode,
   Suggestions,
 } from '@incubateur-ademe/nosgestesclimat'
-import { DEFAULT_PLAFOND, DEFAULT_PLANCHER } from './bounds.ts'
+import { getRuleBounds } from './bounds.ts'
 import getNamespace from './getNamespace.ts'
 
 interface Props {
@@ -30,28 +30,7 @@ export default function getRuleContent({ dottedName, rule }: Props) {
   const icons: string | undefined = rule?.rawNode['icônes']
   const unit: string | undefined = rule?.rawNode['unité']
 
-  const plancher = ((): number => {
-    // By default, the plancher is 0
-    const plancherValue = rule?.rawNode.plancher
-
-    // TODO: Deal with the case where the plancher needs to be evaluated.
-    if (typeof plancherValue === 'string') {
-      return DEFAULT_PLANCHER
-    }
-
-    return plancherValue ?? DEFAULT_PLANCHER
-  })()
-
-  const plafond = ((): number => {
-    // By default, the plafond is 1 000 000
-    const plafondValue = rule?.rawNode.plafond
-
-    // TODO: Deal with the case where the plafond needs to be evaluated.
-    if (typeof plafondValue === 'string') {
-      return DEFAULT_PLAFOND
-    }
-    return plafondValue ?? DEFAULT_PLAFOND
-  })()
+  const { plancher, plafond } = getRuleBounds(rule)
 
   const warning: string | undefined = rule?.rawNode.avertissement
 
