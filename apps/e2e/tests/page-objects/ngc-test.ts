@@ -1,14 +1,46 @@
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import type { Situation } from '@nosgestesclimat/core/features/simulations/validators/situation.schema'
-import type { Page } from '@playwright/test'
+import type { Locator, Page } from '@playwright/test'
 
 import { TutorialPage } from './tutorial'
 
+interface AnsweredQuestion {
+  question: DottedName
+  value: string | number
+  via: 'input' | 'slider'
+}
+
+interface AnswerTestOptions {
+  onAnswer?: (answer: AnsweredQuestion) => void | Promise<void>
+}
+
+interface NGCTestOptions {
+  /**
+   * Wait for the slider replacing a question's input instead of answering the
+   * control input. The feature flag resolves in an effect, so the question's
+   * first render can still show the control input under the slider variant.
+   */
+  sliderQuestions?: boolean
+}
+
+/**
+ * Questions whose standard input is replaced by a slider: the thumb's testid
+ * is then the only place carrying the question's value.
+ */
+const SLIDER_QUESTIONS: Record<string, DottedName> = {
+  'housing-surface-slider': 'logement . surface',
+}
+
 export class NGCTest {
   public readonly tutorialPage: TutorialPage
+  private readonly sliderQuestions: boolean
 
-  constructor(public readonly page: Page) {
+  constructor(
+    public readonly page: Page,
+    { sliderQuestions = false }: NGCTestOptions = {}
+  ) {
     this.tutorialPage = new TutorialPage(page)
+    this.sliderQuestions = sliderQuestions
   }
 
   async start() {
@@ -16,7 +48,14 @@ export class NGCTest {
     await this.tutorialPage.skip()
   }
 
-  private async answerQuestion(situation: Situation) {
+  private async answerQuestion(
+    situation: Situation
+  ): Promise<AnsweredQuestion[]> {
+    if (this.sliderQuestions) {
+      await this.waitForSliderQuestions(situation)
+    }
+    const answers = await this.answerSliders(situation)
+
     // Visible-only inputs: the question is remounted on each navigation
     // (key={currentQuestion}), but during a route transition the previous
     // question can stay mounted briefly, so counting only rendered inputs
@@ -26,7 +65,6 @@ export class NGCTest {
     // timeout while the app is still navigating.
     const inputs = this.page.locator('input:visible')
     const inputCount = await inputs.count()
-    let isAnswered = false
     for (let i = 0; i < inputCount; i++) {
       const input = inputs.nth(i)
       const testId = await input.getAttribute('data-testid')
@@ -44,7 +82,11 @@ export class NGCTest {
         (value === `'${answer}'` || value === answer)
       ) {
         await this.page.getByTestId(`${dottedName}-${answer}-label`).click()
-        isAnswered = true
+        answers.push({
+          question: dottedName as DottedName,
+          value,
+          via: 'input',
+        })
         continue
       }
       if (typeof value === 'number') {
@@ -58,15 +100,89 @@ export class NGCTest {
           .getByTestId(dottedName)
           .fill(String(value).replace('.', ','))
 
-        isAnswered = true
+        answers.push({
+          question: dottedName as DottedName,
+          value,
+          via: 'input',
+        })
         continue
       }
     }
-    return isAnswered
+    return answers
+  }
+
+  private async waitForSliderQuestions(situation: Situation) {
+    for (const [testId, question] of Object.entries(SLIDER_QUESTIONS)) {
+      if (!(question in situation)) {
+        continue
+      }
+      // The control input is rendered until the flag resolves: wait for the
+      // slider to replace it before answering.
+      if ((await this.page.getByTestId(question).count()) === 0) {
+        continue
+      }
+      await this.page.getByTestId(testId).waitFor()
+    }
+  }
+
+  private async answerSliders(
+    situation: Situation
+  ): Promise<AnsweredQuestion[]> {
+    const sliders = this.page.locator('[role="slider"]:visible')
+    const sliderCount = await sliders.count()
+    const answers: AnsweredQuestion[] = []
+    for (let i = 0; i < sliderCount; i++) {
+      const slider = sliders.nth(i)
+      const testId = await slider.getAttribute('data-testid')
+      if (!testId) {
+        continue
+      }
+      const question = SLIDER_QUESTIONS[testId]
+      if (!question || !(question in situation)) {
+        continue
+      }
+      const value = situation[question]
+      if (typeof value !== 'number') {
+        continue
+      }
+      await this.setSliderValue(slider, value)
+      answers.push({ question, value, via: 'slider' })
+    }
+    return answers
+  }
+
+  /**
+   * Radix sliders jump by 10 steps on PageUp/PageDown, by one on arrows, and
+   * Home resets to the minimum (committing it). The step of the surface slider
+   * is 1.
+   */
+  private async setSliderValue(slider: Locator, value: number) {
+    const target = Math.round(value)
+    await slider.press('Home')
+    const min = Number((await slider.getAttribute('aria-valuemin')) ?? 0)
+    const max = Number((await slider.getAttribute('aria-valuemax')) ?? target)
+    if (target < min || target > max) {
+      throw new Error(
+        `Slider value ${target} is outside its bounds (${min}–${max}).`
+      )
+    }
+    const delta = target - min
+    const pageSteps = Math.floor(delta / 10)
+    const arrowSteps = delta % 10
+    for (let i = 0; i < pageSteps; i++) {
+      await slider.press('PageUp')
+    }
+    for (let i = 0; i < arrowSteps; i++) {
+      await slider.press('ArrowRight')
+    }
   }
 
   skipButton() {
     return this.page.getByTestId('skip-question-button')
+  }
+
+  async isNextButtonEnabled() {
+    return await this.hasClickableButton('next-question-button')
   }
 
   private endButton() {
@@ -241,11 +357,11 @@ export class NGCTest {
     await this.page.waitForURL(/\/(fin|simulateur\/email)/)
   }
 
-  async answerTest(situation: Situation) {
+  async answerTest(situation: Situation, { onAnswer }: AnswerTestOptions = {}) {
     while (!(await this.canEndTest())) {
       const label = await this.getCurrentQuestionLabel()
-      const isAnswered = await this.answerQuestion(situation)
-      if (!isAnswered) {
+      const answers = await this.answerQuestion(situation)
+      if (answers.length === 0) {
         // Not a target question (or an input-less special question): skip it.
         // The "Je ne sais pas" button and the question's inputs render in the
         // same commit, so a clickable skip button means the question is fully
@@ -262,6 +378,9 @@ export class NGCTest {
         // the others skipped.
         await this.waitForQuestionChange(label)
         continue
+      }
+      for (const answer of answers) {
+        await onAnswer?.(answer)
       }
       const nextClicked = await this.page
         .getByTestId('next-question-button')
