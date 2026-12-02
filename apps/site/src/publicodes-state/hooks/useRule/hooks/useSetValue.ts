@@ -1,7 +1,7 @@
 'use client'
 
-import { checkIfDottedNameShouldNotBeIgnored } from '@/publicodes-state/helpers/checkIfDottedNameShouldNotBeIgnored'
-import getType from '@/publicodes-state/helpers/getType'
+import { checkIfDottedNameShouldNotBeIgnored } from '@nosgestesclimat/simulator/checkIfDottedNameShouldNotBeIgnored'
+import getType from '@nosgestesclimat/simulator/getType'
 
 import type {
   MissingVariables,
