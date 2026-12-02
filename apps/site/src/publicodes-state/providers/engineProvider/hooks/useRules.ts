@@ -1,6 +1,6 @@
 import type { Engine } from '@/publicodes-state/types'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
-import { getRules } from '@nosgestesclimat/simulator/getRules'
+import { getRules } from '@nosgestesclimat/simulator'
 import { useMemo } from 'react'
 
 interface Props {

@@ -2,7 +2,7 @@
 
 import type { SafeEvaluate, Situation } from '@/publicodes-state/types'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
-import getNotifications from '@nosgestesclimat/simulator/getNotifications'
+import { getNotifications } from '@nosgestesclimat/simulator'
 import { useMemo } from 'react'
 
 interface Props {

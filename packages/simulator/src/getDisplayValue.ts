@@ -6,7 +6,7 @@ interface Props {
   kind: QuestionKind | undefined
 }
 
-export default function getDisplayValue({ value, kind }: Props): string {
+export function getDisplayValue({ value, kind }: Props): string {
   if (kind === 'choices') {
     const stringValue = String(value)
     return stringValue.startsWith("'")

@@ -7,8 +7,10 @@ import type {
   NGCRuleNode,
   NodeValue,
 } from '@incubateur-ademe/nosgestesclimat'
-import getQuestionKind from '@nosgestesclimat/simulator/getQuestionKind'
-import getQuestionsOfMosaic from '@nosgestesclimat/simulator/getQuestionsOfMosaic'
+import {
+  getQuestionKind,
+  getQuestionsOfMosaic,
+} from '@nosgestesclimat/simulator'
 import { utils } from 'publicodes'
 import { useMemo } from 'react'
 import type { Metric, PublicodesValue } from '../../types'
