@@ -1,5 +1,6 @@
 import personas from '@incubateur-ademe/nosgestesclimat/public/personas-fr.json' with { type: 'json' }
 import type { Locator, Page } from '@playwright/test'
+import { DEFAULT_FLAGS } from '../fixtures'
 import { getCarbonFootprintElem } from '../helpers/carbon-footprint'
 import { expect, test } from '../local/fixtures'
 import { NGCTest } from '../page-objects/ngc-test'
@@ -14,6 +15,46 @@ for (const persona of Object.values(personas)) {
     await expect(page).toHaveURL(/\/fin/)
   })
 }
+
+test.describe('With the housing surface slider variant', () => {
+  test(`It should work for persona « Yoram » with the housing surface slider`, async ({
+    page,
+    featureFlags,
+  }) => {
+    await featureFlags.set({
+      ...DEFAULT_FLAGS,
+      'ab-test-slider-housing-surface': 'slider',
+    })
+
+    const persona = personas['personas . yoram']
+    const surface = persona.situation['logement . surface']
+    const ngcTest = new NGCTest(page, { sliderQuestions: true })
+    let surfaceAnsweredWithSlider = false
+
+    await ngcTest.start()
+    await ngcTest.answerTest(persona.situation, {
+      onAnswer: async (answer) => {
+        if (answer.question !== 'logement . surface') return
+
+        expect(answer.via).toBe('slider')
+        expect(answer.value).toBe(surface)
+        surfaceAnsweredWithSlider = true
+
+        const slider = page.getByTestId('housing-surface-slider')
+        await expect(slider).toBeVisible()
+        await expect(slider).toHaveAttribute(
+          'aria-valuetext',
+          `${surface} m², environ un 3 pièces (2 chambres)`
+        )
+        await expect(page.getByTestId('logement . surface')).toHaveCount(0)
+        await expect.poll(() => ngcTest.isNextButtonEnabled()).toBe(true)
+      },
+    })
+
+    await expect(page).toHaveURL(/\/fin/)
+    expect(surfaceAnsweredWithSlider).toBe(true)
+  })
+})
 
 test.describe('It should be possible to deselect an answer', () => {
   test(`for boolean`, async ({ page }) => {
