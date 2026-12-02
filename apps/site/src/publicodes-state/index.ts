@@ -11,5 +11,6 @@ export {
 export { default as useEngine } from './hooks/useEngine/useEngine'
 export { default as useFormState } from './hooks/useFormState/useFormState'
 export { default as useRule } from './hooks/useRule/useRule'
+export { default as useSimulationWrites } from './hooks/useSimulationWrites/useSimulationWrites'
 export { default as useTempEngine } from './hooks/useTempEngine/useTempEngine'
 export { default as useUser } from './hooks/useUser/useUser'
