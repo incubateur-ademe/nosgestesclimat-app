@@ -48,14 +48,18 @@ describe('simulation progression', () => {
 
   it('is exposed by the warehouse view, derived from the status', async () => {
     const rows = await db.prisma.anonSimulation.findMany({
-      select: { id: true, progression: true },
+      select: { id: true, progression: true, status: true },
       orderBy: { id: 'asc' },
     })
 
     expect(rows).toEqual([
-      { id: simulations[0].id, progression: 0 },
-      { id: simulations[1].id, progression: 0.5 },
-      { id: simulations[2].id, progression: 1 },
+      { id: simulations[0].id, progression: 0, status: 'not_started' },
+      {
+        id: simulations[1].id,
+        progression: 0.5,
+        status: 'answering_major_questions',
+      },
+      { id: simulations[2].id, progression: 1, status: 'full_result_seen' },
     ])
   })
 

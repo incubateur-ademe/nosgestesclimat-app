@@ -2,13 +2,13 @@
 -- a `progression` column, derived from it, so existing warehouse consumers need
 -- no migration.
 --
--- Both views keep the same existing columns, in the same order, with the same
--- types (`progression` stays real because every CASE arm is cast to REAL), so
--- CREATE OR REPLACE VIEW is enough: the view OIDs survive, and with them the
--- GRANTs and any object built on top of them. Dropping the views would leave
--- them without privileges until the post-migrate script re-grants them.
--- ComputedResultsView also gains `status`, which the Prisma model already
--- declares; CREATE OR REPLACE VIEW only allows appending it at the end.
+-- Both views keep their existing columns, in the same order, with the same
+-- types (`progression` stays real because every CASE arm is cast to REAL), and
+-- gain `status` at the end. CREATE OR REPLACE VIEW is therefore enough: the
+-- view OIDs survive, and with them the GRANTs and any object built on top of
+-- them. Dropping the views would leave them without privileges until the
+-- post-migrate script re-grants them. CREATE OR REPLACE VIEW only allows
+-- appending the new column at the end.
 
 -- The event counter query scans completed simulations by creation date. The old
 -- index was partial on the `progression` column this migration drops: it is
@@ -80,7 +80,10 @@ SELECT
     "foldedSteps",
     "userId",
     "createdAt",
-    "updatedAt"
+    "updatedAt",
+    -- Appended last because CREATE OR REPLACE VIEW can only add columns at the
+    -- end. `progression` stays for existing warehouse consumers.
+    "status"
 FROM "ngc"."Simulation";
 
 CREATE OR REPLACE VIEW "ngc"."ComputedResultsView" AS
