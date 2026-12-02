@@ -2,7 +2,7 @@
 
 import type { SafeEvaluate, Situation } from '@/publicodes-state/types'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
-import getNamespace from '@nosgestesclimat/simulator/getNamespace'
+import getNotifications from '@nosgestesclimat/simulator/getNotifications'
 import { useMemo } from 'react'
 
 interface Props {
@@ -18,28 +18,9 @@ export default function useNotifications({
   safeEvaluate,
   situation,
 }: Props) {
-  const notifications = useMemo(
-    () =>
-      everyNotifications.filter((notification) => {
-        const splitNotification = notification.split(' . ')
-        // If notification dottedName has only two names (itself and its category), it should apply to the whole category.
-        if (splitNotification.length <= 2) {
-          return splitNotification[0] === getNamespace(dottedName)
-        }
-        // If not, it should apply to the subcategory
-        return splitNotification[1] === dottedName.split(' . ')[1]
-      }),
-    [dottedName, everyNotifications]
-  )
-
-  const activeNotifications = useMemo(
-    () =>
-      notifications.filter(
-        (notification) => safeEvaluate(notification)?.nodeValue
-      ),
+  return useMemo(
+    () => getNotifications({ dottedName, everyNotifications, safeEvaluate }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [notifications, safeEvaluate, situation]
+    [dottedName, everyNotifications, safeEvaluate, situation]
   )
-
-  return { activeNotifications }
 }

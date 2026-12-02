@@ -1,7 +1,10 @@
 import { useMosaicState } from '@/components/form/question/mosaic/useMosaicState'
-import { DEFAULT_PLAFOND, DEFAULT_PLANCHER } from '@/constants/model/bounds'
 import { useEngine, useRule } from '@/publicodes-state'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
+import {
+  DEFAULT_PLAFOND,
+  DEFAULT_PLANCHER,
+} from '@nosgestesclimat/simulator/bounds'
 import getValueIsOverFloorOrCeiling from '@nosgestesclimat/simulator/getValueIsOverFloorOrCeiling'
 import { useMemo } from 'react'
 

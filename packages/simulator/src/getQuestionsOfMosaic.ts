@@ -8,7 +8,7 @@ interface Props {
   everyMosaicChildrenWithParent: Record<DottedName, DottedName[]>
   dottedName: DottedName
 }
-export default function useQuestionsOfMosaic({
+export default function getQuestionsOfMosaic({
   mosaicNode,
   everyMosaicChildrenWithParent,
   dottedName,

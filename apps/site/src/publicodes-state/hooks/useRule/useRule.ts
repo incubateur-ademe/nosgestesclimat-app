@@ -7,6 +7,7 @@ import type {
   NGCRuleNode,
   NodeValue,
 } from '@incubateur-ademe/nosgestesclimat'
+import getQuestionsOfMosaic from '@nosgestesclimat/simulator/getQuestionsOfMosaic'
 import { utils } from 'publicodes'
 import { useMemo } from 'react'
 import type { Metric, PublicodesValue } from '../../types'
@@ -21,7 +22,6 @@ import useContent from './hooks/useContent'
 import useDisplayValue from './hooks/useDisplayValue'
 import useMissing from './hooks/useMissing'
 import useNotifications from './hooks/useNotifications'
-import useQuestionsOfMosaic from './hooks/useQuestionsOfMosaic'
 import useSetValue from './hooks/useSetValue'
 import useType from './hooks/useType'
 
@@ -99,7 +99,7 @@ export default function useRule<T extends PublicodesValue = PublicodesValue>(
     rule,
   })
 
-  const { questionsOfMosaicFromParent, aucunOption } = useQuestionsOfMosaic({
+  const { questionsOfMosaicFromParent, aucunOption } = getQuestionsOfMosaic({
     mosaicNode: rule?.rawNode.mosaique,
     everyMosaicChildrenWithParent,
     dottedName,
