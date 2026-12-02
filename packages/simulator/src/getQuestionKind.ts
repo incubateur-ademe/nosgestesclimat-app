@@ -7,20 +7,21 @@ interface Props {
   evaluation: EvaluatedNode | null
 }
 
-const booleanSecureTypes = ['présent', 'propriétaire']
-
-export default function getType({
-  dottedName,
-  rule,
-  evaluation,
-}: Props):
+export type QuestionKind =
   | 'notQuestion'
   | 'numberMosaic'
   | 'selectMosaic'
   | 'choices'
   | 'boolean'
   | 'number'
-  | undefined {
+
+const booleanSecureTypes = ['présent', 'propriétaire']
+
+export default function getQuestionKind({
+  dottedName,
+  rule,
+  evaluation,
+}: Props): QuestionKind | undefined {
   if (!rule || !evaluation) return undefined
 
   if (!rule.rawNode.question) {
