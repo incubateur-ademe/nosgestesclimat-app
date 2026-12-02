@@ -1,6 +1,6 @@
 import type { SafeEvaluate, Situation } from '@/publicodes-state/types'
 import type { DottedName, NGCRuleNode } from '@incubateur-ademe/nosgestesclimat'
-import getType from '@nosgestesclimat/simulator/getType'
+import getQuestionKind from '@nosgestesclimat/simulator/getQuestionKind'
 
 interface Props {
   situation: Situation
@@ -42,7 +42,9 @@ export const fixSituationWithPartialMosaic = ({
           const rule = safeGetRule(dottedName)
           const evaluation = safeEvaluate(dottedName)
           const valueToReset =
-            getType({ dottedName, rule, evaluation }) === 'boolean' ? 'non' : 0
+            getQuestionKind({ dottedName, rule, evaluation }) === 'boolean'
+              ? 'non'
+              : 0
           situation[dottedName] = valueToReset
         }
       })
