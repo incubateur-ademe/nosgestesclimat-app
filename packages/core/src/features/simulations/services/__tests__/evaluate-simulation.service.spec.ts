@@ -88,7 +88,7 @@ describe('evaluateSimulation', () => {
 
   beforeEach(async () => {
     vi.clearAllMocks()
-    simulation = await simulationFactory.completed().create()
+    simulation = await simulationFactory.withStatus('full_result_seen').create()
   })
 
   afterEach(async () => {
@@ -829,7 +829,9 @@ describe('evaluateSimulation', () => {
 
       expect(await evaluate(engine, rules)).toEqual(success())
 
-      const otherSimulation = await simulationFactory.completed().create()
+      const otherSimulation = await simulationFactory
+        .withStatus('full_result_seen')
+        .create()
       const result = await transaction((session) =>
         evaluateSimulation(engine, otherSimulation.id, rules, { session })
       )
