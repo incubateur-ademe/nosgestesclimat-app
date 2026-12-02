@@ -1,7 +1,7 @@
 import { useMosaicState } from '@/components/form/question/mosaic/useMosaicState'
 import { useEngine, useRule } from '@/publicodes-state'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
-import { getRuleBounds, isOutOfBounds } from '@nosgestesclimat/simulator/bounds'
+import { getRuleBounds, isOutOfBounds } from '@nosgestesclimat/simulator'
 import { useMemo } from 'react'
 
 /**

@@ -1,6 +1,6 @@
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import { describe, expect, it } from 'vitest'
-import getQuestionKind from '../getQuestionKind.ts'
+import { getQuestionKind } from '../getQuestionKind.ts'
 import { engine } from './engine.ts'
 
 const kindOf = (dottedName: DottedName) =>

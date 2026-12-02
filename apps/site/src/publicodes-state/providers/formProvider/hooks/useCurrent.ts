@@ -1,7 +1,7 @@
 import { getLinkToSimulateur } from '@/helpers/navigation/simulateurPages'
 import { useDebug } from '@/hooks/useDebug'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat/types/dottedNames'
-import getNamespace from '@nosgestesclimat/simulator/getNamespace'
+import { getNamespace } from '@nosgestesclimat/simulator'
 import { usePathname, useSearchParams } from 'next/navigation'
 import { useEffect, useMemo, useState } from 'react'
 
