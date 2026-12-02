@@ -1,7 +1,7 @@
 'use client'
 
-import getType from '@/publicodes-state/helpers/getType'
 import type { DottedName, NGCRuleNode } from '@incubateur-ademe/nosgestesclimat'
+import getType from '@nosgestesclimat/simulator/getType'
 import type { EvaluatedNode } from 'publicodes'
 import { useMemo } from 'react'
 

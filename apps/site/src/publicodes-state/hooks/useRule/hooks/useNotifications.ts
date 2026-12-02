@@ -1,8 +1,8 @@
 'use client'
 
-import getNamespace from '@/publicodes-state/helpers/getNamespace'
 import type { SafeEvaluate, Situation } from '@/publicodes-state/types'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
+import getNamespace from '@nosgestesclimat/simulator/getNamespace'
 import { useMemo } from 'react'
 
 interface Props {

@@ -1,12 +1,12 @@
 'use client'
 
 import { DEFAULT_PLAFOND, DEFAULT_PLANCHER } from '@/constants/model/bounds'
-import getNamespace from '@/publicodes-state/helpers/getNamespace'
 import type {
   DottedName,
   NGCRuleNode,
   Suggestions,
 } from '@incubateur-ademe/nosgestesclimat'
+import getNamespace from '@nosgestesclimat/simulator/getNamespace'
 import { useMemo } from 'react'
 
 interface Props {
