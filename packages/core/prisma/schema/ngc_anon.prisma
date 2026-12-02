@@ -13,6 +13,7 @@ view AnonSimulation {
   user            AnonUser               @relation(fields: [userId], references: [id])
   polls           AnonSimulationPoll[]
   groups          AnonGroupParticipant[]
+  ruleEvaluations AnonRuleEvaluation[]
   createdAt       DateTime
   updatedAt       DateTime
 
@@ -190,5 +191,49 @@ view AnonEventComputation {
   // organisationId): declaring it enables relations on the view.
   @@unique([eventId, organisationId])
   @@map("event_computation")
+  @@schema("ngc_anon")
+}
+
+view AnonRule {
+  id                   Int                                 @unique
+  name                 String
+  public               Boolean
+  appliesToWaterMetric Boolean
+  title                String?
+  description          String?
+  evaluations          AnonRuleEvaluation[]
+  missingVariableOf    AnonRuleEvaluationMissingVariable[]
+
+  @@map("Rule")
+  @@schema("ngc_anon")
+}
+
+view AnonRuleEvaluation {
+  simulationId     String                              @db.Uuid
+  simulation       AnonSimulation                      @relation(fields: [simulationId], references: [id])
+  ruleId           Int
+  rule             AnonRule                            @relation(fields: [ruleId], references: [id])
+  applicable       Boolean?
+  valueNumber      Float?
+  valueBoolean     Boolean?
+  valueString      String?
+  createdAt        DateTime                            @db.Timestamptz(3)
+  missingVariables AnonRuleEvaluationMissingVariable[] @relation("AnonRuleEvaluation")
+
+  @@unique([simulationId, ruleId])
+  @@map("RuleEvaluation")
+  @@schema("ngc_anon")
+}
+
+view AnonRuleEvaluationMissingVariable {
+  simulationId    String             @db.Uuid
+  ruleId          Int
+  evaluation      AnonRuleEvaluation @relation("AnonRuleEvaluation", fields: [simulationId, ruleId], references: [simulationId, ruleId])
+  missingRuleId   Int
+  missingVariable AnonRule           @relation(fields: [missingRuleId], references: [id])
+  weight          Int
+
+  @@unique([simulationId, ruleId, missingRuleId])
+  @@map("RuleEvaluationMissingVariable")
   @@schema("ngc_anon")
 }

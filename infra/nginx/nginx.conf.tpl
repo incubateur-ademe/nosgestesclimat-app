@@ -68,6 +68,17 @@ send_timeout 15s;
 reset_timedout_connection on;
 
 # ----------------------------------------------------------------------------
+# Corps des requêtes
+# ----------------------------------------------------------------------------
+
+# Défaut = 16k : au-delà, nginx déverse le corps dans un fichier temporaire et
+# journalise un warn. Les Server Actions du simulateur renvoient la simulation
+# entière à chaque réponse enregistrée (30 Ko une fois complète), donc chaque
+# autosave finissait sur disque.
+# → http://nginx.org/en/docs/http/ngx_http_core_module.html#client_body_buffer_size
+client_body_buffer_size 64k;
+
+# ----------------------------------------------------------------------------
 # Cache disque partagé
 # ----------------------------------------------------------------------------
 
