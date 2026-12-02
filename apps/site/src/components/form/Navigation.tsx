@@ -28,6 +28,7 @@ import { cn } from 'cn'
 import { useRouter } from 'next/navigation'
 import type { MouseEvent } from 'react'
 import { useCallback, useEffect, useState } from 'react'
+import DontKnowButton from './question/DontKnowButton'
 
 type SubmitButtonKind = 'loading' | 'finish' | 'next'
 
@@ -364,22 +365,24 @@ export default function Navigation({
   return (
     <div
       className={cn(
-        'fixed right-0 bottom-0 left-0 z-50 min-h-16.5 bg-gray-100 py-3',
+        'border-primary-100 sticky right-0 bottom-4 left-0 z-50 rounded-lg border-2 bg-white p-2 md:p-6',
         isEmbedded && 'static bg-transparent p-0',
         isIframe &&
-          'relative right-auto bottom-auto left-auto z-0 bg-transparent'
+          'relative right-auto bottom-auto left-auto z-0 bg-transparent',
+        !submitButtonIsDisabled &&
+          'scale-105 shadow-lg transition-all duration-500'
       )}>
       <div
         className={cn(
-          'relative mx-auto flex w-full max-w-6xl justify-between gap-1 px-4 md:gap-4 lg:justify-start',
+          'relative mx-auto flex w-full max-w-5xl flex-wrap justify-between gap-2 md:gap-4',
           isEmbedded && 'justify-start'
         )}>
         <Button
           size="md"
           onClick={handleGoToPrevQuestion}
           disabled={isPending}
-          variant="text"
-          className="px-3"
+          variant="outlined"
+          className="flex-1 px-3"
           title={t(
             'common.navigation.previousButton.label',
             'Aller à la question précédente'
@@ -390,6 +393,11 @@ export default function Navigation({
            {t('Précédent')}
         </Button>
 
+        <DontKnowButton
+          className="-order-1 basis-full pt-2 sm:order-0 sm:flex-auto"
+          question={question}
+        />
+
         <Button
           color={submitButtonColor}
           disabled={submitButtonIsDisabled}
@@ -397,7 +405,7 @@ export default function Navigation({
           title={submitButtonTitle}
           onClick={handleGoToNextQuestion}
           className={cn(
-            'p-3 text-sm',
+            'flex-1 p-3 text-sm',
             submitButtonKind === 'finish' &&
               !submitButtonIsDisabled &&
               'animate-bg-pulse hover:bg-primary-900! motion-reduce:animate-none'
