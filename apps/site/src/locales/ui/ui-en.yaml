@@ -690,7 +690,7 @@ entries:
   simulator.customQuestions.housingSurface.hint.threeRooms: about a 3-room home (2 bedrooms)
   simulator.customQuestions.housingSurface.hint.fourRooms: about a 4-room home (3 bedrooms)
   simulator.customQuestions.housingSurface.hint.fiveRooms: More than 5 rooms (4 bedrooms)
-  simulator.customQuestions.housingSurface.minLabel: 10 m²
+  simulator.customQuestions.housingSurface.minLabel: 0 m²
   simulator.customQuestions.housingSurface.maxLabel: 250 m² and more
   simulator.customQuestions.textile.open: I want to detail my wardrobe
   simulator.customQuestions.textile.open.lock: Je détaille ma garde-robe

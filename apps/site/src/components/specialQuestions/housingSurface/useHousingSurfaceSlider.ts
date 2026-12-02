@@ -6,7 +6,7 @@ import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import { useCallback, useState } from 'react'
 
 const SURFACE_SLIDER_ID = 'housing-surface-slider'
-const SURFACE_SLIDER_MIN = 10
+const SURFACE_SLIDER_MIN = 0
 const SURFACE_SLIDER_MAX = 250
 const SURFACE_UNIT = 'm²'
 const SURFACE_THRESHOLDS = {
@@ -19,25 +19,11 @@ const SURFACE_THRESHOLDS = {
 export function useHousingSurfaceSlider(question: DottedName) {
   const { t } = useClientTranslation()
 
-  const {
-    value: ruleValue,
-    situationValue,
-    isFolded,
-    setValue: setRuleValue,
-  } = useRule(question)
+  const { situationValue, setValue: setRuleValue } = useRule(question)
 
   const [surface, setSurface] = useState<number | null>(() =>
     typeof situationValue === 'number' ? clampSurface(situationValue) : null
   )
-
-  /**
-   * "Je ne sais pas" folds the question with the model default without touching
-   * the situation: mirror that default in the slider so the displayed value
-   * matches the recorded answer.
-   */
-  const displayedSurface =
-    surface ??
-    (isFolded && typeof ruleValue === 'number' ? clampSurface(ruleValue) : null)
 
   const handleValueCommit = useCallback(
     (nextSurface: number) => {
@@ -72,7 +58,7 @@ export function useHousingSurfaceSlider(question: DottedName) {
 
   return {
     id: SURFACE_SLIDER_ID,
-    value: displayedSurface,
+    value: surface,
     min: SURFACE_SLIDER_MIN,
     max: SURFACE_SLIDER_MAX,
     unit: SURFACE_UNIT,
@@ -80,10 +66,7 @@ export function useHousingSurfaceSlider(question: DottedName) {
       'simulator.customQuestions.housingSurface.instruction',
       'Utilisez le curseur pour renseigner la surface :'
     ),
-    hint:
-      displayedSurface === null
-        ? undefined
-        : hintLabels[getHintKey(displayedSurface)],
+    hint: surface === null ? undefined : hintLabels[getHintKey(surface)],
     minLabel: t(
       'simulator.customQuestions.housingSurface.minLabel',
       `${SURFACE_SLIDER_MIN} ${SURFACE_UNIT}`
@@ -108,9 +91,7 @@ function getHintKey(surface: number): HintKey {
 }
 
 /**
- * Rounds to a whole square metre and clamps to the slider bounds: the model
- * default is decimal (64.7 / 112.8) and its own bounds (1–999) exceed the
- * 10–250 slider range.
+ * Rounds to a whole square metre and clamps to the slider bounds.
  */
 function clampSurface(surface: number): number {
   return Math.min(
