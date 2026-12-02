@@ -1,28 +1,9 @@
 import { useMosaicState } from '@/components/form/question/mosaic/useMosaicState'
 import { useEngine, useRule } from '@/publicodes-state'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
-import {
-  DEFAULT_PLAFOND,
-  DEFAULT_PLANCHER,
-} from '@nosgestesclimat/simulator/bounds'
+import { getRuleBounds } from '@nosgestesclimat/simulator/bounds'
 import getValueIsOverFloorOrCeiling from '@nosgestesclimat/simulator/getValueIsOverFloorOrCeiling'
 import { useMemo } from 'react'
-
-/**
- * Extract the numeric floor/ceiling of a rule, using the same defaults as
- * `useContent` does for `useRule`. Duplicate the logic of `useContent` here to avoid calling `useRule` in a loop, maybe we can do better.
- */
-function getRuleFloorAndCeiling(rule: {
-  rawNode: { plancher?: string | number; plafond?: string | number }
-}): { plancher: number; plafond: number } {
-  const rawPlancher = rule.rawNode.plancher
-  const rawPlafond = rule.rawNode.plafond
-
-  return {
-    plafond: typeof rawPlafond === 'number' ? rawPlafond : DEFAULT_PLAFOND,
-    plancher: typeof rawPlancher === 'number' ? rawPlancher : DEFAULT_PLANCHER,
-  }
-}
 
 /**
  * Determine if the "next" button of the navigation should be disabled because
@@ -102,7 +83,7 @@ export function useIsDisabledByBounds(question: DottedName): {
       if (
         isOverLimit({
           value: mosaicQuestionValue,
-          ...getRuleFloorAndCeiling(mosaicRule),
+          ...getRuleBounds(mosaicRule),
         })
       ) {
         overLimit.push(mosaicQuestion)
