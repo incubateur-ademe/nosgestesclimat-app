@@ -8,7 +8,7 @@ interface Props {
   safeEvaluate: SafeEvaluate
 }
 
-export default function getChoices({
+export function getChoices({
   rule,
   kind,
   engine,

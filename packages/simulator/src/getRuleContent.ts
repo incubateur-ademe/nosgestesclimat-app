@@ -4,14 +4,14 @@ import type {
   Suggestions,
 } from '@incubateur-ademe/nosgestesclimat'
 import { getRuleBounds } from './bounds.ts'
-import getNamespace from './getNamespace.ts'
+import { getNamespace } from './getNamespace.ts'
 
 interface Props {
   dottedName: DottedName
   rule: NGCRuleNode | undefined
 }
 
-export default function getRuleContent({ dottedName, rule }: Props) {
+export function getRuleContent({ dottedName, rule }: Props) {
   const category = ((): DottedName => {
     const namespace = getNamespace(dottedName) ?? ''
     // This is only used by "ui . organisations" rules. For them, we need to extract the category from the dottedName (ui . organisations . [category])

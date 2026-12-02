@@ -1,7 +1,7 @@
 'use client'
 
 import type { DottedName, NGCRuleNode } from '@incubateur-ademe/nosgestesclimat'
-import getRuleContent from '@nosgestesclimat/simulator/getRuleContent'
+import { getRuleContent } from '@nosgestesclimat/simulator'
 import { useMemo } from 'react'
 
 interface Props {

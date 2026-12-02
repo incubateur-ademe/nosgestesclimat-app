@@ -1,5 +1,5 @@
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
-import getNamespace from './getNamespace.ts'
+import { getNamespace } from './getNamespace.ts'
 import type { SafeEvaluate } from './types.ts'
 
 interface Props {
@@ -8,7 +8,7 @@ interface Props {
   safeEvaluate: SafeEvaluate
 }
 
-export default function getNotifications({
+export function getNotifications({
   dottedName,
   everyNotifications,
   safeEvaluate,

@@ -2,8 +2,8 @@
 
 import useEngine from '@/publicodes-state/hooks/useEngine/useEngine'
 import type { NGCRuleNode } from '@incubateur-ademe/nosgestesclimat'
-import getChoices from '@nosgestesclimat/simulator/getChoices'
-import type { QuestionKind } from '@nosgestesclimat/simulator/getQuestionKind'
+import type { QuestionKind } from '@nosgestesclimat/simulator'
+import { getChoices } from '@nosgestesclimat/simulator'
 import { useMemo } from 'react'
 interface Props {
   rule: NGCRuleNode | undefined

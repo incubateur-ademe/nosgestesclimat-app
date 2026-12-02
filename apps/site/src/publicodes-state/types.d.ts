@@ -6,7 +6,7 @@ import type {
 } from '@incubateur-ademe/nosgestesclimat'
 import type { UserSession } from '@nosgestesclimat/core/features/auth/types/user-session'
 import type { SimulationStatus } from '@nosgestesclimat/core/features/simulations/validators/simulation.schema'
-import type { Metric, Situation } from '@nosgestesclimat/simulator/types'
+import type { Metric, Situation } from '@nosgestesclimat/simulator'
 
 export type {
   Engine,
@@ -17,7 +17,7 @@ export type {
   PublicodesValue,
   SafeEvaluate,
   Situation,
-} from '@nosgestesclimat/simulator/types'
+} from '@nosgestesclimat/simulator'
 
 // User and simulation types
 

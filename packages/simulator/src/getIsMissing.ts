@@ -7,7 +7,7 @@ interface Props {
   questionsOfMosaicFromParent?: DottedName[]
 }
 
-export default function getIsMissing({
+export function getIsMissing({
   dottedName,
   situation,
   questionsOfMosaicFromParent = [],

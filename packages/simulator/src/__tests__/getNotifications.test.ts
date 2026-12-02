@@ -1,6 +1,6 @@
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import { describe, expect, it } from 'vitest'
-import getNotifications from '../getNotifications.ts'
+import { getNotifications } from '../getNotifications.ts'
 import type { SafeEvaluate } from '../types.ts'
 
 const everyNotifications = [

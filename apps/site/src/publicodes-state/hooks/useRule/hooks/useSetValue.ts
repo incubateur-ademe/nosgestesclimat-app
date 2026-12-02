@@ -1,9 +1,10 @@
 'use client'
 
-import { checkIfDottedNameShouldNotBeIgnored } from '@nosgestesclimat/simulator/checkIfDottedNameShouldNotBeIgnored'
-import getQuestionKind, {
+import {
+  checkIfDottedNameShouldNotBeIgnored,
+  getQuestionKind,
   type QuestionKind,
-} from '@nosgestesclimat/simulator/getQuestionKind'
+} from '@nosgestesclimat/simulator'
 
 import type {
   MissingVariables,
