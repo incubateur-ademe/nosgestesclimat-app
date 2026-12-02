@@ -1,7 +1,6 @@
 // Public API: what is not exported here stays private.
 export type { Answer, AnswerKind } from './answer.ts'
 export { getRuleBounds, isOutOfBounds } from './bounds.ts'
-export { checkIfDottedNameShouldNotBeIgnored } from './checkIfDottedNameShouldNotBeIgnored.ts'
 export { getChoices } from './getChoices.ts'
 export { getDisplayValue } from './getDisplayValue.ts'
 export { getExtendedFoldedSteps } from './getExtendedFoldedSteps.ts'
