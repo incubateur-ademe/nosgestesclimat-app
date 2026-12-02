@@ -13,10 +13,10 @@ interface Props {
 
 type SpecialQuestionProps = Props & { question: DottedName }
 
-const PLAT_RULENAME: DottedName =
+const MEAL_RULENAME: DottedName =
   'alimentation . déjeuner et dîner . par semaine'
-const VOITURE_RULENAME: DottedName = 'transport . voiture . km'
-const TEXTILE_RULENAME: DottedName = 'divers . textile . volume'
+const CAR_RULENAME: DottedName = 'transport . voiture . km'
+const CLOTHING_RULENAME: DottedName = 'divers . textile . volume'
 const HOUSING_SURFACE_RULENAME: DottedName = 'logement . surface'
 
 const specialQuestions: Record<

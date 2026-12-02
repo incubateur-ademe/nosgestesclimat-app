@@ -34,6 +34,7 @@ interface Props {
   className?: string
   beforeInputsHelpText?: React.ReactNode | string | null
   inputOverride?: React.ReactNode
+  hideDescription?: boolean
 }
 
 export default function Question({
@@ -43,6 +44,7 @@ export default function Question({
   className,
   beforeInputsHelpText,
   inputOverride,
+  hideDescription,
 }: Props) {
   const {
     type,
@@ -105,7 +107,7 @@ export default function Question({
         <Label
           question={question}
           label={label}
-          description={description}
+          description={hideDescription ? undefined : description}
           headingLevel={headingLevel}
           id="question-label"
         />

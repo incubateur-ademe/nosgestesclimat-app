@@ -30,6 +30,7 @@ function HousingSurfaceSlider({ question }: Props) {
     <Question
       question={question}
       inputOverride={<SliderNumberInput {...sliderProps} />}
+      hideDescription
     />
   )
 }
