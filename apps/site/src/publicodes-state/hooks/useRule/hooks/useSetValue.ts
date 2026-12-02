@@ -28,7 +28,6 @@ interface Props {
   type: string | undefined
   updateCurrentSimulation: (simulation: UpdateCurrentSimulationProps) => void
   addToEngineSituation: (situationToAdd: Situation) => Situation
-  foldedSteps: DottedName[]
   rawMissingVariables: MissingVariables
 }
 
@@ -40,7 +39,6 @@ export default function useSetValue({
   type,
   updateCurrentSimulation,
   addToEngineSituation,
-  foldedSteps,
   rawMissingVariables,
 }: Props) {
   /**
@@ -90,29 +88,28 @@ export default function useSetValue({
 
       const safeAndCleanSituation = addToEngineSituation(situationToAdd)
 
-      const cleanFoldedSteps = foldedSteps.filter((foldedStep) => {
-        return checkIfDottedNameShouldNotBeIgnored({
-          dottedName: foldedStep,
-          safeEvaluate,
-          rawMissingVariables,
-        })
-      })
-
-      if (
-        questionDottedName !== undefined &&
-        !cleanFoldedSteps.includes(questionDottedName)
-      ) {
-        cleanFoldedSteps.push(questionDottedName)
-      }
-
       updateCurrentSimulation({
         situation: safeAndCleanSituation,
-        foldedSteps: cleanFoldedSteps,
+        getFoldedSteps: (foldedSteps) => {
+          const cleanFoldedSteps = foldedSteps.filter((foldedStep) =>
+            checkIfDottedNameShouldNotBeIgnored({
+              dottedName: foldedStep,
+              safeEvaluate,
+              rawMissingVariables,
+            })
+          )
+          if (
+            questionDottedName !== undefined &&
+            !cleanFoldedSteps.includes(questionDottedName)
+          ) {
+            cleanFoldedSteps.push(questionDottedName)
+          }
+          return cleanFoldedSteps
+        },
       })
     },
     [
       addToEngineSituation,
-      foldedSteps,
       updateCurrentSimulation,
       parsedRules,
       dottedName,
