@@ -41,3 +41,12 @@ export type {
   SafeEvaluate,
   Situation,
 } from './types.ts'
+export {
+  answerQuestions,
+  clearAnswer,
+  commitAnswers,
+  dismissNotification,
+  foldQuestions,
+  type SimulationUpdate,
+  type WriteContext,
+} from './writeAnswers.ts'
