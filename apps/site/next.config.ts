@@ -30,7 +30,7 @@ const nextConfig = withMDX({
   env: browserEnv,
   pageExtensions: ['ts', 'tsx', 'js', 'jsx', 'md', 'mdx'],
   reactStrictMode: true,
-  transpilePackages: ['@nosgestesclimat/core'],
+  transpilePackages: ['@nosgestesclimat/core', '@nosgestesclimat/simulator'],
   // ioredis relies on native Node modules and must not be bundled.
   serverExternalPackages: ['ioredis'],
   images: {

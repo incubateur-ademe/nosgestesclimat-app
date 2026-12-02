@@ -1,0 +1,37 @@
+{
+  "name": "@nosgestesclimat/simulator",
+  "version": "1.0.0",
+  "description": "The simulator's logic, free of any framework and of any state.",
+  "type": "module",
+  "exports": {
+    "./*": {
+      "types": "./dist/*.d.ts",
+      "import": "./dist/*.js",
+      "default": "./dist/*.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "prepare": "pnpm build",
+    "build": "tsc -p tsconfig.build.json",
+    "clean": "rm -rf dist tsconfig.build.tsbuildinfo",
+    "dev": "tsc -p tsconfig.build.json --watch",
+    "lint": "eslint --cache --cache-location ./node_modules/.cache/eslint",
+    "format": "prettier --write ./**/*.{js,ts,json}",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "license": "ISC",
+  "peerDependencies": {
+    "@incubateur-ademe/nosgestesclimat": "*",
+    "publicodes": "^1.10.4"
+  },
+  "devDependencies": {
+    "@incubateur-ademe/nosgestesclimat": "5.2.0",
+    "publicodes": "^1.10.4",
+    "typescript": "6.0.3",
+    "vitest": "^5.1.1"
+  }
+}
