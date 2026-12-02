@@ -16,7 +16,7 @@ import { getWarningId } from '@/helpers/question/getWarningId'
 import { useUpdatePageTitle } from '@/hooks/simulation/useUpdatePageTitle'
 import { useIsDisabledByBounds } from '@/hooks/useIsDisabledByBounds'
 import { useLocale } from '@/hooks/useLocale'
-import { useFormState, useRule } from '@/publicodes-state'
+import { useFormState, useRule, useSimulationWrites } from '@/publicodes-state'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import { cn } from 'cn'
 import { AnimatePresence } from 'framer-motion'
@@ -48,13 +48,14 @@ export default function Question({
     unit,
     value,
     situationValue,
-    setValue,
     isMissing,
     choices,
     questionsOfMosaicFromParent,
     activeNotifications,
     category,
   } = useRule(question)
+
+  const { answerQuestions, clearAnswer } = useSimulationWrites()
 
   const { overLimitQuestions } = useIsDisabledByBounds(question)
 
@@ -81,8 +82,10 @@ export default function Question({
     question,
     unit,
     value: situationValue as Evaluation<number>,
-    setValue: (value: number | string | undefined) =>
-      setValue(value, { questionDottedName: question }),
+    setValue: (value: number | undefined) =>
+      value === undefined
+        ? clearAnswer(question, 'number')
+        : answerQuestions({ [question]: { kind: 'number', value } }),
     placeholder:
       isMissing && typeof value === 'number'
         ? value.toLocaleString(locale, {
@@ -106,12 +109,7 @@ export default function Question({
           id="question-label"
         />
 
-        <Suggestions
-          question={question}
-          setValue={(value) =>
-            setValue(value, { questionDottedName: question })
-          }
-        />
+        <Suggestions question={question} />
 
         {showInputsLabel ? (
           <Button
@@ -132,7 +130,11 @@ export default function Question({
               <BooleanInput
                 value={situationValue}
                 setValue={(value: string | undefined) =>
-                  setValue(value, { questionDottedName: question })
+                  value === undefined
+                    ? clearAnswer(question, 'boolean')
+                    : answerQuestions({
+                        [question]: { kind: 'boolean', value: value === 'oui' },
+                      })
                 }
                 data-testid={question}
                 label={label || ''}
@@ -148,7 +150,11 @@ export default function Question({
                 choices={choices}
                 value={situationValue as Evaluation<string>}
                 setValue={(value) =>
-                  setValue(value, { questionDottedName: question })
+                  value === undefined
+                    ? clearAnswer(question, 'choices')
+                    : answerQuestions({
+                        [question]: { kind: 'choices', value },
+                      })
                 }
                 data-testid={question}
                 label={label || ''}
