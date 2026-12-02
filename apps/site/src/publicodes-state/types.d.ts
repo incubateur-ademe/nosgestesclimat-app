@@ -1,7 +1,6 @@
 import type { Group } from '@/types/groups'
 import type {
   DottedName,
-  NodeValue,
   SuggestionValue,
 } from '@incubateur-ademe/nosgestesclimat'
 import type { UserSession } from '@nosgestesclimat/core/features/auth/types/user-session'
@@ -60,12 +59,6 @@ export interface UpdateCurrentSimulationProps {
    * folds added since.
    */
   foldedSteps?: (foldedSteps: DottedName[]) => DottedName[]
-  foldedStepToAdd?: {
-    foldedStep: DottedName
-    value?: NodeValue
-    isMosaicParent?: boolean
-    isMosaicChild?: boolean
-  }
   defaultAdditionalQuestionsAnswers?: Record<string, string>
   customAdditionalQuestionsAnswers?: Record<string, string>
   computedResults?: ComputedResults
