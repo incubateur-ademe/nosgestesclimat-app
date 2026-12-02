@@ -11,7 +11,6 @@ import type { DottedName, NGCRules } from '@incubateur-ademe/nosgestesclimat'
 import { EngineContext } from './context'
 import { useCategories } from './hooks/useCategories'
 import { useEngine } from './hooks/useEngine'
-import { useAddToEngineSituation } from './hooks/useEngineSituation'
 import { useRules } from './hooks/useRules'
 
 interface Props {
@@ -60,12 +59,6 @@ export default function EngineProvider({
     safeGetRule,
   })
 
-  const { addToEngineSituation } = useAddToEngineSituation({
-    engine,
-    safeEvaluate,
-    rawMissingVariables,
-  })
-
   return (
     <EngineContext.Provider
       value={{
@@ -83,7 +76,6 @@ export default function EngineProvider({
         rawMissingVariables,
         categories,
         subcategories,
-        addToEngineSituation,
       }}>
       {children}
     </EngineContext.Provider>

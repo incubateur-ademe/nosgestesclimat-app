@@ -18,7 +18,6 @@ export default function useUpdateCurrentSimulation({ setSimulation }: Props) {
     ({
       situation,
       foldedSteps,
-      foldedStepToAdd,
       computedResults,
       progression,
       status,
@@ -36,20 +35,6 @@ export default function useUpdateCurrentSimulation({ setSimulation }: Props) {
           simulationToUpdate.foldedSteps = foldedSteps(
             simulationToUpdate.foldedSteps
           )
-        }
-
-        if (foldedStepToAdd !== undefined) {
-          if (
-            !simulationToUpdate.foldedSteps.includes(
-              foldedStepToAdd.foldedStep
-            ) &&
-            !foldedStepToAdd.isMosaicChild
-          ) {
-            simulationToUpdate.foldedSteps = [
-              ...simulationToUpdate.foldedSteps,
-              foldedStepToAdd.foldedStep,
-            ]
-          }
         }
 
         if (computedResults !== undefined) {

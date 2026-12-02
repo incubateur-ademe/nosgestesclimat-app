@@ -10,7 +10,6 @@ import type {
   MissingVariables,
   ParsedRules,
   SafeEvaluate,
-  Situation,
 } from '../../types'
 
 interface EngineContextType {
@@ -28,7 +27,6 @@ interface EngineContextType {
   rawMissingVariables: MissingVariables
   categories: DottedName[]
   subcategories: DottedName[]
-  addToEngineSituation: (situationToAdd: Situation) => Situation
 }
 export const EngineContext = createContext<EngineContextType>({
   rules: undefined,
@@ -45,5 +43,4 @@ export const EngineContext = createContext<EngineContextType>({
   rawMissingVariables: {} as MissingVariables,
   categories: [],
   subcategories: [],
-  addToEngineSituation: () => ({}),
 })
