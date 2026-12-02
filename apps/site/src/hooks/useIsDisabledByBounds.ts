@@ -1,8 +1,7 @@
 import { useMosaicState } from '@/components/form/question/mosaic/useMosaicState'
 import { useEngine, useRule } from '@/publicodes-state'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
-import { getRuleBounds } from '@nosgestesclimat/simulator/bounds'
-import getValueIsOverFloorOrCeiling from '@nosgestesclimat/simulator/getValueIsOverFloorOrCeiling'
+import { getRuleBounds, isOutOfBounds } from '@nosgestesclimat/simulator/bounds'
 import { useMemo } from 'react'
 
 /**
@@ -31,39 +30,13 @@ export function useIsDisabledByBounds(question: DottedName): {
     question,
   })
 
-  /**
-   * Return `true` when the value is out of bounds (below its floor or above
-   * its ceiling), `false` otherwise.
-   */
-  const isOverLimit = ({
-    value,
-    plancher,
-    plafond,
-  }: {
-    value: number
-    plancher: number
-    plafond: number
-  }): boolean => {
-    const { isBelowFloor, isOverCeiling } = getValueIsOverFloorOrCeiling({
-      value,
-      plancher,
-      plafond,
-    })
-
-    return isBelowFloor || isOverCeiling
-  }
-
   const overLimitQuestions = useMemo(() => {
     const overLimit: DottedName[] = []
 
     // The question itself
     if (
       typeof situationValue === 'number' &&
-      isOverLimit({
-        value: situationValue,
-        plancher,
-        plafond,
-      })
+      isOutOfBounds(situationValue, { plancher, plafond })
     ) {
       overLimit.push(question)
     }
@@ -80,12 +53,7 @@ export function useIsDisabledByBounds(question: DottedName): {
         return
       }
 
-      if (
-        isOverLimit({
-          value: mosaicQuestionValue,
-          ...getRuleBounds(mosaicRule),
-        })
-      ) {
+      if (isOutOfBounds(mosaicQuestionValue, getRuleBounds(mosaicRule))) {
         overLimit.push(mosaicQuestion)
       }
     })

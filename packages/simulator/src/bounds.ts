@@ -15,3 +15,10 @@ export function getRuleBounds(rule: NGCRuleNode | undefined): {
     plafond: typeof plafond === 'number' ? plafond : DEFAULT_PLAFOND,
   }
 }
+
+export function isOutOfBounds(
+  value: number,
+  { plancher, plafond }: { plancher: number; plafond: number }
+): boolean {
+  return value < plancher || value > plafond
+}
