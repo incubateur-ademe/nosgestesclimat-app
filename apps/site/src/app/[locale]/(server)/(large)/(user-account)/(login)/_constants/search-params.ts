@@ -2,6 +2,9 @@ import * as v from 'valibot'
 
 export const AUTHORIZED_FROM_SEARCH_PARAMS_VALUES = {
   'build-action-plan': 'build-action-plan',
+  navigation: 'navigation',
+  sitemap: 'sitemap',
+  unauthorized: 'unauthorized',
 } as const
 
 export type AuthorizedFromSearchParamsValues =

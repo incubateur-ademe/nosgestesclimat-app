@@ -70,6 +70,7 @@ export default async function Page() {
             />
             <AuthenticateUserForm
               intent="create-organisation"
+              from="organisation"
               redirectTo={getRedirectPathAfterLogin}
               tracker={captureOrganisationsLoginComplete}
               buttonLabel={t(

@@ -1,3 +1,4 @@
+import { AUTHORIZED_FROM_SEARCH_PARAMS_VALUES } from '@/app/[locale]/(server)/(large)/(user-account)/(login)/_constants/search-params'
 import Trans from '@/components/translation/trans/TransServer'
 import {
   CONNEXION_PATH,
@@ -43,11 +44,11 @@ export default async function PlanDuSitePage() {
       },
       connexion: {
         title: t('Se connecter'),
-        href: CONNEXION_PATH,
+        href: `${CONNEXION_PATH}?from=${AUTHORIZED_FROM_SEARCH_PARAMS_VALUES.sitemap}`,
       },
       inscription: {
         title: t('Créer un compte'),
-        href: INSCRIPTION_PATH,
+        href: `${INSCRIPTION_PATH}?from=${AUTHORIZED_FROM_SEARCH_PARAMS_VALUES.sitemap}`,
       },
     },
     Informations: {
