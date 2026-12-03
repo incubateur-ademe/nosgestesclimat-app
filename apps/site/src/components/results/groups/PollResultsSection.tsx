@@ -49,7 +49,7 @@ export default async function PollResultsSection({
       }
       cta={
         <Trans i18nKey="results.pollResults.cta">
-          Voir les résultats de la campagne
+          Voir tous les résultats du groupe
         </Trans>
       }>
       <div className="relative flex flex-col gap-4">

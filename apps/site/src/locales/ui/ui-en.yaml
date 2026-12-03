@@ -2380,7 +2380,7 @@ entries:
   pollResults.userComparison.above.lock: 'Vous : {{value}}, soit {{gap}} de plus'
   pollResults.userComparison.below: 'You: {{value}}, i.e. {{gap}} less'
   pollResults.userComparison.below.lock: 'Vous : {{value}}, soit {{gap}} de moins'
-  results.pollResults.cta: See the campaign results
-  results.pollResults.cta.lock: Voir les résultats de la campagne
+  results.pollResults.cta: See all the group results
+  results.pollResults.cta.lock: Voir tous les résultats du groupe
   results.pollResults.organisedBy: Organised by {{organisationName}}
   results.pollResults.organisedBy.lock: Organisé par {{organisationName}}
