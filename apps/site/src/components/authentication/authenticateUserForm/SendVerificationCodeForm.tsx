@@ -40,7 +40,7 @@ export default function SendVerificationCodeForm({
 }: Props) {
   const { t } = useClientTranslation()
 
-  const { sendEmail, state, isCreatingCode, mode } = useAuth()
+  const { sendEmail, state, isCreatingCode, mode, from, intent } = useAuth()
 
   const user = useUser().user
 
@@ -61,7 +61,7 @@ export default function SendVerificationCodeForm({
   return (
     <Form
       onSubmit={(e) => {
-        trackEvent(captureClickSubmitEmail({ mode }))
+        trackEvent(captureClickSubmitEmail({ mode, from, intent }))
         void handleSubmit((data: FormData) => {
           void sendEmail(data.email)
         })(e)
