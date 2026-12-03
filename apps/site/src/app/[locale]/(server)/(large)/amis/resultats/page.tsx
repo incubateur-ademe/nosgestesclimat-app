@@ -43,8 +43,9 @@ export default async function GroupResultsPage({
       <EngineProvider rules={rules}>
         <div className="pb-8">
           <GoBackLink
-            className="mb-4 font-bold"
+            className="mb-8 font-bold"
             href={user.isAuth ? MON_ESPACE_GROUPS_PATH : END_PAGE_GROUPS_PATH}
+            backInHistory
           />
           <GroupPage
             group={group}

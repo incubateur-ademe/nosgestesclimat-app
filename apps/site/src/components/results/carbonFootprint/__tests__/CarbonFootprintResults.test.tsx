@@ -8,7 +8,10 @@ vi.mock('@/components/results/carbonFootprint/CarbonFootprintHero', () => ({
   default: () => <p>new section</p>,
 }))
 vi.mock('@/components/results/FootprintDetail', () => ({ default: () => null }))
-vi.mock('@/components/results/GroupThankYouBlock', () => ({
+vi.mock('@/components/results/groups/GroupRankingSection', () => ({
+  default: () => null,
+}))
+vi.mock('@/components/results/groups/PollResultsSection', () => ({
   default: () => null,
 }))
 vi.mock('@/components/results/SaveResultsBlock', () => ({
@@ -23,11 +26,17 @@ vi.mock('@/components/layout/HideInIframe', () => ({ default: () => null }))
 const computedResults = { carbone: { bilan: 7600 } } as ComputedResults
 
 const organisationCampaign: GroupDisplayInfo = {
+  type: 'poll',
+  id: 'poll-1',
   name: 'Campagne',
+  slug: 'campagne',
+  organisation: { name: 'Orga', slug: 'orga' },
   href: '/organisations/orga/campagnes/campagne',
 }
 
 const friendsGroup: GroupDisplayInfo = {
+  type: 'group',
+  id: '1',
   name: 'Amis',
   href: '/amis/resultats?groupId=1',
 }

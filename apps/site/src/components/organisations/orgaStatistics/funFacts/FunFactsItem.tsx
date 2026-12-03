@@ -3,12 +3,14 @@ import { useIsClient } from '@/hooks/useIsClient'
 import { useRule } from '@/publicodes-state'
 import type { DottedName, FunFacts } from '@incubateur-ademe/nosgestesclimat'
 import { cn } from 'cn'
+import FunFactCard from './FunFactCard'
 
 interface Props {
   funFactKey: string
   dottedName: DottedName
   funFacts: FunFacts
   small?: boolean
+  variant?: 'inline' | 'card'
 }
 
 export default function FunFactsItem({
@@ -16,6 +18,7 @@ export default function FunFactsItem({
   dottedName,
   funFacts,
   small,
+  variant,
 }: Props) {
   const { title, icons } = useRule(dottedName)
 
@@ -28,6 +31,10 @@ export default function FunFactsItem({
 
   if (!isClient || itemValue === undefined || itemValue === null) {
     return null
+  }
+
+  if (variant === 'card') {
+    return <FunFactCard icons={icons} title={title} value={itemValue} />
   }
 
   return (

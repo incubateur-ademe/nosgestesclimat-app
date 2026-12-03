@@ -1530,3 +1530,14 @@ entries:
   stats.impact_matrix.description: Consultez notre <2>matrice d'impact</2> afin de prendre connaissance de <5>nos indicateurs d’usage et d’impact</5>.
   stats.impact_matrix.title: Matrice d'impact
   stats.title: Statistiques
+  results.groupRanking.cta: Voir les résultats du groupe
+  results.groupRanking.subtitle: Créé par {{administratorName}} · {{count}} participant(s)
+  results.groupRanking.title: Les résultats de votre groupe
+  Agrandissez le groupe: Agrandissez le groupe
+  Plus vous êtes nombreux, plus la comparaison est intéressante.: Plus vous êtes nombreux, plus la comparaison est intéressante.
+  Moyenne du groupe: Moyenne du groupe
+  Participation: Participation
+  pollResults.userComparison.above: 'Vous : {{value}}, soit {{gap}} de plus'
+  pollResults.userComparison.below: 'Vous : {{value}}, soit {{gap}} de moins'
+  results.pollResults.cta: Voir tous les résultats du groupe
+  results.pollResults.organisedBy: Organisé par {{organisationName}}

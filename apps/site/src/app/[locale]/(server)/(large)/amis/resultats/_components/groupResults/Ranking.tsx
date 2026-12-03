@@ -8,37 +8,50 @@ import Emoji from '@/design-system/utils/Emoji'
 import { getTopThreeAndRestMembers } from '@/helpers/groups/getTopThreeAndRestMembers'
 import type { Metrics } from '@incubateur-ademe/nosgestesclimat'
 import type { AppUser } from '@nosgestesclimat/core/features/auth/types/user-session'
-import { cn } from 'cn'
 import { useState } from 'react'
 import RankingMember from './ranking/RankingMember'
 
 const MAX_NUMBER_PARTICIPANTS_TO_SHOW_BY_DEFAULT = 5
-const PODIUM_SIZE = 3
-
-function getIndexAfterPodium(index: number) {
-  return index + PODIUM_SIZE
-}
 
 export default function Ranking({
   group,
   metric,
   user,
+  canManageParticipants = true,
 }: {
   group: Group
   metric: Metrics
   user: AppUser
+  /** Lets the group owner remove participants from the ranking */
+  canManageParticipants?: boolean
 }) {
   const [isExpanded, setIsExpanded] = useState(false)
 
   const { topThreeMembers, restOfMembers, membersWithUncompletedSimulations } =
     getTopThreeAndRestMembers(group.participants, metric)
 
-  const participantsLength = group.participants.length
+  const rankedMembers = [
+    ...topThreeMembers,
+    ...restOfMembers,
+    ...membersWithUncompletedSimulations,
+  ]
 
-  const hasOneParticipant = participantsLength === 1
+  const participantsLength = rankedMembers.length
 
   const numberOfParticipantsHiddenByDefault =
     participantsLength - MAX_NUMBER_PARTICIPANTS_TO_SHOW_BY_DEFAULT
+
+  // Below the default rows, the current user's row replaces the last one
+  const userIndex = rankedMembers.findIndex((m) => m.userId === user.id)
+  const isUserCropped =
+    !isExpanded && userIndex >= MAX_NUMBER_PARTICIPANTS_TO_SHOW_BY_DEFAULT
+
+  const displayedMembers = isExpanded
+    ? rankedMembers
+    : rankedMembers.slice(
+        0,
+        MAX_NUMBER_PARTICIPANTS_TO_SHOW_BY_DEFAULT - (isUserCropped ? 1 : 0)
+      )
 
   return (
     <>
@@ -53,59 +66,38 @@ export default function Ranking({
         </p>
       )}
 
-      <ul
-        className={cn(
-          'mt-2 rounded-xl px-3 py-4',
-          hasOneParticipant
-            ? 'bg-primary-50 text-primary-700'
-            : 'bg-primary-700 text-white',
-          metric === eauMetric ? 'bg-primary-300' : ''
-        )}>
-        {topThreeMembers.map((participant, index) => {
-          return (
+      <ul className="mt-2 flex flex-col gap-2">
+        {displayedMembers.map((participant, index) => (
+          <RankingMember
+            key={participant.id}
+            index={index}
+            metric={metric}
+            participant={participant}
+            isCurrentMember={participant.userId === user.id}
+            group={group}
+            user={user}
+            canManageParticipants={canManageParticipants}
+          />
+        ))}
+
+        {isUserCropped && (
+          <>
+            <li aria-hidden className="text-center leading-none text-gray-500">
+              ⋯
+            </li>
             <RankingMember
+              index={userIndex}
               metric={metric}
-              key={participant.id}
-              index={index}
-              participant={participant}
-              isTopThree
-              isCurrentMember={participant.userId === user.id}
+              participant={rankedMembers[userIndex]}
+              isCurrentMember
               group={group}
               user={user}
-              numberOfParticipants={group.participants.length}
-              textColor={
-                metric === eauMetric || hasOneParticipant
-                  ? 'text-primary-950'
-                  : 'text-white'
-              }
+              canManageParticipants={canManageParticipants}
+              className="border-primary-700 border-2"
             />
-          )
-        })}
+          </>
+        )}
       </ul>
-
-      {restOfMembers.length > 0 && (
-        <ul className="px-3 py-4">
-          {[...restOfMembers, ...membersWithUncompletedSimulations]
-            .filter(
-              (_, index) =>
-                isExpanded ||
-                index + PODIUM_SIZE < MAX_NUMBER_PARTICIPANTS_TO_SHOW_BY_DEFAULT
-            )
-            .map((participant, index) => {
-              return (
-                <RankingMember
-                  key={participant.id}
-                  isCurrentMember={participant.userId === user.id}
-                  group={group}
-                  user={user}
-                  index={getIndexAfterPodium(index)}
-                  metric={metric}
-                  participant={participant}
-                />
-              )
-            })}
-        </ul>
-      )}
 
       {numberOfParticipantsHiddenByDefault > 0 && !isExpanded && (
         <button
@@ -119,9 +111,7 @@ export default function Ranking({
             <Trans
               i18nKey="group.ranking.expand.button.label.plural"
               values={{
-                croppedParticipantsLength:
-                  participantsLength -
-                  MAX_NUMBER_PARTICIPANTS_TO_SHOW_BY_DEFAULT,
+                croppedParticipantsLength: numberOfParticipantsHiddenByDefault,
               }}>
               Afficher les {'{{croppedParticipantsLength}}'} autres participants
             </Trans>

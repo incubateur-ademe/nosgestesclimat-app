@@ -6,7 +6,8 @@ import type { Tendency } from '@nosgestesclimat/core/features/simulations/servic
 import Trans from '../../translation/trans/TransServer'
 import ActionsBlock from '../ActionsBlock'
 import FootprintDetail from '../FootprintDetail'
-import GroupThankYouBlock from '../GroupThankYouBlock'
+import GroupRankingSection from '../groups/GroupRankingSection'
+import PollResultsSection from '../groups/PollResultsSection'
 import Objective from '../objective/Objective'
 import SaveResultsBlock from '../SaveResultsBlock'
 import CarbonFootprintHero from './CarbonFootprintHero'
@@ -42,7 +43,15 @@ export default function CarbonFootprintResults({
         metric="carbone"
       />
 
-      {group && <GroupThankYouBlock group={group} />}
+      {group?.type === 'group' && <GroupRankingSection group={group} />}
+
+      {group?.type === 'poll' && (
+        <PollResultsSection
+          poll={group}
+          locale={locale}
+          userFootprint={computedResults.carbone.bilan}
+        />
+      )}
 
       {!hideSaveBlock && (
         <SaveResultsBlock hasPreviousSimulation={hasPreviousSimulation} />

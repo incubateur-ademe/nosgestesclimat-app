@@ -24,6 +24,7 @@ export default function PollStatistics({
   funFacts,
   poll,
   isAdmin,
+  userFootprint,
 }: {
   title?: string | ReactNode
   participantsCount: number
@@ -33,6 +34,8 @@ export default function PollStatistics({
   funFacts?: FunFacts | null
   poll: PollIdentifier
   isAdmin: boolean
+  /** The viewer's own carbon footprint (kg), compared to the group average */
+  userFootprint?: number
 }) {
   const locale = useLocale()
 
@@ -61,6 +64,7 @@ export default function PollStatistics({
           anonymity={anonymity}
           computedResults={computedResults}
           isAdmin={isAdmin}
+          userFootprint={userFootprint}
         />
       </section>
 
