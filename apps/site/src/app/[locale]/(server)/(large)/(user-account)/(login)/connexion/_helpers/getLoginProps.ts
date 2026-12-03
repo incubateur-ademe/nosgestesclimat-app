@@ -21,8 +21,6 @@ export async function getLoginProps(
 ): Promise<LoginProps> {
   const { t } = await getServerTranslation()
 
-  // The URL names the action (build-action-plan); the tracked origin names
-  // the entry point (action-plan).
   return match<AuthorizedFromSearchParamsValues | undefined, LoginProps>(from)
     .with('build-action-plan', () => ({
       labels: {
