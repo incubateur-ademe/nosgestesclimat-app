@@ -23,7 +23,7 @@ export async function getSignupProps(
   const { t } = await getServerTranslation()
 
   return match<AuthorizedFromSearchParamsValues | undefined, SignupProps>(from)
-    .with('build-action-plan', () => ({
+    .with('action-plan', () => ({
       labels: {
         title: t(
           'login.actionPlan.signUp.title',
@@ -47,7 +47,7 @@ export async function getSignupProps(
         buttonLabel: t('signUp.button.label', "M'inscrire"),
       },
       redirectPathname: `${MON_ESPACE_PATH}?${SHOW_WELCOME_BANNER_QUERY_PARAM}=true`,
-      from: (from ?? 'direct') as AuthOrigin,
+      from: from ?? 'direct',
       intent: 'create-account',
     }))
 }

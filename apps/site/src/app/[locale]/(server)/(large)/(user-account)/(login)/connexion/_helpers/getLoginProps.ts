@@ -22,7 +22,7 @@ export async function getLoginProps(
   const { t } = await getServerTranslation()
 
   return match<AuthorizedFromSearchParamsValues | undefined, LoginProps>(from)
-    .with('build-action-plan', () => ({
+    .with('action-plan', () => ({
       labels: {
         title: t(
           'login.actionPlan.login.title',
@@ -46,7 +46,7 @@ export async function getLoginProps(
         buttonLabel: t('signIn.emailForm.buttonLabel', 'Accéder à mon espace'),
       },
       redirectPathname: MON_ESPACE_PATH,
-      from: (from ?? 'direct') as AuthOrigin,
+      from: from ?? 'direct',
       intent: 'create-account',
     }))
 }
