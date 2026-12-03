@@ -17,7 +17,7 @@ export default function useUpdateCurrentSimulation({ setSimulation }: Props) {
   return useCallback(
     ({
       situation,
-      foldedSteps,
+      getFoldedSteps,
       foldedStepToAdd,
       computedResults,
       progression,
@@ -32,8 +32,10 @@ export default function useUpdateCurrentSimulation({ setSimulation }: Props) {
           simulationToUpdate.situation = situation
         }
 
-        if (foldedSteps !== undefined) {
-          simulationToUpdate.foldedSteps = foldedSteps
+        if (getFoldedSteps !== undefined) {
+          simulationToUpdate.foldedSteps = getFoldedSteps(
+            simulationToUpdate.foldedSteps
+          )
         }
 
         if (foldedStepToAdd !== undefined) {

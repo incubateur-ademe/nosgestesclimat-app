@@ -141,7 +141,6 @@ export default function useRule<T extends PublicodesValue = PublicodesValue>(
     type,
     updateCurrentSimulation,
     addToEngineSituation,
-    foldedSteps,
     rawMissingVariables,
   })
 
