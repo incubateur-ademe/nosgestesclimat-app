@@ -95,6 +95,7 @@ export default async function Email({
         <QueryClientProviderWrapper>
           <AuthenticateUserForm
             intent={hasPoll ? 'participate-to-poll' : 'save-simulation'}
+            from={hasPoll ? 'poll' : 'simulation-email'}
             inputLabel={
               isSchoolMode ? (
                 <Trans i18nKey="tutorial.email.title.youth">

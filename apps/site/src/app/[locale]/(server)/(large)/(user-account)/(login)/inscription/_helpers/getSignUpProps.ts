@@ -1,6 +1,8 @@
 import { SHOW_WELCOME_BANNER_QUERY_PARAM } from '@/constants/urls/params'
 import { ACTIONS_MY_PLAN_PATH, MON_ESPACE_PATH } from '@/constants/urls/paths'
 import { getServerTranslation } from '@/helpers/getServerTranslation'
+import type { AuthOrigin } from '@/types/authentication'
+import type { Intent } from '@nosgestesclimat/core/features/auth/schemas/auth.schema'
 import { match } from 'ts-pattern'
 import type { AuthorizedFromSearchParamsValues } from '../../_constants/search-params'
 
@@ -12,11 +14,14 @@ export async function getSignupProps(
     buttonLabel: string
   }
   redirectPathname: string
+  /** Entry point, defaulted when the URL carries no `from` parameter. */
+  from: AuthOrigin
+  intent: Intent
 }> {
   const { t } = await getServerTranslation()
 
   return match(from)
-    .with('build-action-plan', () => ({
+    .with('action-plan', () => ({
       labels: {
         title: t(
           'login.actionPlan.signUp.title',
@@ -28,6 +33,8 @@ export async function getSignupProps(
         ),
       },
       redirectPathname: ACTIONS_MY_PLAN_PATH,
+      from: 'action-plan' as AuthOrigin,
+      intent: 'save-action-plan' as Intent,
     }))
     .otherwise(() => ({
       labels: {
@@ -38,5 +45,7 @@ export async function getSignupProps(
         buttonLabel: t('signUp.button.label', "M'inscrire"),
       },
       redirectPathname: `${MON_ESPACE_PATH}?${SHOW_WELCOME_BANNER_QUERY_PARAM}=true`,
+      from: from ?? ('direct' as AuthOrigin),
+      intent: 'create-account' as Intent,
     }))
 }
