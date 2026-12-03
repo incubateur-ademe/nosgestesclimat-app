@@ -2362,3 +2362,13 @@ entries:
   stats.description.lock: Cette section est générée via Posthog.
   stats.impact_matrix.description: Please refer to our <2>impact matrix</2> to find out about <5>our usage and impact indicators</5>.
   stats.impact_matrix.description.lock: Consultez notre <2>matrice d'impact</2> afin de prendre connaissance de <5>nos indicateurs d’usage et d’impact</5>.
+  results.groupRanking.cta: See the group results
+  results.groupRanking.cta.lock: Voir les résultats du groupe
+  results.groupRanking.subtitle: Created by {{administratorName}} · {{count}} participant(s)
+  results.groupRanking.subtitle.lock: Créé par {{administratorName}} · {{count}} participant(s)
+  results.groupRanking.title: Your group test
+  results.groupRanking.title.lock: Votre test collectif
+  Agrandissez le groupe: Grow the group
+  Agrandissez le groupe.lock: Agrandissez le groupe
+  Plus vous êtes nombreux, plus la comparaison est intéressante.: The more of you there are, the more interesting the comparison.
+  Plus vous êtes nombreux, plus la comparaison est intéressante..lock: Plus vous êtes nombreux, plus la comparaison est intéressante.

@@ -12,6 +12,7 @@ import {
   UTM_MEDIUM_KEY,
   UTM_SOURCE_KEY,
 } from '@nosgestesclimat/core/features/tracking/utm'
+import { UserPlus } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 
 const SubmitButton = ({
@@ -88,10 +89,20 @@ export default function InviteBlock({ group }: { group: Group }) {
 
   if (hasMoreThanOneMember) {
     return (
-      <div className="mt-4 flex flex-col justify-between gap-4 rounded-md bg-gray-100 p-4 md:flex-row md:items-center">
-        <p className="mb-0 text-sm md:text-base">
-          <Trans>Invitez d'autres personnes à rejoindre votre groupe</Trans>
-        </p>
+      <div className="border-secondary-300 mt-4 flex flex-col justify-between gap-4 rounded-lg border-2 border-dashed px-5 py-4 md:flex-row md:items-center">
+        <div className="flex items-center gap-4">
+          <span className="bg-secondary-100 text-secondary-800 flex h-11 w-11 shrink-0 items-center justify-center rounded-full">
+            <UserPlus aria-hidden className="h-5 w-5" />
+          </span>
+          <p className="mb-0 text-sm md:text-base">
+            <strong className="block">
+              <Trans>Agrandissez le groupe</Trans>
+            </strong>
+            <Trans>
+              Plus vous êtes nombreux, plus la comparaison est intéressante.
+            </Trans>
+          </p>
+        </div>
         <SubmitButton
           isShareDefined={shouldUseShareAPI}
           isCopied={isCopied}

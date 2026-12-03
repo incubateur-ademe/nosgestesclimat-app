@@ -5,7 +5,6 @@ import Trans from '@/components/translation/trans/TransClient'
 import { carboneMetric } from '@/constants/model/metric'
 import Badge from '@/design-system/layout/Badge'
 import ConfirmationModal from '@/design-system/modals/ConfirmationModal'
-import Emoji from '@/design-system/utils/Emoji'
 import { formatFootprint } from '@/helpers/formatters/formatFootprint'
 import { useClientTranslation } from '@/hooks/useClientTranslation'
 import logger from '@/logger/logger.browser'
@@ -21,39 +20,24 @@ import { getParticipantName } from '../../../../_helpers/getParticipantName'
 import { isGroupOwner } from '../../../../_helpers/isGroupOwner'
 import { removeParticipantAction } from '../../../_actions/remove-participant.action'
 
-const getRank = (index: number) => {
-  switch (index) {
-    case 0:
-      return <Emoji>🥇</Emoji>
-    case 1:
-      return <Emoji>🥈</Emoji>
-    case 2:
-      return <Emoji>🥉</Emoji>
-    default:
-      return `${index + 1}.`
-  }
-}
+const PODIUM_BACKGROUNDS = ['bg-primary-200', 'bg-primary-100', 'bg-primary-50']
 
 export default function RankingMember({
   participant,
   index,
-  isTopThree,
   isCurrentMember,
   group,
-  numberOfParticipants,
-  textColor,
   metric,
   user,
+  canManageParticipants = true,
 }: {
-  isTopThree?: boolean
   index: number
   isCurrentMember?: boolean
   group: Group
-  numberOfParticipants?: number
-  textColor?: string
   participant: Participant
   metric: Metrics
   user: AppUser
+  canManageParticipants?: boolean
 }) {
   const [isConfirmationModalOpen, setIsConfirmationModalOpen] = useState(false)
 
@@ -61,7 +45,7 @@ export default function RankingMember({
 
   const shouldUseAbbreviation = isMobile()
 
-  const isOwner = isGroupOwner(group, user)
+  const isOwner = canManageParticipants && isGroupOwner(group, user)
 
   const participantName = getParticipantName({ t, participant })
 
@@ -77,14 +61,17 @@ export default function RankingMember({
 
   const suffix = metric === carboneMetric ? t('CO₂e / an') : t('/ jour')
 
-  const quantity = !isSimulationCompleted(participant.simulation) ? (
+  const isCompleted = isSimulationCompleted(participant.simulation)
+  const isOnPodium = isCompleted && index < PODIUM_BACKGROUNDS.length
+
+  const quantity = !isCompleted ? (
     <span className="text-sm text-gray-600">
       <Trans>En cours</Trans>
     </span>
   ) : participant.simulation.computedResults?.[metric]?.bilan ? (
     <span className="m-none leading-[160%]">
       <strong>{formattedValue}</strong>{' '}
-      <span className="text-sm font-light">
+      <span className="text-sm">
         {unit} {suffix}
       </span>
     </span>
@@ -110,64 +97,50 @@ export default function RankingMember({
   }
 
   return (
-    <li className="flex items-center justify-between gap-2">
-      <div className="flex flex-1 items-center justify-between">
-        <div className="mb-0 flex items-center text-sm md:text-base">
-          <span
-            className={cn(
-              'mr-2',
-              isTopThree ? 'text-lg md:text-2xl' : 'ml-1 text-base md:text-lg',
-              textColor ?? ''
-            )}>
-            {!isSimulationCompleted(participant.simulation)
-              ? // Display a placeholder
-                '--'
-              : getRank(index)}
-          </span>
+    <li
+      className={cn(
+        'flex items-center gap-3 rounded-lg px-4 py-3 md:px-5',
+        (isOnPodium && PODIUM_BACKGROUNDS[index]) || 'bg-gray-50'
+      )}>
+      <span
+        className={cn(
+          'flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-bold',
+          isOnPodium
+            ? 'bg-primary-700 text-white'
+            : 'border-primary-200 text-primary-700 border bg-white'
+        )}>
+        {isCompleted ? index + 1 : '–'}
+      </span>
 
-          <span className={textColor} data-testid="participant-name">
-            {participantName}
-          </span>
+      <span className="flex min-w-0 flex-1 items-center text-sm md:text-base">
+        <span className="truncate" data-testid="participant-name">
+          {participantName}
+        </span>
 
-          {isCurrentMember && (
-            <Badge
-              className="text-secondary-800 ml-2 inline rounded-xl border-pink-100 bg-pink-200 text-xs font-bold"
-              data-testid="current-member-badge">
-              <Trans>Vous</Trans>
-            </Badge>
-          )}
-        </div>
+        {isCurrentMember && (
+          <Badge
+            className="text-secondary-800 bg-secondary-100 ml-2 rounded-full border-none text-xs"
+            data-testid="current-member-badge">
+            <Trans>Vous</Trans>
+          </Badge>
+        )}
+      </span>
 
-        <div className={textColor}>{quantity}</div>
-      </div>
+      <div className="shrink-0 whitespace-nowrap">{quantity}</div>
 
       {isOwner &&
         (isCurrentMember ? (
           // Add a gap to keep the layout consistent
-          <div
-            className={
-              numberOfParticipants === undefined || numberOfParticipants > 1
-                ? 'w-6'
-                : ''
-            }
-          />
+          <div className="w-6" />
         ) : (
           <>
             <button
               onClick={() => setIsConfirmationModalOpen(true)}
-              className={cn(
-                'focus:ring-primary-700 inline-flex h-6 w-6 items-center justify-center p-0! transition-colors focus:ring-2 focus:ring-offset-3 focus:outline-hidden',
-                textColor
-              )}
+              className="focus:ring-primary-700 inline-flex h-6 w-6 items-center justify-center p-0! transition-colors focus:ring-2 focus:ring-offset-3 focus:outline-hidden"
               aria-label={t('{{name}}, supprimer cette participation', {
                 name: participantName,
               })}>
-              <TrashIcon
-                className={cn(
-                  'fill-default w-4',
-                  textColor === 'text-white' ? 'fill-white' : 'fill-default'
-                )}
-              />
+              <TrashIcon className="fill-default w-4" />
             </button>
 
             {isConfirmationModalOpen && (
