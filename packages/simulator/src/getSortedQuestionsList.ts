@@ -1,5 +1,5 @@
-import { getSubcatsOfCategory } from '@/helpers/publicodes/getSubcatsOfCategory'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
+import { getSubcatsOfCategory } from './getSubcatsOfCategory.ts'
 
 interface Props {
   questions: DottedName[]
@@ -8,7 +8,7 @@ interface Props {
   missingVariables: Record<string, number>
 }
 
-export default function getSortedQuestionsList({
+export function getSortedQuestionsList({
   questions,
   categories,
   subcategories,

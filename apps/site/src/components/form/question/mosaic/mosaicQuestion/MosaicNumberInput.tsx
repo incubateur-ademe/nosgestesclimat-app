@@ -3,8 +3,8 @@ import Button from '@/design-system/buttons/Button'
 import Emoji from '@/design-system/utils/Emoji'
 import { useClientTranslation } from '@/hooks/useClientTranslation'
 import { useRule } from '@/publicodes-state'
-import { NUMBER_MOSAIC_WITHOUT_BUTTONS } from '@/publicodes-state/constants/questions'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
+import { NUMBER_MOSAIC_WITHOUT_BUTTONS } from '@nosgestesclimat/simulator'
 import RawNumberInput from '../../numberInput/RawNumberInput'
 
 interface Props {

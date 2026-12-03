@@ -8,8 +8,19 @@ export { getNamespace } from './getNamespace.ts'
 export { getNotifications } from './getNotifications.ts'
 export { getQuestionKind, type QuestionKind } from './getQuestionKind.ts'
 export { getQuestionsOfMosaic } from './getQuestionsOfMosaic.ts'
+export { getQuestionsWithForgottenAtTheEnd } from './getQuestionsWithForgottenAtTheEnd.ts'
 export { getRuleContent } from './getRuleContent.ts'
 export { getRules } from './getRules.ts'
+export { getSortedQuestionsList } from './getSortedQuestionsList.ts'
+export { getSubcatsOfCategory } from './getSubcatsOfCategory.ts'
+export {
+  MUST_ASK_QUESTIONS,
+  MUST_NOT_ASK_QUESTIONS,
+  MUST_SHOW_DESCRIPTION,
+  NON_PRIORITY_QUESTIONS,
+  NUMBER_MOSAIC_WITHOUT_BUTTONS,
+  PRIORITY_QUESTIONS,
+} from './questions.ts'
 export type {
   Engine,
   Entries,
