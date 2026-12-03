@@ -101,6 +101,7 @@ describe('resolveComputedResults', () => {
 
     expect(resolved).toEqual(column)
     expect(logger.warn).not.toHaveBeenCalled()
+    expect(logger.error).not.toHaveBeenCalled()
   })
 
   it('reads only the evaluations of public rules', async () => {
@@ -132,6 +133,7 @@ describe('resolveComputedResults', () => {
 
     expect(resolved).toEqual(column)
     expect(logger.warn).not.toHaveBeenCalled()
+    expect(logger.error).not.toHaveBeenCalled()
   })
 
   it('aggregates only the carbone subcategories the stored column holds, as they vary by region', async () => {
@@ -163,9 +165,10 @@ describe('resolveComputedResults', () => {
 
     expect(resolved).toEqual(column)
     expect(logger.warn).not.toHaveBeenCalled()
+    expect(logger.error).not.toHaveBeenCalled()
   })
 
-  it('warns once per differing leaf with its path and both values, and returns the stored column', async () => {
+  it('logs an error once per differing leaf with its path and both values, and returns the stored column', async () => {
     const stored = computedResultsFactory
       .empty({ withZeroedSubcategories: true })
       .build({
@@ -196,26 +199,26 @@ describe('resolveComputedResults', () => {
     const resolved = await resolveComputedResults(simulation)
 
     expect(resolved).toEqual(stored)
-    expect(logger.warn).toHaveBeenCalledTimes(4)
-    expect(logger.warn).toHaveBeenCalledWith(expect.any(String), {
+    expect(logger.error).toHaveBeenCalledTimes(4)
+    expect(logger.error).toHaveBeenCalledWith(expect.any(Error), {
       simulationId: simulation.id,
       path: 'carbone.bilan',
       aggregatedValue: 1000,
       storedValue: 999,
     })
-    expect(logger.warn).toHaveBeenCalledWith(expect.any(String), {
+    expect(logger.error).toHaveBeenCalledWith(expect.any(Error), {
       simulationId: simulation.id,
       path: 'carbone.subcategories[transport . voiture]',
       aggregatedValue: 123.5,
       storedValue: 100,
     })
-    expect(logger.warn).toHaveBeenCalledWith(expect.any(String), {
+    expect(logger.error).toHaveBeenCalledWith(expect.any(Error), {
       simulationId: simulation.id,
       path: 'carbone.subcategories[transport . avion]',
       aggregatedValue: 0,
       storedValue: 10,
     })
-    expect(logger.warn).toHaveBeenCalledWith(expect.any(String), {
+    expect(logger.error).toHaveBeenCalledWith(expect.any(Error), {
       simulationId: simulation.id,
       path: 'eau.categories.transport',
       aggregatedValue: 0,

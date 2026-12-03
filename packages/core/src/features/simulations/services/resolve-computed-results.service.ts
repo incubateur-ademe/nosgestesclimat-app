@@ -27,9 +27,10 @@ interface ComputedResultsDiff {
  *   computation status when a computation row exists — and the stored column.
  * - Otherwise the public rule evaluations are aggregated, over the carbone
  *   subcategories the stored column holds, and diffed leaf-by-leaf against
- *   the stored column, per metric: one warning per differing leaf with its
- *   path and both values. Any difference and the column wins for the whole
- *   `computedResults`; none and the aggregate is returned.
+ *   the stored column, per metric: one error per differing leaf with its
+ *   path and both values — a diff needs dev attention. Any difference and
+ *   the column wins for the whole `computedResults`; none and the
+ *   aggregate is returned.
  *
  * The evaluations are read only through the joined rule-evaluations read, the
  * computation status only through the computation repository.
@@ -59,8 +60,10 @@ export function createResolveComputedResults({ logger }: { logger: Logger }) {
     const aggregate = toComputedResults(evaluations, stored)
     const diffs = diffComputedResults(aggregate, stored)
     for (const { path, aggregatedValue, storedValue } of diffs) {
-      scopedLogger.warn(
-        'Aggregated rule evaluations differ from the stored computedResults, keeping the stored column',
+      scopedLogger.error(
+        new Error(
+          `Aggregated rule evaluations differ from the stored computedResults at ${path}, keeping the stored column`
+        ),
         { simulationId, path, aggregatedValue, storedValue }
       )
     }

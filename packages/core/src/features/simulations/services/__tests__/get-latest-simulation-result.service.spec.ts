@@ -227,6 +227,7 @@ describe('getLatestSimulationResult', () => {
 
     expect(result?.simulation.computedResults).toEqual(column)
     expect(logger.warn).not.toHaveBeenCalled()
+    expect(logger.error).not.toHaveBeenCalled()
   })
 
   it('warns and falls back to the stored column when the latest simulation has no rule evaluations', async () => {
@@ -255,7 +256,7 @@ describe('getLatestSimulationResult', () => {
     })
   })
 
-  it('warns once per differing leaf and prefers the stored column', async () => {
+  it('logs an error once per differing leaf and prefers the stored column', async () => {
     const user = await userFactory.create()
     const stored = computedResultsFactory
       .empty({ withZeroedSubcategories: true })
@@ -289,14 +290,14 @@ describe('getLatestSimulationResult', () => {
     })
 
     expect(result?.simulation.computedResults).toEqual(stored)
-    expect(logger.warn).toHaveBeenCalledTimes(2)
-    expect(logger.warn).toHaveBeenCalledWith(expect.any(String), {
+    expect(logger.error).toHaveBeenCalledTimes(2)
+    expect(logger.error).toHaveBeenCalledWith(expect.any(Error), {
       simulationId: simulation.id,
       path: 'carbone.bilan',
       aggregatedValue: 1000,
       storedValue: 999,
     })
-    expect(logger.warn).toHaveBeenCalledWith(expect.any(String), {
+    expect(logger.error).toHaveBeenCalledWith(expect.any(Error), {
       simulationId: simulation.id,
       path: 'carbone.subcategories[transport . voiture]',
       aggregatedValue: 123.5,
@@ -410,6 +411,7 @@ describe('getLatestSimulationResult', () => {
     expect(result?.simulation.computedResults.carbone.bilan).toBe(1200)
     expect(result?.tendency).toBe('increase')
     expect(logger.warn).not.toHaveBeenCalled()
+    expect(logger.error).not.toHaveBeenCalled()
   })
 
   it('returns a plain result when withTendency is true but there is no previous completed simulation', async () => {
