@@ -16,12 +16,16 @@ import {
   mapRuleEvaluation,
 } from './rule-evaluation.mapper.ts'
 
-/** Missing variables are not read: they are links, and reading them would join every evaluation. */
-export const findRuleEvaluationsBySimulation = async (
+/**
+ * The evaluations of the simulation's public rules, the model's output
+ * contract. Missing variables are not read: they are links, and reading them
+ * would join every evaluation.
+ */
+export const findPublicRuleEvaluationsBySimulation = async (
   simulationId: string
 ): Promise<RuleEvaluation[]> => {
   const rows = await prisma.ruleEvaluation.findMany({
-    where: { simulationId },
+    where: { simulationId, rule: { public: true } },
     include: {
       rule: { select: { name: true, appliesToWaterMetric: true } },
     },

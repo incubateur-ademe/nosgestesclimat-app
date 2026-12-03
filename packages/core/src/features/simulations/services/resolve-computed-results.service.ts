@@ -1,7 +1,7 @@
 import type { Logger } from '../../logger/index.ts'
 import { findSimulationComputation } from '../../simulation-computation/repositories/simulation-computations.repository.ts'
 import { toComputedResults } from '../helpers/to-computed-results.ts'
-import { findRuleEvaluationsBySimulation } from '../repository/rule-evaluations.repository.ts'
+import { findPublicRuleEvaluationsBySimulation } from '../repository/rule-evaluations.repository.ts'
 import type { Simulation } from '../types/simulation.ts'
 import {
   CATEGORIES,
@@ -25,7 +25,8 @@ interface ComputedResultsDiff {
  * - No rule evaluation at all (failed job, timeout, unsupported model,
  *   legacy simulation): one warning with the simulation id — plus the
  *   computation status when a computation row exists — and the stored column.
- * - Otherwise the evaluations are aggregated and diffed leaf-by-leaf against
+ * - Otherwise the public rule evaluations are aggregated, over the carbone
+ *   subcategories the stored column holds, and diffed leaf-by-leaf against
  *   the stored column, per metric: one warning per differing leaf with its
  *   path and both values. Any difference and the column wins for the whole
  *   `computedResults`; none and the aggregate is returned.
@@ -43,7 +44,8 @@ export function createResolveComputedResults({ logger }: { logger: Logger }) {
       simulationId,
     })
 
-    const evaluations = await findRuleEvaluationsBySimulation(simulationId)
+    const evaluations =
+      await findPublicRuleEvaluationsBySimulation(simulationId)
 
     if (evaluations.length === 0) {
       const computation = await findSimulationComputation(simulationId)
@@ -54,7 +56,7 @@ export function createResolveComputedResults({ logger }: { logger: Logger }) {
       return stored
     }
 
-    const aggregate = toComputedResults(evaluations)
+    const aggregate = toComputedResults(evaluations, stored)
     const diffs = diffComputedResults(aggregate, stored)
     for (const { path, aggregatedValue, storedValue } of diffs) {
       scopedLogger.warn(

@@ -1,6 +1,10 @@
 import { Factory } from 'fishery'
+import { COMPUTED_RESULTS_RULE_NAMES } from '../helpers/computed-results-rule-names.ts'
 import { emptyComputedResults } from '../helpers/empty-computed-results.ts'
-import type { ComputedResults } from '../validators/computed-results.schema.ts'
+import type {
+  ComputedResults,
+  ComputedResultsMetric,
+} from '../validators/computed-results.schema.ts'
 
 /**
  * `computedResults` is a value object embedded as JSON in both `Simulation` and
@@ -37,6 +41,24 @@ class ComputedResultsFactory extends Factory<ComputedResults> {
     })
   }
 
+  /**
+   * A zeroed footprint.
+   */
+  empty(
+    {
+      withZeroedSubcategories,
+    }: {
+      withZeroedSubcategories?: boolean
+    } = { withZeroedSubcategories: false }
+  ) {
+    const results = emptyComputedResults()
+    if (withZeroedSubcategories) {
+      results.carbone.subcategories = zeroedSubcategories('carbone')
+      results.eau.subcategories = zeroedSubcategories('eau')
+    }
+    return this.params(results)
+  }
+
   withCarboneBilan(bilan: number) {
     return this.params({ carbone: { bilan } })
   }
@@ -57,3 +79,10 @@ export const computedResultsFactory =
 export const deprecatedComputedResults = {
   bilan: 1000,
 } as unknown as ComputedResults
+
+const zeroedSubcategories = (metric: ComputedResultsMetric) =>
+  Object.fromEntries(
+    Object.keys(COMPUTED_RESULTS_RULE_NAMES[metric].subcategories).map(
+      (key) => [key, 0]
+    )
+  )

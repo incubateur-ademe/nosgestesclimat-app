@@ -192,14 +192,16 @@ describe('getLatestSimulationResult', () => {
 
   it('displays the aggregate of the rule evaluations when it matches the stored column', async () => {
     const user = await userFactory.create()
-    const column = computedResultsFactory.build({
-      carbone: {
-        bilan: 1000,
-        categories: { transport: 400 },
-        subcategories: { 'transport . voiture': 123.5 },
-      },
-      eau: { bilan: 500 },
-    })
+    const column = computedResultsFactory
+      .empty({ withZeroedSubcategories: true })
+      .build({
+        carbone: {
+          bilan: 1000,
+          categories: { transport: 400 },
+          subcategories: { 'transport . voiture': 123.5 },
+        },
+        eau: { bilan: 500 },
+      })
     const simulation = await simulationFactory
       .withModelRegion('FR')
       .completed()
@@ -281,14 +283,16 @@ describe('getLatestSimulationResult', () => {
 
   it('warns once per differing leaf and prefers the stored column', async () => {
     const user = await userFactory.create()
-    const stored = computedResultsFactory.build({
-      carbone: {
-        bilan: 999,
-        categories: { transport: 400 },
-        subcategories: { 'transport . voiture': 100 },
-      },
-      eau: { bilan: 500 },
-    })
+    const stored = computedResultsFactory
+      .empty({ withZeroedSubcategories: true })
+      .build({
+        carbone: {
+          bilan: 999,
+          categories: { transport: 400 },
+          subcategories: { 'transport . voiture': 100 },
+        },
+        eau: { bilan: 500 },
+      })
     const simulation = await simulationFactory
       .withModelRegion('FR')
       .completed()
@@ -419,7 +423,9 @@ describe('getLatestSimulationResult', () => {
   it('computes the tendency from the resolved bilans', async () => {
     const user = await userFactory.create()
     const zeroedColumn = (bilan: number) =>
-      computedResultsFactory.withCarboneBilan(bilan).build()
+      computedResultsFactory
+        .empty({ withZeroedSubcategories: true })
+        .build({ carbone: { bilan } })
     const previous = await simulationFactory
       .withModelRegion('FR')
       .completed()

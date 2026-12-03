@@ -58,14 +58,57 @@ describe('resolveComputedResults', () => {
   })
 
   it('returns the aggregate without warning when it matches the stored column', async () => {
-    const column = computedResultsFactory.build({
-      carbone: {
-        bilan: 1000,
-        categories: { transport: 400 },
-        subcategories: { 'transport . voiture': 123.5 },
-      },
-      eau: { bilan: 500 },
-    })
+    const column = computedResultsFactory
+      .empty({ withZeroedSubcategories: true })
+      .build({
+        carbone: {
+          bilan: 1000,
+          categories: { transport: 400 },
+          subcategories: { 'transport . voiture': 123.5 },
+        },
+        eau: {
+          bilan: 500,
+          subcategories: { 'transport . voiture': 60 },
+        },
+      })
+    const simulation = await simulationFactory
+      .completed()
+      .withCompletedComputation()
+      .params({ computedResults: column })
+      .create()
+
+    const evaluate = async (
+      name: string,
+      appliesToWaterMetric: boolean,
+      value: number | boolean
+    ) =>
+      evaluateRule(
+        simulation,
+        await ruleFactory.create({ name, appliesToWaterMetric }),
+        { applicable: true, value }
+      )
+
+    await evaluate('bilan', false, 1000)
+    await evaluate('bilan', true, 500)
+    await evaluate('transport', false, 400)
+    await evaluate('transport . voiture', false, 123.5)
+    await evaluate('transport . voiture', true, 60)
+    // Public rules outside the bilan, its categories and their subcategories
+    // are not part of computedResults.
+    await evaluate('transport . voiture . km', false, 12000)
+    await evaluate('logement . surface', false, 70)
+    await evaluate('transport . voiture . motorisé', false, true)
+
+    const resolved = await resolveComputedResults(simulation)
+
+    expect(resolved).toEqual(column)
+    expect(logger.warn).not.toHaveBeenCalled()
+  })
+
+  it('reads only the evaluations of public rules', async () => {
+    const column = computedResultsFactory
+      .empty({ withZeroedSubcategories: true })
+      .build({ carbone: { bilan: 1000 } })
     const simulation = await simulationFactory
       .completed()
       .withCompletedComputation()
@@ -75,46 +118,16 @@ describe('resolveComputedResults', () => {
     await evaluateRule(
       simulation,
       await ruleFactory.create({ name: 'bilan', appliesToWaterMetric: false }),
-      {
-        applicable: true,
-        value: 1000,
-      }
-    )
-    await evaluateRule(
-      simulation,
-      await ruleFactory.create({ name: 'bilan', appliesToWaterMetric: true }),
-      {
-        applicable: true,
-        value: 500,
-      }
+      { applicable: true, value: 1000 }
     )
     await evaluateRule(
       simulation,
       await ruleFactory.create({
-        name: 'transport',
+        name: 'transport . avion',
+        public: false,
         appliesToWaterMetric: false,
       }),
-      {
-        applicable: true,
-        value: 400,
-      }
-    )
-    await evaluateRule(
-      simulation,
-      await ruleFactory.create({
-        name: 'transport . voiture',
-        appliesToWaterMetric: false,
-      }),
-      { applicable: true, value: 123.5 }
-    )
-    // A boolean evaluation is not a footprint line: no subcategory for it.
-    await evaluateRule(
-      simulation,
-      await ruleFactory.create({
-        name: 'transport . motorisé',
-        appliesToWaterMetric: false,
-      }),
-      { applicable: true, value: true }
+      { applicable: true, value: 99 }
     )
 
     const resolved = await resolveComputedResults(simulation)
@@ -123,18 +136,51 @@ describe('resolveComputedResults', () => {
     expect(logger.warn).not.toHaveBeenCalled()
   })
 
+  it('aggregates only the carbone subcategories the stored column holds, as they vary by region', async () => {
+    const column = computedResultsFactory
+      .empty({ withZeroedSubcategories: true })
+      .build({
+        carbone: { bilan: 1000, subcategories: { 'transport . voiture': 100 } },
+      })
+    // A region without trains, such as GF.
+    delete column.carbone.subcategories['transport . train']
+    const simulation = await simulationFactory
+      .completed()
+      .withCompletedComputation()
+      .params({ computedResults: column })
+      .create()
+
+    const evaluate = async (name: string, value: number) =>
+      evaluateRule(
+        simulation,
+        await ruleFactory.create({ name, appliesToWaterMetric: false }),
+        { applicable: true, value }
+      )
+
+    await evaluate('bilan', 1000)
+    await evaluate('transport . voiture', 100)
+    await evaluate('transport . train', 0)
+
+    const resolved = await resolveComputedResults(simulation)
+
+    expect(resolved).toEqual(column)
+    expect(logger.warn).not.toHaveBeenCalled()
+  })
+
   it('warns once per differing leaf with its path and both values, and returns the stored column', async () => {
-    const stored = computedResultsFactory.build({
-      carbone: {
-        bilan: 999,
-        categories: { transport: 400 },
-        subcategories: {
-          'transport . voiture': 100,
-          'transport . avion': 10,
+    const stored = computedResultsFactory
+      .empty({ withZeroedSubcategories: true })
+      .build({
+        carbone: {
+          bilan: 999,
+          categories: { transport: 400 },
+          subcategories: {
+            'transport . voiture': 100,
+            'transport . avion': 10,
+          },
         },
-      },
-      eau: { bilan: 500, categories: { transport: 5 } },
-    })
+        eau: { bilan: 500, categories: { transport: 5 } },
+      })
     const simulation = await simulationFactory
       .completed()
       .withCompletedComputation()
@@ -144,18 +190,12 @@ describe('resolveComputedResults', () => {
     await evaluateRule(
       simulation,
       await ruleFactory.create({ name: 'bilan', appliesToWaterMetric: false }),
-      {
-        applicable: true,
-        value: 1000,
-      }
+      { applicable: true, value: 1000 }
     )
     await evaluateRule(
       simulation,
       await ruleFactory.create({ name: 'bilan', appliesToWaterMetric: true }),
-      {
-        applicable: true,
-        value: 500,
-      }
+      { applicable: true, value: 500 }
     )
     await evaluateRule(
       simulation,
@@ -163,10 +203,7 @@ describe('resolveComputedResults', () => {
         name: 'transport',
         appliesToWaterMetric: false,
       }),
-      {
-        applicable: true,
-        value: 400,
-      }
+      { applicable: true, value: 400 }
     )
     await evaluateRule(
       simulation,
@@ -196,7 +233,7 @@ describe('resolveComputedResults', () => {
     expect(logger.warn).toHaveBeenCalledWith(expect.any(String), {
       simulationId: simulation.id,
       path: 'carbone.subcategories[transport . avion]',
-      aggregatedValue: undefined,
+      aggregatedValue: 0,
       storedValue: 10,
     })
     expect(logger.warn).toHaveBeenCalledWith(expect.any(String), {
