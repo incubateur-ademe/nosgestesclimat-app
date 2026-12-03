@@ -2,10 +2,16 @@ import SettingsIcon from '@/components/icons/SettingsIcon'
 import OrganisationFilAriane from '@/components/layout/FilAriane'
 import PollStatistics from '@/components/organisations/PollStatistics'
 import Trans from '@/components/translation/trans/TransServer'
+import {
+  END_PAGE_PATH,
+  MON_ESPACE_RESULTS_DETAIL_PATH,
+} from '@/constants/urls/paths'
 import ButtonLinkServer from '@/design-system/buttons/ButtonLinkServer'
+import GoBackLink from '@/design-system/inputs/GoBackLink'
 import Subtitle from '@/design-system/layout/Subtitle'
 import Title from '@/design-system/layout/Title'
 import { getServerTranslation } from '@/helpers/getServerTranslation'
+import { getUserSession } from '@/services/auth/get-user-session'
 import { getPollResult } from '@/services/polls/get-poll-result'
 import dayjs from 'dayjs'
 import CommunicationKit from './_components/CommunicationKit'
@@ -33,14 +39,33 @@ export default async function CampagnePage({
 
   const { t } = await getServerTranslation()
 
+  // Participants come from their results page: the breadcrumb is for admins
+  const isParticipant = !isAdmin && userParticipation !== null
+
+  const user = isParticipant ? await getUserSession() : null
+
   return (
     <>
-      <OrganisationFilAriane
-        organisation={poll.organisation}
-        poll={poll}
-        t={t}
-        isAdmin={isAdmin}
-      />
+      {isParticipant ? (
+        <GoBackLink
+          className="mb-8 font-bold"
+          href={
+            user?.isAuth
+              ? MON_ESPACE_RESULTS_DETAIL_PATH.replace(
+                  ':simulationId',
+                  userParticipation.id
+                )
+              : END_PAGE_PATH
+          }
+        />
+      ) : (
+        <OrganisationFilAriane
+          organisation={poll.organisation}
+          poll={poll}
+          t={t}
+          isAdmin={isAdmin}
+        />
+      )}
       <div className="mb-4 flex flex-col justify-between md:flex-nowrap">
         <div className="flex flex-col items-start justify-between sm:flex-row md:items-center">
           <Title className="mb-2">
