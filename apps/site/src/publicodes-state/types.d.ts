@@ -1,24 +1,22 @@
 import type { Group } from '@/types/groups'
 import type {
   DottedName,
-  Metrics,
   NodeValue,
   SuggestionValue,
 } from '@incubateur-ademe/nosgestesclimat'
 import type { UserSession } from '@nosgestesclimat/core/features/auth/types/user-session'
-import type PublicodesEngine from 'publicodes'
-import type {
-  EvaluatedNode,
-  NodeKind,
-  PublicodesExpression,
-  ParsedRules as PublicodesParsedRules,
-  Situation as PublicodesSituation,
-} from 'publicodes'
+import type { Metric, Situation } from '@nosgestesclimat/simulator'
 
-// Utils
-
-// Could be in index.d.ts as ambiant type
-export type Entries<T> = [keyof T, T[keyof T]][]
+export type {
+  Engine,
+  Entries,
+  Metric,
+  MissingVariables,
+  ParsedRules,
+  PublicodesValue,
+  SafeEvaluate,
+  Situation,
+} from '@nosgestesclimat/simulator'
 
 // User and simulation types
 
@@ -81,24 +79,7 @@ export interface LocalStorage {
   groupToRedirectToAfterTest?: Group
 }
 
-export type Metric = Metrics
-
-export type Situation = PublicodesSituation<DottedName>
-
-export type ParsedRules = PublicodesParsedRules<DottedName>
-
-export type Engine = PublicodesEngine<DottedName>
-
-export type MissingVariables = Record<DottedName, number>
-
 export interface FormattedSuggestion {
   label: string
   value: SuggestionValue | Record<string, SuggestionValue>
 }
-
-export type PublicodesValue = string | number | boolean
-
-export type SafeEvaluate = <T extends PublicodesValue = PublicodesValue>(
-  rule: PublicodesExpression,
-  metric?: Metric
-) => EvaluatedNode<NodeKind, T> | null

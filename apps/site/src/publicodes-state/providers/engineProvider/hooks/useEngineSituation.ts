@@ -1,4 +1,3 @@
-import { checkIfDottedNameShouldNotBeIgnored } from '@/publicodes-state/helpers/checkIfDottedNameShouldNotBeIgnored'
 import type {
   Engine,
   MissingVariables,
@@ -6,6 +5,7 @@ import type {
   Situation,
 } from '@/publicodes-state/types'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
+import { checkIfDottedNameShouldNotBeIgnored } from '@nosgestesclimat/simulator'
 import { useCallback } from 'react'
 
 interface Props {

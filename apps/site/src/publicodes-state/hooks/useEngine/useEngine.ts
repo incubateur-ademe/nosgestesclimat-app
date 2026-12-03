@@ -1,7 +1,7 @@
-import getNamespace from '@/publicodes-state/helpers/getNamespace'
 import { EngineContext } from '@/publicodes-state/providers/engineProvider/context'
 import type { Metric } from '@/publicodes-state/types'
 import type { DottedName, NodeValue } from '@incubateur-ademe/nosgestesclimat'
+import { getNamespace } from '@nosgestesclimat/simulator'
 import { useCallback, useContext } from 'react'
 
 /**

@@ -7,6 +7,10 @@ import type {
   NGCRuleNode,
   NodeValue,
 } from '@incubateur-ademe/nosgestesclimat'
+import {
+  getQuestionKind,
+  getQuestionsOfMosaic,
+} from '@nosgestesclimat/simulator'
 import { utils } from 'publicodes'
 import { useMemo } from 'react'
 import type { Metric, PublicodesValue } from '../../types'
@@ -21,9 +25,7 @@ import useContent from './hooks/useContent'
 import useDisplayValue from './hooks/useDisplayValue'
 import useMissing from './hooks/useMissing'
 import useNotifications from './hooks/useNotifications'
-import useQuestionsOfMosaic from './hooks/useQuestionsOfMosaic'
 import useSetValue from './hooks/useSetValue'
-import useType from './hooks/useType'
 
 /**
  * A hook to get and set every information about a specific rule
@@ -63,11 +65,10 @@ export default function useRule<T extends PublicodesValue = PublicodesValue>(
     [dottedName, safeGetRule]
   )
 
-  const { type } = useType({
-    dottedName,
-    rule,
-    evaluation,
-  })
+  const kind = useMemo(
+    () => getQuestionKind({ dottedName, rule, evaluation }),
+    [dottedName, rule, evaluation]
+  )
 
   const { activeNotifications } = useNotifications({
     dottedName,
@@ -99,13 +100,13 @@ export default function useRule<T extends PublicodesValue = PublicodesValue>(
     rule,
   })
 
-  const { questionsOfMosaicFromParent, aucunOption } = useQuestionsOfMosaic({
+  const { questionsOfMosaicFromParent, aucunOption } = getQuestionsOfMosaic({
     mosaicNode: rule?.rawNode.mosaique,
     everyMosaicChildrenWithParent,
     dottedName,
   })
 
-  const choices = useChoices({ rule, type })
+  const choices = useChoices({ rule, kind })
 
   const { isMissing, isFolded } = useMissing({
     dottedName,
@@ -129,7 +130,7 @@ export default function useRule<T extends PublicodesValue = PublicodesValue>(
 
   const displayValue = useDisplayValue({
     value,
-    type,
+    kind,
   })
 
   const { setValue } = useSetValue({
@@ -138,7 +139,7 @@ export default function useRule<T extends PublicodesValue = PublicodesValue>(
     safeGetRule,
     safeEvaluate,
     evaluation,
-    type,
+    kind,
     updateCurrentSimulation,
     addToEngineSituation,
     rawMissingVariables,
@@ -150,9 +151,9 @@ export default function useRule<T extends PublicodesValue = PublicodesValue>(
       : undefined
   return {
     /**
-     * The type of the question (set to "notQuestion" if not a question)
+     * The kind of question ("notQuestion" if the rule is not a question)
      */
-    type,
+    kind,
     /**
      * The parent category of the rule
      */

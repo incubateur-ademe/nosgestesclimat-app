@@ -1,5 +1,5 @@
-import getNamespace from '@/publicodes-state/helpers/getNamespace'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
+import { getNamespace } from '@nosgestesclimat/simulator'
 import { useMemo } from 'react'
 
 interface Props {

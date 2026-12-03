@@ -92,6 +92,7 @@ jobs:
             echo ""
             echo "This PR updates \`@incubateur-ademe/nosgestesclimat\` → \`v${NEW_VERSION}\` in:"
             echo "- \`packages/core/package.json\`"
+            echo "- \`packages/simulator/package.json\`"
             echo "- \`apps/server/package.json\`"
             echo "- \`apps/site/package.json\`"
             echo ""
