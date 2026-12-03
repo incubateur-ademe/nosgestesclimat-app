@@ -2,10 +2,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { prisma } from '../../../../prisma/client.ts'
 import { emptyDatabase } from '../../../../test-utils/empty-database.ts'
 import { createTestLogger } from '../../../../test-utils/logger.ts'
-import { ruleFactory } from '../../../models/factories/rule.factory.ts'
+import { upsertRules } from '../../../models/repositories/rules.repository.ts'
 import { computedResultsFactory } from '../../factories/computed-results.factory.ts'
 import { simulationFactory } from '../../factories/simulation.factory.ts'
-import { evaluateRule } from '../../test-utils/rule-evaluations.ts'
+import {
+  evaluateSimulationWith,
+  footprintModel,
+} from '../../test-utils/rule-evaluations.ts'
 import { createResolveComputedResults } from '../resolve-computed-results.service.ts'
 
 const logger = createTestLogger()
@@ -77,27 +80,22 @@ describe('resolveComputedResults', () => {
       .params({ computedResults: column })
       .create()
 
-    const evaluate = async (
-      name: string,
-      appliesToWaterMetric: boolean,
-      value: number | boolean
-    ) =>
-      evaluateRule(
-        simulation,
-        await ruleFactory.create({ name, appliesToWaterMetric }),
-        { applicable: true, value }
-      )
-
-    await evaluate('bilan', false, 1000)
-    await evaluate('bilan', true, 500)
-    await evaluate('transport', false, 400)
-    await evaluate('transport . voiture', false, 123.5)
-    await evaluate('transport . voiture', true, 60)
-    // Public rules outside the bilan, its categories and their subcategories
-    // are not part of computedResults.
-    await evaluate('transport . voiture . km', false, 12000)
-    await evaluate('logement . surface', false, 70)
-    await evaluate('transport . voiture . motorisé', false, true)
+    await evaluateSimulationWith(
+      simulation,
+      footprintModel({
+        carbone: {
+          bilan: 1000,
+          transport: 400,
+          'transport . voiture': 123.5,
+          // Public rules outside the bilan, its categories and their
+          // subcategories are not part of computedResults.
+          'transport . voiture . km': 12000,
+          'logement . surface': 70,
+          'transport . voiture . motorisé': true,
+        },
+        eau: { bilan: 500, 'transport . voiture': 60 },
+      })
+    )
 
     const resolved = await resolveComputedResults(simulation)
 
@@ -115,20 +113,20 @@ describe('resolveComputedResults', () => {
       .params({ computedResults: column })
       .create()
 
-    await evaluateRule(
+    await evaluateSimulationWith(
       simulation,
-      await ruleFactory.create({ name: 'bilan', appliesToWaterMetric: false }),
-      { applicable: true, value: 1000 }
+      footprintModel({ carbone: { bilan: 1000, 'transport . avion': 99 } })
     )
-    await evaluateRule(
-      simulation,
-      await ruleFactory.create({
+    // A later model made it private: its row is refreshed, its evaluation kept.
+    await upsertRules([
+      {
         name: 'transport . avion',
         public: false,
         appliesToWaterMetric: false,
-      }),
-      { applicable: true, value: 99 }
-    )
+        title: null,
+        description: null,
+      },
+    ])
 
     const resolved = await resolveComputedResults(simulation)
 
@@ -150,16 +148,16 @@ describe('resolveComputedResults', () => {
       .params({ computedResults: column })
       .create()
 
-    const evaluate = async (name: string, value: number) =>
-      evaluateRule(
-        simulation,
-        await ruleFactory.create({ name, appliesToWaterMetric: false }),
-        { applicable: true, value }
-      )
-
-    await evaluate('bilan', 1000)
-    await evaluate('transport . voiture', 100)
-    await evaluate('transport . train', 0)
+    await evaluateSimulationWith(
+      simulation,
+      footprintModel({
+        carbone: {
+          bilan: 1000,
+          'transport . voiture': 100,
+          'transport . train': 0,
+        },
+      })
+    )
 
     const resolved = await resolveComputedResults(simulation)
 
@@ -187,31 +185,12 @@ describe('resolveComputedResults', () => {
       .params({ computedResults: stored })
       .create()
 
-    await evaluateRule(
+    await evaluateSimulationWith(
       simulation,
-      await ruleFactory.create({ name: 'bilan', appliesToWaterMetric: false }),
-      { applicable: true, value: 1000 }
-    )
-    await evaluateRule(
-      simulation,
-      await ruleFactory.create({ name: 'bilan', appliesToWaterMetric: true }),
-      { applicable: true, value: 500 }
-    )
-    await evaluateRule(
-      simulation,
-      await ruleFactory.create({
-        name: 'transport',
-        appliesToWaterMetric: false,
-      }),
-      { applicable: true, value: 400 }
-    )
-    await evaluateRule(
-      simulation,
-      await ruleFactory.create({
-        name: 'transport . voiture',
-        appliesToWaterMetric: false,
-      }),
-      { applicable: true, value: 123.5 }
+      footprintModel({
+        carbone: { bilan: 1000, transport: 400, 'transport . voiture': 123.5 },
+        eau: { bilan: 500 },
+      })
     )
 
     const resolved = await resolveComputedResults(simulation)

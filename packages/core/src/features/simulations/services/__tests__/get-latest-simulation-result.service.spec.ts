@@ -3,12 +3,14 @@ import { prisma } from '../../../../prisma/client.ts'
 import { emptyDatabase } from '../../../../test-utils/empty-database.ts'
 import { createTestLogger } from '../../../../test-utils/logger.ts'
 import { groupFactory } from '../../../groups/factories/group.factory.ts'
-import { ruleFactory } from '../../../models/factories/rule.factory.ts'
 import { pollFactory } from '../../../polls/factories/poll.factory.ts'
 import { userFactory } from '../../../users/factories/user.factory.ts'
 import { computedResultsFactory } from '../../factories/computed-results.factory.ts'
 import { simulationFactory } from '../../factories/simulation.factory.ts'
-import { evaluateRule } from '../../test-utils/rule-evaluations.ts'
+import {
+  evaluateSimulationWith,
+  footprintModel,
+} from '../../test-utils/rule-evaluations.ts'
 import { getLatestSimulationResult } from '../get-latest-simulation-result.service.ts'
 
 vi.mock('../../helpers/migrate-simulation.ts', () => ({
@@ -209,40 +211,12 @@ describe('getLatestSimulationResult', () => {
       .params({ userId: user.id, computedResults: column })
       .create()
 
-    await evaluateRule(
+    await evaluateSimulationWith(
       simulation,
-      await ruleFactory.create({ name: 'bilan', appliesToWaterMetric: false }),
-      {
-        applicable: true,
-        value: 1000,
-      }
-    )
-    await evaluateRule(
-      simulation,
-      await ruleFactory.create({ name: 'bilan', appliesToWaterMetric: true }),
-      {
-        applicable: true,
-        value: 500,
-      }
-    )
-    await evaluateRule(
-      simulation,
-      await ruleFactory.create({
-        name: 'transport',
-        appliesToWaterMetric: false,
-      }),
-      {
-        applicable: true,
-        value: 400,
-      }
-    )
-    await evaluateRule(
-      simulation,
-      await ruleFactory.create({
-        name: 'transport . voiture',
-        appliesToWaterMetric: false,
-      }),
-      { applicable: true, value: 123.5 }
+      footprintModel({
+        carbone: { bilan: 1000, transport: 400, 'transport . voiture': 123.5 },
+        eau: { bilan: 500 },
+      })
     )
 
     const result = await getLatestSimulationResult({
@@ -300,40 +274,12 @@ describe('getLatestSimulationResult', () => {
       .params({ userId: user.id, computedResults: stored })
       .create()
 
-    await evaluateRule(
+    await evaluateSimulationWith(
       simulation,
-      await ruleFactory.create({ name: 'bilan', appliesToWaterMetric: false }),
-      {
-        applicable: true,
-        value: 1000,
-      }
-    )
-    await evaluateRule(
-      simulation,
-      await ruleFactory.create({ name: 'bilan', appliesToWaterMetric: true }),
-      {
-        applicable: true,
-        value: 500,
-      }
-    )
-    await evaluateRule(
-      simulation,
-      await ruleFactory.create({
-        name: 'transport',
-        appliesToWaterMetric: false,
-      }),
-      {
-        applicable: true,
-        value: 400,
-      }
-    )
-    await evaluateRule(
-      simulation,
-      await ruleFactory.create({
-        name: 'transport . voiture',
-        appliesToWaterMetric: false,
-      }),
-      { applicable: true, value: 123.5 }
+      footprintModel({
+        carbone: { bilan: 1000, transport: 400, 'transport . voiture': 123.5 },
+        eau: { bilan: 500 },
+      })
     )
 
     const result = await getLatestSimulationResult({
@@ -446,18 +392,14 @@ describe('getLatestSimulationResult', () => {
         computedResults: zeroedColumn(1200),
       })
       .create()
-    const bilanCarbon = await ruleFactory.create({
-      name: 'bilan',
-      appliesToWaterMetric: false,
-    })
-    await evaluateRule(previous, bilanCarbon, {
-      applicable: true,
-      value: 800,
-    })
-    await evaluateRule(latest, bilanCarbon, {
-      applicable: true,
-      value: 1200,
-    })
+    await evaluateSimulationWith(
+      previous,
+      footprintModel({ carbone: { bilan: 800 } })
+    )
+    await evaluateSimulationWith(
+      latest,
+      footprintModel({ carbone: { bilan: 1200 } })
+    )
 
     const result = await getLatestSimulationResult({
       userId: user.id,
