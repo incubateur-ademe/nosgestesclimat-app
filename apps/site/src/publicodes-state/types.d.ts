@@ -58,7 +58,7 @@ export interface UpdateCurrentSimulationProps {
    * Receives the current list: a list computed during a render would drop the
    * folds added since.
    */
-  getFoldedSteps?: (foldedSteps: DottedName[]) => DottedName[]
+  foldedSteps?: (foldedSteps: DottedName[]) => DottedName[]
   foldedStepToAdd?: {
     foldedStep: DottedName
     value?: NodeValue
