@@ -26,7 +26,7 @@ export default function CollectiveTestSection({
       <div className="flex flex-col gap-2">
         <Title tag="h2" size="md" className="mb-0">
           <Trans i18nKey="results.groupRanking.title">
-            Votre test collectif
+            Les résultats de votre groupe
           </Trans>
         </Title>
         <div>

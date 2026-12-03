@@ -2366,8 +2366,8 @@ entries:
   results.groupRanking.cta.lock: Voir les résultats du groupe
   results.groupRanking.subtitle: Created by {{administratorName}} · {{count}} participant(s)
   results.groupRanking.subtitle.lock: Créé par {{administratorName}} · {{count}} participant(s)
-  results.groupRanking.title: Your group test
-  results.groupRanking.title.lock: Votre test collectif
+  results.groupRanking.title: Your group's results
+  results.groupRanking.title.lock: Les résultats de votre groupe
   Agrandissez le groupe: Grow the group
   Agrandissez le groupe.lock: Agrandissez le groupe
   Plus vous êtes nombreux, plus la comparaison est intéressante.: The more of you there are, the more interesting the comparison.
