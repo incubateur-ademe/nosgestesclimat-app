@@ -12,7 +12,7 @@ interface Props {
   children: ReactNode
 }
 
-/** "Votre test collectif" section of the results page, below the footprint breakdown */
+/** Group section of the results page, below the footprint breakdown */
 export default function CollectiveTestSection({
   name,
   subtitle,
