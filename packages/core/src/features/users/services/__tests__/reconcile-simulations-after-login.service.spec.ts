@@ -9,7 +9,7 @@ import { ruleFactory } from '../../../models/factories/rule.factory.ts'
 import { simulationFactory } from '../../../simulations/factories/simulation.factory.ts'
 import {
   createRuleEvaluations,
-  findRuleEvaluationsBySimulation,
+  findPublicRuleEvaluationsBySimulation,
 } from '../../../simulations/repository/rule-evaluations.repository.ts'
 import { findSimulationById } from '../../../simulations/repository/simulation.repository.ts'
 import { userFactory } from '../../factories/user.factory.ts'
@@ -139,7 +139,7 @@ describe('reconcileSimulationsAfterLogin', () => {
       expect.assert(verifiedUserSimulation)
 
       expect(
-        await findRuleEvaluationsBySimulation(verifiedUserSimulation.id)
+        await findPublicRuleEvaluationsBySimulation(verifiedUserSimulation.id)
       ).toEqual([
         {
           simulationId: anonymousSimulation.id,
