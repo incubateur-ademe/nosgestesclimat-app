@@ -49,6 +49,7 @@ export default async function CampagnePage({
       {isParticipant ? (
         <GoBackLink
           className="mb-8 font-bold"
+          backInHistory
           href={
             user?.isAuth
               ? MON_ESPACE_RESULTS_DETAIL_PATH.replace(

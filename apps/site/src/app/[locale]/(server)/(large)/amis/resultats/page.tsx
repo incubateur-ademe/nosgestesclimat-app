@@ -45,6 +45,7 @@ export default async function GroupResultsPage({
           <GoBackLink
             className="mb-8 font-bold"
             href={user.isAuth ? MON_ESPACE_GROUPS_PATH : END_PAGE_GROUPS_PATH}
+            backInHistory
           />
           <GroupPage
             group={group}
