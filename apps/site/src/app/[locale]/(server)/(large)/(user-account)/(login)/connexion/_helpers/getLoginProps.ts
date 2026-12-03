@@ -5,9 +5,7 @@ import type { Intent } from '@nosgestesclimat/core/features/auth/schemas/auth.sc
 import { match } from 'ts-pattern'
 import type { AuthorizedFromSearchParamsValues } from '../../_constants/search-params'
 
-export async function getLoginProps(
-  from?: AuthorizedFromSearchParamsValues
-): Promise<{
+interface LoginProps {
   labels: {
     title: string
     buttonLabel: string
@@ -16,12 +14,16 @@ export async function getLoginProps(
   /** Entry point, defaulted when the URL carries no `from` parameter. */
   from: AuthOrigin
   intent: Intent
-}> {
+}
+
+export async function getLoginProps(
+  from?: AuthorizedFromSearchParamsValues
+): Promise<LoginProps> {
   const { t } = await getServerTranslation()
 
   // The URL names the action (build-action-plan); the tracked origin names
   // the entry point (action-plan).
-  return match(from)
+  return match<AuthorizedFromSearchParamsValues | undefined, LoginProps>(from)
     .with('build-action-plan', () => ({
       labels: {
         title: t(
@@ -34,8 +36,8 @@ export async function getLoginProps(
         ),
       },
       redirectPathname: ACTIONS_MY_PLAN_PATH,
-      from: 'action-plan' as AuthOrigin,
-      intent: 'save-action-plan' as Intent,
+      from: 'action-plan',
+      intent: 'save-action-plan',
     }))
     .otherwise(() => ({
       labels: {
@@ -47,6 +49,6 @@ export async function getLoginProps(
       },
       redirectPathname: MON_ESPACE_PATH,
       from: (from ?? 'direct') as AuthOrigin,
-      intent: 'create-account' as Intent,
+      intent: 'create-account',
     }))
 }

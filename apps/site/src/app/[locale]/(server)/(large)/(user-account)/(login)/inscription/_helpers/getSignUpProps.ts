@@ -6,9 +6,7 @@ import type { Intent } from '@nosgestesclimat/core/features/auth/schemas/auth.sc
 import { match } from 'ts-pattern'
 import type { AuthorizedFromSearchParamsValues } from '../../_constants/search-params'
 
-export async function getSignupProps(
-  from?: AuthorizedFromSearchParamsValues
-): Promise<{
+interface SignupProps {
   labels: {
     title: string
     buttonLabel: string
@@ -17,12 +15,16 @@ export async function getSignupProps(
   /** Entry point, defaulted when the URL carries no `from` parameter. */
   from: AuthOrigin
   intent: Intent
-}> {
+}
+
+export async function getSignupProps(
+  from?: AuthorizedFromSearchParamsValues
+): Promise<SignupProps> {
   const { t } = await getServerTranslation()
 
   // The URL names the action (build-action-plan); the tracked origin names
   // the entry point (action-plan).
-  return match(from)
+  return match<AuthorizedFromSearchParamsValues | undefined, SignupProps>(from)
     .with('build-action-plan', () => ({
       labels: {
         title: t(
@@ -35,8 +37,8 @@ export async function getSignupProps(
         ),
       },
       redirectPathname: ACTIONS_MY_PLAN_PATH,
-      from: 'action-plan' as AuthOrigin,
-      intent: 'save-action-plan' as Intent,
+      from: 'action-plan',
+      intent: 'save-action-plan',
     }))
     .otherwise(() => ({
       labels: {
@@ -48,6 +50,6 @@ export async function getSignupProps(
       },
       redirectPathname: `${MON_ESPACE_PATH}?${SHOW_WELCOME_BANNER_QUERY_PARAM}=true`,
       from: (from ?? 'direct') as AuthOrigin,
-      intent: 'create-account' as Intent,
+      intent: 'create-account',
     }))
 }
