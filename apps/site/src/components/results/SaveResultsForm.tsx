@@ -20,6 +20,7 @@ export default function SaveResultsForm({
       <div className="dark">
         <AuthenticateUserForm
           intent="save-simulation"
+          from="results"
           isVerticalLayout={false}
           buttonLabel={
             <Trans i18nKey="fin.getResultsOnUserProfile.buttonLabel">

@@ -4,10 +4,13 @@ import { useEffect, type Dispatch } from 'react'
 
 import { useCookieManagement } from '@/components/cookies/useCookieManagement'
 import { EMAIL_PENDING_AUTHENTICATION_KEY } from '@/constants/authentication/sessionStorage'
+import { captureAuthCompletion } from '@/constants/tracking/trackers'
 import { reconcileUserOnAuth } from '@/helpers/user/reconcileOnAuth'
 import _logger from '@/logger/logger.browser'
+import type { AuthOrigin } from '@/types/authentication'
 import { trackEvent } from '@/utils/analytics/trackEvent'
 import { safeSessionStorage } from '@/utils/browser/safeSessionStorage'
+import type { Intent } from '@nosgestesclimat/core/features/auth/schemas/auth.schema'
 import { toError } from '@nosgestesclimat/core/lib/to-error'
 import { useRouter } from 'next/navigation'
 
@@ -41,7 +44,11 @@ function useVerifyEffect(
       .then((result) => {
         if (cancelled) return
         if (result.success) {
-          dispatch({ type: 'CODE_VALID', userId: result.data.userId })
+          dispatch({
+            type: 'CODE_VALID',
+            userId: result.data.userId,
+            mode: result.data.mode,
+          })
         } else {
           dispatch({ type: 'CODE_INVALID', reason: result.error })
         }
@@ -63,6 +70,8 @@ function useCompletionEffect(
     onComplete?: OnAuthComplete
     redirectTo?: RedirectTarget
     tracker?: Tracker
+    from?: AuthOrigin
+    intent?: Intent
   }
 ) {
   const router = useRouter()
@@ -71,6 +80,7 @@ function useCompletionEffect(
     state.phase === 'authenticated' ? state.userId : null
   const authenticatedEmail =
     state.phase === 'authenticated' ? state.email : null
+  const authenticatedMode = state.phase === 'authenticated' ? state.mode : null
 
   useEffect(() => {
     if (!authenticatedUserId || !authenticatedEmail) return
@@ -80,6 +90,17 @@ function useCompletionEffect(
 
         if (options.tracker) {
           trackEvent(options.tracker)
+        }
+
+        // Email change verifications reuse this hook without a mode.
+        if (authenticatedMode) {
+          trackEvent(
+            captureAuthCompletion({
+              mode: authenticatedMode,
+              from: options.from,
+              intent: options.intent,
+            })
+          )
         }
 
         await reconcileUserOnAuth({
@@ -108,7 +129,10 @@ function useCompletionEffect(
   }, [
     authenticatedUserId,
     authenticatedEmail,
+    authenticatedMode,
     options.tracker,
+    options.from,
+    options.intent,
     cookieState,
     options.onComplete,
     options.redirectTo,
@@ -123,6 +147,8 @@ interface UseAuthEffectsOptions {
   onComplete?: OnAuthComplete
   redirectTo?: RedirectTarget
   tracker?: Tracker
+  from?: AuthOrigin
+  intent?: Intent
 }
 
 export function useAuthEffects({
@@ -132,7 +158,9 @@ export function useAuthEffects({
   onComplete,
   redirectTo,
   tracker,
+  from,
+  intent,
 }: UseAuthEffectsOptions) {
   useVerifyEffect(state, dispatch, verify)
-  useCompletionEffect(state, { onComplete, redirectTo, tracker })
+  useCompletionEffect(state, { onComplete, redirectTo, tracker, from, intent })
 }
