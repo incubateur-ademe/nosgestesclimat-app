@@ -77,6 +77,8 @@ export function AuthProvider({
     onComplete,
     redirectTo,
     tracker,
+    from,
+    intent,
   })
 
   const { submitCode, goBack, reset, clearCodeError } = useAuthActions(dispatch)
