@@ -1,14 +1,9 @@
 'use client'
 
-import type { DottedName, FunFacts } from '@incubateur-ademe/nosgestesclimat'
+import type { FunFacts } from '@incubateur-ademe/nosgestesclimat'
 import { cn } from 'cn'
+import { defaultFunFactsRules } from './funFacts/FunFactCard'
 import FunFactsItem from './funFacts/FunFactsItem'
-
-const defaultFunFactsRules: { [k in keyof Partial<FunFacts>]: DottedName } = {
-  percentageOfBicycleUsers: 'ui . organisations . transport . roule en vélo',
-  percentageOfVegetarians: 'ui . organisations . alimentation . est végétarien',
-  percentageOfCarOwners: 'ui . organisations . transport . roule en voiture',
-}
 
 export default function FunFactsBlock({
   funFacts,
@@ -20,19 +15,16 @@ export default function FunFactsBlock({
   if (!funFacts) return null
 
   return (
-    <section className={cn('flex flex-col justify-center', className)}>
-      <div className="flex flex-row flex-wrap justify-center gap-8 md:gap-16">
-        {Object.entries(defaultFunFactsRules).map(
-          ([funFactKey, dottedName]) => (
-            <FunFactsItem
-              key={funFactKey}
-              funFactKey={funFactKey}
-              dottedName={dottedName}
-              funFacts={funFacts}
-            />
-          )
-        )}
-      </div>
-    </section>
+    <ul className={cn('grid grid-cols-1 gap-3 sm:grid-cols-3', className)}>
+      {Object.entries(defaultFunFactsRules).map(([funFactKey, dottedName]) => (
+        <FunFactsItem
+          key={funFactKey}
+          funFactKey={funFactKey}
+          dottedName={dottedName}
+          funFacts={funFacts}
+          variant="card"
+        />
+      ))}
+    </ul>
   )
 }

@@ -91,6 +91,7 @@ export default async function CampagnePage({
             title={<Trans>Résultats de votre test collectif</Trans>}
             poll={poll}
             isAdmin={isAdmin}
+            userFootprint={userParticipation?.computedResults.carbone.bilan}
           />
 
           <FootprintDistribution

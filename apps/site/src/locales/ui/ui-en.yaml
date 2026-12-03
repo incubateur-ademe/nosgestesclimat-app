@@ -2372,3 +2372,15 @@ entries:
   Agrandissez le groupe.lock: Agrandissez le groupe
   Plus vous êtes nombreux, plus la comparaison est intéressante.: The more of you there are, the more interesting the comparison.
   Plus vous êtes nombreux, plus la comparaison est intéressante..lock: Plus vous êtes nombreux, plus la comparaison est intéressante.
+  Moyenne du groupe: Group average
+  Moyenne du groupe.lock: Moyenne du groupe
+  Participation: Participation
+  Participation.lock: Participation
+  pollResults.userComparison.above: 'You: {{value}}, i.e. {{gap}} more'
+  pollResults.userComparison.above.lock: 'Vous : {{value}}, soit {{gap}} de plus'
+  pollResults.userComparison.below: 'You: {{value}}, i.e. {{gap}} less'
+  pollResults.userComparison.below.lock: 'Vous : {{value}}, soit {{gap}} de moins'
+  results.pollResults.cta: See the campaign results
+  results.pollResults.cta.lock: Voir les résultats de la campagne
+  results.pollResults.organisedBy: Organised by {{organisationName}}
+  results.pollResults.organisedBy.lock: Organisé par {{organisationName}}

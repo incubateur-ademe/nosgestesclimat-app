@@ -11,7 +11,7 @@ vi.mock('@/components/results/FootprintDetail', () => ({ default: () => null }))
 vi.mock('@/components/results/groups/GroupRankingSection', () => ({
   default: () => null,
 }))
-vi.mock('@/components/results/GroupThankYouBlock', () => ({
+vi.mock('@/components/results/groups/PollResultsSection', () => ({
   default: () => null,
 }))
 vi.mock('@/components/results/SaveResultsBlock', () => ({

@@ -1535,3 +1535,9 @@ entries:
   results.groupRanking.title: Votre test collectif
   Agrandissez le groupe: Agrandissez le groupe
   Plus vous êtes nombreux, plus la comparaison est intéressante.: Plus vous êtes nombreux, plus la comparaison est intéressante.
+  Moyenne du groupe: Moyenne du groupe
+  Participation: Participation
+  pollResults.userComparison.above: 'Vous : {{value}}, soit {{gap}} de plus'
+  pollResults.userComparison.below: 'Vous : {{value}}, soit {{gap}} de moins'
+  results.pollResults.cta: Voir les résultats de la campagne
+  results.pollResults.organisedBy: Organisé par {{organisationName}}
