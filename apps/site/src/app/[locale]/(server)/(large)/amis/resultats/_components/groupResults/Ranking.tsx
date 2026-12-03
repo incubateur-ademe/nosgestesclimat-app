@@ -41,9 +41,17 @@ export default function Ranking({
   const numberOfParticipantsHiddenByDefault =
     participantsLength - MAX_NUMBER_PARTICIPANTS_TO_SHOW_BY_DEFAULT
 
+  // Below the default rows, the current user's row replaces the last one
+  const userIndex = rankedMembers.findIndex((m) => m.userId === user.id)
+  const isUserCropped =
+    !isExpanded && userIndex >= MAX_NUMBER_PARTICIPANTS_TO_SHOW_BY_DEFAULT
+
   const displayedMembers = isExpanded
     ? rankedMembers
-    : rankedMembers.slice(0, MAX_NUMBER_PARTICIPANTS_TO_SHOW_BY_DEFAULT)
+    : rankedMembers.slice(
+        0,
+        MAX_NUMBER_PARTICIPANTS_TO_SHOW_BY_DEFAULT - (isUserCropped ? 1 : 0)
+      )
 
   return (
     <>
@@ -71,6 +79,24 @@ export default function Ranking({
             canManageParticipants={canManageParticipants}
           />
         ))}
+
+        {isUserCropped && (
+          <>
+            <li aria-hidden className="text-center leading-none text-gray-500">
+              ⋯
+            </li>
+            <RankingMember
+              index={userIndex}
+              metric={metric}
+              participant={rankedMembers[userIndex]}
+              isCurrentMember
+              group={group}
+              user={user}
+              canManageParticipants={canManageParticipants}
+              className="border-primary-700 border-2"
+            />
+          </>
+        )}
       </ul>
 
       {numberOfParticipantsHiddenByDefault > 0 && !isExpanded && (

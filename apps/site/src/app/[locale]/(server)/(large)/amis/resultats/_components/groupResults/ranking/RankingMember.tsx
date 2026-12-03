@@ -30,6 +30,7 @@ export default function RankingMember({
   metric,
   user,
   canManageParticipants = true,
+  className,
 }: {
   index: number
   isCurrentMember?: boolean
@@ -38,6 +39,7 @@ export default function RankingMember({
   metric: Metrics
   user: AppUser
   canManageParticipants?: boolean
+  className?: string
 }) {
   const [isConfirmationModalOpen, setIsConfirmationModalOpen] = useState(false)
 
@@ -100,7 +102,8 @@ export default function RankingMember({
     <li
       className={cn(
         'flex items-center gap-3 rounded-lg px-4 py-3 md:px-5',
-        (isOnPodium && PODIUM_BACKGROUNDS[index]) || 'bg-gray-50'
+        (isOnPodium && PODIUM_BACKGROUNDS[index]) || 'bg-gray-50',
+        className
       )}>
       <span
         className={cn(
