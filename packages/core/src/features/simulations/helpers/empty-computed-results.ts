@@ -19,6 +19,9 @@ const emptyMetric = () => ({
  *
  * Returns a fresh object: the value is persisted as JSON and must not be
  * shared between simulations.
+ *
+ * Reserved for app code and the computed results factory. In tests, build a
+ * zeroed fixture with `computedResultsFactory.empty()`
  */
 export const emptyComputedResults = (): ComputedResults => ({
   carbone: emptyMetric(),
