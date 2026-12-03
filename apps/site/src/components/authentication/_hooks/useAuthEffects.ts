@@ -41,7 +41,11 @@ function useVerifyEffect(
       .then((result) => {
         if (cancelled) return
         if (result.success) {
-          dispatch({ type: 'CODE_VALID', userId: result.data.userId })
+          dispatch({
+            type: 'CODE_VALID',
+            userId: result.data.userId,
+            mode: result.data.mode,
+          })
         } else {
           dispatch({ type: 'CODE_INVALID', reason: result.error })
         }
