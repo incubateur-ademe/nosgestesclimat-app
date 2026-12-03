@@ -3,10 +3,19 @@ export { getRuleBounds, isOutOfBounds } from './bounds.ts'
 export { checkIfDottedNameShouldNotBeIgnored } from './checkIfDottedNameShouldNotBeIgnored.ts'
 export { getChoices } from './getChoices.ts'
 export { getDisplayValue } from './getDisplayValue.ts'
+export { getExtendedFoldedSteps } from './getExtendedFoldedSteps.ts'
 export { getIsMissing } from './getIsMissing.ts'
 export { getNamespace } from './getNamespace.ts'
 export { getNotifications } from './getNotifications.ts'
 export { getQuestionKind, type QuestionKind } from './getQuestionKind.ts'
+export {
+  getMissingVariables,
+  getQuestionsByCategories,
+  getRelevantAnsweredQuestions,
+  getRelevantQuestions,
+  getRemainingQuestions,
+  getRemainingQuestionsByCategories,
+} from './getQuestions.ts'
 export { getQuestionsOfMosaic } from './getQuestionsOfMosaic.ts'
 export { getQuestionsWithForgottenAtTheEnd } from './getQuestionsWithForgottenAtTheEnd.ts'
 export { getRuleContent } from './getRuleContent.ts'
