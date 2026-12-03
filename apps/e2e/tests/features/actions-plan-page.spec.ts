@@ -25,7 +25,7 @@ test.describe('Actions plan page', () => {
     await signInAssessedUser({ plan: PLAN })
     await page.goto(ActionsPlan.URL)
 
-    await expect(page).toHaveURL(/\/connexion\?from=action-plan$/)
+    await expect(page).toHaveURL(/\/connexion\?from=build-action-plan$/)
     await expect(
       page.getByRole('heading', {
         level: 1,
@@ -43,7 +43,7 @@ test.describe('Actions plan page', () => {
 
     await page.getByRole('tab', { name: 'Créer un compte' }).click()
 
-    await expect(page).toHaveURL(/\/inscription\?from=action-plan$/)
+    await expect(page).toHaveURL(/\/inscription\?from=build-action-plan$/)
     await expect(
       page.getByRole('heading', {
         level: 1,

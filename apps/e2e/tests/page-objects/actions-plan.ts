@@ -3,7 +3,7 @@ import type { Page } from '@playwright/test'
 /**
  * The plan page (/actions/mon-plan): the actions the user committed to,
  * grouped by theme. Verified users only: an anonymous visitor is redirected
- * to the login page (/connexion?from=action-plan).
+ * to the login page (/connexion?from=build-action-plan).
  *
  * The site has no test ids there: the locators rely on accessible roles and
  * names. Tiles are matched by their exact title (heading).

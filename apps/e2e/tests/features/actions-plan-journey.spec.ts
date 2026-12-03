@@ -72,7 +72,7 @@ test('a visitor completes the test, builds an action plan from their personalize
 
   await test.step('My plan is empty: its page asks me to log in, and I go back to the catalogue', async () => {
     await actionsCatalogue.myPlanLink().click()
-    await expect(page).toHaveURL(/\/connexion\?from=action-plan$/)
+    await expect(page).toHaveURL(/\/connexion\?from=build-action-plan$/)
 
     await page.goBack()
     await expect(page).toHaveURL(
@@ -152,9 +152,9 @@ test('a visitor completes the test, builds an action plan from their personalize
   await test.step('I save my plan by creating an account', async () => {
     await actionsCatalogue.savePlanLink().click()
 
-    await expect(page).toHaveURL(/\/connexion\?from=action-plan$/)
+    await expect(page).toHaveURL(/\/connexion\?from=build-action-plan$/)
     await page.getByRole('tab', { name: 'Créer un compte' }).click()
-    await expect(page).toHaveURL(/\/inscription\?from=action-plan$/)
+    await expect(page).toHaveURL(/\/inscription\?from=build-action-plan$/)
 
     await new EmailVerification(page).complete(user.email)
 
