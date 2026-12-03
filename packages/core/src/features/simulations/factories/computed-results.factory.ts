@@ -41,9 +41,7 @@ class ComputedResultsFactory extends Factory<ComputedResults> {
     })
   }
 
-  /**
-   * A zeroed footprint.
-   */
+  /** A zeroed footprint. */
   empty(
     {
       withZeroedSubcategories,

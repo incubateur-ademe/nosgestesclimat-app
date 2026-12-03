@@ -22,8 +22,7 @@ const CATEGORY_RULE_NAMES: Record<Category, DottedName> = {
 /**
  * The subcategories of every model region: the rules each category of the
  * `bilan` sums, keyed by full dotted name as the site stores them. A region
- * holds a subset of them: e.g. no `transport . train` in GF, GP, MQ, PF, RE
- * and YT, no `services sociétaux . services publics` in CA and TN.
+ * holds a subset of them.
  */
 const SUBCATEGORY_RULE_NAMES: Record<string, DottedName> = {
   'logement . construction': 'logement . construction',
@@ -63,10 +62,6 @@ const SUBCATEGORY_RULE_NAMES: Record<string, DottedName> = {
  * Each `computedResults` key, at every level, mapped to the name of the public
  * rule whose evaluation it is read from, per metric. Hardcoded so that no
  * model is loaded to aggregate rule evaluations.
- *
- * The carbone subcategories are those of every region: only the ones the
- * simulation's stored column holds are aggregated. The eau subcategories are
- * all aggregated.
  */
 export const COMPUTED_RESULTS_RULE_NAMES: Record<
   ComputedResultsMetric,

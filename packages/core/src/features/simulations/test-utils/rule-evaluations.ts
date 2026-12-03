@@ -20,11 +20,7 @@ type Footprint = Partial<
 const toPublicodes = (value: FootprintValue) =>
   typeof value === 'boolean' ? (value ? 'oui' : 'non') : value
 
-/**
- * A test model where each rule of `footprint` is public and worth its value
- * under each metric. A rule with an `eau` value applies to the water metric
- * (`empreinte eau: oui`) and is worth 0 under `carbone` unless given one.
- */
+/** A test model where each rule of `footprint` is public and worth its value under each metric. */
 export const footprintModel = ({
   carbone = {},
   eau = {},
@@ -44,6 +40,7 @@ export const footprintModel = ({
           'empreinte eau': 'oui',
           valeur: {
             variations: [
+              // Worth its `eau` value under the water metric, its `carbone` value (0 unless given) otherwise.
               { si: "métrique = 'eau'", alors: toPublicodes(eau[name]) },
               { sinon: carboneValue },
             ],
@@ -54,11 +51,8 @@ export const footprintModel = ({
   )
 }
 
-/**
- * Stores the simulation's rule evaluations as the computation job does:
- * `model`'s public rules are resolved, then evaluated per metric by
- * `evaluateSimulation`. Throws when the evaluation fails.
- */
+/** Stores the simulation's rule evaluations as the computation job does:
+ * `model`'s public rules are resolved, then evaluated per metric. */
 export const evaluateSimulationWith = async (
   simulation: Simulation,
   model: RawPublicodes<string>

@@ -9,8 +9,7 @@ import {
   type ComputedResults,
 } from '../validators/computed-results.schema.ts'
 
-/** A leaf of a `ComputedResults` where the aggregate and the stored column
- * disagree: `bilan`, a category or a subcategory key, per metric. */
+/** A `computedResults` leaf where the aggregate and the stored column disagree. */
 interface ComputedResultsDiff {
   path: string
   aggregatedValue: number | undefined
@@ -19,21 +18,7 @@ interface ComputedResultsDiff {
 
 /**
  * Resolves a simulation's `computedResults` from its stored rule evaluations,
- * the server-computed footprint, falling back to the stored column when they
- * cannot be trusted:
- *
- * - No rule evaluation at all (failed job, timeout, unsupported model,
- *   legacy simulation): one warning with the simulation id — plus the
- *   computation status when a computation row exists — and the stored column.
- * - Otherwise the public rule evaluations are aggregated, over the carbone
- *   subcategories the stored column holds, and diffed leaf-by-leaf against
- *   the stored column, per metric: one error per differing leaf with its
- *   path and both values — a diff needs dev attention. Any difference and
- *   the column wins for the whole `computedResults`; none and the
- *   aggregate is returned.
- *
- * The evaluations are read only through the joined rule-evaluations read, the
- * computation status only through the computation repository.
+ * falling back to the stored column when they cannot be trusted.
  */
 export function createResolveComputedResults({ logger }: { logger: Logger }) {
   return async function resolveComputedResults(
@@ -49,6 +34,8 @@ export function createResolveComputedResults({ logger }: { logger: Logger }) {
       await findPublicRuleEvaluationsBySimulation(simulationId)
 
     if (evaluations.length === 0) {
+      // Failed job, timeout, unsupported model or legacy simulation: warn
+      // with the computation status when a row exists, keep the stored column.
       const computation = await findSimulationComputation(simulationId)
       scopedLogger.warn(
         'Simulation has no rule evaluations, falling back to the stored computedResults',
@@ -59,6 +46,8 @@ export function createResolveComputedResults({ logger }: { logger: Logger }) {
 
     const aggregate = toComputedResults(evaluations, stored)
     const diffs = diffComputedResults(aggregate, stored)
+    // A diff needs dev attention: one error per differing leaf; any diff and
+    // the stored column wins for the whole `computedResults`.
     for (const { path, aggregatedValue, storedValue } of diffs) {
       scopedLogger.error(
         new Error(
@@ -72,9 +61,7 @@ export function createResolveComputedResults({ logger }: { logger: Logger }) {
   }
 }
 
-/** Diffs two `computedResults` leaf-by-leaf, per metric: `bilan`, each
- * category, each subcategory key compared by exact key — a key present on one
- * side only is a differing leaf. */
+/** Diffs two `computedResults` leaf-by-leaf, per metric. */
 const diffComputedResults = (
   aggregate: ComputedResults,
   stored: ComputedResults
@@ -105,6 +92,7 @@ const diffComputedResults = (
       }
     }
 
+    // Compared by exact key: a key present on one side only is a differing leaf.
     const subcategoryKeys = new Set([
       ...Object.keys(aggregatedMetric.subcategories),
       ...Object.keys(storedMetric.subcategories),

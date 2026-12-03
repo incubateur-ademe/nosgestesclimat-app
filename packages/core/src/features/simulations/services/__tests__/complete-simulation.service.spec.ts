@@ -687,8 +687,7 @@ describe('completeSimulation', () => {
       })
 
       expect(result).toEqual(expect.objectContaining({ success: true }))
-      // One read of the computation row after each delay: reads at 1s, 1.5s,
-      // 2s, 2.5s, 3s, 4s and 5s.
+      // One read of the computation row per delay: at 1s, 1.5s, 2s, 2.5s, 3s, 4s, 5s.
       expect(sleep.mock.calls.map(([ms]) => ms)).toEqual([
         1000, 500, 500, 500, 500, 1000, 1000,
       ])
@@ -772,10 +771,8 @@ const origin = 'https://nosgestesclimat.fr'
 
 /**
  * Builds the service with spied dependencies. `backgroundTaskRunner` keeps the
- * scheduled task so that `settleBackground` can await the side effects the
- * real runtime runs outside of the request lifecycle. `sleep` defaults to an
- * instant fake so the completion wait does not wait real seconds; the wait
- * specs pass a controllable fake to observe the poll schedule.
+ * scheduled tasks so `settleBackground` can await them. `sleep` defaults to an
+ * instant fake; the wait specs pass a controllable one.
  */
 const setup = (
   sleep: (ms: number) => Promise<void> = vi.fn((_ms: number) =>

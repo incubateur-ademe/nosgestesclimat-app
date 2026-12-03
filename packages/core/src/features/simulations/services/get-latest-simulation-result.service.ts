@@ -10,9 +10,8 @@ import { createResolveComputedResults } from './resolve-computed-results.service
 
 /**
  * Returns the user's latest completed simulation with its `computedResults`
- * resolved from its rule evaluations. When `withTendency` is set, the previous
- * simulation is resolved as well and the tendency compares the two resolved
- * `carbone.bilan` values.
+ * resolved from its rule evaluations. With `withTendency`, the previous
+ * simulation is resolved too; the tendency compares the two `carbone.bilan` values.
  */
 export const getLatestSimulationResult = async ({
   userId,

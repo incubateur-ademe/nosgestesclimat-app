@@ -57,8 +57,8 @@ interface CompleteSimulationDependencies {
   origin: string
   /** Runs the post-completion side effects outside of the request lifecycle */
   backgroundTaskRunner: BackgroundTaskRunner
-  /** Injectable so tests assert the poll schedule without waiting real
-   * seconds; defaults to a real promise-based `setTimeout`. */
+  /** Injectable so tests assert the poll schedule; defaults to a real
+   * promise-based `setTimeout`. */
   sleep?: (ms: number) => Promise<void>
 }
 
@@ -248,22 +248,16 @@ export function createCompleteSimulation({
 }
 
 /**
- * Delays before each status read.
- *
- * Avoid too frequent polling as it is a hot path.
- *
- * P50 is slightly below 1s
- * P9x is slightly below 3s
- *
- * Timeout at 5s.
+ * Delays before each status read. Avoid too frequent polling as it is a hot
+ * path: P50 is slightly below 1s, P9x slightly below 3s, timeout at 5s.
  */
 const COMPUTATION_POLL_DELAYS_MS = [
   1000, 500, 500, 500, 500, 1000, 1000,
 ] as const
 
 /**
- * Waits up to 5s for the computation to reach a terminal status.
- * On timeout, logs a warning and returns — completion proceeds anyway.
+ * Waits up to 5s for the computation to reach a terminal status; on timeout
+ * logs a warning and returns — completion proceeds anyway.
  */
 const waitForSimulationComputation = async ({
   logger,
