@@ -1,11 +1,11 @@
+import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import {
+  getSortedQuestionsList,
   MUST_ASK_QUESTIONS,
   MUST_NOT_ASK_QUESTIONS,
   NON_PRIORITY_QUESTIONS,
   PRIORITY_QUESTIONS,
-} from '@/publicodes-state/constants/questions'
-import getSortedQuestionsList from '@/publicodes-state/helpers/getSortedQuestionsList'
-import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
+} from '@nosgestesclimat/simulator'
 import { utils } from 'publicodes'
 import { useCallback, useMemo } from 'react'
 import type {

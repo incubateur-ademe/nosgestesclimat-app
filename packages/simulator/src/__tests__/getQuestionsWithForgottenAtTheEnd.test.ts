@@ -1,6 +1,6 @@
-import getQuestionsWithForgottenAtTheEnd from '@/publicodes-state/helpers/getQuestionsWithForgottenAtTheEnd'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import { describe, expect, it } from 'vitest'
+import { getQuestionsWithForgottenAtTheEnd } from '../getQuestionsWithForgottenAtTheEnd.ts'
 
 const q = (...names: string[]) => names as DottedName[]
 const one = (name: string) => name as DottedName
