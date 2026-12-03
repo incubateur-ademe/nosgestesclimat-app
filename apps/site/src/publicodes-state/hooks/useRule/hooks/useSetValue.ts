@@ -93,7 +93,7 @@ export default function useSetValue({
 
       updateCurrentSimulation({
         situation: safeAndCleanSituation,
-        getFoldedSteps: (foldedSteps) => {
+        foldedSteps: (foldedSteps) => {
           const cleanFoldedSteps = foldedSteps.filter((foldedStep) =>
             checkIfDottedNameShouldNotBeIgnored({
               dottedName: foldedStep,
