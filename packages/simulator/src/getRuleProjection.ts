@@ -37,8 +37,12 @@ export function getRuleProjection<T extends PublicodesValue = PublicodesValue>({
     safeEvaluate: simulator.evaluate,
   })
   const parent = utils.ruleParent(dottedName) as DottedName
-  const content = getRuleContent({ dottedName, rule })
-  const suggestions = content.suggestions.map((suggestion) => ({
+  const {
+    category,
+    suggestions: rawSuggestions,
+    ...content
+  } = getRuleContent({ dottedName, rule })
+  const suggestions = rawSuggestions.map((suggestion) => ({
     ...suggestion,
     answer: suggestionAnswer({
       question: dottedName,
@@ -74,18 +78,31 @@ export function getRuleProjection<T extends PublicodesValue = PublicodesValue>({
 
   return {
     ...content,
+    /** The rule's category; for `ui . organisations`, the segment after it. */
+    category,
+    /** `'notQuestion'` when the rule is not a question. */
     kind,
     activeNotifications,
+    /** Each suggestion with the answer it gives. */
     suggestions,
+    /** Possible values, as partial dottedNames. */
     choices,
+    /** The mosaic's child questions; empty for a non-mosaic. */
     questionsOfMosaicFromParent,
+    /** The mosaic's « aucun » option; undefined for a non-mosaic. */
     aucunOption,
     parent,
+    /** The rule's evaluated `nodeValue`. */
     value,
+    /** Value as a display string (`true` → oui), without unit. */
     displayValue,
+    /** Value as a number; 0 when not numeric. */
     numericValue,
+    /** The answer as written, before plafond/arrondi mechanisms. */
     situationValue,
+    /** True when the question has no answer. */
     isMissing,
+    /** True when in `foldedSteps`, answered or not. */
     isFolded,
   }
 }
