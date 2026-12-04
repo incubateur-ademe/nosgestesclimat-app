@@ -28,7 +28,7 @@ export default function CategoryResult({
 
   const { title, icons, numericValue } = useRule(category, metric)
 
-  // The engine only exists on the client (see `useEngine`), so the title, the
+  // The engine only exists on the client (see `useSimulator`), so the title, the
   // icons and the completion are unknown on the server: rendered there, `Emoji`
   // falls back to text where the client renders an image. Waiting for the mount
   // keeps both renders identical.

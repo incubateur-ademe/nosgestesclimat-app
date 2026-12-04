@@ -9,8 +9,11 @@ export {
   default as useCurrentSimulation,
   useOptionalSimulation,
 } from './hooks/useCurrentSimulation/useCurrentSimulation'
-export { default as useEngine } from './hooks/useEngine/useEngine'
 export { default as useFormState } from './hooks/useFormState/useFormState'
 export { default as useQuestion } from './hooks/useQuestion/useQuestion'
 export { default as useRule } from './hooks/useRule/useRule'
+export {
+  useOptionalSimulator,
+  default as useSimulator,
+} from './hooks/useSimulator/useSimulator'
 export { default as useUser } from './hooks/useUser/useUser'
