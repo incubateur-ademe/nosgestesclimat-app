@@ -1,12 +1,12 @@
-import logger from '@/logger/logger.browser'
 import type { DottedName, NGCRuleNode } from '@incubateur-ademe/nosgestesclimat'
-import { toError } from '@nosgestesclimat/core/lib/to-error'
-import type { Engine } from '../types'
+import { type Logger, toError } from './logger.ts'
+import type { Engine } from './types.ts'
 
-export const safeGetRuleHelper = (
+export function safeGetRule(
   ruleName: DottedName,
-  engineUsed: Engine
-): NGCRuleNode | null => {
+  engineUsed: Engine,
+  logger: Logger
+): NGCRuleNode | null {
   let rule = null
   try {
     rule = engineUsed.getRule(ruleName)
@@ -14,7 +14,7 @@ export const safeGetRuleHelper = (
     // A rule that does not resolve is a bug, so the level captures it. The name
     // is model vocabulary, not an answer: it can name the failure.
     logger.error(toError(error), {
-      scope: 'site.engine.safeGetRule',
+      scope: 'simulator.safeGetRule',
       rule: ruleName,
     })
   }

@@ -55,6 +55,7 @@
   "dependencies": {
     "@faker-js/faker": "^10.6.0",
     "@incubateur-ademe/nosgestesclimat": "4.20.2",
+    "@nosgestesclimat/simulator": "workspace:*",
     "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",
     "@publicodes/tools": "1.8.0",
