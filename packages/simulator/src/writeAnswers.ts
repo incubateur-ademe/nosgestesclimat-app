@@ -6,20 +6,8 @@ import {
   clearedSituation,
 } from './answer.ts'
 import { checkIfDottedNameShouldNotBeIgnored } from './checkIfDottedNameShouldNotBeIgnored.ts'
-import type {
-  Engine,
-  MissingVariables,
-  SafeEvaluate,
-  Situation,
-} from './types.ts'
-
-/** What the writes need from the model. */
-export interface WriteContext {
-  engine: Engine
-  safeEvaluate: SafeEvaluate
-  rawMissingVariables: MissingVariables
-  everyMosaicChildrenWithParent: Record<DottedName, DottedName[]>
-}
+import type { Simulator } from './simulator.ts'
+import type { Situation } from './types.ts'
 
 /**
  * A change to apply to the simulation. Folded steps are updated from the
@@ -30,11 +18,11 @@ export interface SimulationUpdate {
   foldedSteps?: (foldedSteps: DottedName[]) => DottedName[]
 }
 
-const isRelevant = (ctx: WriteContext, dottedName: DottedName) =>
+const isRelevant = (simulator: Simulator, dottedName: DottedName) =>
   checkIfDottedNameShouldNotBeIgnored({
     dottedName,
-    safeEvaluate: ctx.safeEvaluate,
-    rawMissingVariables: ctx.rawMissingVariables,
+    safeEvaluate: simulator.evaluate,
+    rawMissingVariables: simulator.rawMissingVariables,
   })
 
 /**
@@ -43,26 +31,31 @@ const isRelevant = (ctx: WriteContext, dottedName: DottedName) =>
  * situation: one read during a render would erase the answers committed since.
  */
 function writeToEngine(
-  ctx: WriteContext,
+  simulator: Simulator,
   patch: Partial<Record<DottedName, Situation[DottedName] | undefined>>
 ): Situation {
-  ctx.engine.setSituation({ ...ctx.engine.getSituation(), ...patch })
+  simulator.engine.setSituation({
+    ...simulator.engine.getSituation(),
+    ...patch,
+  })
 
   const cleanSituation = Object.fromEntries(
-    Object.entries(ctx.engine.getSituation()).filter(([dottedName]) =>
-      isRelevant(ctx, dottedName as DottedName)
+    Object.entries(simulator.engine.getSituation()).filter(([dottedName]) =>
+      isRelevant(simulator, dottedName as DottedName)
     )
   ) as Situation
 
-  ctx.engine.setSituation(cleanSituation)
+  simulator.engine.setSituation(cleanSituation)
 
   return cleanSituation
 }
 
 const keepRelevantAndFold =
-  (ctx: WriteContext, questions: DottedName[]) =>
+  (simulator: Simulator, questions: DottedName[]) =>
   (foldedSteps: DottedName[]) => {
-    const kept = foldedSteps.filter((foldedStep) => isRelevant(ctx, foldedStep))
+    const kept = foldedSteps.filter((foldedStep) =>
+      isRelevant(simulator, foldedStep)
+    )
     for (const question of questions) {
       if (!kept.includes(question)) kept.push(question)
     }
@@ -70,7 +63,7 @@ const keepRelevantAndFold =
   }
 
 const situationOf = (
-  ctx: WriteContext,
+  simulator: Simulator,
   answers: Partial<Record<DottedName, Answer>>
 ): Situation =>
   Object.assign(
@@ -79,19 +72,22 @@ const situationOf = (
       answerToSituation(
         question as DottedName,
         answer,
-        ctx.everyMosaicChildrenWithParent[question as DottedName]
+        simulator.everyMosaicChildrenWithParent[question as DottedName]
       )
     )
   ) as Situation
 
 /** The person answered: commit the answers and fold their questions. */
 export function answerQuestions(
-  ctx: WriteContext,
+  simulator: Simulator,
   answers: Partial<Record<DottedName, Answer>>
 ): SimulationUpdate {
   return {
-    situation: writeToEngine(ctx, situationOf(ctx, answers)),
-    foldedSteps: keepRelevantAndFold(ctx, Object.keys(answers) as DottedName[]),
+    situation: writeToEngine(simulator, situationOf(simulator, answers)),
+    foldedSteps: keepRelevantAndFold(
+      simulator,
+      Object.keys(answers) as DottedName[]
+    ),
   }
 }
 
@@ -100,30 +96,30 @@ export function answerQuestions(
  * derives them, or keeps them aside. Their questions are not folded.
  */
 export function commitAnswers(
-  ctx: WriteContext,
+  simulator: Simulator,
   answers: Partial<Record<DottedName, Answer>>
 ): SimulationUpdate {
   return {
-    situation: writeToEngine(ctx, situationOf(ctx, answers)),
-    foldedSteps: keepRelevantAndFold(ctx, []),
+    situation: writeToEngine(simulator, situationOf(simulator, answers)),
+    foldedSteps: keepRelevantAndFold(simulator, []),
   }
 }
 
 /** Withdraw an answer. The question stays folded. */
 export function clearAnswer(
-  ctx: WriteContext,
+  simulator: Simulator,
   { question, kind }: { question: DottedName; kind: AnswerKind }
 ): SimulationUpdate {
   return {
     situation: writeToEngine(
-      ctx,
+      simulator,
       clearedSituation(
         question,
         kind,
-        ctx.everyMosaicChildrenWithParent[question]
+        simulator.everyMosaicChildrenWithParent[question]
       )
     ),
-    foldedSteps: keepRelevantAndFold(ctx, [question]),
+    foldedSteps: keepRelevantAndFold(simulator, [question]),
   }
 }
 
@@ -143,11 +139,11 @@ export function foldQuestions(questions: DottedName[]): SimulationUpdate {
 
 /** Silence a notification. It is not a question: nothing is folded. */
 export function dismissNotification(
-  ctx: WriteContext,
+  simulator: Simulator,
   notification: DottedName
 ): SimulationUpdate {
   return {
-    situation: writeToEngine(ctx, { [notification]: 0 }),
-    foldedSteps: keepRelevantAndFold(ctx, []),
+    situation: writeToEngine(simulator, { [notification]: 0 }),
+    foldedSteps: keepRelevantAndFold(simulator, []),
   }
 }
