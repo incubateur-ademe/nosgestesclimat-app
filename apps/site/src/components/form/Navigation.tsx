@@ -14,11 +14,10 @@ import { useIsDisabledByBounds } from '@/hooks/useIsDisabledByBounds'
 import { useMagicKey } from '@/hooks/useMagicKey'
 import logger from '@/logger/logger.browser'
 import {
+  useAnswers,
   useCurrentSimulation,
-  useEngine,
   useFormState,
   useRule,
-  useUser,
 } from '@/publicodes-state'
 import { useGotoNextQuestion } from '@/publicodes-state/hooks/useGotoNextQuestion/useGotoNextQuestion'
 import { trackEvent } from '@/utils/analytics/trackEvent'
@@ -133,33 +132,20 @@ export default function Navigation({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hasForgottenQuestionsOnLastQuestion])
 
-  const {
-    isMissing,
-    isFolded,
-    value,
-    activeNotifications,
-    questionsOfMosaicFromParent,
-  } = useRule(question)
-
-  const { getValue } = useEngine()
+  const { isMissing, isFolded, value, activeNotifications } = useRule(question)
 
   const canNavigateFromAnsweredForgottenQuestion =
     forgottenQuestions.includes(question) && !isMissing
 
-  // Reset notifications when navigating away
-  const hasActiveNotifications = activeNotifications.length > 0
-  const { setValue: setNotificationValue } = useRule(
-    hasActiveNotifications
-      ? activeNotifications[activeNotifications.length - 1]
-      : question
-  )
-  const resetNotification = useCallback(() => {
-    if (hasActiveNotifications) {
-      setNotificationValue(false, {})
-    }
-  }, [hasActiveNotifications, setNotificationValue])
+  const { dismissNotification, foldQuestions } = useAnswers()
 
-  const { updateCurrentSimulation } = useUser()
+  // Reset notifications when navigating away
+  const lastNotification = activeNotifications.at(-1)
+  const resetNotification = useCallback(() => {
+    if (lastNotification) {
+      dismissNotification(lastNotification)
+    }
+  }, [lastNotification, dismissNotification])
 
   // Check if the numeric value or one of numeric mosaic children is out of bounds (floor/ceiling)
   const { isNextDisabled } = useIsDisabledByBounds(question)
@@ -189,32 +175,8 @@ export default function Navigation({
   }
 
   const handleAnswerQuestion = useCallback(() => {
-    if (questionsOfMosaicFromParent.length > 0) {
-      questionsOfMosaicFromParent.forEach((mosaicQuestion) => {
-        updateCurrentSimulation({
-          foldedStepToAdd: {
-            foldedStep: mosaicQuestion,
-            value: getValue(mosaicQuestion),
-            isMosaicChild: true,
-          },
-        })
-      })
-    }
-
-    updateCurrentSimulation({
-      foldedStepToAdd: {
-        foldedStep: question,
-        value,
-        isMosaicParent: questionsOfMosaicFromParent.length > 0,
-      },
-    })
-  }, [
-    getValue,
-    question,
-    questionsOfMosaicFromParent,
-    updateCurrentSimulation,
-    value,
-  ])
+    foldQuestions([question])
+  }, [foldQuestions, question])
 
   const trackNextNavigation = useCallback(
     (timeSpentOnQuestion: number) => {

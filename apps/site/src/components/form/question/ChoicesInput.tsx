@@ -1,5 +1,6 @@
 import { requestIdleCallback } from '@/utils/requestIdleCallback'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
+import type { Answer } from '@nosgestesclimat/simulator'
 import type { Evaluation } from 'publicodes'
 import { useEffect, useState } from 'react'
 import Choice from './choicesInput/Choice'
@@ -8,7 +9,8 @@ interface Props {
   question: DottedName
   value: Evaluation<string>
   choices: (string | number)[] | null
-  setValue: (value: string | undefined) => void
+  onAnswer: (answer: Answer<'choices'>) => void
+  onClear: () => void
   'data-testid': string
   label: string
   firstInputId?: string
@@ -21,7 +23,8 @@ export default function ChoicesInput(props: Props) {
     question,
     value,
     choices,
-    setValue,
+    onAnswer,
+    onClear,
     label,
     firstInputId,
     ...otherProps
@@ -65,10 +68,12 @@ export default function ChoicesInput(props: Props) {
             setValue={(choice: string | number) => {
               if (currentValue === choice) {
                 setCurrentValue(undefined)
-                requestIdleCallback(() => setValue(undefined))
+                requestIdleCallback(onClear)
               } else {
                 setCurrentValue(choice)
-                requestIdleCallback(() => setValue(String(choice)))
+                requestIdleCallback(() =>
+                  onAnswer({ kind: 'choices', value: String(choice) })
+                )
               }
             }}
             isWithinGrid={isGrid}

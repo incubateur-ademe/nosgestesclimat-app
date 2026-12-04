@@ -1,15 +1,19 @@
 import { useDebounce } from '@/utils/debounce'
+import type { Answer } from '@nosgestesclimat/simulator'
 import type { Evaluation } from 'publicodes'
 import { useEffect, useState } from 'react'
 import type { NumberFormatValues } from 'react-number-format'
 
 interface Props {
   value?: Evaluation<number>
-  setValue: (value: number | undefined) => void
+  onChange: (answer: Answer<'number'>) => void
+  onClear: () => void
 }
 
-export function useNumberInputState({ value, setValue }: Props) {
-  const debouncedSetValue = useDebounce(setValue, 300)
+export function useNumberInputState({ value, onChange, onClear }: Props) {
+  const commit = (value: number | undefined) =>
+    value === undefined ? onClear() : onChange({ kind: 'number', value })
+  const debouncedCommit = useDebounce(commit, 300)
   const defaultValue: Partial<NumberFormatValues> = {
     value: undefined,
     floatValue: value ?? undefined,
@@ -18,7 +22,7 @@ export function useNumberInputState({ value, setValue }: Props) {
 
   const handleValueChange = (values: NumberFormatValues) => {
     setCurrentValues(values)
-    debouncedSetValue(values.floatValue)
+    debouncedCommit(values.floatValue)
   }
 
   // La valeur peut être mise à jour depuis l'exterieur (via les boutons de suggestion par exemple)

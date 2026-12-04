@@ -1,6 +1,6 @@
 // Public API: what is not exported here stays private.
+export type { Answer, AnswerKind } from './answer.ts'
 export { getRuleBounds, isOutOfBounds } from './bounds.ts'
-export { checkIfDottedNameShouldNotBeIgnored } from './checkIfDottedNameShouldNotBeIgnored.ts'
 export { getChoices } from './getChoices.ts'
 export { getDisplayValue } from './getDisplayValue.ts'
 export { getExtendedFoldedSteps } from './getExtendedFoldedSteps.ts'
@@ -30,6 +30,7 @@ export {
   NUMBER_MOSAIC_WITHOUT_BUTTONS,
   PRIORITY_QUESTIONS,
 } from './questions.ts'
+export { suggestionAnswer } from './suggestionAnswer.ts'
 export type {
   Engine,
   Entries,
@@ -40,3 +41,12 @@ export type {
   SafeEvaluate,
   Situation,
 } from './types.ts'
+export {
+  answerQuestions,
+  clearAnswer,
+  commitAnswers,
+  dismissNotification,
+  foldQuestions,
+  type SimulationUpdate,
+  type WriteContext,
+} from './writeAnswers.ts'
