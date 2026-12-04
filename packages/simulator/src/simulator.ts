@@ -70,8 +70,11 @@ export function createSimulator({
   const getRule = (rule: DottedName): NGCRuleNode | undefined =>
     safeGetRule(rule, engine, logger) ?? undefined
 
-  const pristineEngine = engine.shallowCopy().setSituation({})
-  const index = getRules({ engine: pristineEngine, root })
+  // Empty situation: the index lists every question, not only those still missing.
+  const index = getRules({
+    engine: engine.shallowCopy().setSituation({}),
+    root,
+  })
   const subcategories = getSubcategories({
     categories: orderedCategories,
     everyRules: index.everyRules,
@@ -83,7 +86,6 @@ export function createSimulator({
   return {
     rules,
     engine,
-    pristineEngine,
     evaluate,
     getRule,
     getValue: (rule: DottedName) => evaluate(rule)?.nodeValue,
