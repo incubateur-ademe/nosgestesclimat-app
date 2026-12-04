@@ -2,11 +2,13 @@ import ChoiceInput from '@/components/misc/ChoiceInput'
 import { useClientTranslation } from '@/hooks/useClientTranslation'
 import { requestIdleCallback } from '@/utils/requestIdleCallback'
 import type { NodeValue } from '@incubateur-ademe/nosgestesclimat'
+import type { Answer } from '@nosgestesclimat/simulator'
 import { useState } from 'react'
 
 interface Props {
   value: NodeValue
-  setValue: (value: string | undefined) => void
+  onAnswer: (answer: Answer<'boolean'>) => void
+  onClear: () => void
   'data-testid': string
   label: string
   firstInputId?: string
@@ -14,7 +16,8 @@ interface Props {
 
 export default function BooleanInput({
   value,
-  setValue,
+  onAnswer,
+  onClear,
   label,
   firstInputId,
   ...props
@@ -33,10 +36,12 @@ export default function BooleanInput({
         onClick={() => {
           if (currentValue === true) {
             setCurrentValue(undefined)
-            requestIdleCallback(() => setValue(undefined))
+            requestIdleCallback(onClear)
           } else {
             setCurrentValue(true)
-            requestIdleCallback(() => setValue('oui'))
+            requestIdleCallback(() =>
+              onAnswer({ kind: 'boolean', value: true })
+            )
           }
         }}
         {...props}
@@ -51,10 +56,12 @@ export default function BooleanInput({
         onClick={() => {
           if (currentValue === false) {
             setCurrentValue(undefined)
-            requestIdleCallback(() => setValue(undefined))
+            requestIdleCallback(onClear)
           } else {
             setCurrentValue(false)
-            requestIdleCallback(() => setValue('non'))
+            requestIdleCallback(() =>
+              onAnswer({ kind: 'boolean', value: false })
+            )
           }
         }}
         {...props}
