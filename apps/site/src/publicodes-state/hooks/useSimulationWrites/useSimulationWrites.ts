@@ -10,7 +10,7 @@ import {
   dismissNotification,
   foldQuestions,
   type SimulationUpdate,
-  type WriteContext,
+  type Simulator,
 } from '@nosgestesclimat/simulator'
 import { useMemo } from 'react'
 import useEngine from '../useEngine/useEngine'
@@ -24,28 +24,22 @@ export default function useSimulationWrites() {
   const { updateCurrentSimulation } = useUser()
 
   return useMemo(() => {
-    // No engine on the server: there is nothing to write into.
-    const ctx: WriteContext | undefined = simulator && {
-      engine: simulator.engine,
-      safeEvaluate: simulator.evaluate,
-      rawMissingVariables: simulator.rawMissingVariables,
-      everyMosaicChildrenWithParent: simulator.everyMosaicChildrenWithParent,
-    }
-    const apply = (write: (ctx: WriteContext) => SimulationUpdate) => {
-      if (ctx) updateCurrentSimulation(write(ctx))
+    // No simulator on the server: there is nothing to write into.
+    const apply = (write: (simulator: Simulator) => SimulationUpdate) => {
+      if (simulator) updateCurrentSimulation(write(simulator))
     }
 
     return {
       answerQuestions: (answers: Answers) =>
-        apply((ctx) => answerQuestions(ctx, answers)),
+        apply((simulator) => answerQuestions(simulator, answers)),
       commitAnswers: (answers: Answers) =>
-        apply((ctx) => commitAnswers(ctx, answers)),
+        apply((simulator) => commitAnswers(simulator, answers)),
       clearAnswer: (question: DottedName, kind: AnswerKind) =>
-        apply((ctx) => clearAnswer(ctx, { question, kind })),
+        apply((simulator) => clearAnswer(simulator, { question, kind })),
       foldQuestions: (questions: DottedName[]) =>
         updateCurrentSimulation(foldQuestions(questions)),
       dismissNotification: (notification: DottedName) =>
-        apply((ctx) => dismissNotification(ctx, notification)),
+        apply((simulator) => dismissNotification(simulator, notification)),
     }
   }, [simulator, updateCurrentSimulation])
 }
