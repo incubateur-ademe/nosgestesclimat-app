@@ -42,10 +42,10 @@ export default function DocumentationClient({ slugs }: Props) {
   const path = decodeURI(slugs.join('/'))
   const documentationPath = '/documentation'
 
-  const { engine } = useEngine()
+  const simulator = useEngine()
 
   const [metric, setMetric] = useState<Metric>(carboneMetric)
-  const isPending = !engine
+  const isPending = !simulator
   if (isPending) {
     return <BlockSkeleton />
   }
@@ -56,7 +56,7 @@ export default function DocumentationClient({ slugs }: Props) {
         metric={metric}
         setMetric={(metric) => {
           setMetric(metric)
-          engine.setSituation(
+          simulator.engine.setSituation(
             { métrique: `'${metric}'` },
             { keepPreviousSituation: true }
           )
@@ -65,7 +65,7 @@ export default function DocumentationClient({ slugs }: Props) {
       <RulePage
         language={locale}
         rulePath={path ?? ''}
-        engine={engine}
+        engine={simulator.engine}
         documentationPath={documentationPath}
         searchBar={true}
         rulesToHide={Array.from(RULES_TO_HIDE)}

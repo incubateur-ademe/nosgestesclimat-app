@@ -1,8 +1,9 @@
 'use client'
 
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
-import type { Answer, AnswerKind } from '@nosgestesclimat/simulator'
 import {
+  type Answer,
+  type AnswerKind,
   answerQuestions,
   clearAnswer,
   commitAnswers,
@@ -19,21 +20,16 @@ type Answers = Partial<Record<DottedName, Answer>>
 
 /** The only way the app writes answers into the simulation. */
 export default function useSimulationWrites() {
-  const {
-    engine,
-    safeEvaluate,
-    rawMissingVariables,
-    everyMosaicChildrenWithParent,
-  } = useEngine()
+  const simulator = useEngine()
   const { updateCurrentSimulation } = useUser()
 
   return useMemo(() => {
     // No engine on the server: there is nothing to write into.
-    const ctx: WriteContext | undefined = engine && {
-      engine,
-      safeEvaluate,
-      rawMissingVariables,
-      everyMosaicChildrenWithParent,
+    const ctx: WriteContext | undefined = simulator && {
+      engine: simulator.engine,
+      safeEvaluate: simulator.evaluate,
+      rawMissingVariables: simulator.rawMissingVariables,
+      everyMosaicChildrenWithParent: simulator.everyMosaicChildrenWithParent,
     }
     const apply = (write: (ctx: WriteContext) => SimulationUpdate) => {
       if (ctx) updateCurrentSimulation(write(ctx))
@@ -51,11 +47,5 @@ export default function useSimulationWrites() {
       dismissNotification: (notification: DottedName) =>
         apply((ctx) => dismissNotification(ctx, notification)),
     }
-  }, [
-    engine,
-    safeEvaluate,
-    rawMissingVariables,
-    everyMosaicChildrenWithParent,
-    updateCurrentSimulation,
-  ])
+  }, [simulator, updateCurrentSimulation])
 }

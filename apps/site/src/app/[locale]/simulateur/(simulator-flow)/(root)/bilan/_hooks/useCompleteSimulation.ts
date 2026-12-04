@@ -7,7 +7,7 @@ import { useTransition } from 'react'
 export function useCompleteSimulation() {
   const currentSimulation = useCurrentSimulation()
   const [isPending, startTransition] = useTransition()
-  const { engine } = useEngine()
+  const simulator = useEngine()
 
   return {
     isPending,
@@ -23,7 +23,7 @@ export function useCompleteSimulation() {
           status,
           situation: situation as CompleteSimulationPayload['situation'],
           foldedSteps,
-          computedResults: getComputedResults(engine),
+          computedResults: getComputedResults(simulator?.engine),
         })
       })
     },

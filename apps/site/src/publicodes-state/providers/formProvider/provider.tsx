@@ -23,12 +23,7 @@ interface Props {
 }
 
 function FormProvider({ root, children }: PropsWithChildren<Props>) {
-  const {
-    subcategories,
-    safeEvaluate,
-    everyQuestions,
-    everyMosaicChildrenWithParent,
-  } = useEngine()
+  const simulator = useEngine()
 
   // Also reached from the actions detail routes, where there may be no simulation.
   const simulation = useOptionalSimulation()
@@ -44,13 +39,13 @@ function FormProvider({ root, children }: PropsWithChildren<Props>) {
     missingVariables,
   } = useQuestions({
     root,
-    safeEvaluate,
+    safeEvaluate: simulator!.evaluate,
     categories: orderedTestCategoriesWithProfile,
-    subcategories,
+    subcategories: simulator!.subcategories,
     foldedSteps,
     situation,
-    everyQuestions,
-    everyMosaicChildrenWithParent,
+    everyQuestions: simulator!.everyQuestions,
+    everyMosaicChildrenWithParent: simulator!.everyMosaicChildrenWithParent,
   })
 
   const { currentQuestion, setCurrentQuestion, currentCategory } = useCurrent(
@@ -130,13 +125,13 @@ export default function FailSafeFormProvider({
 }: PropsWithChildren<{
   root?: DottedName
 }>) {
-  const { safeEvaluate, rules, engine } = useEngine()
+  const simulator = useEngine()
 
   const isRootSafe = useMemo<boolean>(() => {
-    if (!rules || !engine) return true
+    if (!simulator) return true
 
-    return safeEvaluate(root) ? true : false
-  }, [safeEvaluate, root, rules, engine])
+    return simulator.evaluate(root) ? true : false
+  }, [simulator, root])
 
   if (!isRootSafe) {
     notFound()
