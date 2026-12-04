@@ -11,7 +11,7 @@ import {
   getHoverBorderCategoryColor,
   getTextCategoryColor,
 } from '@/helpers/getCategoryColorClass'
-import { useAnswers, useFormState, useRule } from '@/publicodes-state'
+import { useFormState, useQuestion } from '@/publicodes-state'
 import { trackEvent } from '@/utils/analytics/trackEvent'
 import { capitalizeString } from '@/utils/capitalizeString'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
@@ -22,8 +22,10 @@ interface Props {
 }
 
 export default function Suggestions({ question }: Props) {
-  const { suggestions } = useRule(question)
-  const { answerQuestions } = useAnswers()
+  const {
+    rule: { suggestions },
+    answer,
+  } = useQuestion(question)
 
   const { currentCategory } = useFormState()
 
@@ -59,7 +61,7 @@ export default function Suggestions({ question }: Props) {
               })
             )
             if (suggestion.answer) {
-              answerQuestions({ [question]: suggestion.answer })
+              answer(suggestion.answer)
             }
           }}
           aria-label={suggestion.label}>

@@ -1,8 +1,7 @@
 import {
   EMPTY_SITUATION,
-  useAnswers,
   useOptionalSimulation,
-  useRule,
+  useQuestion,
 } from '@/publicodes-state'
 import type { Situation } from '@/publicodes-state/types'
 import { useDebounce } from '@/utils/debounce'
@@ -37,13 +36,12 @@ export function useMosaicState({
       }
     | undefined
 } {
-  const rule = useRule(question)
+  const { rule, answer: answerQuestion, clear } = useQuestion(question)
 
   const aucunOption = rule.aucunOption
 
   const situation = useOptionalSimulation()?.situation ?? EMPTY_SITUATION
 
-  const { answerQuestions, clearAnswer } = useAnswers()
   const kind = rule.kind === 'numberMosaic' ? 'numberMosaic' : 'selectMosaic'
 
   /** The answer the mosaic's values give, undefined when every value is unset. */
@@ -69,8 +67,7 @@ export function useMosaicState({
         }
   }
 
-  const answerMosaic = (answer: Answer) =>
-    answerQuestions({ [question]: answer })
+  const answerMosaic = (answer: Answer) => answerQuestion(answer)
   const answerLater = useDebounce(answerMosaic, 800)
   const answerNow = useDebounce(answerMosaic, 0)
 
@@ -140,7 +137,7 @@ export function useMosaicState({
         ? { kind: 'selectMosaic', none: true }
         : { kind: 'numberMosaic', none: true }
     if (selected) answerNow(none)
-    else clearAnswer(question, kind)
+    else clear()
   }
 
   const handleSetValue = (
@@ -179,7 +176,7 @@ export function useMosaicState({
     }
 
     const answer = toAnswer(newSituation)
-    if (!answer) clearAnswer(question, kind)
+    if (!answer) clear()
     else if (typeof value === 'number') answerLater(answer)
     else answerNow(answer)
   }
