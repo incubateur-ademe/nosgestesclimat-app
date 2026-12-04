@@ -40,6 +40,7 @@ export {
 } from './questions.ts'
 export { safeEvaluate } from './safeEvaluate.ts'
 export { safeGetRule } from './safeGetRule.ts'
+export { CARBONE, createSimulator, type Simulator } from './simulator.ts'
 export { suggestionAnswer } from './suggestionAnswer.ts'
 export type {
   Engine,

@@ -36,9 +36,7 @@ describe('useIsDisabledByBounds', () => {
       questionsOfMosaicFromParent: [],
     })
 
-    mockUseEngine.mockReturnValue({
-      safeGetRule: mockSafeGetRule,
-    })
+    mockUseEngine.mockReturnValue({ getRule: mockSafeGetRule })
 
     mockUseMosaicState.mockReturnValue({
       values: {},

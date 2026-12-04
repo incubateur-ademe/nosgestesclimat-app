@@ -35,16 +35,11 @@ export default function useRule<T extends PublicodesValue = PublicodesValue>(
   dottedName: DottedName,
   metric: Metric = carboneMetric
 ) {
-  const {
-    engine,
-    safeGetRule,
-    safeEvaluate,
-    getValue,
-    getNumericValue,
-    parsedRules,
-    everyNotifications,
-    everyMosaicChildrenWithParent,
-  } = useEngine()
+  const simulator = useEngine()
+  const safeEvaluate = simulator!.evaluate
+  const safeGetRule = simulator!.getRule
+  const { parsedRules, everyNotifications, everyMosaicChildrenWithParent } =
+    simulator!
 
   const simulation = useOptionalSimulation()
   const situation = simulation?.situation ?? EMPTY_SITUATION
@@ -53,7 +48,7 @@ export default function useRule<T extends PublicodesValue = PublicodesValue>(
   const evaluation = useMemo(
     () => safeEvaluate<T>(dottedName, metric),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [dottedName, engine, situation, metric]
+    [dottedName, simulator, situation, metric]
   )
 
   const rule = useMemo<NGCRuleNode | undefined>(
@@ -126,17 +121,17 @@ export default function useRule<T extends PublicodesValue = PublicodesValue>(
   })
 
   const value = useMemo<NodeValue>(
-    () => getValue(dottedName),
+    () => simulator?.getValue(dottedName),
     // evaliuation must be in the dependency array
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [dottedName, getValue, evaluation]
+    [dottedName, simulator, evaluation]
   )
 
   const numericValue = useMemo<number>(() => {
-    return getNumericValue(dottedName, metric)
+    return simulator?.getNumericValue(dottedName, metric) ?? 0
     // evaliuation must be in the dependency array
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [getNumericValue, dottedName, metric, evaluation])
+  }, [simulator, dottedName, metric, evaluation])
 
   const displayValue = useDisplayValue({
     value,

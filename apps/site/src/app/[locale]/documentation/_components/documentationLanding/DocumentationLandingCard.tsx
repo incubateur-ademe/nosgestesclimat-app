@@ -8,8 +8,8 @@ import {
   getBorderColor,
   getTextDarkColor,
 } from '@/helpers/getCategoryColorClass'
-import { useEngine } from '@/publicodes-state'
 import type { DottedName, NGCRule } from '@incubateur-ademe/nosgestesclimat'
+import { getNamespace } from '@nosgestesclimat/simulator'
 import Markdown from 'markdown-to-jsx'
 import { utils } from 'publicodes'
 
@@ -24,8 +24,7 @@ export default function DocumentationLandingCard({
   summary,
   rule,
 }: Props) {
-  const { getCategory } = useEngine()
-  const category = getCategory(dottedName)
+  const category = getNamespace(dottedName, 1) ?? ''
 
   if (!rule) return null
 
