@@ -1,65 +1,7 @@
-import { EngineContext } from '@/publicodes-state/providers/engineProvider/context'
-import type { Metric } from '@/publicodes-state/types'
-import type { DottedName, NodeValue } from '@incubateur-ademe/nosgestesclimat'
-import { getNamespace } from '@nosgestesclimat/simulator'
-import { useCallback, useContext } from 'react'
+import { SimulatorContext } from '@/publicodes-state/providers/engineProvider/context'
+import { useContext } from 'react'
 
-/**
- * A hook that make available some information on the current instanciated simulation.
- */
+/** The simulator and the model it loaded, undefined on the server. */
 export default function useEngine() {
-  const {
-    rules,
-    engine,
-    pristineEngine,
-    safeGetRule,
-    safeEvaluate,
-    parsedRules,
-    everyRules,
-    everyInactiveRules,
-    everyQuestions,
-    everyNotifications,
-    everyMosaicChildrenWithParent,
-    rawMissingVariables,
-    categories,
-    subcategories,
-  } = useContext(EngineContext)
-
-  const getValue = (dottedName: DottedName): NodeValue =>
-    safeEvaluate(dottedName)?.nodeValue
-
-  const getNumericValue = useCallback(
-    (dottedName: DottedName, metric?: Metric): number => {
-      const nodeValue = safeEvaluate(dottedName, metric)?.nodeValue
-      return Number(nodeValue) === nodeValue ? nodeValue : 0
-    },
-    [safeEvaluate]
-  )
-
-  const getCategory = (dottedName: DottedName): DottedName =>
-    getNamespace(dottedName, 1) ?? ('' as DottedName)
-
-  const checkIfValid = (dottedName: DottedName): boolean =>
-    safeGetRule(dottedName) ? true : false
-
-  return {
-    rules,
-    engine,
-    pristineEngine,
-    safeGetRule,
-    safeEvaluate,
-    parsedRules,
-    everyRules,
-    everyInactiveRules,
-    everyQuestions,
-    everyNotifications,
-    everyMosaicChildrenWithParent,
-    rawMissingVariables,
-    categories,
-    subcategories,
-    getValue,
-    getNumericValue,
-    getCategory,
-    checkIfValid,
-  }
+  return useContext(SimulatorContext)
 }

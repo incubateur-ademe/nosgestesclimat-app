@@ -1,24 +1,21 @@
 'use client'
 
-import type { PropsWithChildren } from 'react'
-
 import {
   EMPTY_SITUATION,
   useOptionalSimulation,
 } from '@/publicodes-state/hooks/useCurrentSimulation/useCurrentSimulation'
 import type { Situation } from '@/publicodes-state/types'
 import type { DottedName, NGCRules } from '@incubateur-ademe/nosgestesclimat'
-import { EngineContext } from './context'
-import { useCategories } from './hooks/useCategories'
-import { useEngine } from './hooks/useEngine'
-import { useRules } from './hooks/useRules'
+import type { PropsWithChildren } from 'react'
+import { SimulatorContext } from './context'
+import { useSimulator } from './hooks/useSimulator'
 
 interface Props {
   rules: Partial<NGCRules>
   root?: DottedName
-  shouldAlwaysDisplayChildren?: boolean
   initialSituation?: Situation
 }
+
 export default function EngineProvider({
   rules,
   root = 'bilan',
@@ -38,46 +35,11 @@ export default function EngineProvider({
    */
   const situation = initialSituation ?? situationFromUser ?? EMPTY_SITUATION
 
-  const { engine, pristineEngine, safeEvaluate, safeGetRule } = useEngine(
-    rules,
-    situation
-  )
-
-  const {
-    parsedRules,
-    everyRules,
-    everyInactiveRules,
-    everyQuestions,
-    everyNotifications,
-    everyMosaicChildrenWithParent,
-    rawMissingVariables,
-  } = useRules({ engine: pristineEngine, root })
-
-  const { categories, subcategories } = useCategories({
-    parsedRules,
-    everyRules,
-    safeGetRule,
-  })
+  const simulator = useSimulator(rules, situation, root)
 
   return (
-    <EngineContext.Provider
-      value={{
-        rules,
-        engine,
-        pristineEngine,
-        safeEvaluate,
-        safeGetRule,
-        parsedRules,
-        everyRules,
-        everyInactiveRules,
-        everyQuestions,
-        everyNotifications,
-        everyMosaicChildrenWithParent,
-        rawMissingVariables,
-        categories,
-        subcategories,
-      }}>
+    <SimulatorContext.Provider value={simulator}>
       {children}
-    </EngineContext.Provider>
+    </SimulatorContext.Provider>
   )
 }

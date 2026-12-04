@@ -11,9 +11,15 @@ interface Props {
 }
 
 export default function useChoices({ rule, kind }: Props) {
-  const { safeEvaluate, engine } = useEngine()
+  const simulator = useEngine()
   return useMemo(
-    () => getChoices({ rule, kind, engine, safeEvaluate }),
-    [rule, kind, engine, safeEvaluate]
+    () =>
+      getChoices({
+        rule,
+        kind,
+        engine: simulator?.engine,
+        safeEvaluate: simulator!.evaluate,
+      }),
+    [rule, kind, simulator]
   )
 }

@@ -9,11 +9,13 @@ const QUESTIONS_TO_CHECK_APPLICABILITY: DottedName[] = [
 ]
 
 export function useIsNotApplicableHack(question: DottedName): boolean {
-  const { safeEvaluate } = useEngine()
+  const simulator = useEngine()
 
   if (!QUESTIONS_TO_CHECK_APPLICABILITY.includes(question)) {
     return false
   }
 
-  return safeEvaluate({ 'est non applicable': question })?.nodeValue === true
+  return (
+    simulator?.evaluate({ 'est non applicable': question })?.nodeValue === true
+  )
 }
