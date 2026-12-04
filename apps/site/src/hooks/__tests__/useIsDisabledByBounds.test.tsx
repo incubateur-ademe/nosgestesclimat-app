@@ -5,11 +5,11 @@ import { useIsDisabledByBounds } from '../useIsDisabledByBounds'
 
 // Mock the publicodes-state hooks
 const mockUseRule = vi.fn()
-const mockUseEngine = vi.fn()
+const mockUseSimulator = vi.fn()
 
 vi.mock('@/publicodes-state', () => ({
   useRule: () => mockUseRule(),
-  useEngine: () => mockUseEngine(),
+  useSimulator: () => mockUseSimulator(),
 }))
 
 // Mock useMosaicState, which the hook uses to read each mosaic child value
@@ -36,7 +36,7 @@ describe('useIsDisabledByBounds', () => {
       questionsOfMosaicFromParent: [],
     })
 
-    mockUseEngine.mockReturnValue({ getRule: mockSafeGetRule })
+    mockUseSimulator.mockReturnValue({ getRule: mockSafeGetRule })
 
     mockUseMosaicState.mockReturnValue({
       values: {},

@@ -1,4 +1,4 @@
-import { useCurrentSimulation, useEngine } from '@/publicodes-state'
+import { useCurrentSimulation, useSimulator } from '@/publicodes-state'
 import { completeSimulation as completeSimulationAction } from '@/services/simulations/complete-simulation'
 import type { CompleteSimulationPayload } from '@/services/simulations/complete-simulation-payload.schema'
 import { getComputedResults } from '@nosgestesclimat/core/features/simulations/helpers/get-computed-results'
@@ -7,7 +7,7 @@ import { useTransition } from 'react'
 export function useCompleteSimulation() {
   const currentSimulation = useCurrentSimulation()
   const [isPending, startTransition] = useTransition()
-  const simulator = useEngine()
+  const simulator = useSimulator()
 
   return {
     isPending,
@@ -25,7 +25,7 @@ export function useCompleteSimulation() {
           status,
           situation: situation as CompleteSimulationPayload['situation'],
           foldedSteps,
-          computedResults: getComputedResults(simulator?.engine),
+          computedResults: getComputedResults(simulator.engine),
         })
       })
     },
