@@ -551,6 +551,9 @@ importers:
       '@incubateur-ademe/nosgestesclimat':
         specifier: 4.20.2
         version: 4.20.2(publicodes@1.10.4)
+      '@nosgestesclimat/simulator':
+        specifier: workspace:*
+        version: link:../simulator
       '@prisma/adapter-pg':
         specifier: ^7.10.1
         version: 7.10.1

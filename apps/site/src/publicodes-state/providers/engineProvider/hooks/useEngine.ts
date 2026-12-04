@@ -2,8 +2,6 @@
 
 import { carboneMetric } from '@/constants/model/metric'
 import _logger from '@/logger/logger.browser'
-import { safeEvaluateHelper } from '@/publicodes-state/helpers/safeEvaluateHelper'
-import { safeGetRuleHelper } from '@/publicodes-state/helpers/safeGetRuleHelper'
 import type { Metric, SafeEvaluate, Situation } from '@/publicodes-state/types'
 import { isServerSide } from '@/utils/nextjs/isServerSide'
 import type {
@@ -11,6 +9,10 @@ import type {
   NGCRuleNode,
   NGCRules,
 } from '@incubateur-ademe/nosgestesclimat'
+import {
+  safeEvaluate as safeEvaluateOn,
+  safeGetRule as safeGetRuleOn,
+} from '@nosgestesclimat/simulator'
 import type { PublicodesExpression } from 'publicodes'
 import Engine from 'publicodes'
 import { useCallback, useMemo } from 'react'
@@ -93,7 +95,7 @@ export function useEngine(
               },
             }
 
-      return safeEvaluateHelper(exprWithContext, engine)
+      return safeEvaluateOn(exprWithContext, engine, logger)
     },
     [engine]
   ) as SafeEvaluate
@@ -102,7 +104,9 @@ export function useEngine(
     (ruleName: DottedName) => NGCRuleNode | undefined
   >(
     () => (ruleName: DottedName) =>
-      engine ? (safeGetRuleHelper(ruleName, engine) ?? undefined) : undefined,
+      engine
+        ? (safeGetRuleOn(ruleName, engine, logger) ?? undefined)
+        : undefined,
     [engine]
   )
 
