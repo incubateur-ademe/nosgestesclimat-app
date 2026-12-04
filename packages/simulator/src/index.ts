@@ -53,5 +53,4 @@ export {
   dismissNotification,
   foldQuestions,
   type SimulationUpdate,
-  type WriteContext,
 } from './writeAnswers.ts'
