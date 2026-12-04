@@ -6,12 +6,8 @@ export {
   orderedTestCategories,
   orderedTestCategoriesWithProfile,
 } from './categories.ts'
-export { getChoices } from './getChoices.ts'
-export { getDisplayValue } from './getDisplayValue.ts'
 export { getExtendedFoldedSteps } from './getExtendedFoldedSteps.ts'
-export { getIsMissing } from './getIsMissing.ts'
 export { getNamespace } from './getNamespace.ts'
-export { getNotifications } from './getNotifications.ts'
 export { getQuestionKind, type QuestionKind } from './getQuestionKind.ts'
 export {
   getMissingVariables,
@@ -21,9 +17,8 @@ export {
   getRemainingQuestions,
   getRemainingQuestionsByCategories,
 } from './getQuestions.ts'
-export { getQuestionsOfMosaic } from './getQuestionsOfMosaic.ts'
 export { getQuestionsWithForgottenAtTheEnd } from './getQuestionsWithForgottenAtTheEnd.ts'
-export { getRuleContent } from './getRuleContent.ts'
+export { getRuleProjection } from './getRuleProjection.ts'
 export { getRules } from './getRules.ts'
 export { getSomme } from './getSomme.ts'
 export { getSortedQuestionsList } from './getSortedQuestionsList.ts'
@@ -41,7 +36,6 @@ export {
 export { safeEvaluate } from './safeEvaluate.ts'
 export { safeGetRule } from './safeGetRule.ts'
 export { CARBONE, createSimulator, type Simulator } from './simulator.ts'
-export { suggestionAnswer } from './suggestionAnswer.ts'
 export type {
   Engine,
   Entries,
