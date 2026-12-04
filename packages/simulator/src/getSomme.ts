@@ -1,7 +1,7 @@
 import type { DottedName, NGCRule } from '@incubateur-ademe/nosgestesclimat'
 
 /**
- * We use this hook to get the content of the [somme] of a rule.
+ * The content of the [somme] of a rule.
  *
  * This is needed because in optimized rules, the syntaxic-sugar mechanism
  * [formule] is unfolded (i.e. replaced by its content). The [somme] is then
@@ -34,7 +34,7 @@ import type { DottedName, NGCRule } from '@incubateur-ademe/nosgestesclimat'
 
 type SommeVariations = { si: string; alors: { somme: DottedName[] } }[]
 
-export const getSomme = (rawNode?: NGCRule): DottedName[] | undefined => {
+export function getSomme(rawNode?: NGCRule): DottedName[] | undefined {
   if (!rawNode) return undefined
 
   if ('formule' in rawNode) {

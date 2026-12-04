@@ -1,6 +1,5 @@
 'use client'
 
-import { orderedTestCategoriesWithProfile } from '@/constants/model/categories'
 import {
   EMPTY_FOLDED_STEPS,
   EMPTY_SITUATION,
@@ -9,6 +8,7 @@ import {
   useUser,
 } from '@/publicodes-state'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
+import { orderedTestCategoriesWithProfile } from '@nosgestesclimat/simulator'
 import { notFound } from 'next/navigation'
 import type { PropsWithChildren } from 'react'
 import { useMemo } from 'react'
