@@ -6,7 +6,6 @@ export {
   orderedTestCategories,
   orderedTestCategoriesWithProfile,
 } from './categories.ts'
-export { getExtendedFoldedSteps } from './getExtendedFoldedSteps.ts'
 export { getNamespace } from './getNamespace.ts'
 export { getQuestionKind, type QuestionKind } from './getQuestionKind.ts'
 export {
@@ -19,10 +18,7 @@ export {
 } from './getQuestions.ts'
 export { getQuestionsWithForgottenAtTheEnd } from './getQuestionsWithForgottenAtTheEnd.ts'
 export { getRuleProjection } from './getRuleProjection.ts'
-export { getRules } from './getRules.ts'
 export { getSomme } from './getSomme.ts'
-export { getSortedQuestionsList } from './getSortedQuestionsList.ts'
-export { getSubcategories } from './getSubcategories.ts'
 export { getSubcatsOfCategory } from './getSubcatsOfCategory.ts'
 export type { Logger } from './logger.ts'
 export {
@@ -33,8 +29,6 @@ export {
   NUMBER_MOSAIC_WITHOUT_BUTTONS,
   PRIORITY_QUESTIONS,
 } from './questions.ts'
-export { safeEvaluate } from './safeEvaluate.ts'
-export { safeGetRule } from './safeGetRule.ts'
 export { CARBONE, createSimulator, type Simulator } from './simulator.ts'
 export type {
   Engine,
