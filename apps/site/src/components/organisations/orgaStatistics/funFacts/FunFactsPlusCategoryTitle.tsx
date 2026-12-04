@@ -10,7 +10,7 @@ export default function FunFactsPlusCategoryTitle({
 }) {
   const { title } = useRule(category)
 
-  // The engine only exists on the client (see `useEngine`): the title it holds
+  // The engine only exists on the client (see `useSimulator`): the title it holds
   // would be missing from the server's render, and React would regenerate the
   // tree. Waiting for the mount keeps both renders identical.
   const isClient = useIsClient()
