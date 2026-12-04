@@ -1,4 +1,5 @@
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
+import { getSomme } from '@nosgestesclimat/simulator'
 import type Engine from 'publicodes'
 import { utils } from 'publicodes'
 import {
@@ -6,7 +7,6 @@ import {
   type ComputedResults,
   type ComputedResultsMetric,
 } from '../validators/computed-results.schema.ts'
-import { getSomme } from './get-somme.ts'
 
 /**
  * TODO: this is a duplicate of site code, refactor apps and server fixtures to use these functions.

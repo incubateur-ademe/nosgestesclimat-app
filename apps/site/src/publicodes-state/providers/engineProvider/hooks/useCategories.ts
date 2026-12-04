@@ -1,11 +1,13 @@
-import { orderedCategories } from '@/constants/model/categories'
-import { getSubcategories } from '@/publicodes-state/helpers/getSubcategories'
+import _logger from '@/logger/logger.browser'
 import type {
   DottedName,
   NGCRuleNode,
   NGCRulesNodes,
 } from '@incubateur-ademe/nosgestesclimat'
+import { getSubcategories, orderedCategories } from '@nosgestesclimat/simulator'
 import { useMemo } from 'react'
+
+const logger = _logger.child({ scope: 'site.engine.getSubcategories' })
 
 interface Props {
   parsedRules?: NGCRulesNodes
@@ -22,6 +24,7 @@ export function useCategories({ parsedRules, everyRules, safeGetRule }: Props) {
       everyRules,
       parsedRules,
       safeGetRule,
+      logger,
     })
   }, [categories, safeGetRule, everyRules, parsedRules])
 
