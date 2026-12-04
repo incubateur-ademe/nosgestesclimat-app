@@ -1,13 +1,13 @@
 'use client'
 
-import { useEngine } from '@/publicodes-state'
+import { useOptionalSimulator } from '@/publicodes-state'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import { getNamespace } from '@nosgestesclimat/simulator'
 import { useMemo } from 'react'
 import Question from './questions/Question'
 
 export default function Questions() {
-  const simulator = useEngine()
+  const simulator = useOptionalSimulator()
   const categories: DottedName[] = simulator?.categories ?? []
   const everyQuestions = simulator?.everyQuestions ?? []
 

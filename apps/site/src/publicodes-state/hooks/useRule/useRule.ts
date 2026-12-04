@@ -1,7 +1,7 @@
 'use client'
 
 import { carboneMetric } from '@/constants/model/metric'
-import { useEngine } from '@/publicodes-state'
+import { useSimulator } from '@/publicodes-state'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import { getRuleProjection } from '@nosgestesclimat/simulator'
 import { useMemo } from 'react'
@@ -17,7 +17,7 @@ export default function useRule<T extends PublicodesValue = PublicodesValue>(
   dottedName: DottedName,
   metric: Metric = carboneMetric
 ) {
-  const simulator = useEngine()
+  const simulator = useSimulator()
   const simulation = useOptionalSimulation()
   const situation = simulation?.situation ?? EMPTY_SITUATION
   const foldedSteps = simulation?.foldedSteps ?? EMPTY_FOLDED_STEPS
@@ -25,7 +25,7 @@ export default function useRule<T extends PublicodesValue = PublicodesValue>(
   return useMemo(
     () =>
       getRuleProjection<T>({
-        simulator: simulator!,
+        simulator: simulator,
         dottedName,
         situation,
         foldedSteps,

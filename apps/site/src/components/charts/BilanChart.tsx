@@ -1,15 +1,10 @@
 'use client'
 
-import { useEngine } from '@/publicodes-state'
+import { useSimulator } from '@/publicodes-state'
 import RavijenChart from './RavijenChart'
 
 export default function BilanChart() {
-  const simulator = useEngine()
+  const { categories, subcategories } = useSimulator()
 
-  return (
-    <RavijenChart
-      categories={simulator?.categories ?? []}
-      subcategories={simulator?.subcategories}
-    />
-  )
+  return <RavijenChart categories={categories} subcategories={subcategories} />
 }

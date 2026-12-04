@@ -13,21 +13,19 @@ import {
   type Simulator,
 } from '@nosgestesclimat/simulator'
 import { useMemo } from 'react'
-import useEngine from '../useEngine/useEngine'
+import useSimulator from '../useSimulator/useSimulator'
 import useUser from '../useUser/useUser'
 
 type Answers = Partial<Record<DottedName, Answer>>
 
 /** The only way the app writes answers into the simulation. */
 export default function useSimulationWrites() {
-  const simulator = useEngine()
+  const simulator = useSimulator()
   const { updateCurrentSimulation } = useUser()
 
   return useMemo(() => {
-    // No simulator on the server: there is nothing to write into.
-    const apply = (write: (simulator: Simulator) => SimulationUpdate) => {
-      if (simulator) updateCurrentSimulation(write(simulator))
-    }
+    const apply = (write: (simulator: Simulator) => SimulationUpdate) =>
+      updateCurrentSimulation(write(simulator))
 
     return {
       answerQuestions: (answers: Answers) =>
