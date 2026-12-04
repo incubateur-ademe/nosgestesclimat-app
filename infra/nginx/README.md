@@ -59,6 +59,30 @@ Sur chaque instance, `/etc/nginx/deploy.env` contient :
 Créé par cloud-init au first boot. Ne change pas ensuite.
 `TEMPLATE_REF` détermine quelle branche/branch le script de pull surveille.
 
+### WAF de l'incubateur (préprod)
+
+La préprod passe par le WAF de l'incubateur (`waf-base` : Traefik +
+Caddy/Coraza) :
+
+    Navigateur → nginx (Scaleway) → WAF → nosgestesclimat-site-preprod.osc-fr1.scalingo.io
+
+- `UPSTREAM` vaut le host du WAF : nginx lui envoie le SNI et `Host` à ce nom,
+  et vérifie son certificat.
+- `/etc/nginx/waf-edge.conf` (droits 0600) pose `X-Ademe-Edge` (secret partagé
+  avec le WAF) et `CF-Connecting-IP` (IP du visiteur). Écrit par cloud-init,
+  jamais versionné, absent en prod : sans lui, nginx n'envoie rien de plus.
+- Le secret est transmis à part par ops :
+
+      POSTHOG_PROJECT_TOKEN=phc_... WAF_EDGE_SECRET=... ./generate-cloud-init.sh preprod
+
+- Sur une instance existante, créer le fichier à la main (0600) avec ces deux
+  lignes, puis `nginx -t && systemctl reload nginx` :
+
+      proxy_set_header X-Ademe-Edge "<secret>";
+      proxy_set_header CF-Connecting-IP $remote_addr;
+
+- Les règles du WAF propres à l'app sont dans `waf/`, à la racine du dépôt.
+
 ### Modifier la conf Nginx
 
 1. Éditer `nginx.conf.tpl` dans le repo

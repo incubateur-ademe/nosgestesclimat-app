@@ -1,0 +1,7 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/incubateur-ademe/waf-base/v1/policy/waf.schema.json
+version: 1
+rate_limits:
+  # Plafond par défaut de l'incubateur (100 événements/s par app). Le WAF ne
+  # voit que ce que le cache nginx laisse passer, et le nginx garde sa propre
+  # limite (30 r/s, burst 100) : à ajuster sur les mesures de la préprod.
+  default: { events: 100, window: 1s }
