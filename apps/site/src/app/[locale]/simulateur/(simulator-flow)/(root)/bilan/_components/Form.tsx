@@ -26,7 +26,7 @@ export default function Form() {
   const { isIframe } = useIframe()
 
   // The current question comes from the engine, which only exists on the client
-  // (see `useEngine`): the server has none, so it would render nothing where
+  // (see `useSimulator`): the server has none, so it would render nothing where
   // the client renders the question. `SimulateurLayout` shows the skeleton until
   // the mount, so waiting here costs no visible frame.
   const isClient = useIsClient()

@@ -7,7 +7,7 @@ import { carboneMetric } from '@/constants/model/metric'
 import BlockSkeleton from '@/design-system/layout/BlockSkeleton'
 import Markdown from '@/design-system/utils/Markdown'
 import { useLocale } from '@/hooks/useLocale'
-import { useEngine } from '@/publicodes-state'
+import { useOptionalSimulator } from '@/publicodes-state'
 import type { Metric } from '@/publicodes-state/types'
 import { RulePage } from '@publicodes/react-ui'
 import Head from 'next/head'
@@ -42,10 +42,10 @@ export default function DocumentationClient({ slugs }: Props) {
   const path = decodeURI(slugs.join('/'))
   const documentationPath = '/documentation'
 
-  const { engine } = useEngine()
+  const simulator = useOptionalSimulator()
 
   const [metric, setMetric] = useState<Metric>(carboneMetric)
-  const isPending = !engine
+  const isPending = !simulator
   if (isPending) {
     return <BlockSkeleton />
   }
@@ -56,7 +56,7 @@ export default function DocumentationClient({ slugs }: Props) {
         metric={metric}
         setMetric={(metric) => {
           setMetric(metric)
-          engine.setSituation(
+          simulator.engine.setSituation(
             { métrique: `'${metric}'` },
             { keepPreviousSituation: true }
           )
@@ -65,7 +65,7 @@ export default function DocumentationClient({ slugs }: Props) {
       <RulePage
         language={locale}
         rulePath={path ?? ''}
-        engine={engine}
+        engine={simulator.engine}
         documentationPath={documentationPath}
         searchBar={true}
         rulesToHide={Array.from(RULES_TO_HIDE)}

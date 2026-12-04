@@ -7,9 +7,9 @@ import { getSimulationMode } from '@/helpers/server/model/simulations'
 import { useClientTranslation } from '@/hooks/useClientTranslation'
 import {
   useAnswers,
-  useEngine,
   useOptionalSimulation,
   useRule,
+  useSimulator,
 } from '@/publicodes-state'
 import { useGotoNextQuestion } from '@/publicodes-state/hooks/useGotoNextQuestion/useGotoNextQuestion'
 import { trackEvent } from '@/utils/analytics/trackEvent'
@@ -24,14 +24,13 @@ export default function DontKnowButton({ question }: Props) {
   const { t } = useClientTranslation()
   const { goToNextQuestion } = useGotoNextQuestion()
   const { foldQuestions } = useAnswers()
+  const simulator = useSimulator()
   const maybeSimulation = useOptionalSimulation()
 
   const simulationMode = getSimulationMode(maybeSimulation)
   const isSchoolMode = simulationMode === 'scolaire'
 
   const { isMissing } = useRule(question)
-
-  const { getValue } = useEngine()
 
   const handleFoldWithDefaultValue = useCallback(() => {
     foldQuestions([question])
@@ -42,7 +41,7 @@ export default function DontKnowButton({ question }: Props) {
       captureClickFormNav({
         actionType: 'passer',
         question,
-        answer: getValue(question),
+        answer: simulator.getValue(question),
         // Dummy time for AB test
         timeSpentOnQuestion: 0,
       })

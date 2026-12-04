@@ -1,6 +1,6 @@
 'use client'
 
-import { useCurrentSimulation, useEngine } from '@/publicodes-state'
+import { useCurrentSimulation, useSimulator } from '@/publicodes-state'
 import { updateSimulationSituation } from '@/services/simulations/update-simulation-situation'
 import type { UpdateSimulationSituationPayload } from '@/services/simulations/update-simulation-situation-payload.schema'
 import { useDebounce } from '@/utils/debounce'
@@ -14,7 +14,7 @@ import { useEffect } from 'react'
  */
 export function useAutoSaveSimulation() {
   const currentSimulation = useCurrentSimulation()
-  const { engine } = useEngine()
+  const simulator = useSimulator()
 
   const debouncedSave = useDebounce(
     async (payload: UpdateSimulationSituationPayload) => {
@@ -43,9 +43,9 @@ export function useAutoSaveSimulation() {
       foldedSteps,
       progression,
       status,
-      // The engine holds fresher results than the provider state, which only
+      // The simulator holds fresher results than the provider state, which only
       // catches up on the next render.
-      computedResults: getComputedResults(engine),
+      computedResults: getComputedResults(simulator.engine),
     })
   }, [currentSimulation.situation, currentSimulation.foldedSteps])
 }

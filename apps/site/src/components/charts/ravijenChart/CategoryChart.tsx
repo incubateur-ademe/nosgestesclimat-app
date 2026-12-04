@@ -1,7 +1,7 @@
 'use client'
 
 import { DEFAULT_LIMIT_PERCENTAGE_TO_SQUASH } from '@/constants/ravijen'
-import { useEngine } from '@/publicodes-state'
+import { useSimulator } from '@/publicodes-state'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import SubcategoryChartBlock from './categoryChart/SubcategoryChartBlock'
 import TotalCategoryBlock from './categoryChart/TotalCategoryBlock'
@@ -23,15 +23,15 @@ export default function CategoryChart({
   isInverted = false,
   shouldAlwaysDisplayValue,
 }: Props) {
-  const { getNumericValue, checkIfValid } = useEngine()
+  const { getRule, getNumericValue } = useSimulator()
 
   const sortedSubcategories = subcategories
-    ?.filter((subcategory) => checkIfValid(subcategory))
+    ?.filter((subcategory) => getRule(subcategory))
     // Get the value to display in the EnigmaticMoreChartBlock
     .map((subcategory) => {
-      const categoryValue = getNumericValue(category) ?? 0
+      const categoryValue = getNumericValue(category)
 
-      const subcategoryValue = getNumericValue(subcategory) ?? 0
+      const subcategoryValue = getNumericValue(subcategory)
 
       const subcategoryPercentage = (subcategoryValue / categoryValue) * 100
 
@@ -41,8 +41,8 @@ export default function CategoryChart({
       }
     })
     .sort((categoryA, categoryB) => {
-      const valueA = getNumericValue(categoryA.subcategory) ?? 0
-      const valueB = getNumericValue(categoryB.subcategory) ?? 0
+      const valueA = getNumericValue(categoryA.subcategory)
+      const valueB = getNumericValue(categoryB.subcategory)
 
       return valueA - valueB
     })

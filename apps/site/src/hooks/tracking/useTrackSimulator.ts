@@ -10,8 +10,8 @@ import {
 } from '@/constants/tracking/trackers'
 import {
   useCurrentSimulation,
-  useEngine,
   useFormState,
+  useSimulator,
 } from '@/publicodes-state'
 import { trackEvent } from '@/utils/analytics/trackEvent'
 import { trackGTMEvent } from '@/utils/analytics/trackGTMEvent'
@@ -37,7 +37,7 @@ export function useTrackSimulator() {
 
   const { cookieState } = useCookieManagement()
 
-  const { getNumericValue } = useEngine()
+  const simulator = useSimulator()
 
   const { trackTimeOnSimulation } = useTrackTimeOnSimulation()
 
@@ -102,8 +102,8 @@ export function useTrackSimulator() {
 
       trackEvent(
         captureSimulationCompleted({
-          bilanCarbone: getNumericValue('bilan'),
-          bilanEau: getNumericValue('bilan', 'eau'),
+          bilanCarbone: simulator.getNumericValue('bilan'),
+          bilanEau: simulator.getNumericValue('bilan', 'eau'),
           timeSpentOnSimulation,
           age:
             (situation['profil . âge'] as string | undefined) ?? 'non défini',
@@ -118,7 +118,7 @@ export function useTrackSimulator() {
   }, [
     status,
     trackTimeOnSimulation,
-    getNumericValue,
+    simulator,
     simulationId,
     currentSimulation,
     cookieState,
