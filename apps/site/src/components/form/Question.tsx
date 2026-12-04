@@ -16,7 +16,7 @@ import { getWarningId } from '@/helpers/question/getWarningId'
 import { useUpdatePageTitle } from '@/hooks/simulation/useUpdatePageTitle'
 import { useIsDisabledByBounds } from '@/hooks/useIsDisabledByBounds'
 import { useLocale } from '@/hooks/useLocale'
-import { useFormState, useRule, useSimulationWrites } from '@/publicodes-state'
+import { useFormState, useQuestion } from '@/publicodes-state'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import { cn } from 'cn'
 import { AnimatePresence } from 'framer-motion'
@@ -45,6 +45,7 @@ export default function Question({
   inputOverride,
   hideDescription,
 }: Props) {
+  const { rule, answer, clear } = useQuestion(question)
   const {
     kind,
     label,
@@ -57,9 +58,7 @@ export default function Question({
     questionsOfMosaicFromParent,
     activeNotifications,
     category,
-  } = useRule(question)
-
-  const { answerQuestions, clearAnswer } = useSimulationWrites()
+  } = rule
 
   const { overLimitQuestions } = useIsDisabledByBounds(question)
 
@@ -86,10 +85,8 @@ export default function Question({
     question,
     unit,
     value: situationValue as Evaluation<number>,
-    setValue: (value: number | undefined) =>
-      value === undefined
-        ? clearAnswer(question, 'number')
-        : answerQuestions({ [question]: { kind: 'number', value } }),
+    onAnswer: answer,
+    onClear: clear,
     placeholder:
       isMissing && typeof value === 'number'
         ? value.toLocaleString(locale, {
@@ -134,16 +131,8 @@ export default function Question({
               {kind === 'boolean' && (
                 <BooleanInput
                   value={situationValue}
-                  setValue={(value: string | undefined) =>
-                    value === undefined
-                      ? clearAnswer(question, 'boolean')
-                      : answerQuestions({
-                          [question]: {
-                            kind: 'boolean',
-                            value: value === 'oui',
-                          },
-                        })
-                  }
+                  onAnswer={answer}
+                  onClear={clear}
                   data-testid={question}
                   label={label || ''}
                   firstInputId={DEFAULT_FOCUS_ELEMENT_ID}
@@ -157,13 +146,8 @@ export default function Question({
                   question={question}
                   choices={choices}
                   value={situationValue as Evaluation<string>}
-                  setValue={(value) =>
-                    value === undefined
-                      ? clearAnswer(question, 'choices')
-                      : answerQuestions({
-                          [question]: { kind: 'choices', value },
-                        })
-                  }
+                  onAnswer={answer}
+                  onClear={clear}
                   data-testid={question}
                   label={label || ''}
                   firstInputId={DEFAULT_FOCUS_ELEMENT_ID}
