@@ -24,7 +24,12 @@ interface Props {
 }
 
 function FormProvider({ root, children }: PropsWithChildren<Props>) {
-  const simulator = useSimulator()
+  const {
+    evaluate,
+    subcategories,
+    everyQuestions,
+    everyMosaicChildrenWithParent,
+  } = useSimulator()
 
   // Also reached from the actions detail routes, where there may be no simulation.
   const simulation = useOptionalSimulation()
@@ -40,13 +45,13 @@ function FormProvider({ root, children }: PropsWithChildren<Props>) {
     missingVariables,
   } = useQuestions({
     root,
-    safeEvaluate: simulator.evaluate,
+    safeEvaluate: evaluate,
     categories: orderedTestCategoriesWithProfile,
-    subcategories: simulator.subcategories,
+    subcategories,
     foldedSteps,
     situation,
-    everyQuestions: simulator.everyQuestions,
-    everyMosaicChildrenWithParent: simulator.everyMosaicChildrenWithParent,
+    everyQuestions,
+    everyMosaicChildrenWithParent,
   })
 
   const { currentQuestion, setCurrentQuestion, currentCategory } = useCurrent(
