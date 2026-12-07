@@ -52,16 +52,18 @@ export function suggestionAnswer({
       return parts
         ? {
             kind,
-            selected: parts
-              .filter(([, partValue]) => partValue === 'oui')
-              .map(([part]) => part),
+            none: false,
+            parts: Object.fromEntries(
+              parts.map(([part, partValue]) => [part, partValue === 'oui'])
+            ),
           }
         : undefined
     case 'numberMosaic':
       return parts
         ? {
             kind,
-            values: Object.fromEntries(
+            none: false,
+            parts: Object.fromEntries(
               parts.filter(
                 (entry): entry is readonly [DottedName, number] =>
                   typeof entry[1] === 'number'

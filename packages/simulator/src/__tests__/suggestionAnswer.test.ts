@@ -53,10 +53,12 @@ describe('suggestionAnswer', () => {
       })
     ).toEqual({
       kind: 'selectMosaic',
-      selected: [
-        'alimentation . petit déjeuner . tartine . présent',
-        'alimentation . petit déjeuner . fruits . présent',
-      ],
+      none: false,
+      parts: {
+        'alimentation . petit déjeuner . tartine . présent': true,
+        'alimentation . petit déjeuner . fruits . présent': true,
+        'alimentation . petit déjeuner . yaourt . présent': false,
+      },
     })
   })
 
@@ -72,7 +74,8 @@ describe('suggestionAnswer', () => {
       })
     ).toEqual({
       kind: 'numberMosaic',
-      values: {
+      none: false,
+      parts: {
         'alimentation . boisson . chaude . café . nombre': 1,
         'alimentation . boisson . chaude . thé . nombre': 0,
       },

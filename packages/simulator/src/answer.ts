@@ -9,9 +9,9 @@ interface AnswerShapes {
   number: { value: number }
   /** The choice's name, as the model lists it. */
   choices: { value: string }
-  selectMosaic: { none: true } | { selected: DottedName[] }
+  selectMosaic: { none: boolean; parts: Partial<Record<DottedName, boolean>> }
   /** A part left out counts as zero. */
-  numberMosaic: { none: true } | { values: Partial<Record<DottedName, number>> }
+  numberMosaic: { none: boolean; parts: Partial<Record<DottedName, number>> }
 }
 
 /** What a person gives to a question, in the test's own terms. */
@@ -42,17 +42,12 @@ export function answerToSituation(
       return Object.fromEntries(
         parts.map((part) => [
           part,
-          'selected' in answer && answer.selected.includes(part)
-            ? 'oui'
-            : 'non',
+          !answer.none && answer.parts[part] === true ? 'oui' : 'non',
         ])
       )
     case 'numberMosaic':
       return Object.fromEntries(
-        parts.map((part) => [
-          part,
-          'values' in answer ? (answer.values[part] ?? 0) : 0,
-        ])
+        parts.map((part) => [part, answer.none ? 0 : (answer.parts[part] ?? 0)])
       )
   }
 }
