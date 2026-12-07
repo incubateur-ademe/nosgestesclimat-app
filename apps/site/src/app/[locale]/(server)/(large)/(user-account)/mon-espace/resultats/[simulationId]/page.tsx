@@ -34,7 +34,10 @@ export default async function DetailledResultsPage({
 
   const { t } = await getServerTranslation()
 
-  const simulationResult = await getSimulationResult(simulationId)
+  const simulationResult = await getSimulationResult(simulationId, {
+    withFootprintSources: true,
+    locale,
+  })
 
   return (
     <>
@@ -68,7 +71,7 @@ export default async function DetailledResultsPage({
 
       <CarbonFootprintResults
         computedResults={simulationResult.simulation.computedResults}
-        footprintSources={null}
+        footprintSources={simulationResult.footprintSources}
         locale={locale}
         hideSaveBlock
         group={

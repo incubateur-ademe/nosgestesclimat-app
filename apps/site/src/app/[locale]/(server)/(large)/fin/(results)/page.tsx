@@ -58,7 +58,11 @@ export default async function FinPage({
     redirect('/')
   }
 
-  const result = await getLatestSimulationResult({ withTendency: user.isAuth })
+  const result = await getLatestSimulationResult({
+    withTendency: user.isAuth,
+    withFootprintSources: true,
+    locale: locale as Locale,
+  })
 
   return (
     <>
@@ -66,7 +70,7 @@ export default async function FinPage({
 
       <CarbonFootprintResults
         computedResults={result.simulation.computedResults}
-        footprintSources={null}
+        footprintSources={result.footprintSources}
         locale={locale as Locale}
         tendency={result.tendency ?? undefined}
         hasPreviousSimulation={result.tendency !== null}
