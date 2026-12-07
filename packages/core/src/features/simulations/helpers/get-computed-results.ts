@@ -1,7 +1,11 @@
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import type Engine from 'publicodes'
 import { utils } from 'publicodes'
-import type { ComputedResults } from '../validators/computed-results.schema.ts'
+import {
+  COMPUTED_RESULTS_METRICS,
+  type ComputedResults,
+  type ComputedResultsMetric,
+} from '../validators/computed-results.schema.ts'
 import { getSomme } from './get-somme.ts'
 
 /**
@@ -10,10 +14,6 @@ import { getSomme } from './get-somme.ts'
 
 const ROOT_DOTTED_NAME = 'bilan' as DottedName
 
-const METRICS = ['carbone', 'eau'] as const
-
-type Metric = (typeof METRICS)[number]
-
 const valueForMetric = ({
   engine,
   ruleName,
@@ -21,7 +21,7 @@ const valueForMetric = ({
 }: {
   engine: Engine
   ruleName: DottedName
-  metric: Metric
+  metric: ComputedResultsMetric
 }): number => {
   const value = engine.evaluate({
     valeur: ruleName,
@@ -55,7 +55,7 @@ export const getComputedResults = (
   )
 
   return Object.fromEntries(
-    METRICS.map((metric) => [
+    COMPUTED_RESULTS_METRICS.map((metric) => [
       metric,
       {
         bilan: valueForMetric({ engine, ruleName: ROOT_DOTTED_NAME, metric }),
