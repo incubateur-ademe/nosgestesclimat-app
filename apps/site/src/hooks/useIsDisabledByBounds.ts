@@ -20,7 +20,7 @@ export function useIsDisabledByBounds(question: DottedName): {
   isNextDisabled: boolean
   overLimitQuestions: DottedName[]
 } {
-  const simulator = useSimulator()
+  const { getRule } = useSimulator()
 
   const { situationValue, plafond, plancher, questionsOfMosaicFromParent } =
     useRule(question)
@@ -48,7 +48,7 @@ export function useIsDisabledByBounds(question: DottedName): {
         return
       }
 
-      const mosaicRule = simulator.getRule(mosaicQuestion)
+      const mosaicRule = getRule(mosaicQuestion)
       if (!mosaicRule) {
         return
       }
@@ -66,7 +66,7 @@ export function useIsDisabledByBounds(question: DottedName): {
     question,
     questionsOfMosaicFromParent,
     values,
-    simulator,
+    getRule,
   ])
 
   const isNextDisabled = overLimitQuestions.length > 0
