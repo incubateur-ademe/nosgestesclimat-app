@@ -1458,6 +1458,26 @@ entries:
   carbonResults.objective.description.lock: <0>Vous avez votre rôle à jouer.</0> Nous sommes là pour vous aider.
   results.where.title: 'Breakdown of your carbon footprint:'
   results.where.title.lock: 'Répartition de votre empreinte :'
+  results.footprintSources.title: Where does your footprint come from?
+  results.footprintSources.title.lock: D’où vient votre empreinte ?
+  results.footprintSources.rank.first: 1st source
+  results.footprintSources.rank.first.lock: 1er poste
+  results.footprintSources.rank.second: 2nd source
+  results.footprintSources.rank.second.lock: 2e poste
+  results.footprintSources.rank.third: 3rd source
+  results.footprintSources.rank.third.lock: 3e poste
+  results.footprintSources.you: You
+  results.footprintSources.you.lock: Vous
+  results.footprintSources.average: Average
+  results.footprintSources.average.lock: Moyenne
+  results.footprintSources.row.label: '{{title}}: {{share}} of your footprint. You: {{value}}. Average: {{average}}.'
+  results.footprintSources.row.label.lock: '{{title}} : {{share}} de votre empreinte. Vous : {{value}}. Moyenne : {{average}}.'
+  results.footprintSources.button.expand: See more sources making up my carbon footprint ({{visible}}/{{total}})
+  results.footprintSources.button.expand.lock: Voir plus de postes composant mon empreinte carbone ({{visible}}/{{total}})
+  results.footprintSources.button.expandShort: See more sources ({{visible}}/{{total}})
+  results.footprintSources.button.expandShort.lock: Voir plus de postes ({{visible}}/{{total}})
+  results.footprintSources.button.collapse: Hide the other sources
+  results.footprintSources.button.collapse.lock: Masquer les autres postes
   common.housing: Housing
   common.housing.lock: Logement
   common.alimentation: Food

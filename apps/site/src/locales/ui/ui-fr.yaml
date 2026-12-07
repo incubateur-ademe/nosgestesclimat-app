@@ -1077,6 +1077,16 @@ entries:
   results.actions.text: Nous avons préparé des <1>actions personnalisées</1> pour vous aider à aller plus loin
   results.actions.title: Votre plan d'action
   results.where.title: 'Répartition de votre empreinte :'
+  results.footprintSources.title: D’où vient votre empreinte ?
+  results.footprintSources.rank.first: 1er poste
+  results.footprintSources.rank.second: 2e poste
+  results.footprintSources.rank.third: 3e poste
+  results.footprintSources.you: Vous
+  results.footprintSources.average: Moyenne
+  results.footprintSources.row.label: '{{title}} : {{share}} de votre empreinte. Vous : {{value}}. Moyenne : {{average}}.'
+  results.footprintSources.button.expand: Voir plus de postes composant mon empreinte carbone ({{visible}}/{{total}})
+  results.footprintSources.button.expandShort: Voir plus de postes ({{visible}}/{{total}})
+  results.footprintSources.button.collapse: Masquer les autres postes
   carbonResults.tendency.decrease: <0>En baisse depuis</0><1>votre dernier résultat</1>
   carbonResults.tendency.increase: <0>En hausse depuis</0><1>votre dernier résultat</1>
   mon-espace.resultsDetail.breadcrumb.waterFootprint: Empreinte eau
