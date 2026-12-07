@@ -1084,8 +1084,9 @@ entries:
   results.footprintSources.you: Vous
   results.footprintSources.average: Moyenne
   results.footprintSources.row.label: '{{title}} : {{share}} de votre empreinte. Vous : {{value}}. Moyenne : {{average}}.'
-  results.footprintSources.button.expand: Voir plus de postes composant mon empreinte carbone ({{visible}}/{{total}})
-  results.footprintSources.button.expandShort: Voir plus de postes ({{visible}}/{{total}})
+  results.footprintSources.button.expand: Voir plus de postes composant mon empreinte carbone
+  results.footprintSources.button.expandShort: Voir plus de postes
+  results.footprintSources.button.counter: ({{visible}}/{{total}})
   results.footprintSources.button.collapse: Masquer les autres postes
   carbonResults.tendency.decrease: <0>En baisse depuis</0><1>votre dernier résultat</1>
   carbonResults.tendency.increase: <0>En hausse depuis</0><1>votre dernier résultat</1>

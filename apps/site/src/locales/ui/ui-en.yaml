@@ -1472,10 +1472,12 @@ entries:
   results.footprintSources.average.lock: Moyenne
   results.footprintSources.row.label: '{{title}}: {{share}} of your footprint. You: {{value}}. Average: {{average}}.'
   results.footprintSources.row.label.lock: '{{title}} : {{share}} de votre empreinte. Vous : {{value}}. Moyenne : {{average}}.'
-  results.footprintSources.button.expand: See more sources making up my carbon footprint ({{visible}}/{{total}})
-  results.footprintSources.button.expand.lock: Voir plus de postes composant mon empreinte carbone ({{visible}}/{{total}})
-  results.footprintSources.button.expandShort: See more sources ({{visible}}/{{total}})
-  results.footprintSources.button.expandShort.lock: Voir plus de postes ({{visible}}/{{total}})
+  results.footprintSources.button.expand: See more sources making up my carbon footprint
+  results.footprintSources.button.expand.lock: Voir plus de postes composant mon empreinte carbone
+  results.footprintSources.button.expandShort: See more sources
+  results.footprintSources.button.expandShort.lock: Voir plus de postes
+  results.footprintSources.button.counter: ({{visible}}/{{total}})
+  results.footprintSources.button.counter.lock: ({{visible}}/{{total}})
   results.footprintSources.button.collapse: Hide the other sources
   results.footprintSources.button.collapse.lock: Masquer les autres postes
   common.housing: Housing
