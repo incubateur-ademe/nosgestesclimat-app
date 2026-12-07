@@ -2,6 +2,7 @@ import HideInIframe from '@/components/layout/HideInIframe'
 import type { GroupDisplayInfo } from '@/helpers/server/model/utils/getGroupDisplayInfo'
 import type { Locale } from '@/i18nConfig'
 import type { ComputedResults } from '@/publicodes-state/types'
+import type { FootprintSources } from '@nosgestesclimat/core/features/footprint-sources/types/footprint-source'
 import type { Tendency } from '@nosgestesclimat/core/features/simulations/services/get-simulation-result.service'
 import Trans from '../../translation/trans/TransServer'
 import ActionsBlock from '../ActionsBlock'
@@ -10,9 +11,12 @@ import GroupThankYouBlock from '../GroupThankYouBlock'
 import Objective from '../objective/Objective'
 import SaveResultsBlock from '../SaveResultsBlock'
 import CarbonFootprintHero from './CarbonFootprintHero'
+import FootprintSourcesSection from './FootprintSourcesSection'
 
 interface Props {
   computedResults: ComputedResults
+  /** Server-computed footprint sources; `null` keeps the old breakdown */
+  footprintSources: FootprintSources
   locale: Locale
   hideSaveBlock?: boolean
   tendency?: Tendency
@@ -22,6 +26,7 @@ interface Props {
 
 export default function CarbonFootprintResults({
   computedResults,
+  footprintSources,
   locale,
   hideSaveBlock = false,
   tendency,
@@ -36,11 +41,18 @@ export default function CarbonFootprintResults({
         tendency={tendency}
       />
 
-      <FootprintDetail
-        computedResults={computedResults}
-        locale={locale}
-        metric="carbone"
-      />
+      {footprintSources ? (
+        <FootprintSourcesSection
+          footprintSources={footprintSources}
+          locale={locale}
+        />
+      ) : (
+        <FootprintDetail
+          computedResults={computedResults}
+          locale={locale}
+          metric="carbone"
+        />
+      )}
 
       {group && <GroupThankYouBlock group={group} />}
 

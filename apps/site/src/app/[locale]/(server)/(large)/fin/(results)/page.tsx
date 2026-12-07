@@ -66,6 +66,7 @@ export default async function FinPage({
 
       <CarbonFootprintResults
         computedResults={result.simulation.computedResults}
+        footprintSources={null}
         locale={locale as Locale}
         tendency={result.tendency ?? undefined}
         hasPreviousSimulation={result.tendency !== null}

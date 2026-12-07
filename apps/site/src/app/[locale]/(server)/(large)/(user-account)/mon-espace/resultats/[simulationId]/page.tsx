@@ -68,6 +68,7 @@ export default async function DetailledResultsPage({
 
       <CarbonFootprintResults
         computedResults={simulationResult.simulation.computedResults}
+        footprintSources={null}
         locale={locale}
         hideSaveBlock
         group={

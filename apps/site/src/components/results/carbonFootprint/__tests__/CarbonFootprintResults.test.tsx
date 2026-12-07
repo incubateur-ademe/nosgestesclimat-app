@@ -37,7 +37,11 @@ const friendsGroup: GroupDisplayInfo = {
 describe('CarbonFootprintResults', () => {
   it('shows the new footprint section', () => {
     render(
-      <CarbonFootprintResults computedResults={computedResults} locale="fr" />
+      <CarbonFootprintResults
+        computedResults={computedResults}
+        footprintSources={null}
+        locale="fr"
+      />
     )
 
     expect(screen.getByText('new section')).toBeInTheDocument()
@@ -50,6 +54,7 @@ describe('CarbonFootprintResults', () => {
     render(
       <CarbonFootprintResults
         computedResults={computedResults}
+        footprintSources={null}
         locale="fr"
         group={group}
       />
