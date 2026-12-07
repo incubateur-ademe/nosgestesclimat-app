@@ -1,31 +1,42 @@
+import type { Logger } from '../../logger/index.ts'
 import { migrateSimulationIfNeeded } from '../helpers/migrate-simulation.ts'
 import { findCompletedSimulations } from '../repository/simulation.repository.ts'
-import type { Simulation } from '../types/simulation.ts'
 import {
   findSimulationResultGroup,
   type SimulationResult,
   type Tendency,
 } from './get-simulation-result.service.ts'
+import { createResolveComputedResults } from './resolve-computed-results.service.ts'
 
+/**
+ * Returns the user's latest completed simulation with its `computedResults`
+ * resolved from its rule evaluations. With `withTendency`, the previous
+ * simulation is resolved too; the tendency compares the two `carbone.bilan` values.
+ */
 export const getLatestSimulationResult = async ({
   userId,
   withTendency,
+  logger,
 }: {
   userId: string
   withTendency: boolean
+  logger: Logger
 }): Promise<SimulationResult | null> => {
+  const resolveComputedResults = createResolveComputedResults({ logger })
+
   const limit = withTendency ? 2 : 1
-  const simulations = await findCompletedSimulations({ userId, limit })
+  const rawSimulations = await findCompletedSimulations({ userId, limit })
+  if (rawSimulations.length === 0) return null
 
-  const rawSimulation = simulations[0] ?? null
-  if (!rawSimulation) return null
-
-  const simulation = migrateSimulationIfNeeded(rawSimulation)
-
-  const rawPreviousSimulation = simulations[1] ?? null
-  const previousSimulation: Simulation | null = rawPreviousSimulation
-    ? migrateSimulationIfNeeded(rawPreviousSimulation)
-    : null
+  const [simulation, previousSimulation = null] = await Promise.all(
+    rawSimulations.map(async (rawSimulation) => {
+      const migrated = migrateSimulationIfNeeded(rawSimulation)
+      return {
+        ...migrated,
+        computedResults: await resolveComputedResults(migrated),
+      }
+    })
+  )
 
   const group = await findSimulationResultGroup(simulation)
 

@@ -21,6 +21,22 @@ export const ComputedResultsSchema = v.strictObject({
 
 export type ComputedResults = v.InferOutput<typeof ComputedResultsSchema>
 
+/** A `ComputedResults` metric key: `carbone` or `eau`. */
+export type ComputedResultsMetric = keyof ComputedResults
+
+/** The metric keys of a `ComputedResults`, read from its schema. */
+export const COMPUTED_RESULTS_METRICS = Object.keys(
+  ComputedResultsSchema.entries
+) as ComputedResultsMetric[]
+
+/** One of the model's output-contract categories: the top-level rules the
+ * `bilan` rule sums. */
+export type Category =
+  keyof ComputedResults[ComputedResultsMetric]['categories']
+
+/** The categories of a `ComputedResults` metric, read from its schema. */
+export const CATEGORIES = Object.keys(CategoriesSchema.entries) as Category[]
+
 /**
  * A simulation's `computedResults` is only exploitable by the frontend when it
  * matches the current carbone/eau shape. Legacy simulations predating this
