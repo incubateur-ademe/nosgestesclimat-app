@@ -118,13 +118,10 @@ export default function DidYouKnowSlider({
 
   return (
     <div
-      className={cn(
-        'bg-heroLightBackground relative pt-16 pb-20',
-        className
-      )}>
+      className={cn('bg-heroLightBackground relative pt-16 pb-20', className)}>
       <div className="mx-auto flex max-w-5xl flex-col items-center justify-between gap-10 lg:flex-row lg:gap-0">
         <Splide
-          aria-label={t('Le saviez vous ?')}
+          aria-label={t('Le saviez-vous ?')}
           ref={splideRef}
           options={{
             autoplay: true,
@@ -185,7 +182,7 @@ export default function DidYouKnowSlider({
 
                 <div className="w-full flex-1">
                   <Title className="text-center text-xl md:text-left md:text-3xl">
-                    <Trans>Le saviez vous ?</Trans>
+                    <Trans>Le saviez-vous ?</Trans>
                   </Title>
 
                   <Separator className="mx-auto my-4 md:mx-0" />
