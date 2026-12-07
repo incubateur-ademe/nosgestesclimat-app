@@ -28,11 +28,7 @@ describe('getFootprintSources', () => {
   })
 
   it('returns null when the simulation has no evaluations', async () => {
-    const user = await userFactory.create()
-    const simulation = await simulationFactory
-      .completed()
-      .params({ userId: user.id })
-      .create()
+    const { user, simulation } = await createUserSimulation()
 
     const footprintSources = await getFootprintSources({
       simulationId: simulation.id,

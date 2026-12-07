@@ -178,56 +178,49 @@ describe('getLatestSimulationResult', () => {
     })
   })
 
-  it('loads footprint sources with the session user id, the simulation id and the locale when withFootprintSources is on', async () => {
-    const userId = randomUUID()
-    vi.mocked(getUserSession).mockResolvedValue({
-      id: userId,
-      email: 'alice@example.com',
-      isAuth: true,
-    })
-
-    const entity = simulationFactory.withModelRegion('FR').build()
-    const coreResult: SimulationResult = {
-      simulation: entity,
-      group: null,
-      tendency: null,
+  describe('footprint sources', () => {
+    const mockResult = () => {
+      const userId = randomUUID()
+      vi.mocked(getUserSession).mockResolvedValue({
+        id: userId,
+        email: 'alice@example.com',
+        isAuth: true,
+      })
+      const simulation = simulationFactory.withModelRegion('FR').build()
+      serviceMock.getLatestSimulationResultService.mockResolvedValue({
+        simulation,
+        group: null,
+        tendency: null,
+      } satisfies SimulationResult)
+      return { userId, simulationId: simulation.id }
     }
-    serviceMock.getLatestSimulationResultService.mockResolvedValue(coreResult)
-    const footprintSources = { total: 8000, sources: [] }
-    serviceMock.getFootprintSourcesService.mockResolvedValue(footprintSources)
 
-    const result = await getLatestSimulationResult({
-      withTendency: false,
-      withFootprintSources: true,
-      locale: 'en',
+    it('loads them with the session user id, the simulation id and the locale when withFootprintSources is on', async () => {
+      const { userId, simulationId } = mockResult()
+      const footprintSources = { total: 8000, sources: [] }
+      serviceMock.getFootprintSourcesService.mockResolvedValue(footprintSources)
+
+      const result = await getLatestSimulationResult({
+        withTendency: false,
+        withFootprintSources: true,
+        locale: 'en',
+      })
+
+      expect(serviceMock.getFootprintSourcesService).toHaveBeenCalledWith({
+        simulationId,
+        userId,
+        locale: 'en',
+      })
+      expect(result.footprintSources).toEqual(footprintSources)
     })
 
-    expect(serviceMock.getFootprintSourcesService).toHaveBeenCalledWith({
-      simulationId: entity.id,
-      userId,
-      locale: 'en',
+    it('does not load them when withFootprintSources is off', async () => {
+      mockResult()
+
+      const result = await getLatestSimulationResult({ withTendency: false })
+
+      expect(serviceMock.getFootprintSourcesService).not.toHaveBeenCalled()
+      expect(result.footprintSources).toBeNull()
     })
-    expect(result.footprintSources).toEqual(footprintSources)
-  })
-
-  it('does not load footprint sources when withFootprintSources is off', async () => {
-    vi.mocked(getUserSession).mockResolvedValue({
-      id: randomUUID(),
-      email: 'alice@example.com',
-      isAuth: true,
-    })
-
-    const entity = simulationFactory.withModelRegion('FR').build()
-    const coreResult: SimulationResult = {
-      simulation: entity,
-      group: null,
-      tendency: null,
-    }
-    serviceMock.getLatestSimulationResultService.mockResolvedValue(coreResult)
-
-    const result = await getLatestSimulationResult({ withTendency: false })
-
-    expect(serviceMock.getFootprintSourcesService).not.toHaveBeenCalled()
-    expect(result.footprintSources).toBeNull()
   })
 })

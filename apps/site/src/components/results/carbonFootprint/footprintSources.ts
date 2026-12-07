@@ -17,7 +17,7 @@ export interface FootprintSourceAmount {
   percent: number
 }
 
-export interface FootprintSourceRow {
+export interface FootprintSourceDisplayRow {
   id: string
   title: string
   /** Share of the total footprint, « 23 % » or « <1 % » */
@@ -27,18 +27,23 @@ export interface FootprintSourceRow {
 }
 
 /**
- * Display data of a simulation's footprint sources, in the given order. Bars
- * are scaled on the values as displayed, so that two values reading the same
- * get the same length, and on every row so that showing more rows keeps them.
+ * Display data of the first `visibleCount` footprint sources, in the given
+ * order. Bars are scaled on the values as displayed, so that two values
+ * reading the same get the same length, and on the visible rows only, so that
+ * the longest visible bar fills its row.
  */
 export function getFootprintSourceRows({
   footprintSources: { total, sources },
   locale,
+  visibleCount,
 }: {
   footprintSources: NonNullable<FootprintSources>
   locale: Locale
-}): FootprintSourceRow[] {
-  const amounts = sources.map(({ source, value }) => ({
+  visibleCount: number
+}): FootprintSourceDisplayRow[] {
+  const visibleSources = sources.slice(0, visibleCount)
+
+  const amounts = visibleSources.map(({ source, value }) => ({
     value: roundAmount(value),
     average: roundAmount(source.average),
   }))
@@ -61,7 +66,7 @@ export function getFootprintSourceRows({
     }
   }
 
-  return sources.map(({ source, value }, index) => ({
+  return visibleSources.map(({ source, value }, index) => ({
     id: source.id,
     title: source.title,
     share: formatShare(total > 0 ? value / total : 0, locale),
@@ -93,7 +98,8 @@ function roundAmount(kg: number): RoundedAmount {
   const roundedKg = Math.round(kg)
 
   if (roundedKg >= TONNES_THRESHOLD_KG) {
-    const tenthsOfTonne = Math.round(roundedKg / 100)
+    // From the raw value, so that 1 049.6 kg reads « 1,0 t »
+    const tenthsOfTonne = Math.round(kg / 100)
     return { kg: tenthsOfTonne * 100, unit: 't', amount: tenthsOfTonne / 10 }
   }
 

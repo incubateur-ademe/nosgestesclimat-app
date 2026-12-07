@@ -34,9 +34,13 @@ export default function FootprintSourcesSection({
 }: Props) {
   const { t } = useClientTranslation()
 
-  const rows = getFootprintSourceRows({ footprintSources, locale })
-
   const [visibleCount, setVisibleCount] = useState(DEFAULT_VISIBLE_COUNT)
+
+  const rows = getFootprintSourceRows({
+    footprintSources,
+    locale,
+    visibleCount,
+  })
 
   const sectionRef = useRef<HTMLElement>(null)
   const rowRefs = useRef<(HTMLLIElement | null)[]>([])
@@ -63,9 +67,10 @@ export default function FootprintSourcesSection({
     return `${formattedValue} ${spokenUnit}`
   }
 
-  const shownCount = Math.min(visibleCount, rows.length)
-  const areAllRowsShown = shownCount === rows.length
-  const counter = { visible: shownCount, total: rows.length }
+  const totalCount = footprintSources.sources.length
+  const shownCount = rows.length
+  const areAllRowsShown = shownCount === totalCount
+  const counter = { visible: shownCount, total: totalCount }
 
   const handleClick = () => {
     if (areAllRowsShown) {
@@ -98,7 +103,7 @@ export default function FootprintSourcesSection({
       </Title>
 
       <ul id={LIST_ID} className="flex flex-col gap-6">
-        {rows.slice(0, shownCount).map((row, index) => {
+        {rows.map((row, index) => {
           const rankLabel = rankLabels[index] as string | undefined
 
           return (
@@ -165,7 +170,7 @@ export default function FootprintSourcesSection({
         })}
       </ul>
 
-      {rows.length > DEFAULT_VISIBLE_COUNT && (
+      {totalCount > DEFAULT_VISIBLE_COUNT && (
         <div className="mt-6 flex justify-center">
           <Button
             variant="outlined"
