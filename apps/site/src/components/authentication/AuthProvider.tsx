@@ -2,7 +2,7 @@
 
 import { createContext, useContext, type ReactNode } from 'react'
 
-import type { AuthOrigin, AuthenticationMode } from '@/types/authentication'
+import type { AuthenticationMode } from '@/types/authentication'
 import type { Intent } from '@nosgestesclimat/core/features/auth/schemas/auth.schema'
 
 import { useAuthActions } from './_hooks/useAuthActions'
@@ -27,8 +27,6 @@ export interface AuthContextValue {
   clearCodeError: () => void
   isCreatingCode: boolean
   mode?: AuthenticationMode
-  /** Where the user entered the auth flow. */
-  from?: AuthOrigin
   /** Why the user logs in. */
   intent?: Intent
 }
@@ -47,7 +45,6 @@ interface AuthProviderProps {
   children: ReactNode
   verify: VerifyStrategy
   mode?: AuthenticationMode
-  from?: AuthOrigin
   intent?: Intent
   redirectTo?: RedirectTarget
   onComplete?: OnAuthComplete
@@ -58,7 +55,6 @@ export function AuthProvider({
   children,
   verify,
   mode,
-  from,
   intent,
   redirectTo,
   onComplete,
@@ -77,7 +73,6 @@ export function AuthProvider({
     onComplete,
     redirectTo,
     tracker,
-    from,
     intent,
   })
 
@@ -95,7 +90,6 @@ export function AuthProvider({
         clearCodeError,
         isCreatingCode,
         mode,
-        from,
         intent,
       }}>
       {children}

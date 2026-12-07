@@ -1,7 +1,7 @@
 'use client'
 
 import Button from '@/design-system/buttons/Button'
-import type { AuthOrigin, AuthenticationMode } from '@/types/authentication'
+import type { AuthenticationMode } from '@/types/authentication'
 import type { Intent } from '@nosgestesclimat/core/features/auth/schemas/auth.schema'
 import { cn } from 'cn'
 import { type ReactNode, useCallback } from 'react'
@@ -30,8 +30,6 @@ interface Props {
   verificationButtonLabel?: string | ReactNode
   /** Why the user logs in: decides which post-login email is sent. */
   intent: Intent
-  /** Where the user entered the auth flow. */
-  from: AuthOrigin
 }
 
 export default function AuthenticateUserForm({
@@ -48,7 +46,6 @@ export default function AuthenticateUserForm({
   verificationClassName,
   verificationButtonLabel,
   intent,
-  from,
 }: Props) {
   const { mutateAsync } = useLogin()
 
@@ -61,7 +58,6 @@ export default function AuthenticateUserForm({
     <AuthProvider
       verify={verify}
       mode={mode}
-      from={from}
       intent={intent}
       redirectTo={redirectTo}
       onComplete={onComplete}

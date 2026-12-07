@@ -28,7 +28,7 @@ export const generateMetadata = getCommonMetadata({
 export default async function Connexion({ searchParams }: DefaultPageProps) {
   const resolvedSearchParams = await searchParams
   const validSearchParams = validateSearchParams(resolvedSearchParams)
-  const { labels, redirectPathname, from, intent } = await getSignupProps(
+  const { labels, redirectPathname, intent } = await getSignupProps(
     validSearchParams?.from
   )
 
@@ -54,7 +54,6 @@ export default async function Connexion({ searchParams }: DefaultPageProps) {
           <UserProvider userSession={userSession}>
             <AuthenticateUserForm
               intent={intent}
-              from={from}
               mode="signUp"
               buttonLabel={labels.buttonLabel}
               redirectTo={redirectPathname}

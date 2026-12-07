@@ -7,7 +7,6 @@ import { EMAIL_PENDING_AUTHENTICATION_KEY } from '@/constants/authentication/ses
 import { captureAuthCompletion } from '@/constants/tracking/trackers'
 import { reconcileUserOnAuth } from '@/helpers/user/reconcileOnAuth'
 import _logger from '@/logger/logger.browser'
-import type { AuthOrigin } from '@/types/authentication'
 import { trackEvent } from '@/utils/analytics/trackEvent'
 import { safeSessionStorage } from '@/utils/browser/safeSessionStorage'
 import type { Intent } from '@nosgestesclimat/core/features/auth/schemas/auth.schema'
@@ -70,7 +69,6 @@ function useCompletionEffect(
     onComplete?: OnAuthComplete
     redirectTo?: RedirectTarget
     tracker?: Tracker
-    from?: AuthOrigin
     intent?: Intent
   }
 ) {
@@ -97,7 +95,6 @@ function useCompletionEffect(
           trackEvent(
             captureAuthCompletion({
               mode: authenticatedMode,
-              from: options.from,
               intent: options.intent,
             })
           )
@@ -131,7 +128,6 @@ function useCompletionEffect(
     authenticatedEmail,
     authenticatedMode,
     options.tracker,
-    options.from,
     options.intent,
     cookieState,
     options.onComplete,
@@ -147,7 +143,6 @@ interface UseAuthEffectsOptions {
   onComplete?: OnAuthComplete
   redirectTo?: RedirectTarget
   tracker?: Tracker
-  from?: AuthOrigin
   intent?: Intent
 }
 
@@ -158,9 +153,8 @@ export function useAuthEffects({
   onComplete,
   redirectTo,
   tracker,
-  from,
   intent,
 }: UseAuthEffectsOptions) {
   useVerifyEffect(state, dispatch, verify)
-  useCompletionEffect(state, { onComplete, redirectTo, tracker, from, intent })
+  useCompletionEffect(state, { onComplete, redirectTo, tracker, intent })
 }

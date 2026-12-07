@@ -6,12 +6,11 @@ describe('captureAuthCompletion', () => {
     expect(
       captureAuthCompletion({
         mode: 'signUp',
-        from: 'results',
         intent: 'save-simulation',
       })
     ).toEqual({
       eventName: 'account creation',
-      properties: { from: 'results', intent: 'save-simulation' },
+      properties: { intent: 'save-simulation' },
     })
   })
 
@@ -19,29 +18,26 @@ describe('captureAuthCompletion', () => {
     expect(
       captureAuthCompletion({
         mode: 'signIn',
-        from: 'navigation',
         intent: 'create-account',
       })
     ).toEqual({
       eventName: 'login',
-      properties: { from: 'navigation', intent: 'create-account' },
+      properties: { intent: 'create-account' },
     })
   })
 })
 
 describe('captureClickSubmitEmail', () => {
-  it('carries the entry point and the intent with the mode', () => {
+  it('carries the intent with the mode', () => {
     expect(
       captureClickSubmitEmail({
         mode: 'signUp',
-        from: 'action-plan',
         intent: 'save-action-plan',
       })
     ).toEqual({
       eventName: 'click submit email',
       properties: {
         mode: 'signUp',
-        from: 'action-plan',
         intent: 'save-action-plan',
       },
     })

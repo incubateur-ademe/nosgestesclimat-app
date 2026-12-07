@@ -1,6 +1,6 @@
 import type { Locale } from '@/i18nConfig'
 import type { CookieState } from '@/services/tracking/cookieStateStore'
-import type { AuthenticationMode, AuthOrigin } from '@/types/authentication'
+import type { AuthenticationMode } from '@/types/authentication'
 import type { DottedName, NodeValue } from '@incubateur-ademe/nosgestesclimat'
 import type { Intent } from '@nosgestesclimat/core/features/auth/schemas/auth.schema'
 interface PosthogProps {
@@ -19,7 +19,6 @@ interface PosthogProps {
   cookieState?: CookieState
   age?: string
   location?: string
-  from?: AuthOrigin
   intent?: Intent
 }
 
@@ -173,34 +172,28 @@ export const captureOrganisationsLoginComplete = {
  */
 export const captureAuthCompletion = ({
   mode,
-  from,
   intent,
 }: {
   mode: AuthenticationMode
-  from?: AuthOrigin
   intent?: Intent
 }) => ({
   eventName: mode === 'signUp' ? 'account creation' : 'login',
   properties: {
-    from,
     intent,
   },
 })
 
 export const captureClickSubmitEmail = ({
   mode,
-  from,
   intent,
 }: {
   mode?: AuthenticationMode
-  from?: AuthOrigin
   intent?: Intent
 }) => {
   return {
     eventName: 'click submit email',
     properties: {
       mode,
-      from,
       intent,
     },
   }
