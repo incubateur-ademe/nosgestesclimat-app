@@ -24,7 +24,7 @@ export default function DontKnowButton({ question }: Props) {
   const { t } = useClientTranslation()
   const { goToNextQuestion } = useGotoNextQuestion()
   const { foldQuestions } = useSimulationWrites()
-  const simulator = useSimulator()
+  const { getValue } = useSimulator()
   const maybeSimulation = useOptionalSimulation()
 
   const simulationMode = getSimulationMode(maybeSimulation)
@@ -41,7 +41,7 @@ export default function DontKnowButton({ question }: Props) {
       captureClickFormNav({
         actionType: 'passer',
         question,
-        answer: simulator.getValue(question),
+        answer: getValue(question),
         // Dummy time for AB test
         timeSpentOnQuestion: 0,
       })

@@ -14,7 +14,7 @@ import { useEffect } from 'react'
  */
 export function useAutoSaveSimulation() {
   const currentSimulation = useCurrentSimulation()
-  const simulator = useSimulator()
+  const { engine } = useSimulator()
 
   const debouncedSave = useDebounce(
     async (payload: UpdateSimulationSituationPayload) => {
@@ -43,7 +43,7 @@ export function useAutoSaveSimulation() {
       status,
       // The simulator holds fresher results than the provider state, which only
       // catches up on the next render.
-      computedResults: getComputedResults(simulator.engine),
+      computedResults: getComputedResults(engine),
     })
   }, [currentSimulation.situation, currentSimulation.foldedSteps])
 }
