@@ -18,13 +18,26 @@ interface ComputedResultsDiff {
 
 /**
  * Resolves a simulation's `computedResults` from its stored rule evaluations,
- * falling back to the stored column when they cannot be trusted.
+ * falling back to the stored column when they cannot be trusted. With
+ * `useRuleEvaluations: false`, serves the stored column as is: no evaluation
+ * query, no comparison, no log.
  */
-export function createResolveComputedResults({ logger }: { logger: Logger }) {
+export function createResolveComputedResults({
+  logger,
+  useRuleEvaluations,
+}: {
+  logger: Logger
+  useRuleEvaluations: boolean
+}) {
   return async function resolveComputedResults(
     simulation: Simulation
   ): Promise<ComputedResults> {
     const { id: simulationId, computedResults: stored } = simulation
+
+    if (!useRuleEvaluations) {
+      return stored
+    }
+
     const scopedLogger = logger.child({
       scope: 'core.service.resolveComputedResults',
       simulationId,
