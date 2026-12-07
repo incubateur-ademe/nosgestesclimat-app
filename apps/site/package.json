@@ -104,7 +104,7 @@
     "recharts": "^2.15.1",
     "server-only": "^0.0.1",
     "sonner": "^2.0.8",
-    "swiper": "^12.1.4",
+    "swiper": "^14.5.0",
     "tailwindcss": "^4.3.5",
     "ts-pattern": "^5.9.2",
     "typescript": "6.0.3",
