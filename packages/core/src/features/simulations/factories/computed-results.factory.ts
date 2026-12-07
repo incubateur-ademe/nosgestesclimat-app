@@ -1,5 +1,10 @@
 import { Factory } from 'fishery'
-import type { ComputedResults } from '../validators/computed-results.schema.ts'
+import { COMPUTED_RESULTS_RULE_NAMES } from '../helpers/computed-results-rule-names.ts'
+import { emptyComputedResults } from '../helpers/empty-computed-results.ts'
+import type {
+  ComputedResults,
+  ComputedResultsMetric,
+} from '../validators/computed-results.schema.ts'
 
 /**
  * `computedResults` is a value object embedded as JSON in both `Simulation` and
@@ -36,6 +41,22 @@ class ComputedResultsFactory extends Factory<ComputedResults> {
     })
   }
 
+  /** A zeroed footprint. */
+  empty(
+    {
+      withZeroedSubcategories,
+    }: {
+      withZeroedSubcategories?: boolean
+    } = { withZeroedSubcategories: false }
+  ) {
+    const results = emptyComputedResults()
+    if (withZeroedSubcategories) {
+      results.carbone.subcategories = zeroedSubcategories('carbone')
+      results.eau.subcategories = zeroedSubcategories('eau')
+    }
+    return this.params(results)
+  }
+
   withCarboneBilan(bilan: number) {
     return this.params({ carbone: { bilan } })
   }
@@ -45,18 +66,8 @@ class ComputedResultsFactory extends Factory<ComputedResults> {
   }
 }
 
-export const computedResultsFactory = ComputedResultsFactory.define(() => ({
-  carbone: {
-    bilan: 0,
-    categories: zeroedCategories(),
-    subcategories: {},
-  },
-  eau: {
-    bilan: 0,
-    categories: zeroedCategories(),
-    subcategories: {},
-  },
-}))
+export const computedResultsFactory =
+  ComputedResultsFactory.define(emptyComputedResults)
 
 /**
  * The pre carbone/eau shape still found in database for legacy simulations. It
@@ -67,10 +78,9 @@ export const deprecatedComputedResults = {
   bilan: 1000,
 } as unknown as ComputedResults
 
-const zeroedCategories = () => ({
-  alimentation: 0,
-  transport: 0,
-  logement: 0,
-  divers: 0,
-  'services sociétaux': 0,
-})
+const zeroedSubcategories = (metric: ComputedResultsMetric) =>
+  Object.fromEntries(
+    Object.keys(COMPUTED_RESULTS_RULE_NAMES[metric].subcategories).map(
+      (key) => [key, 0]
+    )
+  )
