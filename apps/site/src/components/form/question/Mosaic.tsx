@@ -1,9 +1,11 @@
 import { getWarningId } from '@/helpers/question/getWarningId'
 import { useClientTranslation } from '@/hooks/useClientTranslation'
+import { useRule } from '@/publicodes-state'
+import { setNone, setPart } from '@/publicodes-state/draft/coupling'
+import type { Draft } from '@/publicodes-state/draft/store'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import MosaicQuestion from './mosaic/MosaicQuestion'
 import MosaicBooleanInput from './mosaic/mosaicQuestion/MosaicBooleanInput'
-import { useMosaicState } from './mosaic/useMosaicState'
 
 interface Props {
   question: DottedName
@@ -12,6 +14,8 @@ interface Props {
   label: string
   /** The questions whose bound is exceeded (used to link each field to its warning) */
   overLimitQuestions?: DottedName[]
+  draft: Draft | undefined
+  setDraft: (value: Draft) => void
 }
 
 export default function Mosaic({
@@ -20,13 +24,35 @@ export default function Mosaic({
   firstInputId,
   label,
   overLimitQuestions = [],
+  draft,
+  setDraft,
 }: Props) {
-  const { values, setValue, aucunOption } = useMosaicState({
-    questionsOfMosaic,
-    question,
-  })
-
+  const { kind, aucunOption } = useRule(question)
   const { t } = useClientTranslation()
+
+  const mosaicKind = kind === 'numberMosaic' ? 'numberMosaic' : 'selectMosaic'
+  const mosaic =
+    draft &&
+    draft !== 'clear' &&
+    (draft.kind === 'selectMosaic' || draft.kind === 'numberMosaic')
+      ? draft
+      : undefined
+  const values = mosaic?.parts ?? {}
+  const none = mosaic?.none ?? false
+
+  const setValue = (
+    part: DottedName,
+    value: boolean | number | '' | undefined
+  ) =>
+    setDraft(
+      setPart(
+        mosaicKind,
+        draft,
+        questionsOfMosaic,
+        part,
+        value === '' ? undefined : value
+      )
+    )
 
   return (
     <>
@@ -53,7 +79,7 @@ export default function Mosaic({
           <MosaicBooleanInput
             question={`${question} . aucun` as DottedName}
             title={
-              aucunOption.label === 'non concerné'
+              aucunOption === 'non concerné'
                 ? t(
                     'simulator.mosaic.notConcerned',
                     'Je ne suis pas concerné·e'
@@ -61,8 +87,10 @@ export default function Mosaic({
                 : t('simulator.mosaic.noneOfTheseOptions', 'Aucun')
             }
             icons="❌"
-            value={aucunOption.value}
-            setValue={aucunOption.setValue}
+            value={none}
+            setValue={(selected: boolean) =>
+              setDraft(setNone(mosaicKind, selected))
+            }
             index={questionsOfMosaic.length}
           />
         )}

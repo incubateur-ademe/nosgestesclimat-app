@@ -1,5 +1,4 @@
-import { useMosaicState } from '@/components/form/question/mosaic/useMosaicState'
-import { useRule, useSimulator } from '@/publicodes-state'
+import { useQuestion, useRule, useSimulator } from '@/publicodes-state'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import { getRuleBounds, isOutOfBounds } from '@nosgestesclimat/simulator'
 import { useMemo } from 'react'
@@ -25,18 +24,25 @@ export function useIsDisabledByBounds(question: DottedName): {
   const { situationValue, plafond, plancher, questionsOfMosaicFromParent } =
     useRule(question)
 
-  const { values } = useMosaicState({
-    questionsOfMosaic: questionsOfMosaicFromParent,
-    question,
-  })
+  const { draft } = useQuestion(question)
+  const values =
+    draft &&
+    draft !== 'clear' &&
+    (draft.kind === 'selectMosaic' || draft.kind === 'numberMosaic')
+      ? draft.parts
+      : {}
 
   const overLimitQuestions = useMemo(() => {
     const overLimit: DottedName[] = []
 
-    // The question itself
+    // The question itself: the draft is what the person sees, so it bounds live.
+    const ownValue =
+      draft && draft !== 'clear' && draft.kind === 'number'
+        ? draft.value
+        : situationValue
     if (
-      typeof situationValue === 'number' &&
-      isOutOfBounds(situationValue, { plancher, plafond })
+      typeof ownValue === 'number' &&
+      isOutOfBounds(ownValue, { plancher, plafond })
     ) {
       overLimit.push(question)
     }
@@ -66,6 +72,7 @@ export function useIsDisabledByBounds(question: DottedName): {
     question,
     questionsOfMosaicFromParent,
     values,
+    draft,
     getRule,
   ])
 

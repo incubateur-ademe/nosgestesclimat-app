@@ -22,6 +22,7 @@ import { cn } from 'cn'
 import { AnimatePresence } from 'framer-motion'
 import type { Evaluation } from 'publicodes'
 import { useRef, useState } from 'react'
+import type { NumberFormatValues } from 'react-number-format'
 import Trans from '../translation/trans/TransClient'
 import DontKnowButton from './question/DontKnowButton'
 import Warning from './question/Warning'
@@ -41,7 +42,7 @@ export default function Question({
   className,
   beforeInputsHelpText,
 }: Props) {
-  const { rule, answer, clear } = useQuestion(question)
+  const { rule, draft, setDraft, answer, clear } = useQuestion(question)
   const {
     kind,
     label,
@@ -80,9 +81,15 @@ export default function Question({
   const numberInputProps = {
     question,
     unit,
-    value: situationValue as Evaluation<number>,
-    onAnswer: answer,
-    onClear: clear,
+    value: (draft && draft !== 'clear' && draft.kind === 'number'
+      ? draft.value
+      : situationValue) as Evaluation<number>,
+    onChange: (values: NumberFormatValues) =>
+      setDraft(
+        values.floatValue === undefined
+          ? 'clear'
+          : { kind: 'number', value: values.floatValue }
+      ),
     placeholder:
       isMissing && typeof value === 'number'
         ? value.toLocaleString(locale, {
@@ -155,6 +162,8 @@ export default function Question({
               <Mosaic
                 question={question}
                 questionsOfMosaic={questionsOfMosaicFromParent}
+                draft={draft}
+                setDraft={setDraft}
                 aria-describedby={`${QUESTION_DESCRIPTION_BUTTON_ID}-content  ${warningId} notification-message`}
                 aria-labelledby="question-label"
                 firstInputId={DEFAULT_FOCUS_ELEMENT_ID}
