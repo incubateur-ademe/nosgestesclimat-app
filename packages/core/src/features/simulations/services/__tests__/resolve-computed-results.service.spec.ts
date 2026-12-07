@@ -12,7 +12,10 @@ import {
 import { createResolveComputedResults } from '../resolve-computed-results.service.ts'
 
 const logger = createTestLogger()
-const resolveComputedResults = createResolveComputedResults({ logger })
+const resolveComputedResults = createResolveComputedResults({
+  logger,
+  useRuleEvaluations: true,
+})
 
 describe('resolveComputedResults', () => {
   beforeEach(() => {
@@ -224,5 +227,47 @@ describe('resolveComputedResults', () => {
       aggregatedValue: 0,
       storedValue: 5,
     })
+  })
+})
+
+describe('resolveComputedResults with useRuleEvaluations: false', () => {
+  const resolveFromColumn = createResolveComputedResults({
+    logger,
+    useRuleEvaluations: false,
+  })
+
+  beforeEach(() => {
+    vi.clearAllMocks()
+  })
+
+  afterEach(async () => {
+    await emptyDatabase(prisma)
+  })
+
+  it('returns the stored column without querying rule evaluations or computations, even when evaluations disagree', async () => {
+    const stored = computedResultsFactory
+      .empty({ withZeroedSubcategories: true })
+      .build({ carbone: { bilan: 999 } })
+    const simulation = await simulationFactory
+      .completed()
+      .withCompletedComputation()
+      .params({ computedResults: stored })
+      .create()
+
+    await evaluateSimulationWith(
+      simulation,
+      footprintModel({ carbone: { bilan: 1000 } })
+    )
+    const findEvaluations = vi.spyOn(prisma.ruleEvaluation, 'findMany')
+    const findComputation = vi.spyOn(prisma.simulationComputation, 'findUnique')
+
+    const resolved = await resolveFromColumn(simulation)
+
+    expect(resolved).toBe(simulation.computedResults)
+    expect(findEvaluations).not.toHaveBeenCalled()
+    expect(findComputation).not.toHaveBeenCalled()
+    expect(logger.child).not.toHaveBeenCalled()
+    expect(logger.warn).not.toHaveBeenCalled()
+    expect(logger.error).not.toHaveBeenCalled()
   })
 })
