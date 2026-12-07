@@ -25,7 +25,7 @@ beforeEach(() => {
   simulator = createSimulator({
     rules: rules as never,
     situation: {},
-    logger: { warn() {}, error() {} },
+    logger: { debug() {}, warn() {}, error() {} },
   })
 })
 
