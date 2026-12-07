@@ -24,6 +24,7 @@ describe('getFootprintSourceRows', () => {
         ],
       },
       locale: 'fr',
+      visibleCount: 3,
     })
 
     expect(
@@ -32,6 +33,27 @@ describe('getFootprintSourceRows', () => {
       ['2,3 t', '994 kg'],
       ['1,0 t', '0 kg'],
       ['1,0 t', '450 kg'],
+    ])
+  })
+
+  it('rounds tonnes from the raw value, not from the value rounded to the kg', () => {
+    const rows = getFootprintSourceRows({
+      footprintSources: {
+        total: 10000,
+        sources: [
+          { source: source('Voiture', 994.5), value: 1049.6 },
+          { source: source('Avion', 0), value: 1050 },
+        ],
+      },
+      locale: 'fr',
+      visibleCount: 2,
+    })
+
+    expect(
+      rows.map(({ value, average }) => [value.label, average.label])
+    ).toEqual([
+      ['1,0 t', '1,0 t'],
+      ['1,1 t', '0 kg'],
     ])
   })
 
@@ -47,6 +69,7 @@ describe('getFootprintSourceRows', () => {
         ],
       },
       locale: 'fr',
+      visibleCount: 10,
     })
 
     // French percentages use a no-break space
@@ -65,6 +88,7 @@ describe('getFootprintSourceRows', () => {
         sources: [{ source: source('Car', 1292), value: 2000 }],
       },
       locale: 'en',
+      visibleCount: 1,
     })
 
     expect([row.share, row.value.label, row.average.label]).toEqual([
@@ -85,6 +109,7 @@ describe('getFootprintSourceRows', () => {
         ],
       },
       locale: 'fr',
+      visibleCount: 3,
     })
 
     expect(
@@ -93,6 +118,32 @@ describe('getFootprintSourceRows', () => {
       [50, 25],
       [37.5, 100],
       [0, 0],
+    ])
+  })
+
+  it('returns only the visible rows, with bars scaled on them alone', () => {
+    const rows = getFootprintSourceRows({
+      footprintSources: {
+        total: 10000,
+        sources: [
+          { source: source('Voiture', 1000), value: 2000 },
+          { source: source('Avion', 0), value: 1000 },
+          { source: source('Services sociétaux', 4000), value: 500 },
+        ],
+      },
+      locale: 'fr',
+      visibleCount: 2,
+    })
+
+    expect(
+      rows.map(({ title, value, average }) => [
+        title,
+        value.percent,
+        average.percent,
+      ])
+    ).toEqual([
+      ['Voiture', 100, 50],
+      ['Avion', 50, 0],
     ])
   })
 
@@ -107,6 +158,7 @@ describe('getFootprintSourceRows', () => {
         ],
       },
       locale: 'fr',
+      visibleCount: 10,
     })
 
     expect(
@@ -124,6 +176,7 @@ describe('getFootprintSourceRows', () => {
         sources: [{ source: source('Avion', 0), value: 0 }],
       },
       locale: 'fr',
+      visibleCount: 10,
     })
 
     expect([row.share, row.value.percent, row.average.percent]).toEqual([
