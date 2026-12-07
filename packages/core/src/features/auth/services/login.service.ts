@@ -12,6 +12,7 @@ import { Attributes } from '../../emails/email.constant.ts'
 import type { AddOrUpdateContact, SendEmail } from '../../emails/types.ts'
 import type { ISOSupportedLanguage } from '../../geo/types/language.ts'
 import type { Logger } from '../../logger/index.ts'
+import { mapComputedResultsToContactAttributes } from '../../simulations/emails/map-computed-results-to-contact-attributes.ts'
 import { createSimulationCompletedEmail } from '../../simulations/emails/simulation-emails.ts'
 import { findLatestCompletedSimulation } from '../../simulations/repository/simulation.repository.ts'
 import {
@@ -222,13 +223,29 @@ export function createLogin({
       runSideEffect(
         'addOrUpdateContact',
         { logger: userLogger, backgroundTaskRunner },
-        () =>
-          addOrUpdateContact({
+        async () => {
+          const simulation = await findLatestCompletedSimulation({
+            userId: user.id,
+          })
+
+          return addOrUpdateContact({
             email: user.email,
             attributes: {
               [Attributes.USER_ID]: user.id,
+              ...(user.name ? { [Attributes.PRENOM]: user.name } : {}),
+              ...(simulation
+                ? {
+                    [Attributes.LAST_SIMULATION_DATE]:
+                      simulation.date.toISOString(),
+                    ...mapComputedResultsToContactAttributes(
+                      simulation.computedResults,
+                      locale
+                    ),
+                  }
+                : {}),
             },
           })
+        }
       )
 
       runSideEffect(
