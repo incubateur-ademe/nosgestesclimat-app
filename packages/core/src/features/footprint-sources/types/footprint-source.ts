@@ -1,0 +1,41 @@
+import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
+import type { ThemeKey } from '../../actions/types/theme.ts'
+import type { ISOSupportedLanguage } from '../../geo/types/language.ts'
+
+/**
+ * `always`: listed even at 0 (a big lever that does not apply to the user).
+ * `positive`: listed only when above 0.
+ */
+export type FootprintSourceDisplay = 'always' | 'positive'
+
+export interface FootprintSource {
+  id: string
+  /** The public model rule valuing this source */
+  ruleName: DottedName
+  themeKey: ThemeKey
+  title: string
+  locale: ISOSupportedLanguage
+  display: FootprintSourceDisplay
+  /** Participants' average, in kg CO2e */
+  average: number
+}
+
+/** Persisted footprint source row, carrying every locale's title as its own column */
+export interface FootprintSourceRow {
+  id: string
+  ruleName: DottedName
+  themeKey: ThemeKey
+  title: string
+  titleEn: string
+  display: FootprintSourceDisplay
+  /** Participants' average, in kg CO2e */
+  average: number
+}
+
+/** A simulation's footprint sources, or `null` when it has no evaluations of them */
+export type FootprintSources = {
+  /** The `bilan` evaluation, in kg CO2e */
+  total: number
+  /** Largest first, values in kg CO2e */
+  sources: { source: FootprintSource; value: number }[]
+} | null
