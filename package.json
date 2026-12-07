@@ -27,7 +27,7 @@
   "devDependencies": {
     "@eslint/js": "^9.39.5",
     "@next/eslint-plugin-next": "^16.4.6",
-    "@types/node": "^24.19.2",
+    "@types/node": "^26.6.11",
     "@vitest/eslint-plugin": "^1.6.28",
     "eslint": "^9.39.5",
     "eslint-config-next": "^16.4.6",
