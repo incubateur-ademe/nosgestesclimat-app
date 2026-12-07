@@ -153,7 +153,9 @@ export default async function FooterServer({
                   <InlineLink
                     href={ACTIONS_PATH}
                     className="text-default text-sm no-underline hover:underline">
-                    <Trans i18nKey="footer.resources.actions">J’agis</Trans>
+                    <Trans i18nKey="footer.resources.actions">
+                      Mon plan d'action
+                    </Trans>
                   </InlineLink>
                 </li>
                 <li>
