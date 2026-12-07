@@ -2,8 +2,8 @@ import {
   EMPTY_SITUATION,
   useOptionalSimulation,
   useQuestion,
-} from '@/publicodes-state'
-import type { Situation } from '@/publicodes-state/types'
+} from '@/simulator-react'
+import type { Situation } from '@/simulator-react/types'
 import { useDebounce } from '@/utils/debounce'
 import type { NodeValue } from '@incubateur-ademe/nosgestesclimat'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat/types/dottedNames'

@@ -3,7 +3,7 @@ import Trans from '@/components/translation/trans/TransServer'
 import Title from '@/design-system/layout/Title'
 import { getRules } from '@/helpers/modelFetching/getRules'
 import type { Locale } from '@/i18nConfig'
-import type { ComputedResults, Metric } from '@/publicodes-state/types'
+import type { ComputedResults, Metric } from '@/simulator-react/types'
 import Image from 'next/image'
 
 interface Props {

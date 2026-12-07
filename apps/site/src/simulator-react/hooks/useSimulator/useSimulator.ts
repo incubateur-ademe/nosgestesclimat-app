@@ -1,4 +1,4 @@
-import { SimulatorContext } from '@/publicodes-state/providers/engineProvider/context'
+import { SimulatorContext } from '@/simulator-react/providers/engineProvider/context'
 import type { Simulator } from '@nosgestesclimat/simulator'
 import { useContext } from 'react'
 

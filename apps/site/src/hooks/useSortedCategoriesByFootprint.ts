@@ -1,4 +1,4 @@
-import { useSimulator } from '@/publicodes-state'
+import { useSimulator } from '@/simulator-react'
 import { useMemo } from 'react'
 
 export function useSortedCategoriesByFootprint() {

@@ -3,7 +3,7 @@
 import Link from '@/components/Link'
 import { formatFootprint } from '@/helpers/formatters/formatFootprint'
 import { useClientTranslation } from '@/hooks/useClientTranslation'
-import { useRule } from '@/publicodes-state'
+import { useRule } from '@/simulator-react'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import Image from 'next/image'
 

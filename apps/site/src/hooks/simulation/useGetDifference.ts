@@ -1,4 +1,4 @@
-import { useCurrentSimulation, useFormState, useRule } from '@/publicodes-state'
+import { useCurrentSimulation, useFormState, useRule } from '@/simulator-react'
 import type { Metrics } from '@incubateur-ademe/nosgestesclimat'
 import { useEffect, useRef, useState } from 'react'
 

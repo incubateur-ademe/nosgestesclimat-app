@@ -1,6 +1,6 @@
 'use client'
 
-import { useRule } from '@/publicodes-state'
+import { useRule } from '@/simulator-react'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import MosaicBooleanInput from './mosaicQuestion/MosaicBooleanInput'
 import MosaicNumberInput from './mosaicQuestion/MosaicNumberInput'

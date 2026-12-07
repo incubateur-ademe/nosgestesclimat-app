@@ -3,7 +3,7 @@
 import VerticalBarChart from '@/components/charts/VerticalBarChart'
 import { useIsClient } from '@/hooks/useIsClient'
 import { useSortedCategoriesByFootprint } from '@/hooks/useSortedCategoriesByFootprint'
-import { useRule } from '@/publicodes-state'
+import { useRule } from '@/simulator-react'
 import { cn } from 'cn'
 import CategoryChartItem from './categoriesChart/CategoryChartItem'
 

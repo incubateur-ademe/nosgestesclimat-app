@@ -1,6 +1,6 @@
-import { useCurrentSimulation, useSimulator } from '@/publicodes-state'
 import { completeSimulation as completeSimulationAction } from '@/services/simulations/complete-simulation'
 import type { CompleteSimulationPayload } from '@/services/simulations/complete-simulation-payload.schema'
+import { useCurrentSimulation, useSimulator } from '@/simulator-react'
 import { getComputedResults } from '@nosgestesclimat/core/features/simulations/helpers/get-computed-results'
 import { useTransition } from 'react'
 

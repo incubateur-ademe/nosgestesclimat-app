@@ -10,8 +10,8 @@ import Title from '@/design-system/layout/Title'
 import { getServerTranslation } from '@/helpers/getServerTranslation'
 import { t } from '@/helpers/metadata/fakeMetadataT'
 import { getCommonMetadata } from '@/helpers/metadata/getCommonMetadata'
-import { UserProvider } from '@/publicodes-state'
 import { getUserSession } from '@/services/auth/get-user-session'
+import { UserProvider } from '@/simulator-react'
 import { redirect } from 'next/navigation'
 
 export const generateMetadata = getCommonMetadata({

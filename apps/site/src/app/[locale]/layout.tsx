@@ -8,7 +8,7 @@ import { Suspense } from 'react'
 
 import { Toaster } from '@/design-system/shadcn/sonner'
 import i18nConfig from '@/i18nConfig'
-import DefaultProvider from '@/publicodes-state/providers/DefaultProvider'
+import DefaultProvider from '@/simulator-react/providers/DefaultProvider'
 import '../../styles/globals.css'
 import { BODY_ID } from './_components/mainLayoutProviders/IframeOptionsContext'
 import { marianne } from './marianne'

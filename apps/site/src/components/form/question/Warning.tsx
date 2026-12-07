@@ -3,7 +3,7 @@
 import Trans from '@/components/translation/trans/TransClient'
 import Markdown from '@/design-system/utils/Markdown'
 import { useLocale } from '@/hooks/useLocale'
-import { useRule } from '@/publicodes-state'
+import { useRule } from '@/simulator-react'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import { motion } from 'framer-motion'
 

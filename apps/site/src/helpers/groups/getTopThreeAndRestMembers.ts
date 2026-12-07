@@ -1,4 +1,4 @@
-import type { Metric } from '@/publicodes-state/types'
+import type { Metric } from '@/simulator-react/types'
 import type { Participant } from '@/types/groups'
 import type { Metrics } from '@incubateur-ademe/nosgestesclimat'
 import { isSimulationCompleted } from '@nosgestesclimat/core/features/simulations/helpers/simulation-guards'

@@ -19,8 +19,8 @@ import {
   useFormState,
   useRule,
   useSimulationWrites,
-} from '@/publicodes-state'
-import { useGotoNextQuestion } from '@/publicodes-state/hooks/useGotoNextQuestion/useGotoNextQuestion'
+} from '@/simulator-react'
+import { useGotoNextQuestion } from '@/simulator-react/hooks/useGotoNextQuestion/useGotoNextQuestion'
 import { trackEvent } from '@/utils/analytics/trackEvent'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import { ErrorWithCode } from '@nosgestesclimat/core/lib/errors'

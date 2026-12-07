@@ -1,4 +1,4 @@
-import { useRule } from '@/publicodes-state'
+import { useRule } from '@/simulator-react'
 import type { DottedName, NodeValue } from '@incubateur-ademe/nosgestesclimat'
 
 interface Props {

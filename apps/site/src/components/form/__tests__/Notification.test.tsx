@@ -3,12 +3,12 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import Notification from '../question/Notification'
 
-// Mock the publicodes-state hooks
+// Mock the simulator-react hooks
 const mockDismissNotification = vi.fn()
 const mockUseRule = vi.fn()
 const mockUseFormState = vi.fn()
 
-vi.mock('@/publicodes-state', () => ({
+vi.mock('@/simulator-react', () => ({
   useRule: () => mockUseRule(),
   useFormState: () => mockUseFormState(),
   useSimulationWrites: () => ({ dismissNotification: mockDismissNotification }),

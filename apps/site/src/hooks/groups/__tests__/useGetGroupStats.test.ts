@@ -1,5 +1,5 @@
 import { vi } from 'vitest'
-vi.mock('@/publicodes-state')
+vi.mock('@/simulator-react')
 
 import { useGetGroupStats } from '@/hooks/groups/useGetGroupStats'
 import type { Participant } from '@/types/groups'

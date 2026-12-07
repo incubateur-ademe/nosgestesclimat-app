@@ -3,7 +3,7 @@ import type {
   Entries,
   SafeEvaluate,
   Situation,
-} from '@/publicodes-state/types'
+} from '@/simulator-react/types'
 import type { DottedName, NGCRuleNode } from '@incubateur-ademe/nosgestesclimat'
 import { fixSituationWithPartialMosaic } from './fixSituationWithPartialMosaic'
 

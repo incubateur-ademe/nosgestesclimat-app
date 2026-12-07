@@ -2,7 +2,7 @@
 
 import Trans from '@/components/translation/trans/TransClient'
 import Button from '@/design-system/buttons/Button'
-import { useSimulator } from '@/publicodes-state'
+import { useSimulator } from '@/simulator-react'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import { getSubcatsOfCategory } from '@nosgestesclimat/simulator'
 import { toPng } from 'html-to-image'

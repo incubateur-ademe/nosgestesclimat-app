@@ -9,7 +9,7 @@
  * Remove together with its call in `Navigation`.
  */
 
-import { useSimulator } from '@/publicodes-state'
+import { useSimulator } from '@/simulator-react'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import posthog from 'posthog-js'
 import { useCallback } from 'react'

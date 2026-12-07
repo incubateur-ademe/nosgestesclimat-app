@@ -1,10 +1,7 @@
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import type { ModelString } from '@nosgestesclimat/core/features/models/helpers/model-versions'
 import type { SimulationStatus } from '@nosgestesclimat/core/features/simulations/types/simulation'
-import type {
-  ComputedResults,
-  Situation,
-} from '../../../publicodes-state/types'
+import type { ComputedResults, Situation } from '../../../simulator-react/types'
 
 export type SimulationMode = 'scolaire' | 'standard'
 

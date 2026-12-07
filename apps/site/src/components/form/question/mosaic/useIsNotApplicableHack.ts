@@ -1,4 +1,4 @@
-import { useSimulator } from '@/publicodes-state'
+import { useSimulator } from '@/simulator-react'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 
 const QUESTIONS_TO_CHECK_APPLICABILITY: DottedName[] = [

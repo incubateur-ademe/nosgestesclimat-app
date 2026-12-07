@@ -1,4 +1,4 @@
-import type { SafeEvaluate, Situation } from '@/publicodes-state/types'
+import type { SafeEvaluate, Situation } from '@/simulator-react/types'
 import type { DottedName, NGCRuleNode } from '@incubateur-ademe/nosgestesclimat'
 import { getQuestionKind } from '@nosgestesclimat/simulator'
 

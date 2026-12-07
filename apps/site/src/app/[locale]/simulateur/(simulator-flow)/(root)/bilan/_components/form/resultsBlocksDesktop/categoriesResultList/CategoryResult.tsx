@@ -6,7 +6,7 @@ import { getTextDarkColor } from '@/helpers/getCategoryColorClass'
 import { useClientTranslation } from '@/hooks/useClientTranslation'
 import { useIsClient } from '@/hooks/useIsClient'
 import { useLocale } from '@/hooks/useLocale'
-import { useFormState, useRule } from '@/publicodes-state'
+import { useFormState, useRule } from '@/simulator-react'
 import type { DottedName, Metrics } from '@incubateur-ademe/nosgestesclimat'
 import { cn } from 'cn'
 

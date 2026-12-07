@@ -4,7 +4,7 @@ import Trans from '@/components/translation/trans/TransClient'
 import Title from '@/design-system/layout/Title'
 import Emoji from '@/design-system/utils/Emoji'
 import { useClientTranslation } from '@/hooks/useClientTranslation'
-import { useFormState } from '@/publicodes-state'
+import { useFormState } from '@/simulator-react'
 import type { Categories } from '@incubateur-ademe/nosgestesclimat/types/categories'
 
 const getCategoryString = (

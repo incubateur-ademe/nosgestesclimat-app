@@ -1,8 +1,8 @@
 'use client'
 
-import { useCurrentSimulation, useSimulator } from '@/publicodes-state'
 import { updateSimulationSituation } from '@/services/simulations/update-simulation-situation'
 import type { UpdateSimulationSituationPayload } from '@/services/simulations/update-simulation-situation-payload.schema'
+import { useCurrentSimulation, useSimulator } from '@/simulator-react'
 import { useDebounce } from '@/utils/debounce'
 import { getComputedResults } from '@nosgestesclimat/core/features/simulations/helpers/get-computed-results'
 import { isSimulationCompleted } from '@nosgestesclimat/core/features/simulations/helpers/simulation-guards'

@@ -6,7 +6,7 @@ import { postMessageToIntegrator } from '@/helpers/iframe/postMessageToIntegrato
 import { shareDataWithIntegrator } from '@/helpers/iframe/shareDataWithIntegrator'
 import { useClientTranslation } from '@/hooks/useClientTranslation'
 import { useIframe } from '@/hooks/useIframe'
-import type { ComputedResults } from '@/publicodes-state/types'
+import type { ComputedResults } from '@/simulator-react/types'
 import { useEffect, useRef, useState } from 'react'
 
 interface Props {

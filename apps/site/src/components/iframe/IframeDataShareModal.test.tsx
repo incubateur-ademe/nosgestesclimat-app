@@ -1,4 +1,4 @@
-import type { ComputedResults } from '@/publicodes-state/types'
+import type { ComputedResults } from '@/simulator-react/types'
 import '@testing-library/jest-dom'
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { vi } from 'vitest'

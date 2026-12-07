@@ -1,6 +1,6 @@
 import BarChart from '@/design-system/utils/BarChart'
 import type { SubcategoryDisplayData } from '@/helpers/getCategoriesDisplayData'
-import type { Metric } from '@/publicodes-state/types'
+import type { Metric } from '@/simulator-react/types'
 import { capitalizeString } from '@/utils/capitalizeString'
 import type { TFunction } from 'i18next'
 

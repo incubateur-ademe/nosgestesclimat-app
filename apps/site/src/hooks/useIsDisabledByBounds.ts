@@ -1,5 +1,5 @@
 import { useMosaicState } from '@/components/form/question/mosaic/useMosaicState'
-import { useRule, useSimulator } from '@/publicodes-state'
+import { useRule, useSimulator } from '@/simulator-react'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import { getRuleBounds, isOutOfBounds } from '@nosgestesclimat/simulator'
 import { useMemo } from 'react'

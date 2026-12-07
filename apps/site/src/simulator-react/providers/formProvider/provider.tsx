@@ -7,7 +7,7 @@ import {
   useOptionalSimulator,
   useSimulator,
   useUser,
-} from '@/publicodes-state'
+} from '@/simulator-react'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import { orderedTestCategoriesWithProfile } from '@nosgestesclimat/simulator'
 import { notFound } from 'next/navigation'

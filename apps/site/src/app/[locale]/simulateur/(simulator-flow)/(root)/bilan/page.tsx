@@ -1,8 +1,8 @@
 'use client'
 
 import { useTrackSimulator } from '@/hooks/tracking/useTrackSimulator'
-import { useFormState } from '@/publicodes-state'
-import { useSyncQuestionWithQueryParams } from '@/publicodes-state/providers/formProvider/hooks/useCurrent'
+import { useFormState } from '@/simulator-react'
+import { useSyncQuestionWithQueryParams } from '@/simulator-react/providers/formProvider/hooks/useCurrent'
 import Form from './_components/Form'
 import { useAutoSaveSimulation } from './_hooks/useAutoSaveSimulation'
 

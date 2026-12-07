@@ -8,7 +8,7 @@ import {
   getBorderCategoryColor,
   getTextCategoryColor,
 } from '@/helpers/getCategoryColorClass'
-import { useFormState, useRule, useSimulationWrites } from '@/publicodes-state'
+import { useFormState, useRule, useSimulationWrites } from '@/simulator-react'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import { motion } from 'framer-motion'
 

@@ -3,7 +3,7 @@
 import ImpactCO2Iframe from '@/components/iframe/ImpactCO2Iframe'
 import { useClientTranslation } from '@/hooks/useClientTranslation'
 import type { Locale } from '@/i18nConfig'
-import { useRule } from '@/publicodes-state'
+import { useRule } from '@/simulator-react'
 
 interface Props {
   locale: Locale

@@ -3,7 +3,7 @@ import type { Simulation } from '@/helpers/server/model/simulations'
 import type {
   ComputedResults,
   ComputedResultsFootprint,
-} from '@/publicodes-state/types'
+} from '@/simulator-react/types'
 import { v4 as uuidv4 } from 'uuid'
 import { resolveNewSimulationModelString } from './resolve-new-simulation-model'
 

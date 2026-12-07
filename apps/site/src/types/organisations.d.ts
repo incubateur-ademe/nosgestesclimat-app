@@ -1,6 +1,6 @@
 import type { OrganisationTypeEnum } from '@/constants/organisations/organisationTypes'
 import type { SimulationMode } from '@/helpers/server/model/simulations'
-import type { ComputedResults } from '@/publicodes-state/types'
+import type { ComputedResults } from '@/simulator-react/types'
 import type { FunFacts } from '@incubateur-ademe/nosgestesclimat'
 
 interface User {

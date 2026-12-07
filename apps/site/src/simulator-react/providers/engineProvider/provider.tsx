@@ -4,8 +4,8 @@ import _logger from '@/logger/logger.browser'
 import {
   EMPTY_SITUATION,
   useOptionalSimulation,
-} from '@/publicodes-state/hooks/useCurrentSimulation/useCurrentSimulation'
-import type { Situation } from '@/publicodes-state/types'
+} from '@/simulator-react/hooks/useCurrentSimulation/useCurrentSimulation'
+import type { Situation } from '@/simulator-react/types'
 import { isServerSide } from '@/utils/nextjs/isServerSide'
 import type { DottedName, NGCRules } from '@incubateur-ademe/nosgestesclimat'
 import { createSimulator } from '@nosgestesclimat/simulator'

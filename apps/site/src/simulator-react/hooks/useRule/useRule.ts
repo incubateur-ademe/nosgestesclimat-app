@@ -1,7 +1,7 @@
 'use client'
 
 import { carboneMetric } from '@/constants/model/metric'
-import { useSimulator } from '@/publicodes-state'
+import { useSimulator } from '@/simulator-react'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import { getRuleProjection } from '@nosgestesclimat/simulator'
 import { useMemo } from 'react'

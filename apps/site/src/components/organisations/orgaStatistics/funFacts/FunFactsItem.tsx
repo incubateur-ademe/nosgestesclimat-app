@@ -1,6 +1,6 @@
 import Emoji from '@/design-system/utils/Emoji'
 import { useIsClient } from '@/hooks/useIsClient'
-import { useRule } from '@/publicodes-state'
+import { useRule } from '@/simulator-react'
 import type { DottedName, FunFacts } from '@incubateur-ademe/nosgestesclimat'
 import { cn } from 'cn'
 

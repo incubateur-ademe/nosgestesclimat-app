@@ -5,7 +5,7 @@ import {
 } from '@/constants/urls/paths'
 import GoBackLink from '@/design-system/inputs/GoBackLink'
 import { getCachedRules } from '@/helpers/modelFetching/getCachedRules'
-import { EngineProvider, UserProvider } from '@/publicodes-state'
+import { EngineProvider, UserProvider } from '@/simulator-react'
 import type { DefaultPageProps } from '@/types'
 import GroupPage from './_components/GroupPage'
 import { groupResultsGuard } from './guard'

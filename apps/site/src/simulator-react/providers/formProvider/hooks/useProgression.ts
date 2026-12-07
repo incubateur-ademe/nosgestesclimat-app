@@ -1,5 +1,5 @@
 import type { Simulation } from '@/helpers/server/model/simulations'
-import type { UpdateCurrentSimulationProps } from '@/publicodes-state/types'
+import type { UpdateCurrentSimulationProps } from '@/simulator-react/types'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import { isSimulationCompleted } from '@nosgestesclimat/core/features/simulations/helpers/simulation-guards'
 import { simulationStatusFromProgression } from '@nosgestesclimat/core/features/simulations/helpers/simulation-status'

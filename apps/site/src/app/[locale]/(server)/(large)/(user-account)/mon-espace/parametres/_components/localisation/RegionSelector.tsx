@@ -7,7 +7,7 @@ import Card from '@/design-system/layout/Card'
 import Emoji from '@/design-system/utils/Emoji'
 import { supportedRegions, type Region } from '@/helpers/server/model/models'
 import { useLocale } from '@/hooks/useLocale'
-import { useUser } from '@/publicodes-state'
+import { useUser } from '@/simulator-react'
 import { useState } from 'react'
 
 interface Props {

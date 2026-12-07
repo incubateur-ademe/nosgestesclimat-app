@@ -3,7 +3,7 @@ import {
   getBackgroundLightColor,
 } from '@/helpers/getCategoryColorClass'
 import { useIsClient } from '@/hooks/useIsClient'
-import { useFormState } from '@/publicodes-state'
+import { useFormState } from '@/simulator-react'
 import { cn } from 'cn'
 
 export default function Progress() {

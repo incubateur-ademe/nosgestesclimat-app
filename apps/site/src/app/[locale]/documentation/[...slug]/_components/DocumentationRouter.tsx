@@ -1,7 +1,7 @@
 'use client'
 import BlockSkeleton from '@/design-system/layout/BlockSkeleton'
 import type { Simulation } from '@/helpers/server/model/simulations'
-import { EngineProvider } from '@/publicodes-state'
+import { EngineProvider } from '@/simulator-react'
 import type { NGCRules } from '@incubateur-ademe/nosgestesclimat'
 import dynamic from 'next/dynamic'
 import { useContext, type JSX } from 'react'

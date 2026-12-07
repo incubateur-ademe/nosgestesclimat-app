@@ -2,7 +2,7 @@
 
 import Trans from '@/components/translation/trans/TransClient'
 import Emoji from '@/design-system/utils/Emoji'
-import { useRule } from '@/publicodes-state'
+import { useRule } from '@/simulator-react'
 
 export default function DishesNumberInfo() {
   const { numericValue: numberRepasVegetalien } = useRule(

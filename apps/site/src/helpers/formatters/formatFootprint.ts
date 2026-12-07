@@ -1,5 +1,5 @@
 import { carboneMetric, eauMetric } from '@/constants/model/metric'
-import type { Metric } from '@/publicodes-state/types'
+import type { Metric } from '@/simulator-react/types'
 
 type Options = {
   localize?: boolean

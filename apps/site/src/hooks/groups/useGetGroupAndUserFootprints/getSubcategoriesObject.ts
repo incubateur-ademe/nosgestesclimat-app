@@ -1,4 +1,4 @@
-import type { ComputedResultsSubcategories } from '@/publicodes-state/types'
+import type { ComputedResultsSubcategories } from '@/simulator-react/types'
 import type { Participant, ValueObject } from '@/types/groups'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 

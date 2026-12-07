@@ -7,7 +7,7 @@ import Button from '@/design-system/buttons/Button'
 import { supportedRegions, type Region } from '@/helpers/server/model/models'
 import { useIframe } from '@/hooks/useIframe'
 import { useLocale } from '@/hooks/useLocale'
-import { useUser } from '@/publicodes-state'
+import { useUser } from '@/simulator-react'
 import RegionModelAuthors from './localisation/RegionModelAuthors'
 import RegionSelector from './localisation/RegionSelector'
 

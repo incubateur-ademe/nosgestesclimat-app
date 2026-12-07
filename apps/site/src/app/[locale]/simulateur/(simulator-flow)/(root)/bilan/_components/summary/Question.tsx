@@ -14,7 +14,7 @@ import {
   useFormState,
   useRule,
   useSimulationWrites,
-} from '@/publicodes-state'
+} from '@/simulator-react'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import { cn } from 'cn'
 

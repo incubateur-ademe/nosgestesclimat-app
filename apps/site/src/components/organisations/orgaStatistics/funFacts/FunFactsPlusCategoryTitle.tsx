@@ -1,6 +1,6 @@
 import Title from '@/design-system/layout/Title'
 import { useIsClient } from '@/hooks/useIsClient'
-import { useRule } from '@/publicodes-state'
+import { useRule } from '@/simulator-react'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 
 export default function FunFactsPlusCategoryTitle({

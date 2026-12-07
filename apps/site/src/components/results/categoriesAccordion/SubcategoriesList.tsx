@@ -1,5 +1,5 @@
 import type { SubcategoryDisplayData } from '@/helpers/getCategoriesDisplayData'
-import type { Metric } from '@/publicodes-state/types'
+import type { Metric } from '@/simulator-react/types'
 import type { TFunction } from 'i18next'
 import SubcategoryItem from './subcategoriesList/SubcategoryItem'
 

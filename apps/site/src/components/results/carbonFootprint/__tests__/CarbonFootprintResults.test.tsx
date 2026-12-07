@@ -1,5 +1,5 @@
 import type { GroupDisplayInfo } from '@/helpers/server/model/utils/getGroupDisplayInfo'
-import type { ComputedResults } from '@/publicodes-state/types'
+import type { ComputedResults } from '@/simulator-react/types'
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import CarbonFootprintResults from '../CarbonFootprintResults'

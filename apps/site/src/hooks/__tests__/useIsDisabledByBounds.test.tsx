@@ -3,11 +3,11 @@ import { renderHook } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { useIsDisabledByBounds } from '../useIsDisabledByBounds'
 
-// Mock the publicodes-state hooks
+// Mock the simulator-react hooks
 const mockUseRule = vi.fn()
 const mockUseSimulator = vi.fn()
 
-vi.mock('@/publicodes-state', () => ({
+vi.mock('@/simulator-react', () => ({
   useRule: () => mockUseRule(),
   useSimulator: () => mockUseSimulator(),
 }))

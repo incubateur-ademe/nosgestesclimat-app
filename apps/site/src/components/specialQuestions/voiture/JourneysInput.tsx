@@ -1,4 +1,4 @@
-import { useSimulationWrites } from '@/publicodes-state'
+import { useSimulationWrites } from '@/simulator-react'
 import type { Journey } from '@/types/journey'
 
 import { useEffect, useMemo, useRef, useState } from 'react'

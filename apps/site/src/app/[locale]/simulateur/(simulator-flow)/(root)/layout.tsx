@@ -8,8 +8,8 @@ import CurrentSimulationTracker from '@/components/tracking/CurrentSimulationTra
 import { parseModel } from '@/helpers/server/model/models'
 import type { Locale } from '@/i18nConfig'
 import logger from '@/logger/logger.server'
-import { EngineProvider, FormProvider } from '@/publicodes-state'
 import { getCurrentSimulation } from '@/services/simulations/get-current-simulation'
+import { EngineProvider, FormProvider } from '@/simulator-react'
 import { isSimulationCompleted } from '@nosgestesclimat/core/features/simulations/helpers/simulation-guards'
 import { redirect } from 'next/navigation'
 

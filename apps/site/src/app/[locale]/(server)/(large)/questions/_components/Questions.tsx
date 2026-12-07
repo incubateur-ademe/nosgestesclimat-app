@@ -1,6 +1,6 @@
 'use client'
 
-import { useOptionalSimulator } from '@/publicodes-state'
+import { useOptionalSimulator } from '@/simulator-react'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import { getNamespace } from '@nosgestesclimat/simulator'
 import { useMemo } from 'react'

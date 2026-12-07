@@ -1,5 +1,5 @@
 import type { Simulation } from '@/helpers/server/model/simulations'
-import type { ComputedResultsFootprint } from '@/publicodes-state/types'
+import type { ComputedResultsFootprint } from '@/simulator-react/types'
 import { faker } from '@faker-js/faker'
 import type { ModelString } from '@nosgestesclimat/core/features/models/helpers/model-versions'
 import { Factory } from 'fishery'

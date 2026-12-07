@@ -4,7 +4,7 @@ import { t } from '@/helpers/metadata/fakeMetadataT'
 import { getCommonMetadata } from '@/helpers/metadata/getCommonMetadata'
 import { getCachedRules } from '@/helpers/modelFetching/getCachedRules'
 import type { Locale } from '@/i18nConfig'
-import { EngineProvider } from '@/publicodes-state'
+import { EngineProvider } from '@/simulator-react'
 import Questions from './_components/Questions'
 
 export const generateMetadata = getCommonMetadata({

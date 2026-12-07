@@ -1,6 +1,6 @@
 'use client'
 
-import { useSimulator } from '@/publicodes-state'
+import { useSimulator } from '@/simulator-react'
 import RavijenChart from './RavijenChart'
 
 export default function BilanChart() {

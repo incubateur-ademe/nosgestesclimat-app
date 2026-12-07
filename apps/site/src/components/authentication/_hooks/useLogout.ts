@@ -1,9 +1,9 @@
 'use client'
 
 import { STORAGE_KEY } from '@/constants/storage'
-import { useUser } from '@/publicodes-state'
 import { logout } from '@/services/auth/logout'
 import { PostHog } from '@/services/tracking/Posthog'
+import { useUser } from '@/simulator-react'
 import { safeLocalStorage } from '@/utils/browser/safeLocalStorage'
 import { useCallback } from 'react'
 

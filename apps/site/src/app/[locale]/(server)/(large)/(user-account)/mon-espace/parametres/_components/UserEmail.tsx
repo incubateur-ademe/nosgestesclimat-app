@@ -3,7 +3,7 @@
 import Trans from '@/components/translation/trans/TransClient'
 import UserEmailForm from '@/components/user/UserEmailForm'
 import Button from '@/design-system/buttons/Button'
-import { UserProvider } from '@/publicodes-state'
+import { UserProvider } from '@/simulator-react'
 import type { AuthUser } from '@nosgestesclimat/core/features/auth/types/user-session'
 import { useCallback, useState } from 'react'
 interface Props {
@@ -55,7 +55,9 @@ export default function UserEmail({ user }: Props) {
   return (
     <div className="flex flex-col">
       <div className="flex flex-wrap items-center">
-        <p className="m-0 text-sm md:text-base" data-testid="user-email-display">
+        <p
+          className="m-0 text-sm md:text-base"
+          data-testid="user-email-display">
           {updatedEmail ?? user.email}
         </p>
 
