@@ -23,7 +23,6 @@ interface Options {
 }
 
 /** The model loaded once: the engine, its evaluations, and what the rules list. */
-// The engine's own warnings go to the console; only a situation update failure is logged.
 export function createSimulator({
   rules,
   situation,
@@ -32,18 +31,12 @@ export function createSimulator({
 }: Options) {
   const engine = new Engine<DottedName>(rules, {
     logger: {
-      log(msg) {
-        console.log(`[publicodes:log] ${msg}`)
-      },
-      warn(msg) {
-        console.warn(`[publicodes:warn] ${msg}`)
-      },
-      error(msg) {
-        console.error(`[publicodes:error] ${msg}`)
-        if (/[ Erreur lors de la mise à jour de la situation ]/.exec(msg)) {
-          logger.warn(msg, { scope: 'simulator.engine' })
-        }
-      },
+      log: (msg) => logger.debug(msg, { scope: 'simulator.engine' }),
+      warn: (msg) => logger.debug(msg, { scope: 'simulator.engine' }),
+      error: (msg) =>
+        msg.includes('Erreur lors de la mise à jour de la situation')
+          ? logger.warn(msg, { scope: 'simulator.engine' })
+          : logger.debug(msg, { scope: 'simulator.engine' }),
     },
     strict: {
       situation: false,

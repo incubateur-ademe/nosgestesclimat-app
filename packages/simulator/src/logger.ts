@@ -1,5 +1,6 @@
-/** What the simulator needs from a logger: failures and anomalies. */
+/** What the simulator needs from a logger: failures, anomalies and noise. */
 export interface Logger {
+  debug(message: string, meta?: Record<string, unknown>): void
   warn(message: string, meta?: Record<string, unknown>): void
   error(error: Error, meta?: Record<string, unknown>): void
 }
