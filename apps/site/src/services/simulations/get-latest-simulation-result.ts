@@ -1,8 +1,12 @@
 'use server'
 
+import { getFootprintSources } from '@nosgestesclimat/core/features/footprint-sources/services/get-footprint-sources.service'
 import { getLatestSimulationResult as getLatestSimulationResultService } from '@nosgestesclimat/core/features/simulations/services/get-latest-simulation-result.service'
 
-import type { SimulationResult } from '@/helpers/server/model/simulationResult'
+import type {
+  FootprintSourcesOption,
+  SimulationResult,
+} from '@/helpers/server/model/simulationResult'
 import logger from '@/logger/logger.server'
 import { getUserSession } from '@/services/auth/get-user-session'
 import type { Logger } from '@nosgestesclimat/core/features/logger/index'
@@ -15,10 +19,11 @@ export const getLatestSimulationResult = logger.withSpan(
   async ({
     withTendency,
     logger,
+    ...options
   }: {
     withTendency: boolean
     logger: Logger
-  }): Promise<SimulationResult> => {
+  } & FootprintSourcesOption): Promise<SimulationResult> => {
     const session = await getUserSession()
     if (!session) notFound()
 
@@ -30,9 +35,18 @@ export const getLatestSimulationResult = logger.withSpan(
 
     if (!result) notFound()
 
+    const footprintSources = options.withFootprintSources
+      ? await getFootprintSources({
+          simulationId: result.simulation.id,
+          userId: session.id,
+          locale: options.locale,
+        })
+      : null
+
     return {
       ...result,
       simulation: toSimulationDto(result.simulation),
+      footprintSources,
     }
   }
 )

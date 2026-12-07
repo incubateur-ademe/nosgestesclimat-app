@@ -8,6 +8,7 @@ import { getSimulationResult } from '../get-simulation-result'
 
 const serviceMock = vi.hoisted(() => ({
   getSimulationResultService: vi.fn(),
+  getFootprintSourcesService: vi.fn(),
 }))
 
 const notFoundMock = vi.hoisted(() => vi.fn())
@@ -20,6 +21,13 @@ vi.mock(
   '@nosgestesclimat/core/features/simulations/services/get-simulation-result.service',
   () => ({
     getSimulationResult: serviceMock.getSimulationResultService,
+  })
+)
+
+vi.mock(
+  '@nosgestesclimat/core/features/footprint-sources/services/get-footprint-sources.service',
+  () => ({
+    getFootprintSources: serviceMock.getFootprintSourcesService,
   })
 )
 
@@ -172,5 +180,57 @@ describe('getSimulationResult', () => {
         organisation: { name: 'My Organisation', slug: 'my-org' },
       },
     })
+  })
+
+  it('loads footprint sources with the session user id, the simulation id and the locale when withFootprintSources is on', async () => {
+    const userId = randomUUID()
+    vi.mocked(getUserSession).mockResolvedValue({
+      id: userId,
+      email: 'alice@example.com',
+      isAuth: true,
+    })
+
+    const entity = simulationFactory.withModelRegion('FR').build()
+    const coreResult: SimulationResult = {
+      simulation: entity,
+      group: null,
+      tendency: null,
+    }
+    serviceMock.getSimulationResultService.mockResolvedValue(coreResult)
+    const footprintSources = { total: 8000, sources: [] }
+    serviceMock.getFootprintSourcesService.mockResolvedValue(footprintSources)
+
+    const result = await getSimulationResult(entity.id, {
+      withFootprintSources: true,
+      locale: 'en',
+    })
+
+    expect(serviceMock.getFootprintSourcesService).toHaveBeenCalledWith({
+      simulationId: entity.id,
+      userId,
+      locale: 'en',
+    })
+    expect(result.footprintSources).toEqual(footprintSources)
+  })
+
+  it('does not load footprint sources when withFootprintSources is off', async () => {
+    vi.mocked(getUserSession).mockResolvedValue({
+      id: randomUUID(),
+      email: 'alice@example.com',
+      isAuth: true,
+    })
+
+    const entity = simulationFactory.withModelRegion('FR').build()
+    const coreResult: SimulationResult = {
+      simulation: entity,
+      group: null,
+      tendency: null,
+    }
+    serviceMock.getSimulationResultService.mockResolvedValue(coreResult)
+
+    const result = await getSimulationResult(entity.id)
+
+    expect(serviceMock.getFootprintSourcesService).not.toHaveBeenCalled()
+    expect(result.footprintSources).toBeNull()
   })
 })
