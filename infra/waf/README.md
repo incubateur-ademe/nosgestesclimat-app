@@ -1,0 +1,247 @@
+# Préprod de Nos Gestes Climat derrière le WAF de l'incubateur
+
+Ce document décrit comment la préprod de Nos Gestes Climat (NGC) passe par le
+WAF mutualisé de l'incubateur ADEME ([waf-base](https://github.com/incubateur-ademe/waf-base)),
+ce qui est déjà fait et ce qui reste à faire.
+
+- Seule la **préprod** est concernée. La prod continue d'aller directement à Scalingo.
+- Après la bascule, la préprod **reste** derrière le WAF : elle sert aux tests
+  de charge et à écrire la procédure de la prod.
+- Aucun secret n'est écrit ici, ni ailleurs dans le dépôt.
+
+## 1. Le chemin d'une requête
+
+Aujourd'hui :
+
+```text
+Visiteur → preprod.nosgestesclimat.fr → nosgestesclimat-site-preprod.osc-fr1.scalingo.io
+           (nginx, VM Scaleway)         (app Scalingo)
+```
+
+Après la bascule :
+
+```text
+Visiteur → preprod.nosgestesclimat.fr → ngc-preprod.incubateur.ademe.dev → nosgestesclimat-site-preprod.osc-fr1.scalingo.io
+           (nginx, VM Scaleway)         (WAF, VM waf-1)                     (app Scalingo)
+```
+
+| Adresse | Rôle | Change ? |
+| --- | --- | --- |
+| `preprod.nosgestesclimat.fr` | adresse publique, celle que tape le visiteur ; pointe vers le nginx | non |
+| `ngc-preprod.incubateur.ademe.dev` | adresse interne créée pour le WAF ; pointe vers waf-1 ; seul nginx l'appelle | nouvelle |
+| `nosgestesclimat-site-preprod.osc-fr1.scalingo.io` | l'app NGC chez Scalingo (l'« origine ») | non |
+
+Le seul changement : nginx appelle le WAF au lieu d'appeler Scalingo, et le WAF
+transmet à Scalingo ce qu'il laisse passer.
+
+## 2. Les trois maillons
+
+### nginx (VM Scaleway de la préprod)
+
+Ce qui change par rapport à aujourd'hui :
+
+- **Il appelle le WAF.** `UPSTREAM` (dans `/etc/nginx/deploy.env`) vaut
+  `ngc-preprod.incubateur.ademe.dev` au lieu de l'adresse Scalingo.
+- **Il vérifie le certificat du WAF** (`proxy_ssl_verify`) et lui annonce son
+  nom (SNI). Le WAF doit donc avoir son certificat *avant* que nginx bascule,
+  sinon toutes les requêtes échouent (502).
+- **Il ajoute deux en-têtes**, lus dans `/etc/nginx/waf-edge.conf` (droits
+  0600, jamais versionné) :
+  - `X-Ademe-Edge` : le secret d'edge, qui prouve au WAF que la requête vient
+    bien du nginx de NGC ;
+  - `CF-Connecting-IP` : l'IP du visiteur.
+- Ces en-têtes ne partent que vers le WAF. Le CMS sur S3 (`/_static/cms/`) et
+  PostHog (`/revp/`) restent appelés en direct, sans le secret.
+
+Ce qui ne change pas : le cache, la limite de 30 requêtes/s par IP (rafale de
+100) sur les pages dynamiques, la taille maximale d'une requête vers l'app (1 Mio).
+
+La configuration est dans [`infra/nginx/`](../nginx/) (modèle `nginx.conf.tpl`,
+cloud-init, section « WAF de l'incubateur » du README).
+
+> Point d'attention : la VM regénère sa conf depuis `main` (`TEMPLATE_REF`)
+> dès que `main` bouge. Tant que la branche `feat/waf-preprod` n'est pas
+> mergée, ce mécanisme peut retirer les réglages WAF de la VM.
+
+### WAF (VM waf-1, gérée dans Coolify)
+
+Deux étages, sur la VM `waf-1` (78.232.54.148), partagée avec les autres apps
+de l'incubateur :
+
+1. **Traefik**, la porte d'entrée de la VM : il présente le certificat Let's
+   Encrypt de `ngc-preprod.incubateur.ademe.dev` et aiguille vers l'app WAF de
+   NGC d'après ce nom.
+2. **L'app WAF de NGC** (`waf-ngc-preprod-1`, Caddy + Coraza + règles OWASP
+   CRS) : elle inspecte chaque requête, bloque les attaques (réponse 403) et
+   limite le débit, puis transmet le reste à Scalingo.
+
+Réglages de NGC :
+
+- **Mode blocage** dès le départ (pas de mode détection).
+- **Débit** : 100 requêtes/s par IP de visiteur (`waf/waf.yaml`).
+- **Sévérité** : niveau de paranoïa 1, seuil d'anomalie 5
+  (`waf/coraza/config.conf`), les valeurs par défaut écrites explicitement.
+- **Server Actions de Next.js** : leur corps part en `text/plain`, que les
+  règles refusent par défaut ; `waf/coraza/before.conf` l'autorise pour ces
+  seules requêtes (en-tête `Next-Action`).
+- **Exclusions** (`waf/coraza/after.conf`) : les cookies PostHog
+  (`ph_phc_…`) ne sont pas inspectés. Leur JSON contient `$initial_person_info`,
+  où la règle 942290 voit l'opérateur MongoDB `$in` et bloque tout visiteur qui
+  revient sur le site. Même exclusion que le WAF de tacct. Les suivantes
+  viendront des blocages réels constatés en préprod.
+- **Taille des requêtes** : 12,5 Mio au plus, au-dessus de la limite de nginx
+  (1 Mio) : aucun réglage à faire.
+
+L'image de l'app est construite par Coolify depuis le dossier [`waf/`](../../waf/)
+du dépôt, sur la branche `feat/waf-preprod`, à partir de l'image waf-base v2.1.0.
+
+### App Scalingo
+
+Rien ne change sur l'app. Le WAF l'appelle exactement comme nginx le fait
+aujourd'hui :
+
+- **Nom annoncé** (`Host`) : `nosgestesclimat-site-preprod.osc-fr1.scalingo.io`
+  (réglage `host_header: upstream`). Aucun domaine à ajouter sur l'app.
+- **Domaine tapé par le visiteur** (`X-Forwarded-Host`) :
+  `preprod.nosgestesclimat.fr`, comme aujourd'hui. Next.js s'en sert pour
+  accepter les Server Actions. Il faut pour cela que Traefik fasse confiance aux
+  en-têtes envoyés par le nginx (voir section 3).
+- **IP du visiteur** (`X-Forwarded-For`) : la vraie IP du visiteur.
+
+L'origine reste joignable en direct, sans passer par le WAF : son verrouillage
+n'est pas prévu à ce stade.
+
+## 3. Comment le WAF reconnaît le visiteur
+
+Le WAF ne voit arriver que le nginx. Pour connaître le vrai visiteur, il lit
+`CF-Connecting-IP`, mais **seulement** si `X-Ademe-Edge` porte le bon secret :
+sans cette preuve, n'importe qui pourrait se faire passer pour une autre IP.
+
+Sans le secret, le WAF prendrait l'IP du nginx pour tout le monde : tous les
+visiteurs partageraient la même limite de débit (100 requêtes/s pour tout le
+site) et les journaux ne montreraient que le nginx.
+
+Le secret existe à deux endroits, avec la même valeur :
+
+- côté WAF : la variable d'équipe Coolify `EDGE_SECRET_NGC_PREPROD`, créée par
+  `wafgen provision` ;
+- côté nginx : `/etc/nginx/waf-edge.conf`.
+
+Il ne passe jamais par un fichier du dépôt, un ticket ou une conversation.
+
+Indépendamment du secret, Traefik efface par défaut les en-têtes `X-Forwarded-*`
+reçus d'une machine inconnue, dont `X-Forwarded-Host`. L'option
+`--entrypoints.https.forwardedheaders.trustedips=51.158.108.252/32` sur le proxy
+de waf-1 lui fait confiance pour la seule IP du nginx de la préprod. Sans elle,
+les Server Actions seraient refusées.
+
+## 4. Les réglages, par endroit
+
+| Endroit | Réglage | Valeur |
+| --- | --- | --- |
+| DNS `incubateur.ademe.dev` | enregistrement A | `ngc-preprod` → 78.232.54.148, sans AAAA |
+| [`inventaire.yaml`](https://github.com/incubateur-ademe/waf-base/blob/main/inventaire.yaml) de waf-base | entrée `ngc-preprod` | voir ci-dessous |
+| Coolify, variables d'équipe SecOps | `UPSTREAM_NGC_PREPROD` | `https://nosgestesclimat-site-preprod.osc-fr1.scalingo.io` (sans `/` final) |
+| Coolify, variables d'équipe SecOps | `EDGE_SECRET_NGC_PREPROD` | secret, créé par `wafgen provision` |
+| Coolify, proxy Traefik de waf-1 | option de démarrage | `--entrypoints.https.forwardedheaders.trustedips=51.158.108.252/32` |
+| Coolify, app `waf-ngc-preprod-1` | créée par `wafgen provision` | aucun réglage à la main |
+| VM nginx, `/etc/nginx/deploy.env` | `UPSTREAM` | `ngc-preprod.incubateur.ademe.dev` |
+| VM nginx, `/etc/nginx/waf-edge.conf` | deux en-têtes | `X-Ademe-Edge` (secret) et `CF-Connecting-IP $remote_addr` |
+| VM nginx, conf nginx | modèle | `infra/nginx/nginx.conf.tpl` de la branche `feat/waf-preprod` |
+| App Scalingo | — | rien |
+
+Entrée de l'inventaire waf-base :
+
+```yaml
+ngc-preprod:
+  repo: incubateur-ademe/nosgestesclimat-app
+  platform: scalingo
+  branch: feat/waf-preprod
+  hosts: [ngc-preprod.incubateur.ademe.dev]
+  host_header: upstream
+  edge: proxy
+  crs_plugins: []
+  live: true
+```
+
+Sans ligne `stage`, l'app tourne sur waf-1. `live: true` est posé dès la
+préparation : le nom interne pointe déjà vers waf-1, Let's Encrypt peut donc
+délivrer le certificat avant la bascule.
+
+## 5. Surveillance par waf-ops
+
+`waf-ops` contrôle les apps WAF des VM listées dans sa variable
+`WAF_OPS_STAGES`. Elle vaut aujourd'hui `preprod`, c'est-à-dire la seule VM
+`waf-preprod`. Dans waf-base, le « stage » désigne la VM, pas l'environnement
+de la startup : `waf-1` est la VM « prod ». La préprod NGC n'est donc pas
+surveillée pour l'instant.
+
+Quand `prod` entrera dans `WAF_OPS_STAGES`, ces points devront être en place
+pour que la surveillance reste au vert :
+
+- accès en lecture de waf-ops à l'app Scalingo NGC (blob FGP `osc-fr1` à régénérer) ;
+- dépôt NGC ajouté à l'App GitHub `waf-ops-audit` ;
+- CODEOWNERS sur la branche de l'inventaire : `@incubateur-ademe/secops` seul
+  propriétaire de `waf/`, de la CODEOWNERS elle-même, de `.gitmodules`,
+  `.gitattributes`, `.lfsconfig` et des `.dockerignore` ;
+- équipe `secops` en écriture sur le dépôt, aucun admin hors `secops` (les
+  propriétaires de l'org sont exemptés) ;
+- protection classique de la branche de l'inventaire (PR obligatoire, revue des
+  code owners, sans contournement, ni suppression ni force push).
+
+## 6. Retour arrière
+
+Sur la VM nginx : remettre `UPSTREAM` sur
+`nosgestesclimat-site-preprod.osc-fr1.scalingo.io`, retirer
+`/etc/nginx/waf-edge.conf`, regénérer la conf et recharger nginx. La préprod
+repart en direct sur Scalingo. Rien à défaire côté Scalingo.
+
+## 7. Étapes
+
+### Faites
+
+- [x] Enregistrement DNS `ngc-preprod.incubateur.ademe.dev` → waf-1.
+- [x] Branche `feat/waf-preprod` : dossier `waf/` ; modèle nginx (vérification
+      TLS, en-têtes d'edge) ; cloud-init et `generate-cloud-init.sh` ; section
+      WAF du README nginx.
+- [x] Choix arrêtés : VM waf-1, entrée `ngc-preprod`, `edge: proxy`,
+      `host_header: upstream`, mode blocage, waf-base v2.1.0.
+- [x] Accès de la GitHub App de Coolify au dépôt NGC vérifié.
+
+### À faire avant le jour J
+
+- [ ] Créer la variable d'équipe `UPSTREAM_NGC_PREPROD` dans Coolify.
+- [ ] Ajouter l'entrée `ngc-preprod` à l'inventaire de waf-base (PR), avec `live: true`.
+- [ ] Lancer `wafgen provision` (plan, puis écriture) : crée l'app
+      `waf-ngc-preprod-1` et le secret `EDGE_SECRET_NGC_PREPROD`.
+- [ ] Premier déploiement de l'app dans Coolify ; vérifier le certificat de
+      `https://ngc-preprod.incubateur.ademe.dev` et que le WAF répond.
+- [ ] Supprimer le jeton d'API Coolify utilisé pour `provision`.
+- [ ] Depuis la VM nginx, vérifier que le WAF voit bien l'IP 51.158.108.252
+      (`/__waf/ip`, appelé sans le secret) : c'est l'IP de l'option Traefik.
+- [ ] Ajouter l'option Traefik sur waf-1 et redémarrer le proxy (coupure brève
+      de toutes les apps de waf-1 : choisir le moment).
+- [ ] Appliquer sur la VM nginx le modèle de conf de la branche en gardant
+      `UPSTREAM` sur Scalingo : rien ne change pour les visiteurs, et la conf
+      est validée avant le jour J.
+- [ ] Préparer la liste des tests fonctionnels du jour J.
+
+### Jour J
+
+- [ ] Sur la VM nginx : poser `/etc/nginx/waf-edge.conf`, passer `UPSTREAM`
+      sur `ngc-preprod.incubateur.ademe.dev`, regénérer la conf, recharger nginx.
+- [ ] Vérifier que `https://preprod.nosgestesclimat.fr/__waf/ip` affiche l'IP
+      de la personne qui teste.
+- [ ] Tests fonctionnels : parcours du simulateur, formulaires (Server
+      Actions), connexion et espace personnel, groupes et organisations, images
+      du CMS, PostHog.
+- [ ] En cas de problème : retour arrière (section 6).
+
+### Plus tard
+
+- [ ] Tests de charge.
+- [ ] Exclusions dans `waf/coraza/after.conf` selon les blocages constatés.
+- [ ] Merger `feat/waf-preprod` dans `main`, puis retirer `branch:` de
+      l'entrée d'inventaire et relancer `provision`.
+- [ ] Verrouillage de l'origine Scalingo (non décidé).
+- [ ] Prod.
