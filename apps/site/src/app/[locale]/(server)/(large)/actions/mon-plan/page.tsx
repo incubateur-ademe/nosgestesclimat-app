@@ -33,7 +33,7 @@ export default async function ActionsPlanPage({ params }: DefaultPageProps) {
 
   if (!user?.isAuth) {
     redirect(
-      `${CONNEXION_PATH}?from=${AUTHORIZED_FROM_SEARCH_PARAMS_VALUES['action-plan']}`
+      `${CONNEXION_PATH}?from=${AUTHORIZED_FROM_SEARCH_PARAMS_VALUES['build-action-plan']}`
     )
   }
 

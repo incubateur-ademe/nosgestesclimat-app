@@ -20,7 +20,7 @@ export async function getSignupProps(
   const { t } = await getServerTranslation()
 
   return match<AuthorizedFromSearchParamsValues | undefined, SignupProps>(from)
-    .with('action-plan', () => ({
+    .with('build-action-plan', () => ({
       labels: {
         title: t(
           'login.actionPlan.signUp.title',
