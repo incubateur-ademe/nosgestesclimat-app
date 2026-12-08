@@ -10,7 +10,17 @@ export type FootprintSourceDisplay = 'always' | 'positive'
 
 export interface FootprintSource {
   id: string
-  /** The public model rule valuing this source */
+  /**
+   * The public model rule valuing this source, the same for every model
+   * version. A simulation shows the source only when it has an evaluation of
+   * this rule, which covers a model lacking it.
+   *
+   * Not handled yet, left for when it happens:
+   * - a later model renames the rule: the source silently disappears on it;
+   * - a later model keeps the name but changes what the rule adds up: the
+   *   source shows a different measure, against a stale `average`.
+   * - the list of footprint sources and/or their rule names causing them to disappear in older simulations
+   */
   ruleName: DottedName
   themeKey: ThemeKey
   title: string
