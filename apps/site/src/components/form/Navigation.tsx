@@ -10,7 +10,6 @@ import Button from '@/design-system/buttons/Button'
 import Loader from '@/design-system/layout/Loader'
 import { useClientTranslation } from '@/hooks/useClientTranslation'
 import { useIframe } from '@/hooks/useIframe'
-import { useIsDisabledByBounds } from '@/hooks/useIsDisabledByBounds'
 import { useMagicKey } from '@/hooks/useMagicKey'
 import { useMealsSurvey } from '@/hooks/useMealsSurvey'
 import logger from '@/logger/logger.browser'
@@ -136,7 +135,13 @@ export default function Navigation({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hasForgottenQuestionsOnLastQuestion])
 
-  const { isMissing, isFolded, value, activeNotifications } = useRule(question)
+  const {
+    isMissing,
+    isFolded,
+    value,
+    activeNotifications,
+    outOfBoundsQuestions,
+  } = useRule(question)
 
   const canNavigateFromAnsweredForgottenQuestion =
     forgottenQuestions.includes(question) && !isMissing
@@ -151,8 +156,7 @@ export default function Navigation({
     }
   }, [lastNotification, dismissNotification])
 
-  // Check if the numeric value or one of numeric mosaic children is out of bounds (floor/ceiling)
-  const { isNextDisabled } = useIsDisabledByBounds(question)
+  const isNextDisabled = outOfBoundsQuestions.length > 0
 
   // Disable "Précédent" only when there's truly no previous question
   const hasNoPreviousQuestion = isEmbedded

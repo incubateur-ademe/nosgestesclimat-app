@@ -4,7 +4,7 @@ import Trans from '@/components/translation/trans/TransClient'
 import Button from '@/design-system/buttons/Button'
 import { useSimulator } from '@/publicodes-state'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
-import { getSubcatsOfCategory } from '@nosgestesclimat/simulator'
+import { getSubcategoriesOfCategory } from '@nosgestesclimat/simulator'
 import { toPng } from 'html-to-image'
 import CategoryChart from './ravijenChart/CategoryChart'
 
@@ -23,10 +23,10 @@ export default function RavijenChart({
   isInverted = false,
   shouldAlwaysDisplayValue,
 }: Props) {
-  const simulator = useSimulator()
+  const { getNumericValue } = useSimulator()
 
   const worstFootprintCategoryValue = categories
-    ?.map((category) => simulator.getNumericValue(category))
+    ?.map((category) => getNumericValue(category))
     ?.sort((a, b) => b - a)[0]
 
   if (!categories) return null
@@ -40,7 +40,10 @@ export default function RavijenChart({
           <li key={category} className="h-full flex-1">
             <CategoryChart
               category={category}
-              subcategories={getSubcatsOfCategory(category, subcategories)}
+              subcategories={getSubcategoriesOfCategory(
+                category,
+                subcategories
+              )}
               maxValue={worstFootprintCategoryValue}
               squashLimitPercentage={squashLimitPercentage}
               isInverted={isInverted}

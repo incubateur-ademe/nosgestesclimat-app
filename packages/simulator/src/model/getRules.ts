@@ -1,6 +1,11 @@
 import type { DottedName, NGCRuleNode } from '@incubateur-ademe/nosgestesclimat'
 import { utils } from 'publicodes'
-import type { Engine, Entries, MissingVariables, ParsedRules } from './types.ts'
+import type {
+  Engine,
+  Entries,
+  MissingVariables,
+  ParsedRules,
+} from '../types.ts'
 
 interface Props {
   engine?: Engine

@@ -1,6 +1,6 @@
 import type { EvaluatedNode, PublicodesExpression } from 'publicodes'
-import { type Logger, toError } from './logger.ts'
-import type { Engine } from './types.ts'
+import { type Logger, toError } from '../logger.ts'
+import type { Engine } from '../types.ts'
 
 export function safeEvaluate(
   expr: PublicodesExpression,
@@ -18,3 +18,6 @@ export function safeEvaluate(
   }
   return evaluation
 }
+
+export const toNumericValue = (value: unknown): number =>
+  Number(value) === value ? (value as number) : 0

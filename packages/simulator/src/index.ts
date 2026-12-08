@@ -1,33 +1,40 @@
 // Public API: what is not exported here stays private.
-export { isOutOfBounds } from './bounds.ts'
+export {
+  getCommitDelay,
+  setChild,
+  setNone,
+  type Answer,
+  type AnswerKind,
+} from './answers/answer.ts'
+export type { Logger } from './logger.ts'
 export {
   orderedCategories,
   orderedTestCategories,
   orderedTestCategoriesWithProfile,
-} from './categories.ts'
-export { getNamespace } from './getNamespace.ts'
-export { getQuestionKind, type QuestionKind } from './getQuestionKind.ts'
-export { getQuestionsWithForgottenAtTheEnd } from './getQuestionsWithForgottenAtTheEnd.ts'
-export { getSomme } from './getSomme.ts'
-export { getSubcatsOfCategory } from './getSubcatsOfCategory.ts'
-export type { Logger } from './logger.ts'
+} from './model/categories.ts'
+export {
+  createModel,
+  type ModelOptions,
+  type SimulatorModel,
+} from './model/createModel.ts'
+export { getNamespace } from './model/getNamespace.ts'
+export { getSomme } from './model/getSomme.ts'
+export { getSubcategoriesOfCategory } from './model/getSubcategoriesOfCategory.ts'
+export {
+  getQuestionKind,
+  type QuestionKind,
+} from './question/getQuestionKind.ts'
 export {
   MUST_SHOW_DESCRIPTION,
   NUMBER_MOSAIC_WITHOUT_BUTTONS,
-} from './questions.ts'
+} from './questions/constants.ts'
+export { getQuestionsWithForgottenAtTheEnd } from './questions/getQuestionsWithForgottenAtTheEnd.ts'
 export {
-  setNone,
-  setPart,
-  type QuestionState,
-  type StateKind,
-} from './questionState.ts'
-export {
-  createModel,
   createSimulator,
+  type QuestionDrafts,
   type SimulationState,
-  type SimulationStateUpdater,
   type Simulator,
-  type SimulatorModel,
+  type SimulatorOptions,
 } from './simulator.ts'
 export type {
   Engine,

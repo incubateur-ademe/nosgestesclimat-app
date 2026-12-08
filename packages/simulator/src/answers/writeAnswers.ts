@@ -1,42 +1,54 @@
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import { utils } from 'publicodes'
-import { checkIfDottedNameShouldNotBeIgnored } from './checkIfDottedNameShouldNotBeIgnored.ts'
-import { getQuestionKind } from './getQuestionKind.ts'
+import type { SimulatorModel } from '../model/createModel.ts'
+import { getQuestionKind } from '../question/getQuestionKind.ts'
+import { getRawSuggestions } from '../question/getRuleContent.ts'
+import type { Situation } from '../types.ts'
 import {
+  answerToSituation,
   clearedSituation,
-  stateToSituation,
-  type QuestionState,
-  type StateKind,
-} from './questionState.ts'
-import type { Model, Situation } from './types.ts'
+  type Answer,
+  type AnswerKind,
+} from './answer.ts'
+import { checkIfDottedNameShouldNotBeIgnored } from './checkIfDottedNameShouldNotBeIgnored.ts'
 
-/**
- * A change to apply to the simulation. Folded steps are updated from the
- * current list: one computed during a render would drop the folds added since.
- */
+/** A change to apply to the simulation. */
 export interface SimulationUpdate {
   situation?: Situation
+  /** Functional updater so writes in the same tick never drop each other's folds. */
   foldedSteps?: (foldedSteps: DottedName[]) => DottedName[]
 }
 
-const isRelevant = (model: Model, dottedName: DottedName) =>
+const isRelevant = (model: SimulatorModel, dottedName: DottedName) =>
   checkIfDottedNameShouldNotBeIgnored({
     dottedName,
     safeEvaluate: model.evaluate,
     rawMissingVariables: model.rawMissingVariables,
   })
 
+const getAnswerKind = (
+  model: SimulatorModel,
+  question: DottedName
+): AnswerKind | undefined => {
+  const kind = getQuestionKind({
+    dottedName: question,
+    rule: model.getRule(question),
+    evaluation: model.evaluate(question),
+  })
+  return kind && kind !== 'notQuestion' ? kind : undefined
+}
+
 /**
- * Writes into the engine, in place, and returns its situation once the answers
- * that no longer apply are dropped. The patch goes over the engine's live
- * situation: one read during a render would erase the answers committed since.
+ * Applies a patch over `baseSituation`, evaluates applicability, and drops
+ * rules that no longer apply.
  */
 function writeToEngine(
-  model: Model,
+  model: SimulatorModel,
+  baseSituation: Situation,
   patch: Partial<Record<DottedName, Situation[DottedName] | undefined>>
 ): Situation {
-  model.engine.setSituation({
-    ...model.engine.getSituation(),
+  model.setSituation({
+    ...baseSituation,
     ...patch,
   })
 
@@ -46,13 +58,14 @@ function writeToEngine(
     )
   ) as Situation
 
-  model.engine.setSituation(cleanSituation)
+  model.setSituation(cleanSituation)
 
   return cleanSituation
 }
 
 const keepRelevantAndFold =
-  (model: Model, questions: DottedName[]) => (foldedSteps: DottedName[]) => {
+  (model: SimulatorModel, questions: DottedName[]) =>
+  (foldedSteps: DottedName[]) => {
     const kept = foldedSteps.filter((foldedStep) =>
       isRelevant(model, foldedStep)
     )
@@ -62,44 +75,38 @@ const keepRelevantAndFold =
     return kept
   }
 
-const situationOf = (
-  model: Model,
-  states: Partial<Record<DottedName, QuestionState>>
-): Situation =>
-  Object.assign(
-    {},
-    ...Object.entries(states).map(([question, state]) =>
-      stateToSituation(
-        question as DottedName,
-        state,
-        model.everyMosaicChildrenWithParent[question as DottedName]
-      )
-    )
-  ) as Situation
-
-/** Commit answers and optionally fold their questions. */
-export function answerQuestions(
-  model: Model,
-  states: Partial<Record<DottedName, QuestionState>>,
+/** Commit one answer and optionally fold its question. */
+export function answerQuestion(
+  model: SimulatorModel,
+  baseSituation: Situation,
+  question: DottedName,
+  answer: Answer,
   { fold = true }: { fold?: boolean } = {}
 ): SimulationUpdate {
+  const patch = answerToSituation(
+    question,
+    answer,
+    model.everyMosaicChildrenWithParent[question]
+  )
   return {
-    situation: writeToEngine(model, situationOf(model, states)),
-    foldedSteps: keepRelevantAndFold(
-      model,
-      fold ? (Object.keys(states) as DottedName[]) : []
-    ),
+    situation: writeToEngine(model, baseSituation, patch),
+    foldedSteps: keepRelevantAndFold(model, fold ? [question] : []),
   }
 }
 
 /** Withdraw an answer. The question stays folded. */
 export function clearAnswer(
-  model: Model,
-  { question, kind }: { question: DottedName; kind: StateKind }
-): SimulationUpdate {
+  model: SimulatorModel,
+  baseSituation: Situation,
+  question: DottedName
+): SimulationUpdate | undefined {
+  model.setSituation(baseSituation)
+  const kind = getAnswerKind(model, question)
+  if (!kind) return undefined
   return {
     situation: writeToEngine(
       model,
+      baseSituation,
       clearedSituation(
         question,
         kind,
@@ -126,11 +133,12 @@ export function foldQuestions(questions: DottedName[]): SimulationUpdate {
 
 /** Silence a notification. It is not a question: nothing is folded. */
 export function dismissNotification(
-  model: Model,
+  model: SimulatorModel,
+  baseSituation: Situation,
   notification: DottedName
 ): SimulationUpdate {
   return {
-    situation: writeToEngine(model, { [notification]: 0 }),
+    situation: writeToEngine(model, baseSituation, { [notification]: 0 }),
     foldedSteps: keepRelevantAndFold(model, []),
   }
 }
@@ -140,29 +148,26 @@ export function dismissNotification(
  * Unknown names are a bug.
  */
 export function applySuggestion(
-  model: Model,
+  model: SimulatorModel,
+  baseSituation: Situation,
   question: DottedName,
   label: string
 ): SimulationUpdate {
+  model.setSituation(baseSituation)
   const rule = model.getRule(question)
-  const suggestions = (rule?.rawNode.mosaique?.suggestions ??
-    rule?.rawNode.suggestions) as Record<string, unknown> | undefined
-  const value = suggestions?.[label]
+  const value = getRawSuggestions(rule)?.[label]
   if (value === undefined) {
     throw new Error(`Unknown suggestion "${label}" for ${question}`)
   }
-  const kind = getQuestionKind({
-    dottedName: question,
-    rule,
-    evaluation: model.evaluate(question),
-  })
-  if (kind === 'notQuestion' || kind === undefined) {
+  const kind = getAnswerKind(model, question)
+  if (!kind) {
     throw new Error(`${question} is not a question`)
   }
 
   return {
     situation: writeToEngine(
       model,
+      baseSituation,
       suggestionToSituation(model, question, kind, value)
     ),
     foldedSteps: keepRelevantAndFold(model, [question]),
@@ -170,26 +175,26 @@ export function applySuggestion(
 }
 
 function suggestionToSituation(
-  model: Model,
+  model: SimulatorModel,
   question: DottedName,
-  kind: StateKind,
+  kind: AnswerKind,
   value: unknown
 ): Situation {
   if (kind === 'selectMosaic' || kind === 'numberMosaic') {
-    const children = model.everyMosaicChildrenWithParent[question] ?? []
+    const mosaicChildren = model.everyMosaicChildrenWithParent[question] ?? []
     const defaultValue = kind === 'selectMosaic' ? 'non' : 0
     const patch: Situation = Object.fromEntries(
-      children.map((child) => [child, defaultValue])
+      mosaicChildren.map((child) => [child, defaultValue])
     )
-    for (const [part, partValue] of Object.entries(
+    for (const [child, childValue] of Object.entries(
       value as Record<string, unknown>
     )) {
       const resolved = utils.disambiguateReference(
         model.parsedRules ?? {},
         question,
-        part
+        child
       ) as DottedName
-      patch[resolved] = partValue as Situation[DottedName]
+      patch[resolved] = childValue as Situation[DottedName]
     }
     return patch
   }

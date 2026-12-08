@@ -14,7 +14,6 @@ import {
 import Button from '@/design-system/buttons/Button'
 import { getWarningId } from '@/helpers/question/getWarningId'
 import { useUpdatePageTitle } from '@/hooks/simulation/useUpdatePageTitle'
-import { useIsDisabledByBounds } from '@/hooks/useIsDisabledByBounds'
 import { useLocale } from '@/hooks/useLocale'
 import { useFormState, useQuestion } from '@/publicodes-state'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
@@ -47,12 +46,10 @@ export default function Question({
     unit,
     value,
     isMissing,
-    questionsOfMosaicFromParent,
     activeNotifications,
     category,
+    outOfBoundsQuestions,
   } = q
-
-  const { overLimitQuestions } = useIsDisabledByBounds(question)
 
   const { questionsByCategories } = useFormState()
 
@@ -124,7 +121,7 @@ export default function Question({
                 value={q.answer}
                 onChange={q.onChange}
                 data-testid={question}
-                label={label || ''}
+                label={label ?? ''}
                 firstInputId={DEFAULT_FOCUS_ELEMENT_ID}
                 aria-describedby={describedBy}
                 aria-labelledby="question-label"
@@ -138,7 +135,7 @@ export default function Question({
                 value={q.answer}
                 onChange={q.onChange}
                 data-testid={question}
-                label={label || ''}
+                label={label ?? ''}
                 firstInputId={DEFAULT_FOCUS_ELEMENT_ID}
                 aria-describedby={describedBy}
                 aria-labelledby="question-label"
@@ -148,10 +145,7 @@ export default function Question({
             {(q.kind === 'selectMosaic' || q.kind === 'numberMosaic') && (
               <Mosaic
                 question={question}
-                questionsOfMosaic={questionsOfMosaicFromParent}
                 firstInputId={DEFAULT_FOCUS_ELEMENT_ID}
-                label={label || ''}
-                overLimitQuestions={overLimitQuestions}
                 mosaic={q}
               />
             )}
@@ -161,11 +155,11 @@ export default function Question({
 
       {/* AnimatePresence stays mounted so exit animations play when a warning is removed */}
       <AnimatePresence>
-        {overLimitQuestions.map((overLimitQuestion) => (
+        {outOfBoundsQuestions.map((outOfBoundsQuestion) => (
           <Warning
-            key={overLimitQuestion}
-            question={overLimitQuestion}
-            id={getWarningId(overLimitQuestion)}
+            key={outOfBoundsQuestion}
+            question={outOfBoundsQuestion}
+            id={getWarningId(outOfBoundsQuestion)}
           />
         ))}
       </AnimatePresence>

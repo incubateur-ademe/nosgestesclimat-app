@@ -1,34 +1,39 @@
 import type { DottedName, NodeValue } from '@incubateur-ademe/nosgestesclimat'
 import { utils } from 'publicodes'
-import { getChoices } from './getChoices.ts'
-import { getDisplayValue } from './getDisplayValue.ts'
-import { getIsMissing } from './getIsMissing.ts'
-import { getNotifications } from './getNotifications.ts'
-import { getQuestionKind } from './getQuestionKind.ts'
-import { getQuestionsOfMosaic } from './getQuestionsOfMosaic.ts'
-import { getRuleContent } from './getRuleContent.ts'
+import { answerFromSituation, type Answer } from '../answers/answer.ts'
+import type { SimulatorModel } from '../model/createModel.ts'
+import { toNumericValue } from '../model/safeEvaluate.ts'
 import {
   CARBONE,
   type Metric,
-  type Model,
   type PublicodesValue,
   type Situation,
-} from './types.ts'
+} from '../types.ts'
+import { getOutOfBoundsQuestions } from './bounds.ts'
+import { getChoices } from './getChoices.ts'
+import { getDisplayValue } from './getDisplayValue.ts'
+import { getMosaicChildren } from './getMosaicChildren.ts'
+import { getNotifications } from './getNotifications.ts'
+import { getQuestionKind } from './getQuestionKind.ts'
+import { getRuleContent } from './getRuleContent.ts'
+import { isMissing } from './isMissing.ts'
 
 interface Props {
-  model: Model
+  model: SimulatorModel
   dottedName: DottedName
   situation: Situation
   foldedSteps: DottedName[]
+  draft?: Answer
   metric?: Metric
 }
 
-/** Everything the form reads about one rule, as the model gives it. */
+/** Everything the form reads about one rule, including staged edits and bounds checks. */
 export function getRuleProjection<T extends PublicodesValue = PublicodesValue>({
   model,
   dottedName,
   situation,
   foldedSteps,
+  draft,
   metric = CARBONE,
 }: Props) {
   const evaluation = model.evaluate<T>(dottedName, metric)
@@ -44,7 +49,7 @@ export function getRuleProjection<T extends PublicodesValue = PublicodesValue>({
     dottedName,
     rule,
   })
-  const { questionsOfMosaicFromParent, aucunOption } = getQuestionsOfMosaic({
+  const { mosaicChildren, noneOption } = getMosaicChildren({
     mosaicNode: rule?.rawNode.mosaique,
     everyMosaicChildrenWithParent: model.everyMosaicChildrenWithParent,
     dottedName,
@@ -55,20 +60,26 @@ export function getRuleProjection<T extends PublicodesValue = PublicodesValue>({
     engine: model.engine,
     safeEvaluate: model.evaluate,
   })
-  const isMissing = getIsMissing({
+  const missing = isMissing({
     dottedName,
     situation,
-    questionsOfMosaicFromParent,
+    mosaicChildren,
   })
   const isFolded = foldedSteps.includes(dottedName)
-  const value = model.evaluate(dottedName)?.nodeValue as NodeValue
-  const numeric = model.evaluate(dottedName, metric)?.nodeValue
-  const numericValue = Number(numeric) === numeric ? (numeric as number) : 0
+  const value = evaluation?.nodeValue as NodeValue
+  const numericValue = toNumericValue(evaluation?.nodeValue)
   const displayValue = getDisplayValue({ value, kind })
-  const situationValue =
-    situation[dottedName] !== undefined
-      ? model.evaluate<T>(situation[dottedName])?.nodeValue
+  const answer =
+    kind && kind !== 'notQuestion'
+      ? (draft ??
+        answerFromSituation(kind, situation, dottedName, mosaicChildren))
       : undefined
+  const outOfBoundsQuestions = getOutOfBoundsQuestions({
+    model,
+    dottedName,
+    answer,
+    mosaicChildren,
+  })
 
   return {
     ...content,
@@ -77,26 +88,21 @@ export function getRuleProjection<T extends PublicodesValue = PublicodesValue>({
     /** `'notQuestion'` when the rule is not a question. */
     kind,
     activeNotifications,
-    /** The model's suggestions, applied by name via commitSuggestion. */
     suggestions,
-    /** Possible values, as partial dottedNames. */
     choices,
-    /** The mosaic's child questions; empty for a non-mosaic. */
-    questionsOfMosaicFromParent,
-    /** The mosaic's « aucun » option; undefined for a non-mosaic. */
-    aucunOption,
+    mosaicChildren,
+    /** The mosaic's none option label kind; undefined for a non-mosaic. */
+    noneOption,
     parent,
-    /** The rule's evaluated `nodeValue`. */
     value,
-    /** Value as a display string (`true` → oui), without unit. */
     displayValue,
-    /** Value as a number; 0 when not numeric. */
     numericValue,
-    /** The answer as written, before plafond/arrondi mechanisms. */
-    situationValue,
-    /** True when the question has no answer. */
-    isMissing,
+    isMissing: missing,
     /** True when in `foldedSteps`, answered or not. */
     isFolded,
+    /** Staged draft if present, otherwise committed answer. */
+    answer,
+    /** This question (or mosaic children) whose current numeric value is outside bounds. */
+    outOfBoundsQuestions,
   }
 }
