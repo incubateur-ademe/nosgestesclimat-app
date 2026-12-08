@@ -34,13 +34,11 @@ const simulation = {
 
 function Probe() {
   const { numericValue } = useRule('bilan')
-  const { answerQuestions } = useSimulationWrites()
+  const { commit } = useSimulationWrites()
   const answerCarUser = () =>
-    answerQuestions({
-      [CAR_USER_QUESTION]: { kind: 'choices', value: 'propriétaire' },
-    })
+    commit(CAR_USER_QUESTION, { kind: 'choices', value: 'propriétaire' })
   const answerCarKm = () =>
-    answerQuestions({ [CAR_KM_QUESTION]: { kind: 'number', value: 60_000 } })
+    commit(CAR_KM_QUESTION, { kind: 'number', value: 60_000 })
   const { value: carConsumption } = useRule(CAR_CONSUMPTION_QUESTION)
   const { situation, foldedSteps } = useCurrentSimulation()
 

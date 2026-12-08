@@ -24,6 +24,7 @@ import {
 import {
   answerQuestions,
   clearAnswer,
+  commitAnswers,
   commitSuggestion,
   dismissNotification,
   foldQuestions,
@@ -158,8 +159,12 @@ export function createSimulator({
       const v = evaluate(name, metric)?.nodeValue
       return Number(v) === v ? (v as number) : 0
     },
-    commit(name: DottedName, state: QuestionState) {
-      apply(answerQuestions(base, { [name]: state }))
+    commit(name: DottedName, state: QuestionState, fold = true) {
+      apply(
+        fold
+          ? answerQuestions(base, { [name]: state })
+          : commitAnswers(base, { [name]: state })
+      )
     },
     commitSuggestion(name: DottedName, label: string) {
       apply(commitSuggestion(base, name, label))

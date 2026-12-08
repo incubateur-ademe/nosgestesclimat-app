@@ -22,6 +22,7 @@ import { cn } from 'cn'
 import { AnimatePresence } from 'framer-motion'
 import type { Evaluation } from 'publicodes'
 import { useRef, useState } from 'react'
+import type { NumberFormatValues } from 'react-number-format'
 import Trans from '../translation/trans/TransClient'
 import DontKnowButton from './question/DontKnowButton'
 import Warning from './question/Warning'
@@ -41,7 +42,7 @@ export default function Question({
   className,
   beforeInputsHelpText,
 }: Props) {
-  const { rule, answer, clear } = useQuestion(question)
+  const { rule, ops } = useQuestion(question)
   const {
     kind,
     label,
@@ -80,9 +81,11 @@ export default function Question({
   const numberInputProps = {
     question,
     unit,
-    value: situationValue as Evaluation<number>,
-    onAnswer: answer,
-    onClear: clear,
+    value: (ops?.kind === 'number'
+      ? ops.value
+      : situationValue) as Evaluation<number>,
+    onChange: (values: NumberFormatValues) =>
+      ops?.kind === 'number' && ops.setValue(values.floatValue),
     placeholder:
       isMissing && typeof value === 'number'
         ? value.toLocaleString(locale, {
@@ -125,9 +128,10 @@ export default function Question({
 
             {kind === 'boolean' && (
               <BooleanInput
-                value={situationValue}
-                onAnswer={answer}
-                onClear={clear}
+                value={ops?.kind === 'boolean' ? ops.value : undefined}
+                onChange={(value) =>
+                  ops?.kind === 'boolean' && ops.setValue(value)
+                }
                 data-testid={question}
                 label={label || ''}
                 firstInputId={DEFAULT_FOCUS_ELEMENT_ID}
@@ -140,9 +144,10 @@ export default function Question({
               <ChoicesInput
                 question={question}
                 choices={choices}
-                value={situationValue as Evaluation<string>}
-                onAnswer={answer}
-                onClear={clear}
+                value={ops?.kind === 'choices' ? ops.value : undefined}
+                onChange={(value) =>
+                  ops?.kind === 'choices' && ops.setValue(value)
+                }
                 data-testid={question}
                 label={label || ''}
                 firstInputId={DEFAULT_FOCUS_ELEMENT_ID}
@@ -155,6 +160,12 @@ export default function Question({
               <Mosaic
                 question={question}
                 questionsOfMosaic={questionsOfMosaicFromParent}
+                ops={
+                  ops &&
+                  (ops.kind === 'selectMosaic' || ops.kind === 'numberMosaic')
+                    ? ops
+                    : undefined
+                }
                 aria-describedby={`${QUESTION_DESCRIPTION_BUTTON_ID}-content  ${warningId} notification-message`}
                 aria-labelledby="question-label"
                 firstInputId={DEFAULT_FOCUS_ELEMENT_ID}

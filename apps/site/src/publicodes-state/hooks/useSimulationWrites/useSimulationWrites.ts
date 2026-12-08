@@ -1,43 +1,42 @@
 'use client'
 
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
-import {
-  type Answer,
-  type AnswerKind,
-  answerQuestions,
-  clearAnswer,
-  commitAnswers,
-  dismissNotification,
-  foldQuestions,
-  type SimulationUpdate,
-  type Simulator,
-} from '@nosgestesclimat/simulator'
-import { useMemo } from 'react'
+import type { QuestionState, StateKind } from '@nosgestesclimat/simulator'
 import useSimulator from '../useSimulator/useSimulator'
 import useUser from '../useUser/useUser'
-
-type Answers = Partial<Record<DottedName, Answer>>
 
 /** The only way the app writes answers into the simulation. */
 export default function useSimulationWrites() {
   const simulator = useSimulator()
   const { updateCurrentSimulation } = useUser()
 
-  return useMemo(() => {
-    const apply = (write: (simulator: Simulator) => SimulationUpdate) =>
-      updateCurrentSimulation(write(simulator))
+  // The simulator owns the truth; React state mirrors it for the readers.
+  const sync = () =>
+    updateCurrentSimulation({
+      situation: simulator.situation,
+      foldedSteps: () => simulator.foldedSteps,
+    })
 
-    return {
-      answerQuestions: (answers: Answers) =>
-        apply((simulator) => answerQuestions(simulator, answers)),
-      commitAnswers: (answers: Answers) =>
-        apply((simulator) => commitAnswers(simulator, answers)),
-      clearAnswer: (question: DottedName, kind: AnswerKind) =>
-        apply((simulator) => clearAnswer(simulator, { question, kind })),
-      foldQuestions: (questions: DottedName[]) =>
-        updateCurrentSimulation(foldQuestions(questions)),
-      dismissNotification: (notification: DottedName) =>
-        apply((simulator) => dismissNotification(simulator, notification)),
-    }
-  }, [simulator, updateCurrentSimulation])
+  return {
+    commit: (question: DottedName, state: QuestionState, fold = true) => {
+      simulator.commit(question, state, fold)
+      sync()
+    },
+    commitSuggestion: (question: DottedName, label: string) => {
+      simulator.commitSuggestion(question, label)
+      sync()
+    },
+    clear: (question: DottedName, kind: StateKind) => {
+      simulator.clear(question, kind)
+      sync()
+    },
+    fold: (questions: DottedName[]) => {
+      simulator.fold(questions)
+      sync()
+    },
+    dismissNotification: (notification: DottedName) => {
+      simulator.dismissNotification(notification)
+      sync()
+    },
+  }
 }

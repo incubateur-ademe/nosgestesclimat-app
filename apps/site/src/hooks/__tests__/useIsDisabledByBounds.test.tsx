@@ -12,10 +12,16 @@ vi.mock('@/publicodes-state', () => ({
   useSimulator: () => mockUseSimulator(),
 }))
 
-// Mock useMosaicState, which the hook uses to read each mosaic child value
+// Mock useQuestion, which the hook reads the mosaic form state from
 const mockUseMosaicState = vi.fn()
-vi.mock('@/components/form/question/mosaic/useMosaicState', () => ({
-  useMosaicState: () => mockUseMosaicState(),
+vi.mock('@/publicodes-state/hooks/useQuestion/useQuestion', () => ({
+  default: () => ({
+    ops: {
+      kind: 'numberMosaic',
+      none: false,
+      parts: mockUseMosaicState().values,
+    },
+  }),
 }))
 
 describe('useIsDisabledByBounds', () => {

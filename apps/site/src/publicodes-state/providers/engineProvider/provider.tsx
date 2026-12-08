@@ -29,6 +29,7 @@ export default function EngineProvider({
   // Mounted on routes where the user may have no simulation yet (documentation,
   // plan du site, actions with no completed test…): fall back to an empty situation.
   const situationFromUser = useOptionalSimulation()?.situation
+  const foldedStepsFromUser = useOptionalSimulation()?.foldedSteps
   /**
    * The situation the engine is seeded with. Deliberately not frozen at mount:
    * the engine is rebuilt whenever the `rules` prop changes identity, and the
@@ -43,7 +44,13 @@ export default function EngineProvider({
     () =>
       isServerSide()
         ? undefined
-        : createSimulator({ rules, situation, root, logger }),
+        : createSimulator({
+            rules,
+            situation,
+            foldedSteps: foldedStepsFromUser,
+            root,
+            logger,
+          }),
     // The situation seeds a rebuild; it is not what triggers one.
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [rules, root]
