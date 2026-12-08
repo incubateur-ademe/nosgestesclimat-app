@@ -71,7 +71,11 @@ describe('answerQuestions', () => {
 
   it('folds a mosaic, not its parts', () => {
     const update = answerQuestions(simulator, {
-      [PUBLIC_TRANSPORT]: { kind: 'selectMosaic', selected: [BUS] },
+      [PUBLIC_TRANSPORT]: {
+        kind: 'selectMosaic',
+        none: false,
+        parts: { [BUS]: true },
+      },
     })
 
     expect(update.situation).toMatchObject({

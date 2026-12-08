@@ -1,5 +1,4 @@
 // Public API: what is not exported here stays private.
-export type { Answer, AnswerKind } from './answer.ts'
 export { getRuleBounds, isOutOfBounds } from './bounds.ts'
 export {
   orderedCategories,
@@ -8,6 +7,7 @@ export {
 } from './categories.ts'
 export { getNamespace } from './getNamespace.ts'
 export { getQuestionKind, type QuestionKind } from './getQuestionKind.ts'
+export { getQuestionModel } from './getQuestionModel.ts'
 export {
   getMissingVariables,
   getQuestionsByCategories,
@@ -29,7 +29,19 @@ export {
   NUMBER_MOSAIC_WITHOUT_BUTTONS,
   PRIORITY_QUESTIONS,
 } from './questions.ts'
-export { CARBONE, createSimulator, type Simulator } from './simulator.ts'
+export {
+  clearedSituation,
+  hasAnswer,
+  setNone,
+  setPart,
+  stateFromSituation,
+  stateToSituation,
+  type MosaicKind,
+  type QuestionState,
+  type StateKind,
+} from './questionState.ts'
+export { createSimulator, type Simulator } from './simulator.ts'
+export { CARBONE } from './types.ts'
 export type {
   Engine,
   Entries,
@@ -44,6 +56,8 @@ export {
   answerQuestions,
   clearAnswer,
   commitAnswers,
+  commitState,
+  commitSuggestion,
   dismissNotification,
   foldQuestions,
   type SimulationUpdate,

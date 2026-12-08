@@ -1,13 +1,15 @@
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
-import {
-  type Answer,
-  type AnswerKind,
-  answerToSituation,
-  clearedSituation,
-} from './answer.ts'
+import { utils } from 'publicodes'
 import { checkIfDottedNameShouldNotBeIgnored } from './checkIfDottedNameShouldNotBeIgnored.ts'
-import type { Simulator } from './simulator.ts'
-import type { Situation } from './types.ts'
+import { getQuestionKind } from './getQuestionKind.ts'
+import {
+  clearedSituation,
+  hasAnswer,
+  stateToSituation,
+  type QuestionState,
+  type StateKind,
+} from './questionState.ts'
+import type { Model, Situation } from './types.ts'
 
 /**
  * A change to apply to the simulation. Folded steps are updated from the
@@ -18,11 +20,11 @@ export interface SimulationUpdate {
   foldedSteps?: (foldedSteps: DottedName[]) => DottedName[]
 }
 
-const isRelevant = (simulator: Simulator, dottedName: DottedName) =>
+const isRelevant = (model: Model, dottedName: DottedName) =>
   checkIfDottedNameShouldNotBeIgnored({
     dottedName,
-    safeEvaluate: simulator.evaluate,
-    rawMissingVariables: simulator.rawMissingVariables,
+    safeEvaluate: model.evaluate,
+    rawMissingVariables: model.rawMissingVariables,
   })
 
 /**
@@ -31,30 +33,29 @@ const isRelevant = (simulator: Simulator, dottedName: DottedName) =>
  * situation: one read during a render would erase the answers committed since.
  */
 function writeToEngine(
-  simulator: Simulator,
+  model: Model,
   patch: Partial<Record<DottedName, Situation[DottedName] | undefined>>
 ): Situation {
-  simulator.engine.setSituation({
-    ...simulator.engine.getSituation(),
+  model.engine.setSituation({
+    ...model.engine.getSituation(),
     ...patch,
   })
 
   const cleanSituation = Object.fromEntries(
-    Object.entries(simulator.engine.getSituation()).filter(([dottedName]) =>
-      isRelevant(simulator, dottedName as DottedName)
+    Object.entries(model.engine.getSituation()).filter(([dottedName]) =>
+      isRelevant(model, dottedName as DottedName)
     )
   ) as Situation
 
-  simulator.engine.setSituation(cleanSituation)
+  model.engine.setSituation(cleanSituation)
 
   return cleanSituation
 }
 
 const keepRelevantAndFold =
-  (simulator: Simulator, questions: DottedName[]) =>
-  (foldedSteps: DottedName[]) => {
+  (model: Model, questions: DottedName[]) => (foldedSteps: DottedName[]) => {
     const kept = foldedSteps.filter((foldedStep) =>
-      isRelevant(simulator, foldedStep)
+      isRelevant(model, foldedStep)
     )
     for (const question of questions) {
       if (!kept.includes(question)) kept.push(question)
@@ -63,64 +64,75 @@ const keepRelevantAndFold =
   }
 
 const situationOf = (
-  simulator: Simulator,
-  answers: Partial<Record<DottedName, Answer>>
+  model: Model,
+  states: Partial<Record<DottedName, QuestionState>>
 ): Situation =>
   Object.assign(
     {},
-    ...Object.entries(answers).map(([question, answer]) =>
-      answerToSituation(
+    ...Object.entries(states).map(([question, state]) =>
+      stateToSituation(
         question as DottedName,
-        answer,
-        simulator.everyMosaicChildrenWithParent[question as DottedName]
+        state,
+        model.everyMosaicChildrenWithParent[question as DottedName]
       )
     )
   ) as Situation
 
-/** The person answered: commit the answers and fold their questions. */
+/** The person answered: commit the states and fold their questions. */
 export function answerQuestions(
-  simulator: Simulator,
-  answers: Partial<Record<DottedName, Answer>>
+  model: Model,
+  states: Partial<Record<DottedName, QuestionState>>
 ): SimulationUpdate {
   return {
-    situation: writeToEngine(simulator, situationOf(simulator, answers)),
+    situation: writeToEngine(model, situationOf(model, states)),
     foldedSteps: keepRelevantAndFold(
-      simulator,
-      Object.keys(answers) as DottedName[]
+      model,
+      Object.keys(states) as DottedName[]
     ),
   }
 }
 
 /**
- * Commit answers the person did not give to an asked question: the test
+ * Commit states the person did not give to an asked question: the test
  * derives them, or keeps them aside. Their questions are not folded.
  */
 export function commitAnswers(
-  simulator: Simulator,
-  answers: Partial<Record<DottedName, Answer>>
+  model: Model,
+  states: Partial<Record<DottedName, QuestionState>>
 ): SimulationUpdate {
   return {
-    situation: writeToEngine(simulator, situationOf(simulator, answers)),
-    foldedSteps: keepRelevantAndFold(simulator, []),
+    situation: writeToEngine(model, situationOf(model, states)),
+    foldedSteps: keepRelevantAndFold(model, []),
   }
 }
 
 /** Withdraw an answer. The question stays folded. */
 export function clearAnswer(
-  simulator: Simulator,
-  { question, kind }: { question: DottedName; kind: AnswerKind }
+  model: Model,
+  { question, kind }: { question: DottedName; kind: StateKind }
 ): SimulationUpdate {
   return {
     situation: writeToEngine(
-      simulator,
+      model,
       clearedSituation(
         question,
         kind,
-        simulator.everyMosaicChildrenWithParent[question]
+        model.everyMosaicChildrenWithParent[question]
       )
     ),
-    foldedSteps: keepRelevantAndFold(simulator, [question]),
+    foldedSteps: keepRelevantAndFold(model, [question]),
   }
+}
+
+/** Commit a form state: an answer writes and folds, an empty state withdraws. */
+export function commitState(
+  model: Model,
+  question: DottedName,
+  state: QuestionState
+): SimulationUpdate {
+  return hasAnswer(state)
+    ? answerQuestions(model, { [question]: state })
+    : clearAnswer(model, { question, kind: state.kind })
 }
 
 /** Move past questions without answering them. */
@@ -139,11 +151,86 @@ export function foldQuestions(questions: DottedName[]): SimulationUpdate {
 
 /** Silence a notification. It is not a question: nothing is folded. */
 export function dismissNotification(
-  simulator: Simulator,
+  model: Model,
   notification: DottedName
 ): SimulationUpdate {
   return {
-    situation: writeToEngine(simulator, { [notification]: 0 }),
-    foldedSteps: keepRelevantAndFold(simulator, []),
+    situation: writeToEngine(model, { [notification]: 0 }),
+    foldedSteps: keepRelevantAndFold(model, []),
+  }
+}
+
+/**
+ * Apply a suggestion by name: its values come from the model, are written to
+ * the situation, and the question is folded. Unknown names are a bug.
+ */
+export function commitSuggestion(
+  model: Model,
+  question: DottedName,
+  label: string
+): SimulationUpdate {
+  const rule = model.getRule(question)
+  const suggestions = (rule?.rawNode.mosaique?.suggestions ??
+    rule?.rawNode.suggestions) as Record<string, unknown> | undefined
+  const value = suggestions?.[label]
+  if (value === undefined) {
+    throw new Error(`Unknown suggestion "${label}" for ${question}`)
+  }
+  const kind = getQuestionKind({
+    dottedName: question,
+    rule,
+    evaluation: model.evaluate(question),
+  })
+  if (kind === 'notQuestion' || kind === undefined) {
+    throw new Error(`${question} is not a question`)
+  }
+  return answerQuestions(model, {
+    [question]: suggestionState(kind, question, value, model),
+  })
+}
+
+function suggestionState(
+  kind: StateKind,
+  question: DottedName,
+  value: unknown,
+  model: Model
+): QuestionState {
+  switch (kind) {
+    case 'boolean':
+      return { kind, value: value === 'oui' }
+    case 'number':
+      return { kind, value: typeof value === 'number' ? value : undefined }
+    case 'choices':
+      return {
+        kind,
+        value:
+          typeof value === 'string'
+            ? value.startsWith("'")
+              ? value.slice(1, -1)
+              : value
+            : undefined,
+      }
+    case 'selectMosaic':
+    case 'numberMosaic': {
+      const entries = Object.entries(value as Record<string, unknown>).map(
+        ([part, partValue]) =>
+          [
+            utils.disambiguateReference(
+              model.parsedRules ?? {},
+              question,
+              part
+            ) as DottedName,
+            kind === 'selectMosaic' ? partValue === 'oui' : partValue,
+          ] as const
+      )
+      const parts = Object.fromEntries(
+        entries.filter(([, v]) =>
+          kind === 'selectMosaic'
+            ? typeof v === 'boolean'
+            : typeof v === 'number'
+        )
+      )
+      return { kind, none: false, parts } as QuestionState
+    }
   }
 }
