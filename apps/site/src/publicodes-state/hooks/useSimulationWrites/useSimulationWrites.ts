@@ -1,7 +1,7 @@
 'use client'
 
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
-import type { QuestionState, StateKind } from '@nosgestesclimat/simulator'
+import type { QuestionState } from '@nosgestesclimat/simulator'
 import useSimulator from '../useSimulator/useSimulator'
 import useUser from '../useUser/useUser'
 
@@ -26,8 +26,8 @@ export default function useSimulationWrites() {
       simulator.commitSuggestion(question, label)
       sync()
     },
-    clear: (question: DottedName, kind: StateKind) => {
-      simulator.clear(question, kind)
+    clear: (question: DottedName) => {
+      simulator.clear(question)
       sync()
     },
     fold: (questions: DottedName[]) => {

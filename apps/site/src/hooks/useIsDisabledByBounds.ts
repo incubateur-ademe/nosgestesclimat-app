@@ -1,7 +1,7 @@
 import { useRule, useSimulator } from '@/publicodes-state'
 import useQuestion from '@/publicodes-state/hooks/useQuestion/useQuestion'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
-import { getRuleBounds, isOutOfBounds } from '@nosgestesclimat/simulator'
+import { isOutOfBounds } from '@nosgestesclimat/simulator'
 import { useMemo } from 'react'
 
 /**
@@ -20,7 +20,7 @@ export function useIsDisabledByBounds(question: DottedName): {
   isNextDisabled: boolean
   overLimitQuestions: DottedName[]
 } {
-  const { getRule } = useSimulator()
+  const simulator = useSimulator()
 
   const { situationValue, plafond, plancher, questionsOfMosaicFromParent } =
     useRule(question)
@@ -50,12 +50,8 @@ export function useIsDisabledByBounds(question: DottedName): {
         return
       }
 
-      const mosaicRule = getRule(mosaicQuestion)
-      if (!mosaicRule) {
-        return
-      }
-
-      if (isOutOfBounds(mosaicQuestionValue, getRuleBounds(mosaicRule))) {
+      const { plancher, plafond } = simulator.question(mosaicQuestion)
+      if (isOutOfBounds(mosaicQuestionValue, { plancher, plafond })) {
         overLimit.push(mosaicQuestion)
       }
     })
@@ -69,7 +65,7 @@ export function useIsDisabledByBounds(question: DottedName): {
     question,
     questionsOfMosaicFromParent,
     values,
-    getRule,
+    simulator,
   ])
 
   const isNextDisabled = overLimitQuestions.length > 0

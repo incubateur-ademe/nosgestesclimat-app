@@ -23,10 +23,10 @@ export default function RavijenChart({
   isInverted = false,
   shouldAlwaysDisplayValue,
 }: Props) {
-  const { getNumericValue } = useSimulator()
+  const simulator = useSimulator()
 
   const worstFootprintCategoryValue = categories
-    ?.map((category) => getNumericValue(category))
+    ?.map((category) => simulator.value(category))
     ?.sort((a, b) => b - a)[0]
 
   if (!categories) return null
