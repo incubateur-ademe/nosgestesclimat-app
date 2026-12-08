@@ -95,6 +95,14 @@ Réglages de NGC :
 L'image de l'app est construite par Coolify depuis le dossier [`waf/`](../../waf/)
 du dépôt, sur la branche `feat/waf-preprod`, à partir de l'image waf-base v2.1.0.
 
+**Dimensionnement, pour la future prod** (détail dans
+[`tests-de-charge.md`](tests-de-charge.md)) : cible retenue, un pic de
+12 000 req/min (200 req/s au WAF, 400 avec une marge de 2). Capacité mesurée de
+waf-1 en 2 vCPU : de l'ordre de 450 à 700 req/s, toutes apps confondues. NGC
+prod recevra 1 Go de mémoire (`resources.memory` de l'inventaire), et un
+passage de waf-1 à 4 vCPU est recommandé pour la marge. La préprod garde les
+réglages par défaut (512 Mio).
+
 ### App Scalingo
 
 Rien ne change sur l'app. Le WAF l'appelle exactement comme nginx le fait
@@ -192,9 +200,10 @@ pour que la surveillance reste au vert :
 ## 6. Retour arrière
 
 Sur la VM nginx : remettre `UPSTREAM` sur
-`nosgestesclimat-site-preprod.osc-fr1.scalingo.io`, retirer
-`/etc/nginx/waf-edge.conf`, regénérer la conf et recharger nginx. La préprod
-repart en direct sur Scalingo. Rien à défaire côté Scalingo.
+`nosgestesclimat-site-preprod.osc-fr1.scalingo.io` dans `/etc/nginx/deploy.env`,
+retirer `/etc/nginx/waf-edge.conf`, supprimer `/var/lib/nginx-config/last-sha`
+puis `systemctl start nginx-config-pull.service`. La préprod repart en direct
+sur Scalingo. Rien à défaire côté Scalingo ni côté WAF.
 
 ## 7. Étapes
 
@@ -207,35 +216,62 @@ repart en direct sur Scalingo. Rien à défaire côté Scalingo.
 - [x] Choix arrêtés : VM waf-1, entrée `ngc-preprod`, `edge: proxy`,
       `host_header: upstream`, mode blocage, waf-base v2.1.0.
 - [x] Accès de la GitHub App de Coolify au dépôt NGC vérifié.
+- [x] Variable d'équipe `UPSTREAM_NGC_PREPROD` créée dans Coolify (08/12/2026).
+- [x] Entrée `ngc-preprod` ajoutée à l'inventaire de waf-base, avec `live: true`
+      ([waf-base#37](https://github.com/incubateur-ademe/waf-base/pull/37)).
+- [x] `wafgen provision` : app `waf-ngc-preprod-1` et secret
+      `EDGE_SECRET_NGC_PREPROD` créés.
+- [x] Premier déploiement : certificat Let's Encrypt valide, page d'accueil de
+      la préprod servie à travers le WAF, attaque simple bloquée (403).
+- [x] Exclusion des cookies PostHog (`waf/coraza/after.conf`) : sans elle, tout
+      visiteur qui revient sur le site était bloqué (règle 942290).
+- [x] Option Traefik `trustedips` ajoutée sur waf-1, proxy redémarré
+      (08/12/2026). Coupure mesurée sur tacct : **7 s environ** (de 14:35:50 à
+      14:35:57).
+- [x] Jeton d'API Coolify utilisé pour `provision` supprimé.
 
-### À faire avant le jour J
+- [x] Liste des tests fonctionnels du jour J préparée (ci-dessous).
 
-- [ ] Créer la variable d'équipe `UPSTREAM_NGC_PREPROD` dans Coolify.
-- [ ] Ajouter l'entrée `ngc-preprod` à l'inventaire de waf-base (PR), avec `live: true`.
-- [ ] Lancer `wafgen provision` (plan, puis écriture) : crée l'app
-      `waf-ngc-preprod-1` et le secret `EDGE_SECRET_NGC_PREPROD`.
-- [ ] Premier déploiement de l'app dans Coolify ; vérifier le certificat de
-      `https://ngc-preprod.incubateur.ademe.dev` et que le WAF répond.
-- [ ] Supprimer le jeton d'API Coolify utilisé pour `provision`.
-- [ ] Depuis la VM nginx, vérifier que le WAF voit bien l'IP 51.158.108.252
-      (`/__waf/ip`, appelé sans le secret) : c'est l'IP de l'option Traefik.
-- [ ] Ajouter l'option Traefik sur waf-1 et redémarrer le proxy (coupure brève
-      de toutes les apps de waf-1 : choisir le moment).
-- [ ] Appliquer sur la VM nginx le modèle de conf de la branche en gardant
-      `UPSTREAM` sur Scalingo : rien ne change pour les visiteurs, et la conf
-      est validée avant le jour J.
-- [ ] Préparer la liste des tests fonctionnels du jour J.
+### Tests fonctionnels du jour J
 
-### Jour J
+À faire valider par les devs NGC :
 
-- [ ] Sur la VM nginx : poser `/etc/nginx/waf-edge.conf`, passer `UPSTREAM`
-      sur `ngc-preprod.incubateur.ademe.dev`, regénérer la conf, recharger nginx.
-- [ ] Vérifier que `https://preprod.nosgestesclimat.fr/__waf/ip` affiche l'IP
-      de la personne qui teste.
-- [ ] Tests fonctionnels : parcours du simulateur, formulaires (Server
-      Actions), connexion et espace personnel, groupes et organisations, images
-      du CMS, PostHog.
-- [ ] En cas de problème : retour arrière (section 6).
+1. Page d'accueil et pages de contenu (blog, FAQ).
+2. Simulateur : un test complet jusqu'aux résultats.
+3. Inscription à l'infolettre (Server Action : vérifie l'option Traefik).
+4. Connexion à « Mon espace » et consultation des résultats enregistrés.
+5. Création d'un groupe d'amis, puis ouverture du lien d'invitation.
+6. Espace organisations, s'il est utilisé en préprod.
+7. Images du CMS (`/_static/cms/`).
+8. PostHog : les événements arrivent dans le projet de préprod.
+9. Retour sur le site avec les cookies déjà posés (cas bloqué avant
+   l'exclusion des cookies PostHog).
+
+### Jour J, sur la VM nginx de la préprod, avec l'équipe NGC
+
+Toutes les actions sur la VM ont lieu ce jour-là, en root.
+
+1. **Vérifier l'IP de sortie du nginx** : `curl -s https://ngc-preprod.incubateur.ademe.dev/__waf/ip`
+   doit afficher `51.158.108.252`, l'IP de l'option Traefik.
+2. **Conf de la branche, toujours vers Scalingo** : dans `/etc/nginx/deploy.env`,
+   `TEMPLATE_REF=feat/waf-preprod` (`UPSTREAM` inchangé), puis
+   `systemctl start nginx-config-pull.service` et lire
+   `journalctl -u nginx-config-pull.service -n 20 --no-pager` : attendu
+   `OK: config deployed and nginx reloaded`. Vérifier le site, les images du
+   CMS et PostHog. La VM suit alors la branche : un commit sur `main` ne peut
+   plus écraser la conf.
+3. **Bascule vers le WAF** :
+   - créer `/etc/nginx/waf-edge.conf` (droits 0600) avec la valeur de
+     `EDGE_SECRET_NGC_PREPROD` (Coolify, équipe SecOps, Shared Variables, Team
+     wide), sans la laisser dans l'historique du shell ;
+   - dans `/etc/nginx/deploy.env`, `UPSTREAM=ngc-preprod.incubateur.ademe.dev` ;
+   - `rm /var/lib/nginx-config/last-sha` (le commit n'a pas changé : sans cela,
+     la conf n'est pas regénérée), puis relancer le service et lire le journal
+     comme au point 2.
+4. **Vérifier** que `https://preprod.nosgestesclimat.fr/__waf/ip` affiche l'IP
+   de la personne qui teste (preuve que le secret est reconnu).
+5. **Tests fonctionnels** (liste préparée avant le jour J).
+6. En cas de problème : retour arrière (section 6).
 
 ### Plus tard
 
