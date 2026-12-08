@@ -21,13 +21,10 @@ const footprintDetailsMock = vi.hoisted(() => ({
   getSimulationFootprintDetails: vi.fn(),
 }))
 
-vi.mock(
-  '../../../footprint-sources/services/get-simulation-footprint-details.service.ts',
-  () => ({
-    getSimulationFootprintDetails:
-      footprintDetailsMock.getSimulationFootprintDetails,
-  })
-)
+vi.mock('../get-simulation-footprint-details.service.ts', () => ({
+  getSimulationFootprintDetails:
+    footprintDetailsMock.getSimulationFootprintDetails,
+}))
 
 const logger = createTestLogger()
 

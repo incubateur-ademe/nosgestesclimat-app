@@ -1,4 +1,4 @@
-import type { FootprintSource } from '@nosgestesclimat/core/features/footprint-sources/types/footprint-source'
+import type { FootprintSource } from '@nosgestesclimat/core/features/simulations/types/footprint-source'
 import { describe, expect, it } from 'vitest'
 import { getFootprintSourceRows } from '../footprintSources'
 

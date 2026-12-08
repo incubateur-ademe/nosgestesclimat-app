@@ -1,12 +1,12 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { prisma } from '../../../../prisma/client.ts'
 import { emptyDatabase } from '../../../../test-utils/empty-database.ts'
-import { simulationFactory } from '../../../simulations/factories/simulation.factory.ts'
+import { userFactory } from '../../../users/factories/user.factory.ts'
+import { simulationFactory } from '../../factories/simulation.factory.ts'
 import {
   evaluateSimulationWith,
   footprintModel,
-} from '../../../simulations/test-utils/rule-evaluations.ts'
-import { userFactory } from '../../../users/factories/user.factory.ts'
+} from '../../test-utils/rule-evaluations.ts'
 import type { FootprintSources } from '../../types/footprint-source.ts'
 import { getSimulationFootprintDetails } from '../get-simulation-footprint-details.service.ts'
 

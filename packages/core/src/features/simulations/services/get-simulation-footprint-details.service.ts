@@ -1,8 +1,8 @@
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import type { ISOSupportedLanguage } from '../../geo/types/language.ts'
 import type { RuleEvaluation } from '../../models/types/rule-evaluation.ts'
-import { findCarbonRuleEvaluationsByUserSimulation } from '../../simulations/repository/rule-evaluations.repository.ts'
-import { findFootprintSources } from '../repositories/footprint-sources.repository.ts'
+import { findFootprintSources } from '../repository/footprint-sources.repository.ts'
+import { findCarbonRuleEvaluationsByUserSimulation } from '../repository/rule-evaluations.repository.ts'
 import type {
   FootprintSource,
   FootprintSources,
