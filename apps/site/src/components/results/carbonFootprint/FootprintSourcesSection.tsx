@@ -1,8 +1,8 @@
 'use client'
 
+import DownArrow from '@/components/icons/DownArrow'
 import { captureClickFootprintSourcesButton } from '@/constants/tracking/trackers'
 import Button from '@/design-system/buttons/Button'
-import Badge from '@/design-system/layout/Badge'
 import Title from '@/design-system/layout/Title'
 import { formatFootprint } from '@/helpers/formatters/formatFootprint'
 import { useClientTranslation } from '@/hooks/useClientTranslation'
@@ -42,7 +42,6 @@ export default function FootprintSourcesSection({
     visibleCount,
   })
 
-  const sectionRef = useRef<HTMLElement>(null)
   const rowRefs = useRef<(HTMLLIElement | null)[]>([])
 
   const rankLabels = [
@@ -75,8 +74,11 @@ export default function FootprintSourcesSection({
   const handleClick = () => {
     if (areAllRowsShown) {
       trackEvent(captureClickFootprintSourcesButton({ action: 'collapse' }))
-      setVisibleCount(DEFAULT_VISIBLE_COUNT)
-      sectionRef.current?.scrollIntoView({
+      // Rendered right away so that the scroll targets the collapsed layout
+      flushSync(() => {
+        setVisibleCount(DEFAULT_VISIBLE_COUNT)
+      })
+      document.getElementById(SECTION_TITLE_ID)?.scrollIntoView({
         behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches
           ? 'auto'
           : 'smooth',
@@ -94,15 +96,12 @@ export default function FootprintSourcesSection({
   }
 
   return (
-    <section
-      ref={sectionRef}
-      aria-labelledby={SECTION_TITLE_ID}
-      className="mb-8 scroll-mt-4 md:mb-12">
+    <section aria-labelledby={SECTION_TITLE_ID} className="mb-8 md:mb-12">
       <Title
         tag="h2"
         size="md"
         id={SECTION_TITLE_ID}
-        className="mb-4 text-[1.3125rem] leading-tight font-bold md:mb-6 md:text-2xl">
+        className="mb-8 scroll-mt-24 leading-tight font-bold md:mb-10">
         {t('results.footprintSources.title', 'D’où vient votre empreinte ?')}
       </Title>
 
@@ -118,7 +117,7 @@ export default function FootprintSourcesSection({
               }}
               tabIndex={-1}
               className={cn(
-                'border-primary-100 bg-primary-50 relative rounded-xl border-[1.5px] p-4 outline-none md:p-6',
+                'border-primary-100 bg-heroLightBackground relative rounded-xl border p-4 outline-none md:p-6',
                 'focus-visible:ring-primary-700 focus-visible:ring-2',
                 rankLabel && 'pt-6'
               )}>
@@ -138,26 +137,23 @@ export default function FootprintSourcesSection({
 
               <div
                 aria-hidden="true"
-                className="flex flex-col gap-4 md:grid md:grid-cols-[190px_minmax(0,1fr)] md:items-start md:gap-6">
+                className="flex flex-col gap-2 md:grid md:grid-cols-3 md:items-start md:gap-6">
                 {rankLabel && (
-                  <Badge
-                    tag="span"
-                    size="sm"
-                    className="bg-primary-700 absolute top-0 left-4.5 -translate-y-1/2 rounded-full border-0 px-3 py-1.25 font-bold text-white">
+                  <div className="bg-primary-700 absolute top-0 left-4.5 z-1 -translate-y-1/2 rounded-full px-3 py-1.25 text-sm leading-none font-bold whitespace-nowrap text-white">
                     {rankLabel}
-                  </Badge>
+                  </div>
                 )}
 
                 <div className="flex flex-col gap-1 pt-0.5">
-                  <span className="text-[0.95rem] font-bold md:text-base">
+                  <div className="text-base leading-tight font-bold">
                     {row.title}
-                  </span>
-                  <span className="text-primary-900 text-sm font-medium tabular-nums">
+                  </div>
+                  <div className="text-primary-700 text-xl leading-none font-extrabold tabular-nums md:mt-0.5">
                     {row.share}
-                  </span>
+                  </div>
                 </div>
 
-                <div className="grid gap-3 md:max-w-120 md:gap-2.5">
+                <div className="grid gap-3 md:col-span-2 md:max-w-120 md:gap-2.5">
                   <SourceBar
                     name={youLabel}
                     amount={row.value}
@@ -168,7 +164,7 @@ export default function FootprintSourcesSection({
                     name={averageLabel}
                     amount={row.average}
                     barClassName="bg-primary-100 inset-ring inset-ring-primary-500"
-                    valueClassName="text-primary-900 text-[0.92rem]"
+                    valueClassName="text-primary-900 text-sm"
                   />
                 </div>
               </div>
@@ -178,44 +174,48 @@ export default function FootprintSourcesSection({
       </ul>
 
       {totalCount > DEFAULT_VISIBLE_COUNT && (
-        <div className="mt-6 flex justify-center md:mt-8">
+        <div className="mt-6 flex justify-center">
           <Button
             variant="outlined"
             size="sm"
-            className="min-h-11 bg-white text-center text-[0.9375rem]/tight whitespace-normal"
+            className="gap-2 bg-white text-center text-sm/normal whitespace-normal"
             aria-controls={LIST_ID}
             onClick={handleClick}>
             {areAllRowsShown ? (
-              <span>
-                {t(
-                  'results.footprintSources.button.collapse',
-                  'Masquer les autres postes'
-                )}{' '}
-                <span aria-hidden="true">↑</span>
-              </span>
-            ) : (
-              <span>
-                <span className="md:hidden">
+              <>
+                <span>
                   {t(
-                    'results.footprintSources.button.expandShort',
-                    'Voir plus de postes'
+                    'results.footprintSources.button.collapse',
+                    'Masquer les autres postes'
                   )}
                 </span>
-                <span className="hidden md:inline">
-                  {t(
-                    'results.footprintSources.button.expand',
-                    'Voir plus de postes composant mon empreinte carbone'
-                  )}
-                </span>{' '}
-                <span className="font-medium opacity-75">
-                  {t(
-                    'results.footprintSources.button.counter',
-                    '({{visible}}/{{total}})',
-                    counter
-                  )}
-                </span>{' '}
-                <span aria-hidden="true">↓</span>
-              </span>
+                <DownArrow className="size-4 shrink-0 rotate-180 fill-current" />
+              </>
+            ) : (
+              <>
+                <span>
+                  <span className="md:hidden">
+                    {t(
+                      'results.footprintSources.button.expandShort',
+                      'Voir plus de postes'
+                    )}
+                  </span>
+                  <span className="hidden md:inline">
+                    {t(
+                      'results.footprintSources.button.expand',
+                      'Voir plus de postes composant mon empreinte carbone'
+                    )}
+                  </span>{' '}
+                  <span className="font-medium opacity-75">
+                    {t(
+                      'results.footprintSources.button.counter',
+                      '({{visible}}/{{total}})',
+                      counter
+                    )}
+                  </span>
+                </span>
+                <DownArrow className="size-4 shrink-0 fill-current" />
+              </>
             )}
           </Button>
         </div>
@@ -241,8 +241,8 @@ function SourceBar({
   valueClassName: string
 }) {
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-2 gap-y-1 md:grid-cols-[72px_minmax(0,1fr)] md:items-center md:gap-2.5">
-      <span className="text-primary-900 text-[0.9rem]">{name}</span>
+    <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-2 gap-y-1 md:grid-cols-[--spacing(18)_minmax(0,1fr)] md:items-center md:gap-2.5">
+      <div className="text-primary-900 text-sm leading-tight">{name}</div>
       <div className="contents md:flex md:items-center md:gap-2.5">
         <span
           className={cn(
@@ -251,13 +251,13 @@ function SourceBar({
           )}
           style={{ '--bar-width': `${amount.percent}%` } as CSSProperties}
         />
-        <span
+        <div
           className={cn(
-            'col-start-2 row-start-1 whitespace-nowrap tabular-nums',
+            'col-start-2 row-start-1 leading-tight whitespace-nowrap tabular-nums',
             valueClassName
           )}>
           {amount.label}
-        </span>
+        </div>
       </div>
     </div>
   )
