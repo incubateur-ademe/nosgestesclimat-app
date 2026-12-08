@@ -2072,8 +2072,6 @@ entries:
   signIn.verificationForm.submitButton.lock: Valider mon code
   signIn.emailForm.error.required.lock: Merci de renseigner votre adresse e-mail
   signIn.emailForm.inputLabel.lock: Votre adresse e-mail
-  Mentions légales Base Empreinte - Nos Gestes Climat: 'Legal Notice: Base Empreinte – Nos Gestes Climat'
-  Mentions légales de la Base Empreinte.: Legal notices for the Empreinte database.
   Gestion des infolettres - Nos Gestes Climat: Newsletter Management – Nos Gestes Climat
   Gérez vos abonnements aux infolettres Nos Gestes Climat. Sélectionnez les newsletters qui vous intéressent pour recevoir des conseils personnalisés sur la réduction de votre empreinte carbone.: Manage your subscriptions to the ‘Nos Gestes Climat’ newsletters. Select the newsletters that interest you to receive personalised advice on reducing your carbon footprint.
   Quitter le groupe: Leave group
@@ -2344,3 +2342,4 @@ entries:
   stats.description.lock: Cette section est générée via Posthog.
   stats.impact_matrix.description: Please refer to our <2>impact matrix</2> to find out about <5>our usage and impact indicators</5>.
   stats.impact_matrix.description.lock: Consultez notre <2>matrice d'impact</2> afin de prendre connaissance de <5>nos indicateurs d’usage et d’impact</5>.
+  Le saviez-vous ?: Did you know?

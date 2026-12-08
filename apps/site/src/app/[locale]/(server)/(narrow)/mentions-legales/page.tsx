@@ -1,4 +1,3 @@
-import InlineLink from '@/design-system/inputs/InlineLink'
 import { t } from '@/helpers/metadata/fakeMetadataT'
 import { getCommonMetadata } from '@/helpers/metadata/getCommonMetadata'
 
@@ -360,7 +359,8 @@ export default function MentionsLegalesPage() {
           <li>
             Les jeux données Base Empreinte® qui sont des résultats d'évaluation
             du cycle de vie multicritères provenant majoritairement de la base
-            de données ecoinvent et d’autres fournisseurs de données.
+            de données BAFU (OFEV en français - Office fédéral suisse de
+            l’environnement) et d’autres fournisseurs de données.
           </li>
         </ul>
       </p>
@@ -372,14 +372,8 @@ export default function MentionsLegalesPage() {
       </p>
       <p>
         L’ADEME est le propriétaire des droits de propriété intellectuelle
-        portant tant sur la structure que sur le contenu du site mais Base
-        Empreinte est concessionnaire des jeux de données ecoinvent, qui sont de
-        la propriété d’ecoinvent. L’utilisation de ces données est soumise aux
-        conditions d’utilisation présentées dans{' '}
-        <InlineLink href="/mentions-legales-base-empreinte">
-          les mentions légales dédiées
-        </InlineLink>
-        .
+        portant tant sur la structure que sur le contenu du site Base
+        Empreinte®.
       </p>
     </div>
   )
