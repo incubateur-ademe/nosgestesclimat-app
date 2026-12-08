@@ -14,7 +14,6 @@ import { trackEvent } from '@/utils/analytics/trackEvent'
 import type { FootprintSources } from '@nosgestesclimat/core/features/simulations/types/footprint-source'
 import { cn } from 'cn'
 import { useRef, useState, type CSSProperties } from 'react'
-import { flushSync } from 'react-dom'
 import {
   getFootprintSourceRows,
   type FootprintSourceAmount,
@@ -57,10 +56,10 @@ export default function FootprintSourcesSection({
   const averageLabel = t('results.footprintSources.average', 'Moyenne')
 
   // Tonnes are spelled out for screen readers
-  const spokenAmount = ({ label, kg, unit }: FootprintSourceAmount) => {
+  const spokenAmount = ({ label, amountInKg, unit }: FootprintSourceAmount) => {
     if (unit === 'kg') return label
 
-    const { formattedValue, unit: spokenUnit } = formatFootprint(kg, {
+    const { formattedValue, unit: spokenUnit } = formatFootprint(amountInKg, {
       locale,
       t,
       metric: 'carbone',
@@ -77,10 +76,7 @@ export default function FootprintSourcesSection({
   const handleClick = () => {
     if (areAllRowsShown) {
       trackEvent(captureClickFootprintSourcesCollapseButton)
-      // Rendered right away so that the scroll targets the collapsed layout
-      flushSync(() => {
-        setVisibleCount(DEFAULT_VISIBLE_COUNT)
-      })
+      setVisibleCount(DEFAULT_VISIBLE_COUNT)
       document.getElementById(SECTION_TITLE_ID)?.scrollIntoView({
         behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches
           ? 'auto'
@@ -91,10 +87,7 @@ export default function FootprintSourcesSection({
     }
 
     trackEvent(captureClickFootprintSourcesExpandButton)
-    // Rendered right away so that focus moves to the first newly shown row
-    flushSync(() => {
-      setVisibleCount(shownCount + VISIBLE_COUNT_STEP)
-    })
+    setVisibleCount(shownCount + VISIBLE_COUNT_STEP)
     rowRefs.current[shownCount]?.focus()
   }
 

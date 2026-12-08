@@ -584,6 +584,7 @@ describe('getLatestSimulationResult', () => {
       simulationId: simulation.id,
       userId: user.id,
       locale: 'en',
+      logger,
     })
   })
 

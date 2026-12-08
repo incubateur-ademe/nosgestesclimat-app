@@ -1,5 +1,6 @@
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import type { ISOSupportedLanguage } from '../../geo/types/language.ts'
+import type { Logger } from '../../logger/index.ts'
 import type { RuleEvaluation } from '../../models/types/rule-evaluation.ts'
 import { findFootprintSources } from '../repository/footprint-sources.repository.ts'
 import { findCarbonRuleEvaluationsByUserSimulation } from '../repository/rule-evaluations.repository.ts'
@@ -15,10 +16,12 @@ export const getSimulationFootprintDetails = async ({
   simulationId,
   userId,
   locale,
+  logger,
 }: {
   simulationId: string
   userId: string
   locale: ISOSupportedLanguage
+  logger: Logger
 }): Promise<FootprintSources | null> => {
   const catalogue = await findFootprintSources(locale)
   const evaluations = await findCarbonRuleEvaluationsByUserSimulation({
@@ -27,24 +30,44 @@ export const getSimulationFootprintDetails = async ({
     names: [...catalogue.map(({ ruleName }) => ruleName), TOTAL_RULE],
   })
 
-  return toFootprintSources(catalogue, evaluations)
+  return toFootprintSources(catalogue, evaluations, {
+    logger: logger.child({
+      scope: 'core.service.getSimulationFootprintDetails',
+      simulationId,
+    }),
+  })
 }
 
 /**
  * `null` without a `bilan` or any source evaluation: evaluations are written
  * atomically, so none means the computation did not run. A source without an
- * evaluation is a rule the simulation's model lacks, and is left out.
+ * evaluation is a rule the simulation's model lacks: left out, and logged as
+ * an error whenever evaluations exist.
  */
 const toFootprintSources = (
   catalogue: FootprintSource[],
-  evaluations: RuleEvaluation[]
+  evaluations: RuleEvaluation[],
+  { logger }: { logger: Logger }
 ): FootprintSources | null => {
-  const total = evaluations.find(({ name }) => name === TOTAL_RULE)
-  if (!total) return null
-
   const valueByRuleName = new Map(
     evaluations.map((evaluation) => [evaluation.name, valueOf(evaluation)])
   )
+  if (evaluations.length > 0) {
+    for (const source of catalogue) {
+      if (!valueByRuleName.has(source.ruleName)) {
+        logger.error(
+          new Error(
+            `No rule evaluation for the footprint source rule ${source.ruleName}`
+          ),
+          { ruleName: source.ruleName }
+        )
+      }
+    }
+  }
+
+  const total = evaluations.find(({ name }) => name === TOTAL_RULE)
+  if (!total) return null
+
   const sources = catalogue.flatMap((source) => {
     const value = valueByRuleName.get(source.ruleName)
     return value === undefined ? [] : [{ source, value }]
