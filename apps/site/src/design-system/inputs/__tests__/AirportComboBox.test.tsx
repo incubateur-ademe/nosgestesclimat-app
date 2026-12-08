@@ -334,4 +334,28 @@ describe('AirportComboBox', () => {
 
     expect(results.violations).toEqual([])
   })
+
+  it('shows an accessible retry action when the airport library cannot be loaded', async () => {
+    vi.resetModules()
+    vi.doMock('airport-data-js/lite', () => {
+      throw new Error('Airport data import failed')
+    })
+
+    const { default: AirportComboBoxWithLoadError } =
+      await import('../AirportComboBox')
+
+    render(
+      <AirportComboBoxWithLoadError name="airport" label="Aéroport de départ" />
+    )
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Impossible de charger la liste des aéroports'
+    )
+
+    expect(
+      screen.getByRole('button', { name: 'Réessayer' })
+    ).toBeInTheDocument()
+
+    vi.doUnmock('airport-data-js/lite')
+  })
 })
