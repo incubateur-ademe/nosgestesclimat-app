@@ -47,7 +47,7 @@ const ORY: AirportOption = {
 }
 
 const getLabel = (airport: AirportOption) =>
-  `${airport.iata} — ${airport.airport}`
+  `${airport.airport.replace(/\s+Airport$/i, '')} (${airport.iata})`
 
 const waitForReady = (input: HTMLElement) =>
   waitFor(() => expect(input).not.toHaveAttribute('aria-busy'))
@@ -171,11 +171,9 @@ describe('AirportComboBox', () => {
     await waitForReady(input)
     await user.type(input, 'paris')
 
-    expect(
-      await screen.findByText(/CDG · Paris Charles de Gaulle Airport/)
-    ).toBeInTheDocument()
+    expect(await screen.findByText(getLabel(CDG))).toBeInTheDocument()
 
-    await user.click(screen.getByText(/CDG · Paris Charles de Gaulle Airport/))
+    await user.click(screen.getByText(getLabel(CDG)))
 
     expect(onChange).toHaveBeenCalledWith(CDG)
     expect(input).toHaveValue(getLabel(CDG))
@@ -202,7 +200,7 @@ describe('AirportComboBox', () => {
     await waitForReady(input)
     await user.type(input, 'paris')
 
-    await screen.findByText(/CDG · Paris Charles de Gaulle Airport/)
+    await screen.findByText(getLabel(CDG))
 
     await user.keyboard('{ArrowDown}{Enter}')
 
@@ -235,9 +233,7 @@ describe('AirportComboBox', () => {
       await Promise.resolve()
     })
 
-    expect(
-      await screen.findByText(/CDG · Paris Charles de Gaulle Airport/)
-    ).toBeInTheDocument()
+    expect(await screen.findByText(getLabel(CDG))).toBeInTheDocument()
   })
 
   it('keeps the selected value when the input is edited', async () => {
@@ -281,12 +277,8 @@ describe('AirportComboBox', () => {
 
     await user.click(input)
 
-    expect(
-      await screen.findByText(/CDG · Paris Charles de Gaulle Airport/)
-    ).toBeInTheDocument()
-    expect(
-      await screen.findByText(/ORY · Paris Orly Airport/)
-    ).toBeInTheDocument()
+    expect(await screen.findByText(getLabel(CDG))).toBeInTheDocument()
+    expect(await screen.findByText(getLabel(ORY))).toBeInTheDocument()
     expect(getAirportsByCityMock).toHaveBeenCalledWith('Paris')
   })
 
@@ -365,7 +357,7 @@ describe('AirportComboBox', () => {
     const input = screen.getByRole('combobox')
     await waitForReady(input)
     await user.type(input, 'paris')
-    await screen.findByText(/CDG · Paris Charles de Gaulle Airport/)
+    await screen.findByText(getLabel(CDG))
 
     const results = await axe.run(document.body, {
       rules: {

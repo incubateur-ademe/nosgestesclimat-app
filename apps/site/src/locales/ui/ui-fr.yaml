@@ -1533,7 +1533,6 @@ entries:
   airportComboBox.hint: Saisissez au moins 2 caractères pour rechercher un aéroport
   airportComboBox.loadError: Impossible de charger la liste des aéroports
   airportComboBox.noResults: Aucun aéroport trouvé
-  airportComboBox.placeholder: Rechercher un aéroport
+  airportComboBox.placeholder: Tapez une ville ou un code (ex. Paris, CDG)
   airportComboBox.retry: Réessayer
   airportComboBox.searching: Recherche…
-  airportComboBox.toggle: Afficher la liste des aéroports

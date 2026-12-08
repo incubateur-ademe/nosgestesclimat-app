@@ -2368,11 +2368,9 @@ entries:
   airportComboBox.loadError.lock: Impossible de charger la liste des aéroports
   airportComboBox.noResults: No airports found
   airportComboBox.noResults.lock: Aucun aéroport trouvé
-  airportComboBox.placeholder: Search for an airport
-  airportComboBox.placeholder.lock: Rechercher un aéroport
+  airportComboBox.placeholder: Type a city or a code (e.g. Paris, CDG)
+  airportComboBox.placeholder.lock: Tapez une ville ou un code (ex. Paris, CDG)
   airportComboBox.retry: Try again
   airportComboBox.retry.lock: Réessayer
   airportComboBox.searching: Searching…
   airportComboBox.searching.lock: Recherche…
-  airportComboBox.toggle: Show airport list
-  airportComboBox.toggle.lock: Afficher la liste des aéroports

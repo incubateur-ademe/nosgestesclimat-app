@@ -14,8 +14,8 @@ import {
 import { useClientTranslation } from '@/hooks/useClientTranslation'
 import { cn } from '@/utils/cn'
 
+import { defaultInputStyleClassNames } from './TextInput'
 import {
-  getAirportDescriptionLabel,
   getAirportLabel,
   useAirportComboBox,
   type AirportOption,
@@ -148,12 +148,12 @@ export default function AirportComboBox({
           name={name}
           placeholder={
             placeholder ??
-            t('airportComboBox.placeholder', 'Rechercher un aéroport')
+            t(
+              'airportComboBox.placeholder',
+              'Tapez une ville ou un code (ex. Paris, CDG)'
+            )
           }
-          triggerLabel={t(
-            'airportComboBox.toggle',
-            'Afficher la liste des aéroports'
-          )}
+          showTrigger={false}
           disabled={disabled}
           required={required}
           autoComplete="off"
@@ -164,18 +164,33 @@ export default function AirportComboBox({
           aria-required={required || undefined}
           aria-busy={isBusy || undefined}
           onBlur={handleInputBlur}
-          className="h-12 w-full max-w-[30rem] text-base"
+          className={cn(
+            'h-14 w-full max-w-120 shadow-none',
+            defaultInputStyleClassNames,
+            '[&_input]:h-full [&_input]:px-4 [&_input]:py-0 [&_input]:text-base',
+            'focus-within:ring-primary-700! focus-within:ring-2! focus-within:ring-offset-3!',
+            error ? 'border-red-200! bg-red-50! ring-2 ring-red-700!' : '',
+            disabled ? 'cursor-not-allowed opacity-50' : ''
+          )}
         />
 
-        <ComboboxContent>
-          <ComboboxEmpty aria-live="polite">{emptyMessage}</ComboboxEmpty>
+        <ComboboxContent
+          sideOffset={4}
+          className="w-(--anchor-width) max-w-(--anchor-width) min-w-0 rounded-md border border-slate-300 bg-white p-0 shadow-none ring-0">
+          <ComboboxEmpty
+            aria-live="polite"
+            className="justify-start px-1 py-3 text-sm text-slate-700">
+            {emptyMessage}
+          </ComboboxEmpty>
 
-          <ComboboxList>
+          <ComboboxList className="p-2">
             {(airport: AirportOption) => (
-              <ComboboxItem key={airport.iata} value={airport}>
-                <span className="truncate">
-                  {getAirportDescriptionLabel(airport)}
-                </span>
+              <ComboboxItem
+                key={airport.iata}
+                value={airport}
+                showIndicator={false}
+                className="data-highlighted:bg-primary-100 cursor-pointer rounded-md py-3 pr-4 pl-4 text-base">
+                <span className="truncate">{getAirportLabel(airport)}</span>
               </ComboboxItem>
             )}
           </ComboboxList>

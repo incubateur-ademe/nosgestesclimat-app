@@ -31,16 +31,7 @@ interface UseAirportComboBoxOptions {
 }
 
 export const getAirportLabel = (airport: AirportOption) =>
-  `${airport.iata} — ${airport.airport}`
-
-const getAirportDescription = (airport: AirportOption) => {
-  const city = airport.city ? ` · ${airport.city}` : ''
-  const country = airport.country_code ? ` (${airport.country_code})` : ''
-  return `${city}${country}`
-}
-
-export const getAirportDescriptionLabel = (airport: AirportOption) =>
-  `${airport.iata} · ${airport.airport}${getAirportDescription(airport)}`
+  `${airport.airport.replace(/\s+Airport$/i, '')} (${airport.iata})`
 
 const toAirportOption = (airport: Airport): AirportOption => ({
   iata: airport.iata,
