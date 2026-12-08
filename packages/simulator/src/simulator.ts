@@ -6,26 +6,45 @@ import type {
 import type { EvaluatedNode, NodeKind, PublicodesExpression } from 'publicodes'
 import Engine from 'publicodes'
 import { orderedCategories } from './categories.ts'
+import { getQuestionModel } from './getQuestionModel.ts'
+import { getRuleProjection } from './getRuleProjection.ts'
 import { getRules } from './getRules.ts'
 import { getSubcategories } from './getSubcategories.ts'
 import type { Logger } from './logger.ts'
+import { stateFromSituation, type QuestionState } from './questionState.ts'
 import { safeEvaluate } from './safeEvaluate.ts'
 import { safeGetRule } from './safeGetRule.ts'
-import type { Metric, PublicodesValue, Situation } from './types.ts'
-
-export const CARBONE: Metric = 'carbone'
+import {
+  CARBONE,
+  type Metric,
+  type Model,
+  type PublicodesValue,
+  type Situation,
+} from './types.ts'
+import {
+  answerQuestions,
+  clearAnswer,
+  commitSuggestion,
+  dismissNotification,
+  foldQuestions,
+} from './writeAnswers.ts'
 
 interface Options {
   rules: Partial<NGCRules>
   situation: Situation
+  foldedSteps?: DottedName[]
   root?: DottedName
   logger: Logger
 }
 
-/** The model loaded once: the engine, its evaluations, and what the rules list. */
+/**
+ * The test's domain object: it owns the situation and the folded steps, reads
+ * questions and values, and writes answers. Publicodes stays inside.
+ */
 export function createSimulator({
   rules,
   situation,
+  foldedSteps = [],
   root = 'bilan',
   logger,
 }: Options) {
@@ -47,6 +66,7 @@ export function createSimulator({
     warn: { cyclicReferences: false, situationIssues: false },
   })
   engine.setSituation(situation)
+  let folds = [...foldedSteps]
 
   const evaluate = <T extends PublicodesValue = PublicodesValue>(
     expr: PublicodesExpression,
@@ -76,20 +96,94 @@ export function createSimulator({
     logger,
   })
 
-  return {
-    rules,
+  const apply = (update: {
+    situation?: Situation
+    foldedSteps?: (f: DottedName[]) => DottedName[]
+  }) => {
+    if (update.situation) engine.setSituation(update.situation)
+    if (update.foldedSteps) folds = update.foldedSteps(folds)
+  }
+
+  const base: Model = {
     engine,
     evaluate,
     getRule,
-    getValue: (rule: DottedName) => evaluate(rule)?.nodeValue,
-    getNumericValue: (rule: DottedName, metric?: Metric) => {
-      const value = evaluate(rule, metric)?.nodeValue
-      return Number(value) === value ? (value as number) : 0
+    parsedRules: index.parsedRules,
+    everyNotifications: index.everyNotifications,
+    everyMosaicChildrenWithParent: index.everyMosaicChildrenWithParent,
+    rawMissingVariables: index.rawMissingVariables,
+  }
+
+  const self = {
+    ...base,
+    get situation(): Situation {
+      return engine.getSituation() as Situation
     },
+    get foldedSteps(): DottedName[] {
+      return folds
+    },
+    question(name: DottedName) {
+      const projection = getRuleProjection({
+        model: base,
+        dottedName: name,
+        situation: engine.getSituation() as Situation,
+        foldedSteps: folds,
+      })
+      const kind = projection.kind
+      return {
+        ...projection,
+        state:
+          kind && kind !== 'notQuestion'
+            ? stateFromSituation(
+                kind,
+                engine.getSituation() as Situation,
+                name,
+                projection.questionsOfMosaicFromParent
+              )
+            : undefined,
+      }
+    },
+    questions() {
+      return getQuestionModel({
+        root,
+        evaluate,
+        categories: orderedCategories,
+        subcategories,
+        foldedSteps: folds,
+        everyQuestions: index.everyQuestions,
+        everyMosaicChildrenWithParent: index.everyMosaicChildrenWithParent,
+      })
+    },
+    value(name: DottedName, metric?: Metric): number {
+      const v = evaluate(name, metric)?.nodeValue
+      return Number(v) === v ? (v as number) : 0
+    },
+    commit(name: DottedName, state: QuestionState) {
+      apply(answerQuestions(base, { [name]: state }))
+    },
+    commitSuggestion(name: DottedName, label: string) {
+      apply(commitSuggestion(base, name, label))
+    },
+    clear(name: DottedName, kind: Exclude<QuestionState['kind'], never>) {
+      apply(clearAnswer(base, { question: name, kind }))
+    },
+    fold(names: DottedName[]) {
+      apply(foldQuestions(names))
+    },
+    dismissNotification(name: DottedName) {
+      apply(dismissNotification(base, name))
+    },
+  }
+
+  // Assign, not spread: spreading would snapshot the live getters.
+  return Object.assign(self, {
+    getValue: (rule: DottedName) => evaluate(rule)?.nodeValue,
+    getNumericValue: (rule: DottedName, metric?: Metric) =>
+      self.value(rule, metric),
     ...index,
     categories: orderedCategories,
     subcategories,
-  }
+  })
 }
 
 export type Simulator = ReturnType<typeof createSimulator>
