@@ -2,27 +2,27 @@ import { describe, expect, it } from 'vitest'
 import { captureAuthCompletion, captureClickSubmitEmail } from '../trackers'
 
 describe('captureAuthCompletion', () => {
-  it('names a first sign-up as an account creation', () => {
+  it('flags a first sign-up as a new user', () => {
     expect(
       captureAuthCompletion({
         mode: 'signUp',
         intent: 'save-simulation',
       })
     ).toEqual({
-      eventName: 'account creation',
-      properties: { intent: 'save-simulation' },
+      eventName: 'authentication completed',
+      properties: { isNewUser: true, intent: 'save-simulation' },
     })
   })
 
-  it('names a return visit as a login', () => {
+  it('flags a return visit as an existing user', () => {
     expect(
       captureAuthCompletion({
         mode: 'signIn',
         intent: 'create-account',
       })
     ).toEqual({
-      eventName: 'login',
-      properties: { intent: 'create-account' },
+      eventName: 'authentication completed',
+      properties: { isNewUser: false, intent: 'create-account' },
     })
   })
 })

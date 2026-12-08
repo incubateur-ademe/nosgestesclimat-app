@@ -167,8 +167,9 @@ export const captureOrganisationsLoginComplete = {
 }
 
 /**
- * The two outcomes of a successful code validation, which the page-based
- * events above cannot tell apart: a first account creation, or a return visit.
+ * A successful code validation, which the page-based events above cannot
+ * tell apart: `isNewUser` distinguishes a first account creation from a
+ * return visit.
  */
 export const captureAuthCompletion = ({
   mode,
@@ -177,8 +178,9 @@ export const captureAuthCompletion = ({
   mode: AuthenticationMode
   intent?: Intent
 }) => ({
-  eventName: mode === 'signUp' ? 'account creation' : 'login',
+  eventName: 'authentication completed',
   properties: {
+    isNewUser: mode === 'signUp',
     intent,
   },
 })
