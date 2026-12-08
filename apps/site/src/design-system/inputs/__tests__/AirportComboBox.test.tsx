@@ -6,12 +6,17 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import AirportComboBox from '../AirportComboBox'
 import type { AirportOption } from '../useAirportComboBox'
 
-const { searchMock } = vi.hoisted(() => ({
-  searchMock: vi.fn(),
-}))
+const { searchMock, getAirportsByCityMock, getAirportsByCityCodeMock } =
+  vi.hoisted(() => ({
+    searchMock: vi.fn(),
+    getAirportsByCityMock: vi.fn(),
+    getAirportsByCityCodeMock: vi.fn(),
+  }))
 
 vi.mock('airport-data-js/lite', () => ({
   search: searchMock,
+  getAirportsByCity: getAirportsByCityMock,
+  getAirportsByCityCode: getAirportsByCityCodeMock,
 }))
 
 vi.mock('@/hooks/useClientTranslation', () => ({
@@ -32,6 +37,13 @@ const LHR: AirportOption = {
   airport: 'London Heathrow Airport',
   city: 'London',
   country_code: 'GB',
+}
+
+const ORY: AirportOption = {
+  iata: 'ORY',
+  airport: 'Paris Orly Airport',
+  city: 'Paris',
+  country_code: 'FR',
 }
 
 const getLabel = (airport: AirportOption) =>
@@ -88,6 +100,10 @@ describe('AirportComboBox', () => {
   beforeEach(() => {
     searchMock.mockReset()
     searchMock.mockResolvedValue([CDG, LHR])
+    getAirportsByCityMock.mockReset()
+    getAirportsByCityMock.mockResolvedValue([])
+    getAirportsByCityCodeMock.mockReset()
+    getAirportsByCityCodeMock.mockResolvedValue([])
   })
 
   it('renders an accessible combobox with its helper text', async () => {
@@ -246,6 +262,32 @@ describe('AirportComboBox', () => {
 
     expect(input).toHaveValue(getLabel(CDG))
     expect(onChange).not.toHaveBeenCalled()
+  })
+
+  it('shows the selected airport and its city airports when the field is clicked', async () => {
+    getAirportsByCityMock.mockResolvedValue([ORY])
+    const user = userEvent.setup()
+
+    render(
+      <AirportComboBox
+        name="airport"
+        label="Aéroport de départ"
+        defaultValue={CDG}
+      />
+    )
+
+    const input = screen.getByRole('combobox')
+    await waitForReady(input)
+
+    await user.click(input)
+
+    expect(
+      await screen.findByText(/CDG · Paris Charles de Gaulle Airport/)
+    ).toBeInTheDocument()
+    expect(
+      await screen.findByText(/ORY · Paris Orly Airport/)
+    ).toBeInTheDocument()
+    expect(getAirportsByCityMock).toHaveBeenCalledWith('Paris')
   })
 
   it('disables the field', async () => {
