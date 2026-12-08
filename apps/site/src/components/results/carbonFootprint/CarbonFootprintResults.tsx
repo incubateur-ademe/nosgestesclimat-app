@@ -16,7 +16,7 @@ import FootprintSourcesSection from './FootprintSourcesSection'
 interface Props {
   computedResults: ComputedResults
   /** Server-computed footprint sources; `null` keeps the old breakdown */
-  footprintSources: FootprintSources
+  footprintSources: FootprintSources | null
   locale: Locale
   hideSaveBlock?: boolean
   tendency?: Tendency

@@ -34,10 +34,7 @@ export default async function DetailledResultsPage({
 
   const { t } = await getServerTranslation()
 
-  const simulationResult = await getSimulationResult(simulationId, {
-    withFootprintSources: true,
-    locale,
-  })
+  const simulationResult = await getSimulationResult(simulationId, locale)
 
   return (
     <>

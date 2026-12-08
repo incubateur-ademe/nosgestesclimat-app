@@ -1,5 +1,4 @@
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
-import type { ThemeKey } from '../../actions/types/theme.ts'
 import type { ISOSupportedLanguage } from '../../geo/types/language.ts'
 
 /**
@@ -22,7 +21,6 @@ export interface FootprintSource {
    * - the list of footprint sources and/or their rule names causing them to disappear in older simulations
    */
   ruleName: DottedName
-  themeKey: ThemeKey
   title: string
   locale: ISOSupportedLanguage
   display: FootprintSourceDisplay
@@ -34,7 +32,6 @@ export interface FootprintSource {
 export interface FootprintSourceRow {
   id: string
   ruleName: DottedName
-  themeKey: ThemeKey
   title: string
   titleEn: string
   display: FootprintSourceDisplay
@@ -42,10 +39,10 @@ export interface FootprintSourceRow {
   average: number
 }
 
-/** A simulation's footprint sources, or `null` when it has no evaluations of them */
+/** A simulation's detailed footprint sources */
 export type FootprintSources = {
   /** The `bilan` evaluation, in kg CO2e */
   total: number
   /** Largest first, values in kg CO2e */
   sources: { source: FootprintSource; value: number }[]
-} | null
+}

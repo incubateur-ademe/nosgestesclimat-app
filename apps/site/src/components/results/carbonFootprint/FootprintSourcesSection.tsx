@@ -1,7 +1,10 @@
 'use client'
 
 import DownArrow from '@/components/icons/DownArrow'
-import { captureClickFootprintSourcesButton } from '@/constants/tracking/trackers'
+import {
+  captureClickFootprintSourcesCollapseButton,
+  captureClickFootprintSourcesExpandButton,
+} from '@/constants/tracking/trackers'
 import Button from '@/design-system/buttons/Button'
 import Title from '@/design-system/layout/Title'
 import { formatFootprint } from '@/helpers/formatters/formatFootprint'
@@ -24,7 +27,7 @@ const SECTION_TITLE_ID = 'footprint-sources-title'
 const LIST_ID = 'footprint-sources-list'
 
 interface Props {
-  footprintSources: NonNullable<FootprintSources>
+  footprintSources: FootprintSources
   locale: Locale
 }
 
@@ -73,7 +76,7 @@ export default function FootprintSourcesSection({
 
   const handleClick = () => {
     if (areAllRowsShown) {
-      trackEvent(captureClickFootprintSourcesButton({ action: 'collapse' }))
+      trackEvent(captureClickFootprintSourcesCollapseButton)
       // Rendered right away so that the scroll targets the collapsed layout
       flushSync(() => {
         setVisibleCount(DEFAULT_VISIBLE_COUNT)
@@ -87,7 +90,7 @@ export default function FootprintSourcesSection({
       return
     }
 
-    trackEvent(captureClickFootprintSourcesButton({ action: 'expand' }))
+    trackEvent(captureClickFootprintSourcesExpandButton)
     // Rendered right away so that focus moves to the first newly shown row
     flushSync(() => {
       setVisibleCount(shownCount + VISIBLE_COUNT_STEP)
@@ -178,7 +181,7 @@ export default function FootprintSourcesSection({
           <Button
             variant="outlined"
             size="sm"
-            className="gap-2 bg-white text-center text-sm/normal whitespace-normal"
+            className="gap-2"
             aria-controls={LIST_ID}
             onClick={handleClick}>
             {areAllRowsShown ? (

@@ -37,7 +37,7 @@ export function getFootprintSourceRows({
   locale,
   visibleCount,
 }: {
-  footprintSources: NonNullable<FootprintSources>
+  footprintSources: FootprintSources
   locale: Locale
   visibleCount: number
 }): FootprintSourceDisplayRow[] {
