@@ -141,7 +141,7 @@ export default function Navigation({
   const canNavigateFromAnsweredForgottenQuestion =
     forgottenQuestions.includes(question) && !isMissing
 
-  const { dismissNotification, foldQuestions } = useSimulationWrites()
+  const { dismissNotification, fold } = useSimulationWrites()
 
   // Reset notifications when navigating away
   const lastNotification = activeNotifications.at(-1)
@@ -179,8 +179,8 @@ export default function Navigation({
   }
 
   const handleAnswerQuestion = useCallback(() => {
-    foldQuestions([question])
-  }, [foldQuestions, question])
+    fold([question])
+  }, [fold, question])
 
   const trackNextNavigation = useCallback(
     (timeSpentOnQuestion: number) => {

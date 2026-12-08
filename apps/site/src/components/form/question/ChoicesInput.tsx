@@ -1,16 +1,11 @@
-import { requestIdleCallback } from '@/utils/requestIdleCallback'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
-import type { Answer } from '@nosgestesclimat/simulator'
-import type { Evaluation } from 'publicodes'
-import { useEffect, useState } from 'react'
 import Choice from './choicesInput/Choice'
 
 interface Props {
   question: DottedName
-  value: Evaluation<string>
+  value: string | number | undefined
   choices: (string | number)[] | null
-  onAnswer: (answer: Answer<'choices'>) => void
-  onClear: () => void
+  onChange: (value: string | number | undefined) => void
   'data-testid': string
   label: string
   firstInputId?: string
@@ -23,8 +18,7 @@ export default function ChoicesInput(props: Props) {
     question,
     value,
     choices,
-    onAnswer,
-    onClear,
+    onChange,
     label,
     firstInputId,
     ...otherProps
@@ -34,20 +28,6 @@ export default function ChoicesInput(props: Props) {
   const isGrid = choices
     ? choices.length >= SHOULD_USE_GRID_THRESHOLD
     : undefined
-
-  const [currentValue, setCurrentValue] = useState<
-    string | number | null | undefined
-  >(value)
-
-  // The choice value can be overriden in the very specific case of divers.textile.volume question,
-  // where a modification in the mosaic can change the answer in the choice question above.
-  // So we need to sync its state with the one from the evaluation
-  useEffect(() => {
-    if (value !== undefined && currentValue !== value) {
-      setCurrentValue(value)
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [value])
 
   return (
     <fieldset
@@ -64,18 +44,10 @@ export default function ChoicesInput(props: Props) {
             key={choice}
             question={question}
             choice={choice}
-            active={currentValue === choice}
-            setValue={(choice: string | number) => {
-              if (currentValue === choice) {
-                setCurrentValue(undefined)
-                requestIdleCallback(onClear)
-              } else {
-                setCurrentValue(choice)
-                requestIdleCallback(() =>
-                  onAnswer({ kind: 'choices', value: String(choice) })
-                )
-              }
-            }}
+            active={value === choice}
+            setValue={(choice: string | number) =>
+              onChange(value === choice ? undefined : choice)
+            }
             isWithinGrid={isGrid}
             {...otherProps}
             data-testid={`${props['data-testid']}-${choice}`}

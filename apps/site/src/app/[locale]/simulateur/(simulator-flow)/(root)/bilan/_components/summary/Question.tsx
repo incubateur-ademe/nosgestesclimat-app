@@ -39,7 +39,7 @@ export default function Question({
   } = useRule(question)
 
   const { foldedSteps } = useCurrentSimulation()
-  const { foldQuestions } = useSimulationWrites()
+  const { fold } = useSimulationWrites()
 
   const {
     currentQuestion,
@@ -74,7 +74,7 @@ export default function Question({
         if (isDisabled) return
 
         if (isDebug) {
-          foldQuestions(
+          fold(
             relevantQuestions.slice(0, relevantQuestions.indexOf(question))
           )
         }

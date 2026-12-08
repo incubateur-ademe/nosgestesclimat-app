@@ -25,7 +25,7 @@ export default function useRule<T extends PublicodesValue = PublicodesValue>(
   return useMemo(
     () =>
       getRuleProjection<T>({
-        simulator: simulator,
+        model: simulator,
         dottedName,
         situation,
         foldedSteps,

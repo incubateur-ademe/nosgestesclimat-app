@@ -11,7 +11,11 @@ import {
   getHoverBorderCategoryColor,
   getTextCategoryColor,
 } from '@/helpers/getCategoryColorClass'
-import { useFormState, useQuestion } from '@/publicodes-state'
+import {
+  useFormState,
+  useQuestion,
+  useSimulationWrites,
+} from '@/publicodes-state'
 import { trackEvent } from '@/utils/analytics/trackEvent'
 import { capitalizeString } from '@/utils/capitalizeString'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
@@ -24,8 +28,8 @@ interface Props {
 export default function Suggestions({ question }: Props) {
   const {
     rule: { suggestions },
-    answer,
   } = useQuestion(question)
+  const { commitSuggestion } = useSimulationWrites()
 
   const { currentCategory } = useFormState()
 
@@ -60,9 +64,7 @@ export default function Suggestions({ question }: Props) {
                 label: suggestion.label,
               })
             )
-            if (suggestion.answer) {
-              answer(suggestion.answer)
-            }
+            commitSuggestion(question, suggestion.label)
           }}
           aria-label={suggestion.label}>
           <Emoji className="flex items-center gap-1 leading-none">
