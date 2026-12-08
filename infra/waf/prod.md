@@ -11,10 +11,12 @@ bascule.
   [`tests-de-charge.md`](tests-de-charge.md).
 - Aucun secret n'est écrit ici, ni ailleurs dans le dépôt.
 
-> **À décider avant de commencer : le host interne de la prod**, noté
-> `waf.nosgestesclimat.fr` dans ce document. Le nom public `nosgestesclimat.fr`
-> reste sur le nginx : le WAF a besoin d'un autre nom, qui pointe vers waf-1 et
-> que seul le nginx appelle (la préprod utilise `ngc-preprod.incubateur.ademe.dev`).
+> **Host interne de la prod : `waf.nosgestesclimat.fr`** (pressenti, à
+> confirmer). Le nom public `nosgestesclimat.fr` reste sur le nginx : le WAF a
+> besoin d'un autre nom, qui pointe vers waf-1 et que seul le nginx appelle (la
+> préprod utilise `ngc-preprod.incubateur.ademe.dev`). Il se crée dans la zone
+> DNS de `nosgestesclimat.fr`, qui n'a pas d'enregistrement CAA : Let's Encrypt
+> peut y délivrer le certificat (vérifié le 08/12/2026).
 
 ## 1. Le chemin d'une requête
 
@@ -126,14 +128,14 @@ Scalingo. Rien à défaire côté Scalingo ni côté WAF.
 
 - [ ] Préprod derrière le WAF et validée (jour J de la préprod, voir
       [`README.md`](README.md)).
-- [ ] Host interne de la prod choisi.
+- [ ] Host interne de la prod confirmé (`waf.nosgestesclimat.fr` pressenti).
 - [ ] Branche `feat/waf-preprod` mergée dans `main` par un dev de l'équipe NGC.
 - [ ] Décision sur le passage de waf-1 à 4 vCPU.
 
 ### Avant le jour J
 
-1. [ ] **DNS** : créer l'enregistrement A `waf.nosgestesclimat.fr` → 78.232.54.148,
-       sans AAAA.
+1. [ ] **DNS** (zone de `nosgestesclimat.fr`) : créer l'enregistrement A
+       `waf.nosgestesclimat.fr` → 78.232.54.148, sans AAAA.
 2. [ ] **Coolify** (équipe SecOps, Shared Variables, Team wide) : créer
        `UPSTREAM_NGC_PROD` (voir section 4).
 3. [ ] **Inventaire waf-base**, par une PR sur `incubateur-ademe/waf-base` :
