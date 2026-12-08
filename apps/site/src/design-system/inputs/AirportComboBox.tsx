@@ -109,7 +109,7 @@ export default function AirportComboBox({
         <label
           id={labelId}
           htmlFor={inputId}
-          className="mb-2 flex w-full max-w-[30rem] text-left">
+          className="max-120 mb-2 flex w-full text-left">
           <span className="w-full text-base font-bold text-slate-900">
             {label}
             {required ? (
@@ -123,7 +123,9 @@ export default function AirportComboBox({
       ) : null}
 
       {helperText ? (
-        <span id={helperTextId} className="-mt-1 mb-2 text-base text-slate-900">
+        <span
+          id={helperTextId}
+          className="sr-only -mt-1 mb-2 text-base text-slate-900">
           {helperText}
         </span>
       ) : null}
