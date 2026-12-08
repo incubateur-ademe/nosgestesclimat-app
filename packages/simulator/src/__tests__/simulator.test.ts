@@ -31,7 +31,7 @@ describe('the simulator owns the simulation state', () => {
   it('clear withdraws the answer and keeps the fold', () => {
     simulator.commit(CAR_USER, { kind: 'choices', value: 'propriétaire' })
     simulator.commit(CAR_KM, { kind: 'number', value: 1000 })
-    simulator.clear(CAR_KM, 'number')
+    simulator.clear(CAR_KM)
     expect(simulator.situation[CAR_KM]).toBeUndefined()
     expect(simulator.foldedSteps).toEqual([CAR_USER, CAR_KM])
   })
@@ -62,8 +62,9 @@ describe('reads', () => {
   })
 
   it('questions lists what remains once answered', () => {
-    const before = simulator.questions().remainingQuestions
-    expect(before).toContain(SURFACE)
+    const before = simulator.questions()
+    expect(before.remainingQuestions).toContain(SURFACE)
+    expect(before.questionsByCategories).toHaveProperty('profil')
     simulator.commit(SURFACE, { kind: 'number', value: 25 })
     expect(simulator.questions().remainingQuestions).not.toContain(SURFACE)
   })

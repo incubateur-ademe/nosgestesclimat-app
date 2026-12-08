@@ -1,104 +1,18 @@
-import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
-import {
-  getMissingVariables,
-  getQuestionsByCategories,
-  getRelevantAnsweredQuestions,
-  getRelevantQuestions,
-  getRemainingQuestions,
-  getRemainingQuestionsByCategories,
-} from '@nosgestesclimat/simulator'
+import { useSimulator } from '@/publicodes-state'
 import { useMemo } from 'react'
-import type { SafeEvaluate, Situation } from '../../../types'
+import { useOptionalSimulation } from '../../../hooks/useCurrentSimulation/useCurrentSimulation'
 
-interface Props {
-  root: DottedName
-  safeEvaluate: SafeEvaluate
-  categories: DottedName[]
-  subcategories: DottedName[]
-  situation: Situation
-  foldedSteps: DottedName[]
-  everyQuestions: DottedName[]
-  everyMosaicChildrenWithParent: Record<DottedName, DottedName[]>
-}
+/** The form's question model, re-read when the simulation moves. */
+export default function useQuestions() {
+  const simulator = useSimulator()
+  const simulation = useOptionalSimulation()
+  const situation = simulation?.situation
+  const foldedSteps = simulation?.foldedSteps
 
-/**
- * This is were we get all the questions of the form in the correct order
- */
-export default function useQuestions({
-  root,
-  safeEvaluate,
-  categories,
-  subcategories,
-  situation,
-  foldedSteps,
-  everyQuestions,
-  everyMosaicChildrenWithParent,
-}: Props) {
-  const missingVariables = useMemo(
-    () =>
-      getMissingVariables({
-        root,
-        safeEvaluate,
-        everyQuestions,
-        everyMosaicChildrenWithParent,
-      }),
+  return useMemo(
+    () => simulator.questions(),
+    // The simulator owns the state; the mirrored references trigger re-reads.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [safeEvaluate, root, everyQuestions, situation]
+    [simulator, situation, foldedSteps]
   )
-
-  const remainingQuestions = useMemo(
-    () =>
-      getRemainingQuestions({
-        everyQuestions,
-        everyMosaicChildrenWithParent,
-        foldedSteps,
-        missingVariables,
-        categories,
-        subcategories,
-      }),
-    [
-      everyMosaicChildrenWithParent,
-      everyQuestions,
-      foldedSteps,
-      missingVariables,
-      categories,
-      subcategories,
-    ]
-  )
-
-  const relevantAnsweredQuestions = useMemo(
-    () => getRelevantAnsweredQuestions({ foldedSteps, everyQuestions }),
-    [foldedSteps, everyQuestions]
-  )
-
-  const sortedRelevantQuestions = getRelevantQuestions({
-    relevantAnsweredQuestions,
-    remainingQuestions,
-    categories,
-    subcategories,
-    missingVariables,
-  })
-
-  const questionsByCategories = useMemo(
-    () => getQuestionsByCategories({ categories, sortedRelevantQuestions }),
-    [sortedRelevantQuestions, categories]
-  )
-
-  const remainingQuestionsByCategories = useMemo(
-    () =>
-      getRemainingQuestionsByCategories({
-        questionsByCategories,
-        remainingQuestions,
-      }),
-    [questionsByCategories, remainingQuestions]
-  )
-
-  return {
-    missingVariables,
-    remainingQuestions,
-    relevantAnsweredQuestions,
-    relevantQuestions: sortedRelevantQuestions,
-    questionsByCategories,
-    remainingQuestionsByCategories,
-  }
 }

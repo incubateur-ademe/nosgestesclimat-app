@@ -2,20 +2,20 @@ import { useSimulator } from '@/publicodes-state'
 import { useMemo } from 'react'
 
 export function useSortedCategoriesByFootprint() {
-  const { categories, getNumericValue } = useSimulator()
+  const { categories, value } = useSimulator()
 
   const filteredCategories = useMemo(() => {
-    return categories.filter((category) => getNumericValue(category))
-  }, [categories, getNumericValue])
+    return categories.filter((category) => value(category))
+  }, [categories, value])
 
   const sortedCategories = useMemo(() => {
     return filteredCategories.sort((categoryA, categoryB) => {
-      const valueA = getNumericValue(categoryA)
-      const valueB = getNumericValue(categoryB)
+      const valueA = value(categoryA)
+      const valueB = value(categoryB)
 
       return valueB - valueA
     })
-  }, [filteredCategories, getNumericValue])
+  }, [filteredCategories, value])
 
   return {
     sortedCategories,

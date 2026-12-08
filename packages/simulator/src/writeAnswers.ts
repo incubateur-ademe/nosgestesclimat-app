@@ -4,7 +4,6 @@ import { checkIfDottedNameShouldNotBeIgnored } from './checkIfDottedNameShouldNo
 import { getQuestionKind } from './getQuestionKind.ts'
 import {
   clearedSituation,
-  hasAnswer,
   stateToSituation,
   type QuestionState,
   type StateKind,
@@ -122,17 +121,6 @@ export function clearAnswer(
     ),
     foldedSteps: keepRelevantAndFold(model, [question]),
   }
-}
-
-/** Commit a form state: an answer writes and folds, an empty state withdraws. */
-export function commitState(
-  model: Model,
-  question: DottedName,
-  state: QuestionState
-): SimulationUpdate {
-  return hasAnswer(state)
-    ? answerQuestions(model, { [question]: state })
-    : clearAnswer(model, { question, kind: state.kind })
 }
 
 /** Move past questions without answering them. */

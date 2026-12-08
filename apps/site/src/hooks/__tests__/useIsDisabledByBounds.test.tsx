@@ -42,7 +42,15 @@ describe('useIsDisabledByBounds', () => {
       questionsOfMosaicFromParent: [],
     })
 
-    mockUseSimulator.mockReturnValue({ getRule: mockSafeGetRule })
+    mockUseSimulator.mockReturnValue({
+      question: (dottedName: DottedName) => {
+        const rule = mockSafeGetRule(dottedName)
+        return {
+          plancher: rule?.rawNode?.plancher ?? 0,
+          plafond: rule?.rawNode?.plafond ?? 1_000_000,
+        }
+      },
+    })
 
     mockUseMosaicState.mockReturnValue({
       values: {},

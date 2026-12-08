@@ -83,7 +83,7 @@ export default function useQuestion(question: DottedName) {
   const common: Common = {
     clear: () => {
       if (!rule.kind || rule.kind === 'notQuestion') return
-      writes.clear(question, rule.kind)
+      writes.clear(question)
       questionStore.delete(question)
     },
     commitNow: () => state && commit(state),

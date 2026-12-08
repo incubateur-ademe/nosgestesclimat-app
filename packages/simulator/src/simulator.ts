@@ -5,13 +5,21 @@ import type {
 } from '@incubateur-ademe/nosgestesclimat'
 import type { EvaluatedNode, NodeKind, PublicodesExpression } from 'publicodes'
 import Engine from 'publicodes'
-import { orderedCategories } from './categories.ts'
+import {
+  orderedCategories,
+  orderedTestCategoriesWithProfile,
+} from './categories.ts'
+import { getQuestionKind } from './getQuestionKind.ts'
 import { getQuestionModel } from './getQuestionModel.ts'
 import { getRuleProjection } from './getRuleProjection.ts'
 import { getRules } from './getRules.ts'
 import { getSubcategories } from './getSubcategories.ts'
 import type { Logger } from './logger.ts'
-import { stateFromSituation, type QuestionState } from './questionState.ts'
+import {
+  stateFromSituation,
+  type QuestionState,
+  type StateKind,
+} from './questionState.ts'
 import { safeEvaluate } from './safeEvaluate.ts'
 import { safeGetRule } from './safeGetRule.ts'
 import {
@@ -97,6 +105,15 @@ export function createSimulator({
     logger,
   })
 
+  const questionKindOf = (name: DottedName): StateKind | undefined => {
+    const kind = getQuestionKind({
+      dottedName: name,
+      rule: getRule(name),
+      evaluation: evaluate(name),
+    })
+    return kind && kind !== 'notQuestion' ? kind : undefined
+  }
+
   const apply = (update: {
     situation?: Situation
     foldedSteps?: (f: DottedName[]) => DottedName[]
@@ -115,20 +132,23 @@ export function createSimulator({
     rawMissingVariables: index.rawMissingVariables,
   }
 
-  const self = {
-    ...base,
+  return {
     get situation(): Situation {
       return engine.getSituation() as Situation
     },
     get foldedSteps(): DottedName[] {
       return folds
     },
-    question(name: DottedName) {
-      const projection = getRuleProjection({
+    question<T extends PublicodesValue = PublicodesValue>(
+      name: DottedName,
+      metric?: Metric
+    ) {
+      const projection = getRuleProjection<T>({
         model: base,
         dottedName: name,
         situation: engine.getSituation() as Situation,
         foldedSteps: folds,
+        metric,
       })
       const kind = projection.kind
       return {
@@ -148,7 +168,7 @@ export function createSimulator({
       return getQuestionModel({
         root,
         evaluate,
-        categories: orderedCategories,
+        categories: orderedTestCategoriesWithProfile,
         subcategories,
         foldedSteps: folds,
         everyQuestions: index.everyQuestions,
@@ -158,6 +178,12 @@ export function createSimulator({
     value(name: DottedName, metric?: Metric): number {
       const v = evaluate(name, metric)?.nodeValue
       return Number(v) === v ? (v as number) : 0
+    },
+    hasRule(name: DottedName): boolean {
+      return getRule(name) !== undefined
+    },
+    isNotApplicable(name: DottedName): boolean {
+      return evaluate({ 'est non applicable': name })?.nodeValue === true
     },
     commit(name: DottedName, state: QuestionState, fold = true) {
       apply(
@@ -169,8 +195,9 @@ export function createSimulator({
     commitSuggestion(name: DottedName, label: string) {
       apply(commitSuggestion(base, name, label))
     },
-    clear(name: DottedName, kind: Exclude<QuestionState['kind'], never>) {
-      apply(clearAnswer(base, { question: name, kind }))
+    clear(name: DottedName) {
+      const kind = questionKindOf(name)
+      if (kind) apply(clearAnswer(base, { question: name, kind }))
     },
     fold(names: DottedName[]) {
       apply(foldQuestions(names))
@@ -178,17 +205,12 @@ export function createSimulator({
     dismissNotification(name: DottedName) {
       apply(dismissNotification(base, name))
     },
-  }
-
-  // Assign, not spread: spreading would snapshot the live getters.
-  return Object.assign(self, {
-    getValue: (rule: DottedName) => evaluate(rule)?.nodeValue,
-    getNumericValue: (rule: DottedName, metric?: Metric) =>
-      self.value(rule, metric),
-    ...index,
     categories: orderedCategories,
     subcategories,
-  })
+    everyQuestions: index.everyQuestions,
+    // Still read by RulePage and getComputedResults.
+    engine,
+  }
 }
 
 export type Simulator = ReturnType<typeof createSimulator>

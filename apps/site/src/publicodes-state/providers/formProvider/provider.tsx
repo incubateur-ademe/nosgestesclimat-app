@@ -1,11 +1,8 @@
 'use client'
 
 import {
-  EMPTY_FOLDED_STEPS,
-  EMPTY_SITUATION,
   useOptionalSimulation,
   useOptionalSimulator,
-  useSimulator,
   useUser,
 } from '@/publicodes-state'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
@@ -24,17 +21,8 @@ interface Props {
 }
 
 function FormProvider({ root, children }: PropsWithChildren<Props>) {
-  const {
-    evaluate,
-    subcategories,
-    everyQuestions,
-    everyMosaicChildrenWithParent,
-  } = useSimulator()
-
   // Also reached from the actions detail routes, where there may be no simulation.
   const simulation = useOptionalSimulation()
-  const situation = simulation?.situation ?? EMPTY_SITUATION
-  const foldedSteps = simulation?.foldedSteps ?? EMPTY_FOLDED_STEPS
   const { updateCurrentSimulation } = useUser()
 
   const {
@@ -43,16 +31,7 @@ function FormProvider({ root, children }: PropsWithChildren<Props>) {
     relevantQuestions,
     questionsByCategories,
     missingVariables,
-  } = useQuestions({
-    root,
-    safeEvaluate: evaluate,
-    categories: orderedTestCategoriesWithProfile,
-    subcategories,
-    foldedSteps,
-    situation,
-    everyQuestions,
-    everyMosaicChildrenWithParent,
-  })
+  } = useQuestions()
 
   const { currentQuestion, setCurrentQuestion, currentCategory } = useCurrent(
     relevantAnsweredQuestions,
@@ -136,7 +115,7 @@ export default function FailSafeFormProvider({
   const isRootSafe = useMemo<boolean>(() => {
     if (!simulator) return true
 
-    return simulator.evaluate(root) ? true : false
+    return simulator.hasRule(root)
   }, [simulator, root])
 
   if (!isRootSafe) {

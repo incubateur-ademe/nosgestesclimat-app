@@ -1,13 +1,7 @@
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import rules from '@incubateur-ademe/nosgestesclimat/public/co2-model.FR-lang.fr.json' with { type: 'json' }
 import { beforeEach, describe, expect, it } from 'vitest'
-import {
-  answerQuestions,
-  clearAnswer,
-  commitAnswers,
-  dismissNotification,
-  foldQuestions,
-} from '../writeAnswers.ts'
+import { createSimulator, type Simulator } from '../simulator.ts'
 
 const CAR_USER = 'transport . voiture . utilisateur' satisfies DottedName
 const CAR_KM = 'transport . voiture . km' satisfies DottedName
@@ -16,8 +10,6 @@ const PUBLIC_TRANSPORT = 'transport . transports commun' satisfies DottedName
 const BUS = 'transport . transports commun . bus . présent' satisfies DottedName
 const NOTIFICATION =
   'transport . voiture . notif carburant' satisfies DottedName
-
-import { createSimulator, type Simulator } from '../simulator.ts'
 
 let simulator: Simulator
 
@@ -29,113 +21,90 @@ beforeEach(() => {
   })
 })
 
-describe('answerQuestions', () => {
+describe('commit', () => {
   it('commits the answers and folds their questions', () => {
-    const update = answerQuestions(simulator, {
-      [CAR_USER]: { kind: 'choices', value: 'propriétaire' },
-    })
+    simulator.fold(['logement . type'])
+    simulator.commit(CAR_USER, { kind: 'choices', value: 'propriétaire' })
 
-    expect(update.situation).toEqual({ [CAR_USER]: "'propriétaire'" })
-    expect(update.foldedSteps?.(['logement . type'])).toEqual([
-      'logement . type',
-      CAR_USER,
-    ])
+    expect(simulator.situation).toEqual({ [CAR_USER]: "'propriétaire'" })
+    expect(simulator.foldedSteps).toEqual(['logement . type', CAR_USER])
   })
 
   it('keeps the answers committed before', () => {
-    answerQuestions(simulator, {
-      [CAR_USER]: { kind: 'choices', value: 'propriétaire' },
-    })
-    const update = answerQuestions(simulator, {
-      [CAR_KM]: { kind: 'number', value: 1000 },
-    })
+    simulator.commit(CAR_USER, { kind: 'choices', value: 'propriétaire' })
+    simulator.commit(CAR_KM, { kind: 'number', value: 1000 })
 
-    expect(update.situation).toEqual({
+    expect(simulator.situation).toEqual({
       [CAR_USER]: "'propriétaire'",
       [CAR_KM]: 1000,
     })
   })
 
   it('drops the answers and the folds an answer makes inapplicable', () => {
-    answerQuestions(simulator, {
-      [CAR_USER]: { kind: 'choices', value: 'propriétaire' },
-      [CAR_KM]: { kind: 'number', value: 1000 },
-    })
-    const update = answerQuestions(simulator, {
-      [CAR_USER]: { kind: 'choices', value: 'jamais' },
-    })
+    simulator.commit(CAR_USER, { kind: 'choices', value: 'propriétaire' })
+    simulator.commit(CAR_KM, { kind: 'number', value: 1000 })
+    simulator.commit(CAR_USER, { kind: 'choices', value: 'jamais' })
 
-    expect(update.situation).toEqual({ [CAR_USER]: "'jamais'" })
-    expect(update.foldedSteps?.([CAR_USER, CAR_KM])).toEqual([CAR_USER])
+    expect(simulator.situation).toEqual({ [CAR_USER]: "'jamais'" })
+    expect(simulator.foldedSteps).toEqual([CAR_USER])
   })
 
   it('folds a mosaic, not its parts', () => {
-    const update = answerQuestions(simulator, {
-      [PUBLIC_TRANSPORT]: {
-        kind: 'selectMosaic',
-        none: false,
-        parts: { [BUS]: true },
-      },
+    simulator.commit(PUBLIC_TRANSPORT, {
+      kind: 'selectMosaic',
+      none: false,
+      parts: { [BUS]: true },
     })
 
-    expect(update.situation).toMatchObject({
+    expect(simulator.situation).toMatchObject({
       [BUS]: 'oui',
       'transport . train . usager': 'non',
     })
-    expect(update.foldedSteps?.([])).toEqual([PUBLIC_TRANSPORT])
+    expect(simulator.foldedSteps).toEqual([PUBLIC_TRANSPORT])
+  })
+
+  it('commits without folding when fold is false', () => {
+    simulator.commit(CAR_USER, { kind: 'choices', value: 'propriétaire' })
+    simulator.commit(CAR_PASSENGERS, { kind: 'number', value: 2 }, false)
+
+    expect(simulator.situation).toMatchObject({ [CAR_PASSENGERS]: 2 })
+    expect(simulator.foldedSteps).toEqual([CAR_USER])
   })
 })
 
-describe('commitAnswers', () => {
-  it('commits the answers without folding their questions', () => {
-    answerQuestions(simulator, {
-      [CAR_USER]: { kind: 'choices', value: 'propriétaire' },
-    })
-    const update = commitAnswers(simulator, {
-      [CAR_PASSENGERS]: { kind: 'number', value: 2 },
-    })
-
-    expect(update.situation).toMatchObject({ [CAR_PASSENGERS]: 2 })
-    expect(update.foldedSteps?.([CAR_USER])).toEqual([CAR_USER])
-  })
-})
-
-describe('clearAnswer', () => {
+describe('clear', () => {
   it('withdraws the answer and keeps the question folded', () => {
-    answerQuestions(simulator, {
-      [CAR_USER]: { kind: 'choices', value: 'propriétaire' },
-      [CAR_KM]: { kind: 'number', value: 1000 },
-    })
-    const update = clearAnswer(simulator, { question: CAR_KM, kind: 'number' })
+    simulator.commit(CAR_USER, { kind: 'choices', value: 'propriétaire' })
+    simulator.commit(CAR_KM, { kind: 'number', value: 1000 })
+    simulator.clear(CAR_KM)
 
-    expect(update.situation).toEqual({ [CAR_USER]: "'propriétaire'" })
-    expect(update.foldedSteps?.([CAR_USER, CAR_KM])).toEqual([CAR_USER, CAR_KM])
+    expect(simulator.situation).toEqual({ [CAR_USER]: "'propriétaire'" })
+    expect(simulator.foldedSteps).toEqual([CAR_USER, CAR_KM])
   })
 
   it('withdraws a choice like any answer', () => {
-    answerQuestions(simulator, {
-      [CAR_USER]: { kind: 'choices', value: 'propriétaire' },
-    })
+    simulator.commit(CAR_USER, { kind: 'choices', value: 'propriétaire' })
+    simulator.clear(CAR_USER)
 
-    expect(
-      clearAnswer(simulator, { question: CAR_USER, kind: 'choices' }).situation
-    ).toEqual({})
+    expect(simulator.situation).toEqual({})
   })
 })
 
-describe('foldQuestions', () => {
+describe('fold', () => {
   it('folds the questions once, in order, after the folded ones', () => {
-    expect(
-      foldQuestions([CAR_KM, CAR_USER, CAR_KM]).foldedSteps?.([CAR_USER])
-    ).toEqual([CAR_USER, CAR_KM])
+    simulator.fold([CAR_USER])
+    simulator.fold([CAR_KM, CAR_USER, CAR_KM])
+
+    expect(simulator.foldedSteps).toEqual([CAR_USER, CAR_KM])
   })
 })
 
 describe('dismissNotification', () => {
   it('silences the notification without folding it', () => {
-    const update = dismissNotification(simulator, NOTIFICATION)
+    simulator.fold([CAR_USER])
+    simulator.dismissNotification(NOTIFICATION)
 
-    expect(update.situation).toEqual({ [NOTIFICATION]: 0 })
-    expect(update.foldedSteps?.([CAR_USER])).toEqual([CAR_USER])
+    expect(simulator.situation).toEqual({ [NOTIFICATION]: 0 })
+    expect(simulator.foldedSteps).toEqual([CAR_USER])
   })
 })
