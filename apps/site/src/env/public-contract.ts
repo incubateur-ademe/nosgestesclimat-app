@@ -18,8 +18,9 @@ const PublicEnvSchema = v.object({
   // The project token, the one the browser also inlines under this name: logs,
   // traces, exceptions and the SDK's events all come from one project.
   NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN: requiredInProduction(NonEmptyStringSchema),
-  // Where the server-side client sends. The tracking module reads it raw,
-  // because the worker loads that module and has no contract of its own.
+  // Where the browser SDK and the server-side client both send: PostHog's
+  // ingestion host. The tracking module reads it raw, because the worker loads
+  // that module and has no contract of its own.
   NEXT_PUBLIC_POSTHOG_HOST: requiredInProduction(
     v.pipe(NonEmptyStringSchema, v.url())
   ),
