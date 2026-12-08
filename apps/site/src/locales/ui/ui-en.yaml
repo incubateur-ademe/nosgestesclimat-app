@@ -2362,3 +2362,17 @@ entries:
   stats.description.lock: Cette section est générée via Posthog.
   stats.impact_matrix.description: Please refer to our <2>impact matrix</2> to find out about <5>our usage and impact indicators</5>.
   stats.impact_matrix.description.lock: Consultez notre <2>matrice d'impact</2> afin de prendre connaissance de <5>nos indicateurs d’usage et d’impact</5>.
+  airportComboBox.hint: Saisissez au moins 2 caractères pour rechercher un aéroport
+  airportComboBox.hint.lock: Saisissez au moins 2 caractères pour rechercher un aéroport
+  airportComboBox.loadError: Impossible de charger la liste des aéroports
+  airportComboBox.loadError.lock: Impossible de charger la liste des aéroports
+  airportComboBox.noResults: Aucun aéroport trouvé
+  airportComboBox.noResults.lock: Aucun aéroport trouvé
+  airportComboBox.placeholder: Rechercher un aéroport
+  airportComboBox.placeholder.lock: Rechercher un aéroport
+  airportComboBox.retry: Réessayer
+  airportComboBox.retry.lock: Réessayer
+  airportComboBox.searching: Recherche…
+  airportComboBox.searching.lock: Recherche…
+  airportComboBox.toggle: Afficher la liste des aéroports
+  airportComboBox.toggle.lock: Afficher la liste des aéroports

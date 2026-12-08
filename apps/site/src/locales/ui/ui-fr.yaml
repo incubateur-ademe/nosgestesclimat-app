@@ -1530,3 +1530,10 @@ entries:
   stats.impact_matrix.description: Consultez notre <2>matrice d'impact</2> afin de prendre connaissance de <5>nos indicateurs d’usage et d’impact</5>.
   stats.impact_matrix.title: Matrice d'impact
   stats.title: Statistiques
+  airportComboBox.hint: Saisissez au moins 2 caractères pour rechercher un aéroport
+  airportComboBox.loadError: Impossible de charger la liste des aéroports
+  airportComboBox.noResults: Aucun aéroport trouvé
+  airportComboBox.placeholder: Rechercher un aéroport
+  airportComboBox.retry: Réessayer
+  airportComboBox.searching: Recherche…
+  airportComboBox.toggle: Afficher la liste des aéroports
