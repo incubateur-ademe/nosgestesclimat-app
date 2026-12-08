@@ -73,8 +73,6 @@ export default function AirportComboBox({
     handleOpenChange,
     handleInputValueChange,
     handleValueChange,
-    handleInputFocus,
-    handleInputMouseUp,
     handleInputBlur,
     retry,
   } = useAirportComboBox({ defaultValue, onChange })
@@ -165,8 +163,6 @@ export default function AirportComboBox({
           aria-invalid={error ? true : undefined}
           aria-required={required || undefined}
           aria-busy={isBusy || undefined}
-          onFocus={handleInputFocus}
-          onMouseUp={handleInputMouseUp}
           onBlur={handleInputBlur}
           className="h-12 w-full max-w-[30rem] text-base"
         />
