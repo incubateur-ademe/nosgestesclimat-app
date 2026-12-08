@@ -4,8 +4,8 @@ import type {
   NGCRulesNodes,
 } from '@incubateur-ademe/nosgestesclimat'
 import { utils } from 'publicodes'
+import type { Logger } from '../logger.ts'
 import { getSomme } from './getSomme.ts'
-import type { Logger } from './logger.ts'
 
 export function getSubcategories({
   categories,

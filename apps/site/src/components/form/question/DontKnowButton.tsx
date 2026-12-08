@@ -22,7 +22,7 @@ interface Props {
 export default function DontKnowButton({ question }: Props) {
   const { t } = useClientTranslation()
   const { goToNextQuestion } = useGotoNextQuestion()
-  const simulator = useSimulator()
+  const { foldQuestions } = useSimulator()
   const maybeSimulation = useOptionalSimulation()
 
   const simulationMode = getSimulationMode(maybeSimulation)
@@ -31,8 +31,8 @@ export default function DontKnowButton({ question }: Props) {
   const { isMissing, value } = useRule(question)
 
   const handleFoldWithDefaultValue = useCallback(() => {
-    simulator.foldQuestions([question])
-  }, [simulator, question])
+    foldQuestions([question])
+  }, [foldQuestions, question])
 
   const handleClick = () => {
     trackEvent(

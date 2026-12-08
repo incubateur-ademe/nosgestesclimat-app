@@ -14,7 +14,7 @@ interface Props {
 export default function Warning({ question, id }: Props) {
   const locale = useLocale()
 
-  const { plancher, plafond, warning, unit } = useRule(question)
+  const { floor, ceiling, warning, unit } = useRule(question)
 
   return (
     <motion.div
@@ -40,21 +40,21 @@ export default function Warning({ question, id }: Props) {
         }}
         exit={{ opacity: 0, scale: 0.95 }}
         className="mb-4 inline-flex flex-col items-start justify-center rounded-xl border-2 border-red-300 bg-red-200 p-2 text-sm">
-        {plancher && plafond ? (
+        {floor && ceiling ? (
           <p>
             <Trans>La valeur pour ce champ est comprise entre</Trans>{' '}
-            {plancher.toLocaleString(locale)} <Trans>et</Trans> {plafond}
+            {floor.toLocaleString(locale)} <Trans>et</Trans> {ceiling}
             &nbsp;<Trans>{unit}</Trans>.
           </p>
-        ) : plancher ? (
+        ) : floor ? (
           <p>
             <Trans>La valeur minimum pour ce champ est de</Trans>{' '}
-            {plancher.toLocaleString(locale)}&nbsp;{unit}.
+            {floor.toLocaleString(locale)}&nbsp;{unit}.
           </p>
-        ) : plafond ? (
+        ) : ceiling ? (
           <p>
             <Trans>La valeur maximum pour ce champ est de</Trans>{' '}
-            {plafond.toLocaleString(locale)}&nbsp;<Trans>{unit}</Trans>.
+            {ceiling.toLocaleString(locale)}&nbsp;<Trans>{unit}</Trans>.
           </p>
         ) : warning ? (
           <Markdown>{warning}</Markdown>

@@ -1,6 +1,6 @@
 import type { DottedName, NGCRuleNode } from '@incubateur-ademe/nosgestesclimat'
-import { type Logger, toError } from './logger.ts'
-import type { Engine } from './types.ts'
+import { type Logger, toError } from '../logger.ts'
+import type { Engine } from '../types.ts'
 
 export function safeGetRule(
   ruleName: DottedName,

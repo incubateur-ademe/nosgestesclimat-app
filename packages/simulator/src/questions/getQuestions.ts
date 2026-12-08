@@ -1,13 +1,13 @@
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import { utils } from 'publicodes'
-import { getSortedQuestionsList } from './getSortedQuestionsList.ts'
+import type { Entries, MissingVariables, SafeEvaluate } from '../types.ts'
 import {
   MUST_ASK_QUESTIONS,
   MUST_NOT_ASK_QUESTIONS,
   NON_PRIORITY_QUESTIONS,
   PRIORITY_QUESTIONS,
-} from './questions.ts'
-import type { Entries, MissingVariables, SafeEvaluate } from './types.ts'
+} from './constants.ts'
+import { getSortedQuestionsList } from './getSortedQuestionsList.ts'
 
 export function getMissingVariables({
   root,

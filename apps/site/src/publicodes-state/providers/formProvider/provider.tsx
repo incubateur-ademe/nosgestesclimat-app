@@ -16,11 +16,7 @@ import useQuestions from './hooks/useQuestions'
 import useQuestionsWithForgottenAtTheEnd from './hooks/useQuestionsWithForgottenAtTheEnd'
 import useSimulationStatus from './hooks/useSimulationStatus'
 
-interface Props {
-  root: DottedName
-}
-
-function FormProvider({ root, children }: PropsWithChildren<Props>) {
+function FormProvider({ children }: PropsWithChildren) {
   // Also reached from the actions detail routes, where there may be no simulation.
   const simulation = useOptionalSimulation()
   const { updateCurrentSimulation } = useUser()
@@ -121,5 +117,5 @@ export default function FailSafeFormProvider({
   if (!isRootSafe) {
     notFound()
   }
-  return <FormProvider root={root}>{children}</FormProvider>
+  return <FormProvider>{children}</FormProvider>
 }

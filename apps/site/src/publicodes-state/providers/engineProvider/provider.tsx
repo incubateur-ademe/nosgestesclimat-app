@@ -13,18 +13,15 @@ import type { DottedName, NGCRules } from '@incubateur-ademe/nosgestesclimat'
 import {
   createModel,
   createSimulator,
-  type SimulationStateUpdater,
+  type QuestionDrafts,
+  type SimulationState,
+  type Simulator,
 } from '@nosgestesclimat/simulator'
-import {
-  type PropsWithChildren,
-  useCallback,
-  useEffect,
-  useMemo,
-} from 'react'
+import { type PropsWithChildren, useCallback, useMemo, useState } from 'react'
 import { SimulatorContext } from './context'
-import { createDraftsStore, DraftsContext } from './drafts'
 
 const logger = _logger.child({ scope: 'site.engine.simulator' })
+const EMPTY_DRAFTS: QuestionDrafts = {}
 
 interface Props {
   rules: Partial<NGCRules>
@@ -38,28 +35,42 @@ export default function EngineProvider({
   children,
   initialSituation,
 }: PropsWithChildren<Props>) {
-  // Mounted on routes where the user may have no simulation yet (documentation,
-  // plan du site, actions with no completed test…): fall back to an empty situation.
+  // Falls back to an empty situation on routes without an active simulation.
   const simulation = useOptionalSimulation()
   const { setSimulation } = useUser()
   const situation = initialSituation ?? simulation?.situation ?? EMPTY_SITUATION
   const foldedSteps = simulation?.foldedSteps ?? EMPTY_FOLDED_STEPS
-
-  const drafts = useMemo(() => createDraftsStore(), [])
-
   const simulationId = simulation?.id
-  useEffect(() => {
-    drafts.clear()
-  }, [drafts, simulationId])
+
+  // Scope drafts to the active simulation id so switching simulations drops them synchronously.
+  const [draftState, setDraftState] = useState<{
+    simulationId: string | undefined
+    entries: QuestionDrafts
+  }>({ simulationId, entries: EMPTY_DRAFTS })
+
+  const drafts =
+    draftState.simulationId === simulationId ? draftState.entries : EMPTY_DRAFTS
+
+  const setDrafts = useCallback(
+    (updater: (prev: QuestionDrafts) => QuestionDrafts) => {
+      setDraftState((prev) => {
+        const current =
+          prev.simulationId === simulationId ? prev.entries : EMPTY_DRAFTS
+        const next = updater(current)
+        if (next === current && prev.simulationId === simulationId) return prev
+        return { simulationId, entries: next }
+      })
+    },
+    [simulationId]
+  )
 
   const model = useMemo(
     () => (isServerSide() ? undefined : createModel({ rules, root, logger })),
     [rules, root]
   )
 
-  const setState = useCallback<SimulationStateUpdater>(
-    (updater) => {
-      drafts.clear()
+  const setState = useCallback(
+    (updater: (prev: SimulationState) => SimulationState) => {
       setSimulation((prev) => {
         if (!prev) return prev
         const next = updater({
@@ -73,26 +84,25 @@ export default function EngineProvider({
         }
       })
     },
-    [drafts, setSimulation]
+    [setSimulation]
   )
 
-  const simulator = useMemo(
+  const simulator = useMemo<Simulator | undefined>(
     () =>
-      model
-        ? createSimulator({
-            model,
-            state: { situation, foldedSteps },
-            setState,
-          })
-        : undefined,
-    [model, situation, foldedSteps, setState]
+      model &&
+      createSimulator({
+        model,
+        state: { situation, foldedSteps },
+        setState,
+        drafts,
+        setDrafts,
+      }),
+    [model, situation, foldedSteps, setState, drafts, setDrafts]
   )
 
   return (
-    <DraftsContext.Provider value={drafts}>
-      <SimulatorContext.Provider value={simulator}>
-        {children}
-      </SimulatorContext.Provider>
-    </DraftsContext.Provider>
+    <SimulatorContext.Provider value={simulator}>
+      {children}
+    </SimulatorContext.Provider>
   )
 }

@@ -3,12 +3,19 @@ import type {
   NGCRuleNode,
   Suggestions,
 } from '@incubateur-ademe/nosgestesclimat'
+import { getNamespace } from '../model/getNamespace.ts'
 import { getRuleBounds } from './bounds.ts'
-import { getNamespace } from './getNamespace.ts'
 
 interface Props {
   dottedName: DottedName
   rule: NGCRuleNode | undefined
+}
+
+export function getRawSuggestions(
+  rule: NGCRuleNode | undefined
+): Suggestions | undefined {
+  return (rule?.rawNode.mosaique?.suggestions ?? rule?.rawNode.suggestions) as
+    Suggestions | undefined
 }
 
 export function getRuleContent({ dottedName, rule }: Props) {
@@ -30,24 +37,19 @@ export function getRuleContent({ dottedName, rule }: Props) {
   const icons: string | undefined = rule?.rawNode['icônes']
   const unit: string | undefined = rule?.rawNode['unité']
 
-  const { plancher, plafond } = getRuleBounds(rule)
+  const { floor, ceiling } = getRuleBounds(rule)
 
   const warning: string | undefined = rule?.rawNode.avertissement
 
   const isInactive: boolean = rule?.rawNode.inactif === 'oui'
 
-  const suggestions = (() => {
-    const suggestionsFolder = (rule?.rawNode.mosaique?.suggestions ||
-      rule?.rawNode.suggestions) as Suggestions
-    const suggestions = suggestionsFolder
-      ? Object.keys(suggestionsFolder).map((key) => ({
-          label: key,
-          value: suggestionsFolder[key],
-        }))
-      : []
-
-    return suggestions
-  })()
+  const rawSuggestions = getRawSuggestions(rule)
+  const suggestions = rawSuggestions
+    ? Object.keys(rawSuggestions).map((key) => ({
+        label: key,
+        value: rawSuggestions[key],
+      }))
+    : []
 
   return {
     category,
@@ -65,9 +67,9 @@ export function getRuleContent({ dottedName, rule }: Props) {
     isInactive,
     suggestions,
     /** Minimum value (`rawNode.plancher`, default 0). */
-    plancher,
+    floor,
     /** Maximum value (`rawNode.plafond`, default 1e6). */
-    plafond,
+    ceiling,
     /** `rawNode.avertissement`: shown when the value is out of bounds. */
     warning,
   }

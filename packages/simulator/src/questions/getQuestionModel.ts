@@ -1,4 +1,5 @@
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
+import type { SafeEvaluate } from '../types.ts'
 import {
   getMissingVariables,
   getQuestionsByCategories,
@@ -7,7 +8,6 @@ import {
   getRemainingQuestions,
   getRemainingQuestionsByCategories,
 } from './getQuestions.ts'
-import type { SafeEvaluate } from './types.ts'
 
 interface Props {
   root: DottedName

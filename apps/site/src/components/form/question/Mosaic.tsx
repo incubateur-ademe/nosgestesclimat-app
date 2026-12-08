@@ -12,69 +12,62 @@ type MosaicView = Extract<
 
 interface Props {
   question: DottedName
-  questionsOfMosaic: DottedName[]
   firstInputId: string
-  label: string
-  /** The questions whose bound is exceeded (used to link each field to its warning) */
-  overLimitQuestions?: DottedName[]
   mosaic: MosaicView
 }
 
-export default function Mosaic({
-  question,
-  questionsOfMosaic,
-  firstInputId,
-  label,
-  overLimitQuestions = [],
-  mosaic,
-}: Props) {
+export default function Mosaic({ question, firstInputId, mosaic }: Props) {
   const { t } = useClientTranslation()
+  const { mosaicChildren, outOfBoundsQuestions, label } = mosaic
 
   return (
     <fieldset
-      className={`grid w-[90%] auto-rows-fr items-stretch gap-2 md:w-full ${questionsOfMosaic.length <= 2 ? 'md:max-w-128 md:grid-cols-1' : 'md:grid-cols-2'} md:gap-4`}>
-      <legend className="sr-only">{label}</legend>
-      {questionsOfMosaic.map((questionOfMosaic, index) => {
-        const shared = {
-          parentMosaic: question,
-          question: questionOfMosaic,
-          index,
-          firstInputId,
-          warningId: overLimitQuestions.includes(questionOfMosaic)
-            ? getWarningId(questionOfMosaic)
-            : undefined,
-        }
+      className={`grid w-[90%] auto-rows-fr items-stretch gap-2 md:w-full ${mosaicChildren.length <= 2 ? 'md:max-w-128 md:grid-cols-1' : 'md:grid-cols-2'} md:gap-4`}>
+      <legend className="sr-only">{label ?? ''}</legend>
+      {mosaicChildren.map((child, index) => {
+        const childProps =
+          mosaic.kind === 'numberMosaic'
+            ? {
+                kind: 'numberMosaic' as const,
+                value: mosaic.children[child],
+                onChange: (value: number | undefined) =>
+                  mosaic.onChildChange(child, value),
+              }
+            : {
+                kind: 'selectMosaic' as const,
+                value: mosaic.children[child],
+                onChange: (value: boolean) =>
+                  mosaic.onChildChange(child, value),
+              }
 
-        return mosaic.kind === 'numberMosaic' ? (
+        return (
           <MosaicQuestion
-            key={questionOfMosaic}
-            {...shared}
-            kind="numberMosaic"
-            value={mosaic.parts[questionOfMosaic]}
-            onChange={(value) => mosaic.onPartChange(questionOfMosaic, value)}
-          />
-        ) : (
-          <MosaicQuestion
-            key={questionOfMosaic}
-            {...shared}
-            kind="selectMosaic"
-            value={mosaic.parts[questionOfMosaic]}
-            onChange={(value) => mosaic.onPartChange(questionOfMosaic, value)}
+            key={child}
+            parentMosaic={question}
+            question={child}
+            index={index}
+            firstInputId={firstInputId}
+            warningId={
+              outOfBoundsQuestions.includes(child)
+                ? getWarningId(child)
+                : undefined
+            }
+            {...childProps}
           />
         )
       })}
-      {mosaic.aucunOption && (
+      {mosaic.noneOption && (
         <MosaicBooleanInput
           question={`${question} . aucun` as DottedName}
           title={
-            mosaic.aucunOption === 'non concerné'
+            mosaic.noneOption === 'non concerné'
               ? t('simulator.mosaic.notConcerned', 'Je ne suis pas concerné·e')
               : t('simulator.mosaic.noneOfTheseOptions', 'Aucun')
           }
           icons="❌"
           value={mosaic.none}
           setValue={mosaic.onNoneChange}
-          index={questionsOfMosaic.length}
+          index={mosaicChildren.length}
         />
       )}
     </fieldset>

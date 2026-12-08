@@ -14,7 +14,7 @@ export default function useRule<T extends PublicodesValue = PublicodesValue>(
   const simulator = useSimulator()
 
   return useMemo(
-    () => simulator.getQuestion<T>(dottedName, metric),
+    () => simulator.getRule<T>(dottedName, metric),
     [simulator, dottedName, metric]
   )
 }

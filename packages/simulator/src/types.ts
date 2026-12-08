@@ -1,8 +1,4 @@
-import type {
-  DottedName,
-  Metrics,
-  NGCRuleNode,
-} from '@incubateur-ademe/nosgestesclimat'
+import type { DottedName, Metrics } from '@incubateur-ademe/nosgestesclimat'
 import type PublicodesEngine from 'publicodes'
 import type {
   EvaluatedNode,
@@ -32,14 +28,3 @@ export type SafeEvaluate = <T extends PublicodesValue = PublicodesValue>(
   rule: PublicodesExpression,
   metric?: Metric
 ) => EvaluatedNode<NodeKind, T> | null
-
-/** What the reads and writes need from the loaded model. Internal. */
-export interface Model {
-  engine: Engine
-  evaluate: SafeEvaluate
-  getRule: (rule: DottedName) => NGCRuleNode | undefined
-  parsedRules: ParsedRules | undefined
-  everyNotifications: DottedName[]
-  everyMosaicChildrenWithParent: Record<DottedName, DottedName[]>
-  rawMissingVariables: MissingVariables
-}

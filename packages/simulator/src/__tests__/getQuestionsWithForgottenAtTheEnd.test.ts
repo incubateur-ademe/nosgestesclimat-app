@@ -1,6 +1,6 @@
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import { describe, expect, it } from 'vitest'
-import { getQuestionsWithForgottenAtTheEnd } from '../getQuestionsWithForgottenAtTheEnd.ts'
+import { getQuestionsWithForgottenAtTheEnd } from '../index.ts'
 
 const q = (...names: string[]) => names as DottedName[]
 const one = (name: string) => name as DottedName

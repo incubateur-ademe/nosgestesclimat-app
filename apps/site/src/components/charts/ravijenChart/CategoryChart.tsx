@@ -23,15 +23,15 @@ export default function CategoryChart({
   isInverted = false,
   shouldAlwaysDisplayValue,
 }: Props) {
-  const simulator = useSimulator()
+  const { hasRule, getNumericValue } = useSimulator()
 
   const sortedSubcategories = subcategories
-    ?.filter((subcategory) => simulator.hasRule(subcategory))
+    ?.filter((subcategory) => hasRule(subcategory))
     // Get the value to display in the EnigmaticMoreChartBlock
     .map((subcategory) => {
-      const categoryValue = simulator.getNumericValue(category)
+      const categoryValue = getNumericValue(category)
 
-      const subcategoryValue = simulator.getNumericValue(subcategory)
+      const subcategoryValue = getNumericValue(subcategory)
 
       const subcategoryPercentage = (subcategoryValue / categoryValue) * 100
 
@@ -41,8 +41,8 @@ export default function CategoryChart({
       }
     })
     .sort((categoryA, categoryB) => {
-      const valueA = simulator.getNumericValue(categoryA.subcategory)
-      const valueB = simulator.getNumericValue(categoryB.subcategory)
+      const valueA = getNumericValue(categoryA.subcategory)
+      const valueB = getNumericValue(categoryB.subcategory)
 
       return valueA - valueB
     })

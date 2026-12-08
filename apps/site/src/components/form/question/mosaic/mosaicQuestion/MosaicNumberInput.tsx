@@ -30,11 +30,11 @@ export default function MosaicNumberInput({
   parentMosaic,
   warningId,
 }: Props) {
-  const { plafond, unit } = useRule(question)
+  const { ceiling, unit } = useRule(question)
 
   const { t } = useClientTranslation()
 
-  const isPlusDisabled = !!value && value >= plafond
+  const isPlusDisabled = !!value && value >= ceiling
 
   const shouldNotContainButtons = NUMBER_MOSAIC_WITHOUT_BUTTONS.has(
     parentMosaic as DottedName
