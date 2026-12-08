@@ -51,6 +51,7 @@ export const getLatestSimulationResult = async ({
       simulationId: simulation.id,
       userId,
       locale,
+      logger,
     }),
   ])
 

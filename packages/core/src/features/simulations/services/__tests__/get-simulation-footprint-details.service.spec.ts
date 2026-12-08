@@ -1,14 +1,18 @@
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { prisma } from '../../../../prisma/client.ts'
 import { emptyDatabase } from '../../../../test-utils/empty-database.ts'
+import { createTestLogger } from '../../../../test-utils/logger.ts'
 import { userFactory } from '../../../users/factories/user.factory.ts'
 import { simulationFactory } from '../../factories/simulation.factory.ts'
+import { findFootprintSources } from '../../repository/footprint-sources.repository.ts'
 import {
   evaluateSimulationWith,
   footprintModel,
 } from '../../test-utils/rule-evaluations.ts'
 import type { FootprintSources } from '../../types/footprint-source.ts'
 import { getSimulationFootprintDetails } from '../get-simulation-footprint-details.service.ts'
+
+const logger = createTestLogger()
 
 const createUserSimulation = async () => {
   const user = await userFactory.create()
@@ -23,6 +27,10 @@ const valuesByRuleName = (footprintSources: FootprintSources | null) =>
   footprintSources?.sources.map(({ source, value }) => [source.ruleName, value])
 
 describe('getSimulationFootprintDetails', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+  })
+
   afterEach(async () => {
     await emptyDatabase(prisma)
   })
@@ -34,9 +42,12 @@ describe('getSimulationFootprintDetails', () => {
       simulationId: simulation.id,
       userId: user.id,
       locale: 'fr',
+      logger,
     })
 
     expect(footprintSources).toBeNull()
+    // No evaluations means the computation did not run: nothing to report.
+    expect(logger.error).not.toHaveBeenCalled()
   })
 
   it('returns the bilan as total and each source valued by its carbon evaluation', async () => {
@@ -53,6 +64,7 @@ describe('getSimulationFootprintDetails', () => {
       simulationId: simulation.id,
       userId: user.id,
       locale: 'fr',
+      logger,
     })
 
     expect(footprintSources).toEqual({
@@ -80,6 +92,7 @@ describe('getSimulationFootprintDetails', () => {
       simulationId: simulation.id,
       userId: user.id,
       locale: 'fr',
+      logger,
     })
 
     expect(footprintSources).toBeNull()
@@ -96,6 +109,7 @@ describe('getSimulationFootprintDetails', () => {
       simulationId: simulation.id,
       userId: user.id,
       locale: 'fr',
+      logger,
     })
 
     expect(footprintSources).toBeNull()
@@ -115,6 +129,7 @@ describe('getSimulationFootprintDetails', () => {
       simulationId: simulation.id,
       userId: otherUser.id,
       locale: 'fr',
+      logger,
     })
 
     expect(footprintSources).toBeNull()
@@ -139,6 +154,7 @@ describe('getSimulationFootprintDetails', () => {
       simulationId: simulation.id,
       userId: user.id,
       locale: 'fr',
+      logger,
     })
 
     expect(valuesByRuleName(footprintSources)).toEqual([
@@ -160,11 +176,45 @@ describe('getSimulationFootprintDetails', () => {
       simulationId: simulation.id,
       userId: user.id,
       locale: 'fr',
+      logger,
     })
 
     expect(valuesByRuleName(footprintSources)).toEqual([
       ['transport . voiture', 1000],
     ])
+  })
+
+  it('logs an error for each source missing its rule evaluation when evaluations exist', async () => {
+    const { user, simulation } = await createUserSimulation()
+    // An older model, without the plane and societal services rules
+    await evaluateSimulationWith(
+      simulation,
+      footprintModel({ carbone: { bilan: 1000, 'transport . voiture': 1000 } })
+    )
+
+    await getSimulationFootprintDetails({
+      simulationId: simulation.id,
+      userId: user.id,
+      locale: 'fr',
+      logger,
+    })
+
+    const catalogue = await findFootprintSources('fr')
+    const evaluatedRuleNames = ['bilan', 'transport . voiture']
+    const expectedMissing = catalogue
+      .map(({ ruleName }) => ruleName)
+      .filter((ruleName) => !evaluatedRuleNames.includes(ruleName))
+
+    expect(logger.error).toHaveBeenCalledTimes(expectedMissing.length)
+    expectedMissing.forEach((ruleName, index) => {
+      expect(logger.error).toHaveBeenNthCalledWith(
+        index + 1,
+        expect.any(Error),
+        {
+          ruleName,
+        }
+      )
+    })
   })
 
   it('counts a not applicable or not defined source as 0', async () => {
@@ -188,6 +238,7 @@ describe('getSimulationFootprintDetails', () => {
       simulationId: simulation.id,
       userId: user.id,
       locale: 'fr',
+      logger,
     })
 
     expect(valuesByRuleName(footprintSources)).toEqual([
@@ -216,6 +267,7 @@ describe('getSimulationFootprintDetails', () => {
       simulationId: simulation.id,
       userId: user.id,
       locale: 'fr',
+      logger,
     })
 
     expect(valuesByRuleName(footprintSources)).toEqual([
@@ -237,6 +289,7 @@ describe('getSimulationFootprintDetails', () => {
       simulationId: simulation.id,
       userId: user.id,
       locale: 'en',
+      logger,
     })
 
     expect(footprintSources?.sources).toEqual([

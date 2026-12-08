@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { prisma } from '../../../../prisma/client.ts'
 import { emptyDatabase } from '../../../../test-utils/empty-database.ts'
+import { createTestLogger } from '../../../../test-utils/logger.ts'
 import { groupFactory } from '../../../groups/factories/group.factory.ts'
 import { pollFactory } from '../../../polls/factories/poll.factory.ts'
 import { userFactory } from '../../../users/factories/user.factory.ts'
@@ -21,6 +22,8 @@ vi.mock('../get-simulation-footprint-details.service.ts', () => ({
     footprintDetailsMock.getSimulationFootprintDetails,
 }))
 
+const logger = createTestLogger()
+
 describe('getSimulationResult', () => {
   beforeEach(() => {
     vi.clearAllMocks()
@@ -38,6 +41,7 @@ describe('getSimulationResult', () => {
       id: randomUUID(),
       userId: user.id,
       locale: 'fr',
+      logger,
     })
 
     expect(result).toBeNull()
@@ -58,6 +62,7 @@ describe('getSimulationResult', () => {
       id: simulation.id,
       userId: user.id,
       locale: 'fr',
+      logger,
     })
 
     expect(result).toBeNull()
@@ -75,6 +80,7 @@ describe('getSimulationResult', () => {
       id: simulation.id,
       userId: user.id,
       locale: 'fr',
+      logger,
     })
 
     expect(result).toEqual(
@@ -102,6 +108,7 @@ describe('getSimulationResult', () => {
       id: simulation.id,
       userId: user.id,
       locale: 'fr',
+      logger,
     })
 
     expect(result?.group).toEqual({
@@ -126,6 +133,7 @@ describe('getSimulationResult', () => {
       id: simulation.id,
       userId: user.id,
       locale: 'fr',
+      logger,
     })
 
     expect(result?.group).toEqual({
@@ -161,6 +169,7 @@ describe('getSimulationResult', () => {
       id: simulation.id,
       userId: user.id,
       locale: 'fr',
+      logger,
     })
 
     expect(result?.group).toEqual(
@@ -183,6 +192,7 @@ describe('getSimulationResult', () => {
       id: simulation.id,
       userId: user.id,
       locale: 'en',
+      logger,
     })
 
     expect(
@@ -191,6 +201,7 @@ describe('getSimulationResult', () => {
       simulationId: simulation.id,
       userId: user.id,
       locale: 'en',
+      logger,
     })
   })
 
@@ -208,6 +219,7 @@ describe('getSimulationResult', () => {
       id: simulation.id,
       userId: user.id,
       locale: 'fr',
+      logger,
     })
 
     expect(migrateSimulationIfNeeded).toHaveBeenCalledTimes(1)

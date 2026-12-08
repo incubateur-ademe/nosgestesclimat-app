@@ -11,7 +11,7 @@ export interface FootprintSourceAmount {
   /** « 2,3 t » or « 450 kg » */
   label: string
   /** The displayed value, back in kg */
-  kg: number
+  amountInKg: number
   unit: 't' | 'kg'
   /** Bar length, in percent of the largest displayed value */
   percent: number
@@ -50,19 +50,22 @@ export function getFootprintSourceRows({
 
   const scaleMaxKg = Math.max(
     0,
-    ...amounts.flatMap(({ value, average }) => [value.kg, average.kg])
+    ...amounts.flatMap(({ value, average }) => [
+      value.amountInKg,
+      average.amountInKg,
+    ])
   )
 
-  const toAmount = ({ kg, unit, amount }: RoundedAmount) => {
+  const toAmount = ({ amountInKg, unit, amount }: RoundedAmount) => {
     const formattedAmount = amount.toLocaleString(locale, {
       minimumFractionDigits: unit === 't' ? 1 : 0,
       maximumFractionDigits: unit === 't' ? 1 : 0,
     })
     return {
       label: `${formattedAmount} ${unit}`,
-      kg,
+      amountInKg,
       unit,
-      percent: scaleMaxKg > 0 ? (kg / scaleMaxKg) * 100 : 0,
+      percent: scaleMaxKg > 0 ? (amountInKg / scaleMaxKg) * 100 : 0,
     }
   }
 
@@ -88,7 +91,7 @@ function formatShare(ratio: number, locale: Locale): string {
 
 interface RoundedAmount {
   /** The displayed value, back in kg */
-  kg: number
+  amountInKg: number
   unit: 't' | 'kg'
   /** The displayed number, in `unit` */
   amount: number
@@ -100,8 +103,12 @@ function roundAmount(kg: number): RoundedAmount {
   if (roundedKg >= TONNES_THRESHOLD_KG) {
     // From the raw value, so that 1 049.6 kg reads « 1,0 t »
     const tenthsOfTonne = Math.round(kg / 100)
-    return { kg: tenthsOfTonne * 100, unit: 't', amount: tenthsOfTonne / 10 }
+    return {
+      amountInKg: tenthsOfTonne * 100,
+      unit: 't',
+      amount: tenthsOfTonne / 10,
+    }
   }
 
-  return { kg: roundedKg, unit: 'kg', amount: roundedKg }
+  return { amountInKg: roundedKg, unit: 'kg', amount: roundedKg }
 }

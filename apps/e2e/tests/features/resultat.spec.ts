@@ -20,11 +20,6 @@ interface AnonymousCompletedTest {
   simulation: Simulation
 }
 
-interface EvaluatedCompletedTest {
-  user: UnverifiedUser
-  simulation: Simulation
-}
-
 interface AuthenticatedUserWithCompletedTest {
   user: VerifiedUser
   simulation: Simulation
@@ -134,7 +129,7 @@ base.describe(
      * seeding must run before the file-level beforeEach navigates to /fin.
      */
     const test = base.extend<{
-      evaluatedCompletedTest: EvaluatedCompletedTest
+      evaluatedCompletedTest: AnonymousCompletedTest
     }>({
       evaluatedCompletedTest: [
         async ({ context }, use) => {

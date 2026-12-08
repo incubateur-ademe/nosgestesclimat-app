@@ -1,6 +1,7 @@
 import type { ISOSupportedLanguage } from '../../geo/types/language.ts'
 import { findManyGroupsBySimulationId } from '../../groups/repositories/group.repository.ts'
 import type { Group } from '../../groups/types/group.ts'
+import type { Logger } from '../../logger/index.ts'
 import { findManyPollSummariesBySimulationId } from '../../polls/repositories/poll.repository.ts'
 import type { PollSummary } from '../../polls/types/poll.ts'
 import { migrateSimulationIfNeeded } from '../helpers/migrate-simulation.ts'
@@ -26,10 +27,12 @@ export const getSimulationResult = async ({
   id,
   userId,
   locale,
+  logger,
 }: {
   id: string
   userId: string
   locale: ISOSupportedLanguage
+  logger: Logger
 }): Promise<SimulationResult | null> => {
   const simulation = await findSimulationById({ id, userId })
   if (!simulation) return null
@@ -41,6 +44,7 @@ export const getSimulationResult = async ({
       simulationId: migratedSimulation.id,
       userId,
       locale,
+      logger,
     }),
   ])
 
