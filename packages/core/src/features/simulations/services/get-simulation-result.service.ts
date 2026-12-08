@@ -1,5 +1,3 @@
-import { getSimulationFootprintDetails } from '../../footprint-sources/services/get-simulation-footprint-details.service.ts'
-import type { FootprintSources } from '../../footprint-sources/types/footprint-source.ts'
 import type { ISOSupportedLanguage } from '../../geo/types/language.ts'
 import { findManyGroupsBySimulationId } from '../../groups/repositories/group.repository.ts'
 import type { Group } from '../../groups/types/group.ts'
@@ -7,7 +5,9 @@ import { findManyPollSummariesBySimulationId } from '../../polls/repositories/po
 import type { PollSummary } from '../../polls/types/poll.ts'
 import { migrateSimulationIfNeeded } from '../helpers/migrate-simulation.ts'
 import { findSimulationById } from '../repository/simulation.repository.ts'
+import type { FootprintSources } from '../types/footprint-source.ts'
 import type { Simulation } from '../types/simulation.ts'
+import { getSimulationFootprintDetails } from './get-simulation-footprint-details.service.ts'
 
 export type Tendency = 'increase' | 'decrease'
 

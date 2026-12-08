@@ -1,8 +1,8 @@
-import type { FootprintSources } from '@nosgestesclimat/core/features/footprint-sources/types/footprint-source'
 import type {
   SimulationResultGroupInfo,
   Tendency,
 } from '@nosgestesclimat/core/features/simulations/services/get-simulation-result.service'
+import type { FootprintSources } from '@nosgestesclimat/core/features/simulations/types/footprint-source'
 
 import type { Simulation } from '@/helpers/server/model/simulations'
 

@@ -1,5 +1,5 @@
 import type { Locale } from '@/i18nConfig'
-import type { FootprintSources } from '@nosgestesclimat/core/features/footprint-sources/types/footprint-source'
+import type { FootprintSources } from '@nosgestesclimat/core/features/simulations/types/footprint-source'
 
 // From 995 kg a value reads « 1,0 t », below it reads « xxx kg »
 const TONNES_THRESHOLD_KG = 995

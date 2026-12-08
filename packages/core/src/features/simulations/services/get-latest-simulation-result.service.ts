@@ -1,8 +1,8 @@
-import { getSimulationFootprintDetails } from '../../footprint-sources/services/get-simulation-footprint-details.service.ts'
 import type { ISOSupportedLanguage } from '../../geo/types/language.ts'
 import type { Logger } from '../../logger/index.ts'
 import { migrateSimulationIfNeeded } from '../helpers/migrate-simulation.ts'
 import { findCompletedSimulations } from '../repository/simulation.repository.ts'
+import { getSimulationFootprintDetails } from './get-simulation-footprint-details.service.ts'
 import {
   findSimulationResultGroup,
   type SimulationResult,
