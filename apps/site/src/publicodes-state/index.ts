@@ -8,7 +8,6 @@ export {
   default as useCurrentSimulation,
   useOptionalSimulation,
 } from './hooks/useCurrentSimulation/useCurrentSimulation'
-export { default as useSimulationWrites } from './hooks/useSimulationWrites/useSimulationWrites'
 export { default as useFormState } from './hooks/useFormState/useFormState'
 export { default as useQuestion } from './hooks/useQuestion/useQuestion'
 export { default as useRule } from './hooks/useRule/useRule'

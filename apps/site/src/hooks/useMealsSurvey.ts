@@ -34,7 +34,7 @@ const MEAL_FIELDS = {
 type Meals = Record<keyof typeof MEAL_FIELDS, number>
 
 export function useMealsSurvey(question: DottedName) {
-  const { value } = useSimulator()
+  const { getNumericValue } = useSimulator()
 
   const captureMealsSurvey = useCallback((): void => {
     if (question !== MEALS_QUESTION) return
@@ -42,7 +42,7 @@ export function useMealsSurvey(question: DottedName) {
     const meals = Object.fromEntries(
       Object.entries(MEAL_FIELDS).map(([key, dottedName]) => [
         key,
-        value(dottedName),
+        getNumericValue(dottedName),
       ])
     ) as Meals
 
@@ -56,7 +56,7 @@ export function useMealsSurvey(question: DottedName) {
     // Direct capture instead of `trackEvent`, whose `properties` type rejects
     // the nested `meals` breakdown. This event also triggers the survey.
     posthog.capture(MEALS_EVENT_NAME, { numberOfMeals, meals })
-  }, [value, question])
+  }, [getNumericValue, question])
 
   return { captureMealsSurvey }
 }

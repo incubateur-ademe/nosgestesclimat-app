@@ -25,17 +25,21 @@ export function useIsDisabledByBounds(question: DottedName): {
   const { situationValue, plafond, plancher, questionsOfMosaicFromParent } =
     useRule(question)
 
-  const { ops } = useQuestion(question)
+  const currentQuestion = useQuestion(question)
   const values =
-    ops && (ops.kind === 'selectMosaic' || ops.kind === 'numberMosaic')
-      ? ops.parts
+    currentQuestion.kind === 'selectMosaic' ||
+    currentQuestion.kind === 'numberMosaic'
+      ? currentQuestion.parts
       : {}
 
   const overLimitQuestions = useMemo(() => {
     const overLimit: DottedName[] = []
 
     // The question itself
-    const ownValue = ops?.kind === 'number' ? ops.value : situationValue
+    const ownValue =
+      currentQuestion.kind === 'number'
+        ? currentQuestion.answer
+        : situationValue
     if (
       typeof ownValue === 'number' &&
       isOutOfBounds(ownValue, { plancher, plafond })
@@ -50,7 +54,7 @@ export function useIsDisabledByBounds(question: DottedName): {
         return
       }
 
-      const { plancher, plafond } = simulator.question(mosaicQuestion)
+      const { plancher, plafond } = simulator.getQuestion(mosaicQuestion)
       if (isOutOfBounds(mosaicQuestionValue, { plancher, plafond })) {
         overLimit.push(mosaicQuestion)
       }
@@ -59,7 +63,7 @@ export function useIsDisabledByBounds(question: DottedName): {
     return overLimit
   }, [
     situationValue,
-    ops,
+    currentQuestion,
     plancher,
     plafond,
     question,

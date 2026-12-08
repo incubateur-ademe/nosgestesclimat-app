@@ -16,11 +16,9 @@ vi.mock('@/publicodes-state', () => ({
 const mockUseMosaicState = vi.fn()
 vi.mock('@/publicodes-state/hooks/useQuestion/useQuestion', () => ({
   default: () => ({
-    ops: {
-      kind: 'numberMosaic',
-      none: false,
-      parts: mockUseMosaicState().values,
-    },
+    kind: 'numberMosaic',
+    none: false,
+    parts: mockUseMosaicState().values,
   }),
 }))
 
@@ -43,7 +41,7 @@ describe('useIsDisabledByBounds', () => {
     })
 
     mockUseSimulator.mockReturnValue({
-      question: (dottedName: DottedName) => {
+      getQuestion: (dottedName: DottedName) => {
         const rule = mockSafeGetRule(dottedName)
         return {
           plancher: rule?.rawNode?.plancher ?? 0,

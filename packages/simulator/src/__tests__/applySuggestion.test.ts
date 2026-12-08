@@ -6,6 +6,7 @@ import { createSimulator, type Simulator } from '../simulator.ts'
 const BREAKFAST =
   'alimentation . petit déjeuner . par jour' satisfies DottedName
 const HOT_DRINKS = 'alimentation . boisson . chaude' satisfies DottedName
+const CAR_KM = 'transport . voiture . km' satisfies DottedName
 
 let simulator: Simulator
 
@@ -17,9 +18,9 @@ beforeEach(() => {
   })
 })
 
-describe('commitSuggestion', () => {
+describe('applySuggestion', () => {
   it('writes the parts a selection suggestion names, and folds', () => {
-    simulator.commitSuggestion(BREAKFAST, 'fruits et tartines')
+    simulator.applySuggestion(BREAKFAST, 'fruits et tartines')
     expect(simulator.situation).toMatchObject({
       'alimentation . petit déjeuner . tartine . présent': 'oui',
       'alimentation . petit déjeuner . fruits . présent': 'oui',
@@ -29,14 +30,20 @@ describe('commitSuggestion', () => {
   })
 
   it('writes the numbers a number mosaic suggestion names', () => {
-    simulator.commitSuggestion(HOT_DRINKS, 'un café')
+    simulator.applySuggestion(HOT_DRINKS, 'un café')
     expect(simulator.situation).toMatchObject({
       'alimentation . boisson . chaude . café . nombre': 1,
       'alimentation . boisson . chaude . thé . nombre': 0,
     })
   })
 
+  it('writes a scalar suggestion directly and folds', () => {
+    simulator.applySuggestion(CAR_KM, '2000km / an')
+    expect(simulator.situation[CAR_KM]).toBe(2000)
+    expect(simulator.foldedSteps).toEqual([CAR_KM])
+  })
+
   it('throws on an unknown suggestion name', () => {
-    expect(() => simulator.commitSuggestion(HOT_DRINKS, 'inexistant')).toThrow()
+    expect(() => simulator.applySuggestion(HOT_DRINKS, 'inexistant')).toThrow()
   })
 })

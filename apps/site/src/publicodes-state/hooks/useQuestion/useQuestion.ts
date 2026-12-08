@@ -6,136 +6,143 @@ import {
   setNone,
   setPart,
   type QuestionState,
+  type Simulator,
 } from '@nosgestesclimat/simulator'
-import { useSyncExternalStore } from 'react'
-import { questionStore } from '../../questionState/store'
-import useSimulationWrites from '../useSimulationWrites/useSimulationWrites'
+import { useMemo, useSyncExternalStore } from 'react'
+import { useDraftsStore } from '../../providers/engineProvider/drafts'
 import useSimulator from '../useSimulator/useSimulator'
 
-interface Common {
-  clear: () => void
-  commitNow: () => void
+type RuleInfo = Omit<ReturnType<Simulator['getQuestion']>, 'kind' | 'state'>
+
+interface CommonQuestion extends RuleInfo {
+  clearAnswer: () => void
 }
 
-/** The operations the current kind of question allows, on its form state. */
-export type QuestionOps =
-  | (Common & {
+/** Everything a question component needs: rule info plus typed state and handlers for its kind. */
+export type QuestionView =
+  | (CommonQuestion & {
       kind: 'boolean'
-      value: boolean | undefined
-      setValue: (value: boolean | undefined) => void
+      answer: boolean | undefined
+      onChange: (value: boolean | undefined) => void
     })
-  | (Common & {
+  | (CommonQuestion & {
       kind: 'number'
-      value: number | undefined
-      setValue: (value: number | undefined) => void
+      answer: number | undefined
+      onChange: (value: number | undefined) => void
     })
-  | (Common & {
+  | (CommonQuestion & {
       kind: 'choices'
-      value: string | number | undefined
-      setValue: (value: string | number | undefined) => void
+      answer: string | number | undefined
+      onChange: (value: string | number | undefined) => void
     })
-  | (Common & {
+  | (CommonQuestion & {
       kind: 'selectMosaic'
       none: boolean
       parts: Partial<Record<DottedName, boolean>>
-      setValue: (part: DottedName, value: boolean | undefined) => void
-      selectNone: () => void
-      clearNone: () => void
+      onPartChange: (part: DottedName, value: boolean | undefined) => void
+      onNoneChange: (selected: boolean) => void
     })
-  | (Common & {
+  | (CommonQuestion & {
       kind: 'numberMosaic'
       none: boolean
       parts: Partial<Record<DottedName, number>>
-      setValue: (part: DottedName, value: number | undefined) => void
-      selectNone: () => void
-      clearNone: () => void
+      onPartChange: (part: DottedName, value: number | undefined) => void
+      onNoneChange: (selected: boolean) => void
+    })
+  | (CommonQuestion & {
+      kind: 'notQuestion' | undefined
     })
 
-/** Binding: the question's rule and the typed operations on its form state. */
-export default function useQuestion(question: DottedName) {
+/** Binding: the question's rule info, current answer (including debounced edits), and handlers. */
+export default function useQuestion(question: DottedName): QuestionView {
   const simulator = useSimulator()
-  const writes = useSimulationWrites()
-  const entry = useSyncExternalStore(
-    questionStore.subscribe,
-    () => questionStore.get(question),
+  const drafts = useDraftsStore()
+  const draft = useSyncExternalStore(
+    drafts.subscribe,
+    () => drafts.get(question),
     () => undefined
   )
 
-  const rule = simulator.question(question)
-  const children = rule.questionsOfMosaicFromParent
-  const state = entry?.value ?? rule.state
+  const projection = useMemo(
+    () => simulator.getQuestion(question),
+    [simulator, question]
+  )
+  const { kind, state: committedState, ...ruleInfo } = projection
+  const children = ruleInfo.questionsOfMosaicFromParent
+  const state = draft ?? committedState
 
-  const commit = (value: QuestionState) => {
-    writes.commit(question, value)
-    questionStore.delete(question)
-  }
-  const commitLater = useDebounce(
-    commit,
-    rule.kind === 'number' ? 300 : rule.kind === 'numberMosaic' ? 800 : 0
+  const answerLater = useDebounce(
+    (value: QuestionState) => {
+      // Skip if a clear, suggestion, or simulation change wiped this draft meanwhile.
+      if (drafts.get(question) !== value) return
+      simulator.answerQuestion(question, value)
+    },
+    kind === 'number' ? 300 : kind === 'numberMosaic' ? 800 : 0
   )
 
-  const set = (value: QuestionState) => {
-    if (!rule.kind || rule.kind === 'notQuestion') return
-    questionStore.set(question, { kind: rule.kind, value })
-    commitLater(value)
+  const stageAndAnswer = (value: QuestionState) => {
+    drafts.set(question, value)
+    if (kind === 'number' || kind === 'numberMosaic') {
+      answerLater(value)
+    } else {
+      simulator.answerQuestion(question, value)
+    }
   }
 
-  const common: Common = {
-    clear: () => {
-      if (!rule.kind || rule.kind === 'notQuestion') return
-      writes.clear(question)
-      questionStore.delete(question)
-    },
-    commitNow: () => state && commit(state),
+  const clearAnswer = () => {
+    drafts.delete(question)
+    simulator.clearAnswer(question)
   }
 
-  const ops: QuestionOps | undefined = !state
-    ? undefined
-    : state.kind === 'selectMosaic'
-      ? {
-          ...common,
-          kind: state.kind,
-          none: state.none,
-          parts: state.parts,
-          setValue: (part: DottedName, value: boolean | undefined) =>
-            set(setPart('selectMosaic', state, children, part, value)),
-          selectNone: () => set(setNone('selectMosaic', true)),
-          clearNone: () => set(setNone('selectMosaic', false)),
-        }
-      : state.kind === 'numberMosaic'
-        ? {
-            ...common,
-            kind: state.kind,
-            none: state.none,
-            parts: state.parts,
-            setValue: (part: DottedName, value: number | undefined) =>
-              set(setPart('numberMosaic', state, children, part, value)),
-            selectNone: () => set(setNone('numberMosaic', true)),
-            clearNone: () => set(setNone('numberMosaic', false)),
-          }
-        : state.kind === 'boolean'
-          ? {
-              ...common,
-              kind: state.kind,
-              value: state.value,
-              setValue: (value: boolean | undefined) =>
-                set({ ...state, value }),
-            }
-          : state.kind === 'number'
-            ? {
-                ...common,
-                kind: state.kind,
-                value: state.value,
-                setValue: (value: number | undefined) =>
-                  set({ ...state, value }),
-              }
-            : {
-                ...common,
-                kind: state.kind,
-                value: state.value,
-                setValue: (value: string | number | undefined) =>
-                  set({ ...state, value }),
-              }
+  const common: CommonQuestion = { ...ruleInfo, clearAnswer }
 
-  return { rule, ops }
+  if (!state) {
+    return { ...common, kind: 'notQuestion' }
+  }
+
+  switch (state.kind) {
+    case 'boolean':
+      return {
+        ...common,
+        kind: 'boolean',
+        answer: state.value,
+        onChange: (value) => stageAndAnswer({ kind: 'boolean', value }),
+      }
+    case 'number':
+      return {
+        ...common,
+        kind: 'number',
+        answer: state.value,
+        onChange: (value) => stageAndAnswer({ kind: 'number', value }),
+      }
+    case 'choices':
+      return {
+        ...common,
+        kind: 'choices',
+        answer: state.value,
+        onChange: (value) => stageAndAnswer({ kind: 'choices', value }),
+      }
+    case 'selectMosaic':
+      return {
+        ...common,
+        kind: 'selectMosaic',
+        none: state.none,
+        parts: state.parts,
+        onPartChange: (part, value) =>
+          stageAndAnswer(setPart('selectMosaic', state, children, part, value)),
+        onNoneChange: (selected) =>
+          stageAndAnswer(setNone('selectMosaic', selected)),
+      }
+    case 'numberMosaic':
+      return {
+        ...common,
+        kind: 'numberMosaic',
+        none: state.none,
+        parts: state.parts,
+        onPartChange: (part, value) =>
+          stageAndAnswer(setPart('numberMosaic', state, children, part, value)),
+        onNoneChange: (selected) =>
+          stageAndAnswer(setNone('numberMosaic', selected)),
+      }
+  }
 }

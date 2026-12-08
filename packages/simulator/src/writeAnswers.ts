@@ -77,31 +77,18 @@ const situationOf = (
     )
   ) as Situation
 
-/** The person answered: commit the states and fold their questions. */
+/** Commit answers and optionally fold their questions. */
 export function answerQuestions(
   model: Model,
-  states: Partial<Record<DottedName, QuestionState>>
+  states: Partial<Record<DottedName, QuestionState>>,
+  { fold = true }: { fold?: boolean } = {}
 ): SimulationUpdate {
   return {
     situation: writeToEngine(model, situationOf(model, states)),
     foldedSteps: keepRelevantAndFold(
       model,
-      Object.keys(states) as DottedName[]
+      fold ? (Object.keys(states) as DottedName[]) : []
     ),
-  }
-}
-
-/**
- * Commit states the person did not give to an asked question: the test
- * derives them, or keeps them aside. Their questions are not folded.
- */
-export function commitAnswers(
-  model: Model,
-  states: Partial<Record<DottedName, QuestionState>>
-): SimulationUpdate {
-  return {
-    situation: writeToEngine(model, situationOf(model, states)),
-    foldedSteps: keepRelevantAndFold(model, []),
   }
 }
 
@@ -149,10 +136,10 @@ export function dismissNotification(
 }
 
 /**
- * Apply a suggestion by name: its values come from the model, are written to
- * the situation, and the question is folded. Unknown names are a bug.
+ * Apply a suggestion by name directly into the situation and fold the question.
+ * Unknown names are a bug.
  */
-export function commitSuggestion(
+export function applySuggestion(
   model: Model,
   question: DottedName,
   label: string
@@ -172,53 +159,39 @@ export function commitSuggestion(
   if (kind === 'notQuestion' || kind === undefined) {
     throw new Error(`${question} is not a question`)
   }
-  return answerQuestions(model, {
-    [question]: suggestionState(kind, question, value, model),
-  })
+
+  return {
+    situation: writeToEngine(
+      model,
+      suggestionToSituation(model, question, kind, value)
+    ),
+    foldedSteps: keepRelevantAndFold(model, [question]),
+  }
 }
 
-function suggestionState(
-  kind: StateKind,
+function suggestionToSituation(
+  model: Model,
   question: DottedName,
-  value: unknown,
-  model: Model
-): QuestionState {
-  switch (kind) {
-    case 'boolean':
-      return { kind, value: value === 'oui' }
-    case 'number':
-      return { kind, value: typeof value === 'number' ? value : undefined }
-    case 'choices':
-      return {
-        kind,
-        value:
-          typeof value === 'string'
-            ? value.startsWith("'")
-              ? value.slice(1, -1)
-              : value
-            : undefined,
-      }
-    case 'selectMosaic':
-    case 'numberMosaic': {
-      const entries = Object.entries(value as Record<string, unknown>).map(
-        ([part, partValue]) =>
-          [
-            utils.disambiguateReference(
-              model.parsedRules ?? {},
-              question,
-              part
-            ) as DottedName,
-            kind === 'selectMosaic' ? partValue === 'oui' : partValue,
-          ] as const
-      )
-      const parts = Object.fromEntries(
-        entries.filter(([, v]) =>
-          kind === 'selectMosaic'
-            ? typeof v === 'boolean'
-            : typeof v === 'number'
-        )
-      )
-      return { kind, none: false, parts } as QuestionState
+  kind: StateKind,
+  value: unknown
+): Situation {
+  if (kind === 'selectMosaic' || kind === 'numberMosaic') {
+    const children = model.everyMosaicChildrenWithParent[question] ?? []
+    const defaultValue = kind === 'selectMosaic' ? 'non' : 0
+    const patch: Situation = Object.fromEntries(
+      children.map((child) => [child, defaultValue])
+    )
+    for (const [part, partValue] of Object.entries(
+      value as Record<string, unknown>
+    )) {
+      const resolved = utils.disambiguateReference(
+        model.parsedRules ?? {},
+        question,
+        part
+      ) as DottedName
+      patch[resolved] = partValue as Situation[DottedName]
     }
+    return patch
   }
+  return { [question]: value as Situation[DottedName] }
 }

@@ -12,9 +12,9 @@ interface Props {
   title?: string
   icons?: string
   description?: string
-  setValue: (value: number | '' | undefined) => void
+  setValue: (value: number | undefined) => void
   index: number
-  value: number | undefined | '' | null
+  value: number | undefined
   parentMosaic: string
   warningId?: string
 }
@@ -85,15 +85,15 @@ export default function MosaicNumberInput({
         )}
         <RawNumberInput
           className="focus-within:border-primary-700 focus-within:ring-primary-700 max-h-8 w-16 rounded-sm text-center ring-offset-2 focus-within:ring-2 focus-visible:outline-none"
-          value={value === null ? 0 : (value ?? '')}
-          placeholder={value === null ? '' : '_'}
+          value={value ?? ''}
+          placeholder="_"
           unit={shouldNotContainButtons ? unit : undefined}
           handleValueChange={({ floatValue, value: inputValue }) => {
             if (value === undefined && inputValue === '') {
               // If the input is cleared and the current value is undefined, do nothing
               return
             }
-            setValue(inputValue === '' ? inputValue : floatValue)
+            setValue(inputValue === '' ? undefined : floatValue)
           }}
           data-testid={question}
           id={`${DEFAULT_FOCUS_ELEMENT_ID}-${index}`}

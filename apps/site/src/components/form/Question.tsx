@@ -20,9 +20,7 @@ import { useFormState, useQuestion } from '@/publicodes-state'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import { cn } from 'cn'
 import { AnimatePresence } from 'framer-motion'
-import type { Evaluation } from 'publicodes'
 import { useRef, useState } from 'react'
-import type { NumberFormatValues } from 'react-number-format'
 import Trans from '../translation/trans/TransClient'
 import DontKnowButton from './question/DontKnowButton'
 import Warning from './question/Warning'
@@ -42,20 +40,17 @@ export default function Question({
   className,
   beforeInputsHelpText,
 }: Props) {
-  const { rule, ops } = useQuestion(question)
+  const q = useQuestion(question)
   const {
-    kind,
     label,
     description,
     unit,
     value,
-    situationValue,
     isMissing,
-    choices,
     questionsOfMosaicFromParent,
     activeNotifications,
     category,
-  } = rule
+  } = q
 
   const { overLimitQuestions } = useIsDisabledByBounds(question)
 
@@ -77,26 +72,7 @@ export default function Question({
   const locale = useLocale()
 
   const warningId = getWarningId(question)
-
-  const numberInputProps = {
-    question,
-    unit,
-    value: (ops?.kind === 'number'
-      ? ops.value
-      : situationValue) as Evaluation<number>,
-    onChange: (values: NumberFormatValues) =>
-      ops?.kind === 'number' && ops.setValue(values.floatValue),
-    placeholder:
-      isMissing && typeof value === 'number'
-        ? value.toLocaleString(locale, {
-            maximumFractionDigits: value < 10 ? 1 : 0,
-          })
-        : '',
-    'data-testid': question,
-    id: DEFAULT_FOCUS_ELEMENT_ID,
-    'aria-describedby': `${QUESTION_DESCRIPTION_BUTTON_ID}-content ${warningId} notification-message`,
-    'aria-labelledby': 'question-label',
-  }
+  const describedBy = `${QUESTION_DESCRIPTION_BUTTON_ID}-content ${warningId} notification-message`
 
   return (
     <>
@@ -124,53 +100,59 @@ export default function Question({
         {beforeInputsHelpText}
         {isOpen && (
           <>
-            {kind === 'number' && <NumberInput {...numberInputProps} />}
-
-            {kind === 'boolean' && (
-              <BooleanInput
-                value={ops?.kind === 'boolean' ? ops.value : undefined}
-                onChange={(value) =>
-                  ops?.kind === 'boolean' && ops.setValue(value)
+            {q.kind === 'number' && (
+              <NumberInput
+                unit={unit}
+                value={q.answer}
+                onChange={(values) => q.onChange(values.floatValue)}
+                placeholder={
+                  isMissing && typeof value === 'number'
+                    ? value.toLocaleString(locale, {
+                        maximumFractionDigits: value < 10 ? 1 : 0,
+                      })
+                    : ''
                 }
                 data-testid={question}
-                label={label || ''}
-                firstInputId={DEFAULT_FOCUS_ELEMENT_ID}
-                aria-describedby={`${QUESTION_DESCRIPTION_BUTTON_ID}-content  ${warningId} notification-message`}
+                id={DEFAULT_FOCUS_ELEMENT_ID}
+                aria-describedby={describedBy}
                 aria-labelledby="question-label"
               />
             )}
 
-            {kind === 'choices' && (
+            {q.kind === 'boolean' && (
+              <BooleanInput
+                value={q.answer}
+                onChange={q.onChange}
+                data-testid={question}
+                label={label || ''}
+                firstInputId={DEFAULT_FOCUS_ELEMENT_ID}
+                aria-describedby={describedBy}
+                aria-labelledby="question-label"
+              />
+            )}
+
+            {q.kind === 'choices' && (
               <ChoicesInput
                 question={question}
-                choices={choices}
-                value={ops?.kind === 'choices' ? ops.value : undefined}
-                onChange={(value) =>
-                  ops?.kind === 'choices' && ops.setValue(value)
-                }
+                choices={q.choices}
+                value={q.answer}
+                onChange={q.onChange}
                 data-testid={question}
                 label={label || ''}
                 firstInputId={DEFAULT_FOCUS_ELEMENT_ID}
-                aria-describedby={`${QUESTION_DESCRIPTION_BUTTON_ID}-content ${warningId} notification-message`}
+                aria-describedby={describedBy}
                 aria-labelledby="question-label"
               />
             )}
 
-            {(kind === 'numberMosaic' || kind === 'selectMosaic') && (
+            {(q.kind === 'selectMosaic' || q.kind === 'numberMosaic') && (
               <Mosaic
                 question={question}
                 questionsOfMosaic={questionsOfMosaicFromParent}
-                ops={
-                  ops &&
-                  (ops.kind === 'selectMosaic' || ops.kind === 'numberMosaic')
-                    ? ops
-                    : undefined
-                }
-                aria-describedby={`${QUESTION_DESCRIPTION_BUTTON_ID}-content  ${warningId} notification-message`}
-                aria-labelledby="question-label"
                 firstInputId={DEFAULT_FOCUS_ELEMENT_ID}
                 label={label || ''}
                 overLimitQuestions={overLimitQuestions}
+                mosaic={q}
               />
             )}
           </>
