@@ -22,7 +22,10 @@ export const getLatestSimulationResult = async ({
   withTendency: boolean
   logger: Logger
 }): Promise<SimulationResult | null> => {
-  const resolveComputedResults = createResolveComputedResults({ logger })
+  const resolveComputedResults = createResolveComputedResults({
+    logger,
+    useRuleEvaluations: false,
+  })
 
   const limit = withTendency ? 2 : 1
   const rawSimulations = await findCompletedSimulations({ userId, limit })

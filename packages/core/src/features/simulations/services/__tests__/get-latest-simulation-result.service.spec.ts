@@ -192,7 +192,7 @@ describe('getLatestSimulationResult', () => {
     expect(result).toEqual(expect.objectContaining({ tendency: 'decrease' }))
   })
 
-  it('displays the aggregate of the rule evaluations when it matches the stored column', async () => {
+  it('returns the stored column without querying rule evaluations', async () => {
     const user = await userFactory.create()
     const column = computedResultsFactory
       .empty({ withZeroedSubcategories: true })
@@ -218,6 +218,7 @@ describe('getLatestSimulationResult', () => {
         eau: { bilan: 500 },
       })
     )
+    const findEvaluations = vi.spyOn(prisma.ruleEvaluation, 'findMany')
 
     const result = await getLatestSimulationResult({
       userId: user.id,
@@ -226,11 +227,12 @@ describe('getLatestSimulationResult', () => {
     })
 
     expect(result?.simulation.computedResults).toEqual(column)
+    expect(findEvaluations).not.toHaveBeenCalled()
     expect(logger.warn).not.toHaveBeenCalled()
     expect(logger.error).not.toHaveBeenCalled()
   })
 
-  it('warns and falls back to the stored column when the latest simulation has no rule evaluations', async () => {
+  it('does not warn when the latest simulation has no rule evaluations', async () => {
     const user = await userFactory.create()
     const simulation = await simulationFactory
       .withModelRegion('FR')
@@ -249,14 +251,11 @@ describe('getLatestSimulationResult', () => {
     expect(result?.simulation.computedResults).toEqual(
       simulation.computedResults
     )
-    expect(logger.warn).toHaveBeenCalledTimes(1)
-    expect(logger.warn).toHaveBeenCalledWith(expect.any(String), {
-      simulationId: simulation.id,
-      computationStatus: 'failed',
-    })
+    expect(logger.warn).not.toHaveBeenCalled()
+    expect(logger.error).not.toHaveBeenCalled()
   })
 
-  it('logs an error once per differing leaf and prefers the stored column', async () => {
+  it('serves the stored column without comparing it to the rule evaluations', async () => {
     const user = await userFactory.create()
     const stored = computedResultsFactory
       .empty({ withZeroedSubcategories: true })
@@ -282,6 +281,7 @@ describe('getLatestSimulationResult', () => {
         eau: { bilan: 500 },
       })
     )
+    const findEvaluations = vi.spyOn(prisma.ruleEvaluation, 'findMany')
 
     const result = await getLatestSimulationResult({
       userId: user.id,
@@ -290,24 +290,14 @@ describe('getLatestSimulationResult', () => {
     })
 
     expect(result?.simulation.computedResults).toEqual(stored)
-    expect(logger.error).toHaveBeenCalledTimes(2)
-    expect(logger.error).toHaveBeenCalledWith(expect.any(Error), {
-      simulationId: simulation.id,
-      path: 'carbone.bilan',
-      aggregatedValue: 1000,
-      storedValue: 999,
-    })
-    expect(logger.error).toHaveBeenCalledWith(expect.any(Error), {
-      simulationId: simulation.id,
-      path: 'carbone.subcategories[transport . voiture]',
-      aggregatedValue: 123.5,
-      storedValue: 100,
-    })
+    expect(findEvaluations).not.toHaveBeenCalled()
+    expect(logger.warn).not.toHaveBeenCalled()
+    expect(logger.error).not.toHaveBeenCalled()
   })
 
-  it('resolves the previous simulation as well when withTendency is set', async () => {
+  it('reads the previous simulation as well when withTendency is set, without resolving rule evaluations', async () => {
     const user = await userFactory.create()
-    const previous = await simulationFactory
+    await simulationFactory
       .withModelRegion('FR')
       .completed()
       .withValidComputedResults()
@@ -327,18 +317,12 @@ describe('getLatestSimulationResult', () => {
     })
 
     expect(result?.simulation.id).toBe(latest.id)
-    expect(logger.warn).toHaveBeenCalledTimes(2)
-    expect(logger.warn).toHaveBeenCalledWith(
-      expect.any(String),
-      expect.objectContaining({ simulationId: latest.id })
-    )
-    expect(logger.warn).toHaveBeenCalledWith(
-      expect.any(String),
-      expect.objectContaining({ simulationId: previous.id })
-    )
+    expect(result?.tendency).not.toBeNull()
+    expect(logger.warn).not.toHaveBeenCalled()
+    expect(logger.error).not.toHaveBeenCalled()
   })
 
-  it('resolves only the latest simulation when withTendency is false', async () => {
+  it('serves the stored column of the latest simulation without logging when withTendency is false', async () => {
     const user = await userFactory.create()
     await simulationFactory
       .withModelRegion('FR')
@@ -360,14 +344,12 @@ describe('getLatestSimulationResult', () => {
     })
 
     expect(result?.simulation.id).toBe(latest.id)
-    expect(logger.warn).toHaveBeenCalledTimes(1)
-    expect(logger.warn).toHaveBeenCalledWith(expect.any(String), {
-      simulationId: latest.id,
-      computationStatus: null,
-    })
+    expect(result?.simulation.computedResults).toEqual(latest.computedResults)
+    expect(logger.warn).not.toHaveBeenCalled()
+    expect(logger.error).not.toHaveBeenCalled()
   })
 
-  it('computes the tendency from the resolved bilans', async () => {
+  it('computes the tendency from the stored bilans, ignoring the rule evaluations', async () => {
     const user = await userFactory.create()
     const zeroedColumn = (bilan: number) =>
       computedResultsFactory
@@ -393,13 +375,14 @@ describe('getLatestSimulationResult', () => {
         computedResults: zeroedColumn(1200),
       })
       .create()
+    // The evaluations disagree with the stored columns: still ignored.
     await evaluateSimulationWith(
       previous,
-      footprintModel({ carbone: { bilan: 800 } })
+      footprintModel({ carbone: { bilan: 100 } })
     )
     await evaluateSimulationWith(
       latest,
-      footprintModel({ carbone: { bilan: 1200 } })
+      footprintModel({ carbone: { bilan: 2000 } })
     )
 
     const result = await getLatestSimulationResult({
