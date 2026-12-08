@@ -127,6 +127,10 @@ recréer l'instance :
 
 ### Non couvert
 
+- Les limites de descripteurs des workers (`worker_rlimit_nofile`,
+  `worker_connections`) : contexte principal et `events`, donc hors du vhost que
+  le pull remplace. Posées par cloud-init sur les instances neuves, à la main
+  sur celles déjà en service.
 - `certbot` et `python3-certbot-nginx` sont dans universe, sans maintenance de
   sécurité Canonical hors ESM.
 - `otelcol-contrib` : version épinglée dans `generate-cloud-init.sh`, aucun
