@@ -1,7 +1,6 @@
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import type { JSX } from 'react'
 import Plats from './Plats'
-import Textile from './Textile'
 import Voiture from './Voiture'
 
 interface Props {
@@ -15,7 +14,6 @@ type SpecialQuestionProps = Props & { question: DottedName }
 const PLAT_RULENAME: DottedName =
   'alimentation . déjeuner et dîner . par semaine'
 const VOITURE_RULENAME: DottedName = 'transport . voiture . km'
-const TEXTILE_RULENAME: DottedName = 'divers . textile . volume'
 
 const specialQuestions: Record<
   string,
@@ -26,9 +24,6 @@ const specialQuestions: Record<
   ),
   [VOITURE_RULENAME]: (props: Props) => (
     <Voiture key={VOITURE_RULENAME} question={VOITURE_RULENAME} {...props} />
-  ),
-  [TEXTILE_RULENAME]: (props: Props) => (
-    <Textile key={TEXTILE_RULENAME} question={TEXTILE_RULENAME} {...props} />
   ),
 }
 
