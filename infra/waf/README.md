@@ -4,7 +4,8 @@ Ce document décrit comment la préprod de Nos Gestes Climat (NGC) passe par le
 WAF mutualisé de l'incubateur ADEME ([waf-base](https://github.com/incubateur-ademe/waf-base)),
 ce qui est déjà fait et ce qui reste à faire.
 
-- Seule la **préprod** est concernée. La prod continue d'aller directement à Scalingo.
+- Seule la **préprod** est concernée. La prod continue d'aller directement à
+  Scalingo ; son passage derrière le WAF est décrit dans [`prod.md`](prod.md).
 - Après la bascule, la préprod **reste** derrière le WAF : elle sert aux tests
   de charge et à écrire la procédure de la prod.
 - Aucun secret n'est écrit ici, ni ailleurs dans le dépôt.
