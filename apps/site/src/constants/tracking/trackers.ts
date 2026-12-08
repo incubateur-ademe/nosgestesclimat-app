@@ -223,16 +223,13 @@ export const captureClickShareSimulationButton = {
 
 // Results
 
-export const captureClickFootprintSourcesButton = ({
-  action,
-}: {
-  action: 'expand' | 'collapse'
-}) => ({
-  eventName: 'click results footprint sources button',
-  properties: {
-    action,
-  },
-})
+export const captureClickFootprintSourcesExpandButton = {
+  eventName: 'click results footprint sources expand button',
+}
+
+export const captureClickFootprintSourcesCollapseButton = {
+  eventName: 'click results footprint sources collapse button',
+}
 
 // Cookies
 

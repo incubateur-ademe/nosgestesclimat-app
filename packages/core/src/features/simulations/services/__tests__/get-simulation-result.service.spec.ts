@@ -12,9 +12,22 @@ vi.mock('../../helpers/migrate-simulation.ts', () => ({
   migrateSimulationIfNeeded: vi.fn((simulation) => simulation),
 }))
 
+const footprintDetailsMock = vi.hoisted(() => ({
+  getSimulationFootprintDetails: vi.fn(),
+}))
+
+vi.mock(
+  '../../../footprint-sources/services/get-simulation-footprint-details.service.ts',
+  () => ({
+    getSimulationFootprintDetails:
+      footprintDetailsMock.getSimulationFootprintDetails,
+  })
+)
+
 describe('getSimulationResult', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    footprintDetailsMock.getSimulationFootprintDetails.mockResolvedValue(null)
   })
 
   afterEach(async () => {
@@ -27,6 +40,7 @@ describe('getSimulationResult', () => {
     const result = await getSimulationResult({
       id: randomUUID(),
       userId: user.id,
+      locale: 'fr',
     })
 
     expect(result).toBeNull()
@@ -46,6 +60,7 @@ describe('getSimulationResult', () => {
     const result = await getSimulationResult({
       id: simulation.id,
       userId: user.id,
+      locale: 'fr',
     })
 
     expect(result).toBeNull()
@@ -62,6 +77,7 @@ describe('getSimulationResult', () => {
     const result = await getSimulationResult({
       id: simulation.id,
       userId: user.id,
+      locale: 'fr',
     })
 
     expect(result).toEqual(
@@ -88,6 +104,7 @@ describe('getSimulationResult', () => {
     const result = await getSimulationResult({
       id: simulation.id,
       userId: user.id,
+      locale: 'fr',
     })
 
     expect(result?.group).toEqual({
@@ -111,6 +128,7 @@ describe('getSimulationResult', () => {
     const result = await getSimulationResult({
       id: simulation.id,
       userId: user.id,
+      locale: 'fr',
     })
 
     expect(result?.group).toEqual({
@@ -145,6 +163,7 @@ describe('getSimulationResult', () => {
     const result = await getSimulationResult({
       id: simulation.id,
       userId: user.id,
+      locale: 'fr',
     })
 
     expect(result?.group).toEqual(
@@ -153,6 +172,29 @@ describe('getSimulationResult', () => {
         value: expect.objectContaining({ id: lastPoll.id }),
       })
     )
+  })
+
+  it('calls getSimulationFootprintDetails with the simulation id, the user id and the locale', async () => {
+    const user = await userFactory.create()
+    const simulation = await simulationFactory
+      .withModelRegion('FR')
+      .withValidComputedResults()
+      .params({ userId: user.id })
+      .create()
+
+    await getSimulationResult({
+      id: simulation.id,
+      userId: user.id,
+      locale: 'en',
+    })
+
+    expect(
+      footprintDetailsMock.getSimulationFootprintDetails
+    ).toHaveBeenCalledWith({
+      simulationId: simulation.id,
+      userId: user.id,
+      locale: 'en',
+    })
   })
 
   it('delegates migration to migrateSimulationIfNeeded', async () => {
@@ -165,7 +207,11 @@ describe('getSimulationResult', () => {
       .params({ userId: user.id })
       .create()
 
-    await getSimulationResult({ id: simulation.id, userId: user.id })
+    await getSimulationResult({
+      id: simulation.id,
+      userId: user.id,
+      locale: 'fr',
+    })
 
     expect(migrateSimulationIfNeeded).toHaveBeenCalledTimes(1)
     expect(migrateSimulationIfNeeded).toHaveBeenCalledWith(

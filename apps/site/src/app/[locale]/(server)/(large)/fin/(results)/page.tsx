@@ -60,7 +60,6 @@ export default async function FinPage({
 
   const result = await getLatestSimulationResult({
     withTendency: user.isAuth,
-    withFootprintSources: true,
     locale: locale as Locale,
   })
 

@@ -8,7 +8,7 @@ import {
 } from '../../../simulations/test-utils/rule-evaluations.ts'
 import { userFactory } from '../../../users/factories/user.factory.ts'
 import type { FootprintSources } from '../../types/footprint-source.ts'
-import { getFootprintSources } from '../get-footprint-sources.service.ts'
+import { getSimulationFootprintDetails } from '../get-simulation-footprint-details.service.ts'
 
 const createUserSimulation = async () => {
   const user = await userFactory.create()
@@ -19,10 +19,10 @@ const createUserSimulation = async () => {
   return { user, simulation }
 }
 
-const valuesByRuleName = (footprintSources: FootprintSources) =>
+const valuesByRuleName = (footprintSources: FootprintSources | null) =>
   footprintSources?.sources.map(({ source, value }) => [source.ruleName, value])
 
-describe('getFootprintSources', () => {
+describe('getSimulationFootprintDetails', () => {
   afterEach(async () => {
     await emptyDatabase(prisma)
   })
@@ -30,7 +30,7 @@ describe('getFootprintSources', () => {
   it('returns null when the simulation has no evaluations', async () => {
     const { user, simulation } = await createUserSimulation()
 
-    const footprintSources = await getFootprintSources({
+    const footprintSources = await getSimulationFootprintDetails({
       simulationId: simulation.id,
       userId: user.id,
       locale: 'fr',
@@ -49,7 +49,7 @@ describe('getFootprintSources', () => {
       })
     )
 
-    const footprintSources = await getFootprintSources({
+    const footprintSources = await getSimulationFootprintDetails({
       simulationId: simulation.id,
       userId: user.id,
       locale: 'fr',
@@ -76,7 +76,7 @@ describe('getFootprintSources', () => {
       footprintModel({ carbone: { bilan: 5000, transport: 1200 } })
     )
 
-    const footprintSources = await getFootprintSources({
+    const footprintSources = await getSimulationFootprintDetails({
       simulationId: simulation.id,
       userId: user.id,
       locale: 'fr',
@@ -92,7 +92,7 @@ describe('getFootprintSources', () => {
       footprintModel({ carbone: { 'transport . voiture': 1200 } })
     )
 
-    const footprintSources = await getFootprintSources({
+    const footprintSources = await getSimulationFootprintDetails({
       simulationId: simulation.id,
       userId: user.id,
       locale: 'fr',
@@ -111,7 +111,7 @@ describe('getFootprintSources', () => {
       footprintModel({ carbone: { bilan: 5000, 'transport . voiture': 1200 } })
     )
 
-    const footprintSources = await getFootprintSources({
+    const footprintSources = await getSimulationFootprintDetails({
       simulationId: simulation.id,
       userId: otherUser.id,
       locale: 'fr',
@@ -135,7 +135,7 @@ describe('getFootprintSources', () => {
       })
     )
 
-    const footprintSources = await getFootprintSources({
+    const footprintSources = await getSimulationFootprintDetails({
       simulationId: simulation.id,
       userId: user.id,
       locale: 'fr',
@@ -156,7 +156,7 @@ describe('getFootprintSources', () => {
       footprintModel({ carbone: { bilan: 1000, 'transport . voiture': 1000 } })
     )
 
-    const footprintSources = await getFootprintSources({
+    const footprintSources = await getSimulationFootprintDetails({
       simulationId: simulation.id,
       userId: user.id,
       locale: 'fr',
@@ -184,7 +184,7 @@ describe('getFootprintSources', () => {
       },
     })
 
-    const footprintSources = await getFootprintSources({
+    const footprintSources = await getSimulationFootprintDetails({
       simulationId: simulation.id,
       userId: user.id,
       locale: 'fr',
@@ -212,7 +212,7 @@ describe('getFootprintSources', () => {
       })
     )
 
-    const footprintSources = await getFootprintSources({
+    const footprintSources = await getSimulationFootprintDetails({
       simulationId: simulation.id,
       userId: user.id,
       locale: 'fr',
@@ -233,7 +233,7 @@ describe('getFootprintSources', () => {
       footprintModel({ carbone: { bilan: 1000, 'transport . voiture': 1000 } })
     )
 
-    const footprintSources = await getFootprintSources({
+    const footprintSources = await getSimulationFootprintDetails({
       simulationId: simulation.id,
       userId: user.id,
       locale: 'en',
