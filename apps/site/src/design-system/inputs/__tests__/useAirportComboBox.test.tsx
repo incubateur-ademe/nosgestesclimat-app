@@ -1,5 +1,4 @@
 import { act, renderHook, waitFor } from '@testing-library/react'
-import type { FocusEvent, MouseEvent } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   getAirportLabel,
@@ -7,12 +6,17 @@ import {
   type AirportOption,
 } from '../useAirportComboBox'
 
-const { searchMock } = vi.hoisted(() => ({
-  searchMock: vi.fn(),
-}))
+const { searchMock, getAirportsByCityMock, getAirportsByCityCodeMock } =
+  vi.hoisted(() => ({
+    searchMock: vi.fn(),
+    getAirportsByCityMock: vi.fn(),
+    getAirportsByCityCodeMock: vi.fn(),
+  }))
 
 vi.mock('airport-data-js/lite', () => ({
   search: searchMock,
+  getAirportsByCity: getAirportsByCityMock,
+  getAirportsByCityCode: getAirportsByCityCodeMock,
 }))
 
 const CDG: AirportOption = {
@@ -29,10 +33,21 @@ const LHR: AirportOption = {
   country_code: 'GB',
 }
 
+const ORY: AirportOption = {
+  iata: 'ORY',
+  airport: 'Paris Orly Airport',
+  city: 'Paris',
+  country_code: 'FR',
+}
+
 describe('useAirportComboBox', () => {
   beforeEach(() => {
     searchMock.mockReset()
     searchMock.mockResolvedValue([CDG, LHR])
+    getAirportsByCityMock.mockReset()
+    getAirportsByCityMock.mockResolvedValue([])
+    getAirportsByCityCodeMock.mockReset()
+    getAirportsByCityCodeMock.mockResolvedValue([])
   })
 
   it('starts in loading state and becomes ready after the lazy import', async () => {
@@ -132,56 +147,60 @@ describe('useAirportComboBox', () => {
     expect(result.current.canSearch).toBe(false)
   })
 
-  it('selects the displayed label on focus and mouse up', async () => {
+  it('shows the last search results again when the popup reopens', async () => {
     const { result } = renderHook(() => useAirportComboBox())
 
     await waitFor(() => expect(result.current.status).toBe('ready'))
+
+    act(() => result.current.handleInputValueChange('paris'))
+
+    await waitFor(() => expect(result.current.results).toEqual([CDG, LHR]))
 
     act(() => result.current.handleValueChange(CDG))
+    act(() => result.current.handleOpenChange(false))
+    act(() => result.current.handleOpenChange(true))
 
-    const input = document.createElement('input')
-    input.value = getAirportLabel(CDG)
-    document.body.appendChild(input)
-    const selectSpy = vi.spyOn(input, 'select')
-
-    act(() =>
-      result.current.handleInputFocus({
-        currentTarget: input,
-      } as unknown as FocusEvent<HTMLInputElement>)
-    )
-    expect(selectSpy).toHaveBeenCalledTimes(1)
-
-    const preventDefault = vi.fn()
-    act(() =>
-      result.current.handleInputMouseUp({
-        currentTarget: input,
-        preventDefault,
-      } as unknown as MouseEvent<HTMLInputElement>)
-    )
-    expect(preventDefault).toHaveBeenCalledTimes(1)
-    expect(selectSpy).toHaveBeenCalledTimes(2)
-
-    input.remove()
+    expect(result.current.results).toEqual([CDG, LHR])
   })
 
-  it('does not select text when the input does not display the selected label', async () => {
-    const { result } = renderHook(() => useAirportComboBox())
+  it('falls back to city airports when no search snapshot exists', async () => {
+    getAirportsByCityMock.mockResolvedValue([ORY])
+
+    const { result } = renderHook(() =>
+      useAirportComboBox({ defaultValue: CDG })
+    )
 
     await waitFor(() => expect(result.current.status).toBe('ready'))
 
-    const input = document.createElement('input')
-    input.value = 'lond'
-    document.body.appendChild(input)
-    const selectSpy = vi.spyOn(input, 'select')
+    act(() => result.current.handleOpenChange(true))
 
-    act(() =>
-      result.current.handleInputFocus({
-        currentTarget: input,
-      } as unknown as FocusEvent<HTMLInputElement>)
+    expect(result.current.results).toEqual([CDG])
+
+    await waitFor(() =>
+      expect(getAirportsByCityMock).toHaveBeenCalledWith('Paris')
+    )
+    await waitFor(() => expect(result.current.results).toEqual([CDG, ORY]))
+  })
+
+  it('falls back to the city code when the city is empty', async () => {
+    const airportWithoutCity = { ...CDG, city: '', city_code: 'PAR' }
+    getAirportsByCityCodeMock.mockResolvedValue([ORY])
+
+    const { result } = renderHook(() =>
+      useAirportComboBox({ defaultValue: airportWithoutCity })
     )
 
-    expect(selectSpy).not.toHaveBeenCalled()
-    input.remove()
+    await waitFor(() => expect(result.current.status).toBe('ready'))
+
+    act(() => result.current.handleOpenChange(true))
+
+    await waitFor(() =>
+      expect(getAirportsByCityCodeMock).toHaveBeenCalledWith('PAR')
+    )
+    await waitFor(() =>
+      expect(result.current.results).toEqual([airportWithoutCity, ORY])
+    )
+    expect(getAirportsByCityMock).not.toHaveBeenCalled()
   })
 
   it('uses defaultValue as the initial selection and ignores later changes', () => {
