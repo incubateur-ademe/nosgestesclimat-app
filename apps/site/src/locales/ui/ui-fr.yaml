@@ -1505,3 +1505,10 @@ entries:
   Le saviez-vous ?: Le saviez-vous ?
   results.groupThankYou.title.friends: Où vous situez-vous dans le groupe <2></2><3>« {{groupName}} »</3> ?
   results.groupThankYou.title.organisation: Où vous situez-vous parmi les participants de <2></2><3>« {{groupName}} »</3> ?
+  airportComboBox.hint: Saisissez au moins 2 caractères pour rechercher un aéroport
+  airportComboBox.loadError: Impossible de charger la liste des aéroports
+  airportComboBox.noResults: Aucun aéroport trouvé
+  airportComboBox.placeholder: Rechercher un aéroport
+  airportComboBox.retry: Réessayer
+  airportComboBox.searching: Recherche…
+  airportComboBox.toggle: Afficher la liste des aéroports
