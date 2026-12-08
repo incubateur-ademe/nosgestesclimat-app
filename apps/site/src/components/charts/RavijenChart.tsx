@@ -26,7 +26,7 @@ export default function RavijenChart({
   const simulator = useSimulator()
 
   const worstFootprintCategoryValue = categories
-    ?.map((category) => simulator.value(category))
+    ?.map((category) => simulator.getNumericValue(category))
     ?.sort((a, b) => b - a)[0]
 
   if (!categories) return null

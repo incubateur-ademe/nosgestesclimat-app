@@ -11,7 +11,7 @@ const mockUseFormState = vi.fn()
 vi.mock('@/publicodes-state', () => ({
   useRule: () => mockUseRule(),
   useFormState: () => mockUseFormState(),
-  useSimulationWrites: () => ({ dismissNotification: mockDismissNotification }),
+  useSimulator: () => ({ dismissNotification: mockDismissNotification }),
 }))
 
 describe('Notification', () => {

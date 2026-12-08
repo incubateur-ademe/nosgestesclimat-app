@@ -37,7 +37,7 @@ export function useTrackSimulator() {
 
   const { cookieState } = useCookieManagement()
 
-  const { value } = useSimulator()
+  const { getNumericValue } = useSimulator()
 
   const { trackTimeOnSimulation } = useTrackTimeOnSimulation()
 
@@ -102,8 +102,8 @@ export function useTrackSimulator() {
 
       trackEvent(
         captureSimulationCompleted({
-          bilanCarbone: value('bilan'),
-          bilanEau: value('bilan', 'eau'),
+          bilanCarbone: getNumericValue('bilan'),
+          bilanEau: getNumericValue('bilan', 'eau'),
           timeSpentOnSimulation,
           simulationId:
             cookieState.posthog === 'accepted' ? simulationId : undefined,
@@ -120,7 +120,7 @@ export function useTrackSimulator() {
   }, [
     status,
     trackTimeOnSimulation,
-    value,
+    getNumericValue,
     simulationId,
     currentSimulation,
     cookieState,

@@ -6,7 +6,7 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import useCurrentSimulation from '../../../hooks/useCurrentSimulation/useCurrentSimulation'
 import useRule from '../../../hooks/useRule/useRule'
-import useSimulationWrites from '../../../hooks/useSimulationWrites/useSimulationWrites'
+import useSimulator from '../../../hooks/useSimulator/useSimulator'
 import UserProvider from '../../userProvider/provider'
 import EngineProvider from '../provider'
 
@@ -34,11 +34,14 @@ const simulation = {
 
 function Probe() {
   const { numericValue } = useRule('bilan')
-  const { commit } = useSimulationWrites()
+  const { answerQuestion } = useSimulator()
   const answerCarUser = () =>
-    commit(CAR_USER_QUESTION, { kind: 'choices', value: 'propriétaire' })
+    answerQuestion(CAR_USER_QUESTION, {
+      kind: 'choices',
+      value: 'propriétaire',
+    })
   const answerCarKm = () =>
-    commit(CAR_KM_QUESTION, { kind: 'number', value: 60_000 })
+    answerQuestion(CAR_KM_QUESTION, { kind: 'number', value: 60_000 })
   const { value: carConsumption } = useRule(CAR_CONSUMPTION_QUESTION)
   const { situation, foldedSteps } = useCurrentSimulation()
 

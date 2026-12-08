@@ -29,9 +29,9 @@ export default function CategoryChart({
     ?.filter((subcategory) => simulator.hasRule(subcategory))
     // Get the value to display in the EnigmaticMoreChartBlock
     .map((subcategory) => {
-      const categoryValue = simulator.value(category)
+      const categoryValue = simulator.getNumericValue(category)
 
-      const subcategoryValue = simulator.value(subcategory)
+      const subcategoryValue = simulator.getNumericValue(subcategory)
 
       const subcategoryPercentage = (subcategoryValue / categoryValue) * 100
 
@@ -41,8 +41,8 @@ export default function CategoryChart({
       }
     })
     .sort((categoryA, categoryB) => {
-      const valueA = simulator.value(categoryA.subcategory)
-      const valueB = simulator.value(categoryB.subcategory)
+      const valueA = simulator.getNumericValue(categoryA.subcategory)
+      const valueB = simulator.getNumericValue(categoryB.subcategory)
 
       return valueA - valueB
     })

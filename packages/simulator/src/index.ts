@@ -21,7 +21,14 @@ export {
   type QuestionState,
   type StateKind,
 } from './questionState.ts'
-export { createSimulator, type Simulator } from './simulator.ts'
+export {
+  createModel,
+  createSimulator,
+  type SimulationState,
+  type SimulationStateUpdater,
+  type Simulator,
+  type SimulatorModel,
+} from './simulator.ts'
 export type {
   Engine,
   Entries,

@@ -5,66 +5,61 @@ import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import MosaicBooleanInput from './mosaicQuestion/MosaicBooleanInput'
 import MosaicNumberInput from './mosaicQuestion/MosaicNumberInput'
 
-interface Props {
+type Props = {
   question: DottedName
   parentMosaic: DottedName
   index: number
   firstInputId: string
-  value: number | boolean | undefined | '' | null
-  setValue: (
-    dottedName: DottedName,
-    value: number | boolean | '' | undefined
-  ) => void
   warningId?: string
-}
+} & (
+  | {
+      kind: 'numberMosaic'
+      value: number | undefined
+      onChange: (value: number | undefined) => void
+    }
+  | {
+      kind: 'selectMosaic'
+      value: boolean | undefined
+      onChange: (value: boolean) => void
+    }
+)
 
-export default function MosaicQuestion({
-  question,
-  parentMosaic,
-  index,
-  value,
-  setValue,
-  firstInputId,
-  warningId,
-}: Props) {
-  const { kind, parent, isInactive } = useRule(question)
-
+export default function MosaicQuestion(props: Props) {
+  const { question, parentMosaic, index, firstInputId, warningId } = props
+  const { parent, isInactive } = useRule(question)
   const { title, icons, description } = useRule(parent)
 
   const maybeIdFirstInput = { ...(index === 0 ? { id: firstInputId } : {}) }
 
+  if (props.kind === 'numberMosaic') {
+    return (
+      <MosaicNumberInput
+        question={question}
+        title={title}
+        icons={icons}
+        description={description}
+        parentMosaic={parentMosaic}
+        index={index}
+        value={props.value}
+        setValue={props.onChange}
+        warningId={warningId}
+        {...maybeIdFirstInput}
+      />
+    )
+  }
+
   return (
-    <>
-      {kind === 'number' && typeof value !== 'boolean' && (
-        <MosaicNumberInput
-          question={question}
-          title={title}
-          icons={icons}
-          description={description}
-          parentMosaic={parentMosaic}
-          index={index}
-          value={value}
-          setValue={(value) => setValue(question, value)}
-          warningId={warningId}
-          {...maybeIdFirstInput}
-        />
-      )}
-      {kind === 'boolean' && typeof value !== 'number' && value !== '' && (
-        <MosaicBooleanInput
-          question={question}
-          title={title}
-          icons={icons}
-          description={description}
-          value={value}
-          setValue={(value) => {
-            setValue(question, value)
-          }}
-          index={index}
-          isInactive={isInactive}
-          warningId={warningId}
-          {...maybeIdFirstInput}
-        />
-      )}
-    </>
+    <MosaicBooleanInput
+      question={question}
+      title={title}
+      icons={icons}
+      description={description}
+      value={props.value}
+      setValue={props.onChange}
+      index={index}
+      isInactive={isInactive}
+      warningId={warningId}
+      {...maybeIdFirstInput}
+    />
   )
 }

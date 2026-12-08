@@ -18,7 +18,7 @@ import {
   useCurrentSimulation,
   useFormState,
   useRule,
-  useSimulationWrites,
+  useSimulator,
 } from '@/publicodes-state'
 import { useGotoNextQuestion } from '@/publicodes-state/hooks/useGotoNextQuestion/useGotoNextQuestion'
 import { trackEvent } from '@/utils/analytics/trackEvent'
@@ -141,7 +141,7 @@ export default function Navigation({
   const canNavigateFromAnsweredForgottenQuestion =
     forgottenQuestions.includes(question) && !isMissing
 
-  const { dismissNotification, fold } = useSimulationWrites()
+  const { dismissNotification, foldQuestions } = useSimulator()
 
   // Reset notifications when navigating away
   const lastNotification = activeNotifications.at(-1)
@@ -179,8 +179,8 @@ export default function Navigation({
   }
 
   const handleAnswerQuestion = useCallback(() => {
-    fold([question])
-  }, [fold, question])
+    foldQuestions([question])
+  }, [foldQuestions, question])
 
   const trackNextNavigation = useCallback(
     (timeSpentOnQuestion: number) => {
