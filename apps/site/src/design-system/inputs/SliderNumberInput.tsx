@@ -51,7 +51,7 @@ export default function SliderNumberInput(props: SliderNumberInputProps) {
 
       <div
         className={cn(
-          'relative mb-6 flex flex-wrap items-center gap-x-3 gap-y-1',
+          'relative mb-6 flex flex-wrap items-baseline gap-x-3 gap-y-1',
           model.display.isLarge && 'gap-x-2'
         )}>
         <span className="inline-flex items-baseline gap-x-1">
@@ -76,8 +76,9 @@ export default function SliderNumberInput(props: SliderNumberInputProps) {
                 : `${id}-instruction`
             }
             className={cn(
-              'focus:border-primary-700 -ml-0.5 rounded-none! border-b-2 border-transparent bg-white px-1 py-0 text-left focus:outline-hidden',
-              valueBoxClassName
+              'focus:border-primary-700 border-primary-200 -ml-0.5 rounded-none! border-b-2 bg-white px-1 py-0 text-left transition-colors focus:outline-hidden',
+              valueBoxClassName,
+              error && 'border-red-700'
             )}
           />
           {unit ? (
