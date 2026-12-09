@@ -2,8 +2,24 @@ import * as v from 'valibot'
 import { failure, success, type Result } from '../../../lib/result.ts'
 import { isNewsletterList } from '../email.constant.ts'
 import { EmailRequestError } from '../errors.ts'
-import type { AddOrUpdateContact, EraseContact, SendEmail } from '../types.ts'
-import { createGet, createPost, createPut } from './http.ts'
+import type {
+  AddOrUpdateContact,
+  CreateList,
+  DeleteList,
+  EraseContact,
+  GetFolders,
+  GetProcess,
+  ImportContacts,
+  SendEmail,
+} from '../types.ts'
+import {
+  createDelete,
+  createGet,
+  createGetJson,
+  createPost,
+  createPostJson,
+  createPut,
+} from './http.ts'
 import type { BrevoConfig } from './types.ts'
 
 const BrevoContactSchema = v.object({
@@ -12,6 +28,31 @@ const BrevoContactSchema = v.object({
 })
 
 type BrevoContact = v.InferOutput<typeof BrevoContactSchema>
+
+const BrevoImportResponseSchema = v.object({
+  processId: v.number(),
+})
+
+const BrevoListResponseSchema = v.object({
+  id: v.number(),
+})
+
+const BrevoFolderSchema = v.object({
+  id: v.number(),
+  name: v.string(),
+})
+
+const BrevoProcessSchema = v.object({
+  status: v.picklist([
+    'queued',
+    'in_process',
+    'processing',
+    'completed',
+    'failed',
+    'cancelled',
+  ]),
+  info: v.optional(v.unknown()),
+})
 
 // Only the address survives: the newsletter consent is given with it, and every
 // other attribute is tied to the account.
@@ -23,10 +64,18 @@ export const createBrevoClient = (
   sendEmail: SendEmail
   addOrUpdateContact: AddOrUpdateContact
   eraseContact: EraseContact
+  importContacts: ImportContacts
+  getProcess: GetProcess
+  createList: CreateList
+  deleteList: DeleteList
+  getFolders: GetFolders
 } => {
   const get = createGet(config)
   const post = createPost(config)
   const put = createPut(config)
+  const getJson = createGetJson(config)
+  const postJson = createPostJson(config)
+  const remove = createDelete(config)
 
   const sendEmail: SendEmail = ({ email, templateId, params }) =>
     post(
@@ -123,9 +172,89 @@ export const createBrevoClient = (
     )
   }
 
+  const importContacts: ImportContacts = async ({ contacts, listIds }) => {
+    const result = await postJson('/v3/contacts/import', {
+      jsonBody: contacts,
+      listIds,
+      updateExistingContacts: true,
+      emptyContactsAttributes: false,
+      disableNotification: true,
+    })
+
+    if (!result.success) return result
+
+    try {
+      return success(v.parse(BrevoImportResponseSchema, result.data))
+    } catch (error) {
+      return failure(
+        new EmailRequestError('Brevo import response is not valid', {
+          cause: error,
+        })
+      )
+    }
+  }
+
+  const getProcess: GetProcess = async ({ processId }) => {
+    const result = await getJson(`/v3/processes/${processId}`)
+
+    if (!result.success) return result
+
+    try {
+      return success(v.parse(BrevoProcessSchema, result.data))
+    } catch (error) {
+      return failure(
+        new EmailRequestError('Brevo process response is not valid', {
+          cause: error,
+        })
+      )
+    }
+  }
+
+  const createList: CreateList = async ({ name, folderId }) => {
+    const result = await postJson('/v3/contacts/lists', { name, folderId })
+
+    if (!result.success) return result
+
+    try {
+      return success(v.parse(BrevoListResponseSchema, result.data))
+    } catch (error) {
+      return failure(
+        new EmailRequestError('Brevo list response is not valid', {
+          cause: error,
+        })
+      )
+    }
+  }
+
+  const deleteList: DeleteList = ({ listId }) =>
+    remove(`/v3/contacts/lists/${listId}`, undefined, {
+      tolerateStatuses: [404],
+    })
+
+  const getFolders: GetFolders = async () => {
+    const result = await getJson('/v3/contacts/folders')
+
+    if (!result.success) return result
+
+    try {
+      return success(v.parse(v.array(BrevoFolderSchema), result.data))
+    } catch (error) {
+      return failure(
+        new EmailRequestError('Brevo folders response is not valid', {
+          cause: error,
+        })
+      )
+    }
+  }
+
   return {
     sendEmail,
     addOrUpdateContact,
     eraseContact,
+    importContacts,
+    getProcess,
+    createList,
+    deleteList,
+    getFolders,
   }
 }
