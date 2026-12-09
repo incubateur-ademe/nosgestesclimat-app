@@ -630,7 +630,7 @@ entries:
   copyInput.sharingInProgress: Partage en cours...
   cookieConsent.banner.title: Fenêtre modale de gestion des cookies
   cookieConsent.board.title: Panneau de gestion des cookies
-  simulator.customQuestions.housingSurface.instruction: 'Utilisez le curseur ou sélectionnez la valeur pour la modifier :'
+  simulator.customQuestions.housingSurface.instruction: 'Utilisez le curseur ou saisissez une valeur :'
   simulator.customQuestions.housingSurface.hint.studio: une pièce environ (studio)
   simulator.customQuestions.housingSurface.hint.twoRooms: environ un 2 pièces (1 chambre)
   simulator.customQuestions.housingSurface.hint.threeRooms: environ un 3 pièces (2 chambres)
@@ -638,8 +638,6 @@ entries:
   simulator.customQuestions.housingSurface.hint.fiveRooms: Plus de 5 pièces (4 chambres)
   simulator.customQuestions.housingSurface.minLabel: 0 m²
   simulator.customQuestions.housingSurface.maxLabel: 300 m²
-  simulator.customQuestions.housingSurface.editLabel: 'Modifier la surface : {{value}} {{unit}}'
-  simulator.customQuestions.housingSurface.keyboardHint: Entrée pour modifier
   simulator.customQuestions.housingSurface.inputError: Saisissez un nombre entier entre {{min}} et {{max}} m².
   simulator.customQuestions.textile.open: Je détaille ma garde-robe
   'Pour plus de précision:': 'Pour plus de précision:'

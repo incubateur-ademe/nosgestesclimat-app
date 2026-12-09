@@ -46,11 +46,9 @@ test.describe('With the housing surface slider variant', () => {
           'aria-valuetext',
           `${surface} m², environ un 3 pièces (2 chambres)`
         )
-        await expect(
-          page.getByRole('button', {
-            name: `Modifier la surface : ${surface} m²`,
-          })
-        ).toBeVisible()
+        const input = page.getByTestId('logement . surface')
+        await expect(input).toBeVisible()
+        await expect(input).toHaveValue(String(surface))
         await expect.poll(() => ngcTest.isNextButtonEnabled()).toBe(true)
       },
     })

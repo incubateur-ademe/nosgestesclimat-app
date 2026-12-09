@@ -16,10 +16,7 @@ export interface SliderNumberInputProps {
   hint?: string
   minLabel?: string
   maxLabel?: string
-  editable?: boolean
   inputTestId?: string
-  editLabel?: string
-  keyboardHint?: string
   inputError?: string
 }
 
@@ -29,13 +26,10 @@ export type SliderThumbProps = ComponentProps<typeof SliderPrimitive.Thumb> & {
 
 export interface SliderNumberInputModel {
   display: {
-    value: number
     isLarge: boolean
   }
   editor: {
     inputTestId: string
-    editLabel: string
-    keyboardHint: string
     errorMessage: string
   }
   slider: {
@@ -57,7 +51,7 @@ export function buildSliderNumberInputModel(
 
   return {
     display: buildDisplay(displayedValue),
-    editor: buildEditor(props, displayedValue),
+    editor: buildEditor(props),
     slider: buildSlider(props, displayedValue),
     bounds: buildBounds(props),
   }
@@ -67,21 +61,15 @@ function buildDisplay(
   displayedValue: number
 ): SliderNumberInputModel['display'] {
   return {
-    value: displayedValue,
     isLarge: displayedValue > LARGE_VALUE_THRESHOLD,
   }
 }
 
 function buildEditor(
-  props: SliderNumberInputProps,
-  displayedValue: number
+  props: SliderNumberInputProps
 ): SliderNumberInputModel['editor'] {
   return {
     inputTestId: props.inputTestId ?? `${props.id}-input`,
-    editLabel:
-      props.editLabel ??
-      `Modifier la valeur : ${formatValue(displayedValue, props.unit)}`,
-    keyboardHint: props.keyboardHint ?? 'Entrée pour modifier',
     errorMessage:
       props.inputError ?? formatDefaultError(props.min, props.max, props.unit),
   }

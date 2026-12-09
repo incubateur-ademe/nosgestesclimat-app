@@ -1,6 +1,5 @@
 'use client'
 
-import PencilIcon from '@/components/icons/PencilIcon'
 import { cn } from 'cn'
 import { Slider } from '../shadcn/slider'
 import {
@@ -20,17 +19,14 @@ export default function SliderNumberInput(props: SliderNumberInputProps) {
     step = DEFAULT_STEP,
     unit,
     hint,
-    editable = false,
   } = props
 
   const model = buildSliderNumberInputModel(props)
   const {
-    isEditing,
     draft,
     error,
     inputRef,
-    buttonRef,
-    openEditor,
+    handleFocus,
     handleDraftChange,
     handleKeyDown,
     commitOnBlur,
@@ -39,7 +35,6 @@ export default function SliderNumberInput(props: SliderNumberInputProps) {
     min,
     max,
     errorMessage: model.editor.errorMessage,
-    onValueChange: props.onValueChange,
     onValueCommit: props.onValueCommit,
   })
 
@@ -59,81 +54,38 @@ export default function SliderNumberInput(props: SliderNumberInputProps) {
           'relative mb-6 flex flex-wrap items-center gap-x-3 gap-y-1',
           model.display.isLarge && 'gap-x-2'
         )}>
-        {editable && isEditing ? (
-          <span className="inline-flex items-baseline gap-x-1">
-            <input
-              ref={inputRef}
-              type="text"
-              inputMode="numeric"
-              pattern="[0-9]*"
-              autoComplete="off"
-              spellCheck={false}
-              value={draft}
-              onChange={handleDraftChange}
-              onKeyDown={handleKeyDown}
-              onBlur={commitOnBlur}
-              data-testid={model.editor.inputTestId}
-              aria-labelledby="question-label"
-              aria-invalid={error ? true : undefined}
-              aria-describedby={
-                error
-                  ? `${id}-instruction ${id}-input-error`
-                  : `${id}-instruction`
-              }
-              className={cn(
-                'border-primary-700 focus:ring-primary-700 -ml-0.5 border-2 bg-white px-1 py-0 text-left focus:ring-2 focus:ring-offset-2 focus:outline-hidden',
-                valueBoxClassName
-              )}
-            />
-            {unit ? (
-              <span aria-hidden="true" className="ml-1.5 text-lg font-semibold">
-                {unit}
-              </span>
-            ) : null}
-            <span aria-hidden="true" className="ml-1 w-4 shrink-0" />
-          </span>
-        ) : editable ? (
-          <button
-            ref={buttonRef}
-            type="button"
-            onClick={openEditor}
-            aria-label={model.editor.editLabel}
-            aria-describedby={`${id}-keyboard-hint`}
-            data-testid={`${id}-edit-button`}
+        <span className="inline-flex items-baseline gap-x-1">
+          <input
+            ref={inputRef}
+            type="text"
+            inputMode="numeric"
+            pattern="[0-9]*"
+            autoComplete="off"
+            spellCheck={false}
+            value={draft}
+            onChange={handleDraftChange}
+            onFocus={handleFocus}
+            onKeyDown={handleKeyDown}
+            onBlur={commitOnBlur}
+            data-testid={model.editor.inputTestId}
+            aria-labelledby="question-label"
+            aria-invalid={error ? true : undefined}
+            aria-describedby={
+              error
+                ? `${id}-instruction ${id}-input-error`
+                : `${id}-instruction`
+            }
             className={cn(
-              'peer group inline-flex cursor-pointer items-center px-1 text-left',
-              'focus-visible:ring-primary-700 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-hidden',
-              'hover:bg-primary-50',
+              'focus:border-primary-700 -ml-0.5 rounded-none! border-b-2 border-transparent bg-white px-1 py-0 text-left focus:outline-hidden',
               valueBoxClassName
-            )}>
-            <span>
-              {model.display.value}
-              {unit ? (
-                <span className="ml-1 text-lg font-semibold">{unit}</span>
-              ) : null}
+            )}
+          />
+          {unit ? (
+            <span aria-hidden="true" className="ml-1.5 text-lg font-semibold">
+              {unit}
             </span>
-            <PencilIcon className="stroke-primary-700 ml-2 w-4 shrink-0 opacity-60 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100" />
-          </button>
-        ) : (
-          <p className={cn(valueBoxClassName, 'm-0 inline-flex items-center')}>
-            <span>
-              {model.display.value}
-              {unit ? (
-                <span className="ml-1 align-super text-lg font-semibold">
-                  {unit}
-                </span>
-              ) : null}
-            </span>
-          </p>
-        )}
-
-        {editable ? (
-          <span
-            id={`${id}-keyboard-hint`}
-            className="text-primary-700 pointer-events-none absolute top-full left-0 mt-1 text-sm whitespace-nowrap opacity-0 transition-opacity peer-focus-visible:opacity-100">
-            {model.editor.keyboardHint}
-          </span>
-        ) : null}
+          ) : null}
+        </span>
 
         {hint ? (
           <span className="bg-primary-100 text-primary-700 rounded-md px-2 py-1 text-sm font-medium">
@@ -142,7 +94,7 @@ export default function SliderNumberInput(props: SliderNumberInputProps) {
         ) : null}
       </div>
 
-      {editable && isEditing && error ? (
+      {error ? (
         <div className="-mt-2 min-h-10">
           <p
             id={`${id}-input-error`}

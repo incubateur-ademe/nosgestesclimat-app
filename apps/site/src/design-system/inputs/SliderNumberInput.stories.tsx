@@ -14,8 +14,7 @@ const meta: Meta<typeof SliderNumberInput> = {
   tags: ['autodocs'],
   args: {
     id: 'housing-surface-slider',
-    instructionLabel:
-      'Utilisez le curseur ou sélectionnez la valeur pour la modifier :',
+    instructionLabel: 'Utilisez le curseur ou saisissez une valeur :',
     value: 87,
     onValueChange: () => {},
     onValueCommit: () => {},
@@ -26,7 +25,6 @@ const meta: Meta<typeof SliderNumberInput> = {
     minLabel: '0 m²',
     maxLabel: '300 m²',
     inputTestId: 'logement . surface',
-    keyboardHint: 'Entrée pour modifier',
     inputError: 'Saisissez un nombre entier entre 0 et 300 m².',
   },
 }
@@ -47,19 +45,11 @@ function SliderStory(args: ComponentProps<typeof SliderNumberInput>) {
         value={value}
         onValueChange={setValue}
         onValueCommit={(nextValue) => setValue(nextValue)}
-        editLabel={`Modifier la surface : ${value ?? 0} m²`}
       />
     </div>
   )
 }
 
 export const Default: Story = {
-  render: (args) => <SliderStory {...args} />,
-}
-
-export const Editable: Story = {
-  args: {
-    editable: true,
-  },
   render: (args) => <SliderStory {...args} />,
 }

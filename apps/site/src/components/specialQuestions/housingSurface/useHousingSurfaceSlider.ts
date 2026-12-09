@@ -19,11 +19,20 @@ const SURFACE_THRESHOLDS = {
 export function useHousingSurfaceSlider(question: DottedName) {
   const { t } = useClientTranslation()
 
-  const { situationValue, setValue: setRuleValue } = useRule(question)
+  const {
+    situationValue,
+    value: ruleValue,
+    setValue: setRuleValue,
+  } = useRule(question)
 
-  const [surface, setSurface] = useState<number | null>(() =>
-    typeof situationValue === 'number' ? clampSurface(situationValue) : null
-  )
+  const [surface, setSurface] = useState<number | null>(() => {
+    const initialSurface =
+      typeof situationValue === 'number' ? situationValue : ruleValue
+
+    return typeof initialSurface === 'number'
+      ? clampSurface(initialSurface)
+      : null
+  })
 
   const handleValueCommit = useCallback(
     (nextSurface: number) => {
@@ -64,7 +73,7 @@ export function useHousingSurfaceSlider(question: DottedName) {
     unit: SURFACE_UNIT,
     instructionLabel: t(
       'simulator.customQuestions.housingSurface.instruction',
-      'Utiliser le curseur ou sélectionner la valeur pour la modifier :'
+      'Utilisez le curseur ou saisissez une valeur :'
     ),
     hint: surface === null ? undefined : hintLabels[getHintKey(surface)],
     minLabel: t(
@@ -75,17 +84,7 @@ export function useHousingSurfaceSlider(question: DottedName) {
       'simulator.customQuestions.housingSurface.maxLabel',
       `${SURFACE_SLIDER_MAX} ${SURFACE_UNIT}`
     ),
-    editable: true,
     inputTestId: question,
-    editLabel: t(
-      'simulator.customQuestions.housingSurface.editLabel',
-      'Modifier la surface : {{value}} {{unit}}',
-      { value: surface ?? 0, unit: SURFACE_UNIT }
-    ),
-    keyboardHint: t(
-      'simulator.customQuestions.housingSurface.keyboardHint',
-      'Entrée pour modifier'
-    ),
     inputError: t(
       'simulator.customQuestions.housingSurface.inputError',
       'Saisir un nombre entier entre {{min}} et {{max}} m²',

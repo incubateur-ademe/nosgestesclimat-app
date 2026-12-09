@@ -26,11 +26,8 @@ const baseProps = {
   maxLabel: '300 m²',
 }
 
-const editableProps = {
-  editable: true,
+const editorProps = {
   inputTestId: 'logement . surface',
-  editLabel: 'Modifier la surface : 87 m²',
-  keyboardHint: 'Entrée pour modifier',
   inputError: 'Saisissez un nombre entier entre 0 et 300 m².',
 }
 
@@ -54,20 +51,8 @@ describe('SliderNumberInput', () => {
     vi.clearAllMocks()
   })
 
-  it('renders the value without an edit button when not editable', () => {
-    render(<SliderNumberInput {...baseProps} />)
-
-    expect(screen.queryByRole('button')).not.toBeInTheDocument()
-    expect(screen.getByText(/87/)).toBeInTheDocument()
-  })
-
-  it('opens the editor on click and exposes an accessible text field', async () => {
-    const user = userEvent.setup()
-    render(<SliderNumberInput {...baseProps} {...editableProps} />)
-
-    await user.click(
-      screen.getByRole('button', { name: 'Modifier la surface : 87 m²' })
-    )
+  it('always renders an editable text field with the current value', () => {
+    render(<SliderNumberInput {...baseProps} {...editorProps} />)
 
     const input = screen.getByRole('textbox')
 
@@ -79,103 +64,125 @@ describe('SliderNumberInput', () => {
       'aria-describedby',
       'housing-surface-slider-instruction'
     )
-    expect(input).toHaveFocus()
-    expect(screen.getByText('Entrée pour modifier')).toBeInTheDocument()
+    expect(screen.queryByRole('button')).not.toBeInTheDocument()
   })
 
-  it('opens the editor with the keyboard and restores focus on Escape', async () => {
-    const user = userEvent.setup()
-    render(<SliderNumberInput {...baseProps} {...editableProps} />)
+  it('displays 0 when the value is null', () => {
+    render(<SliderNumberInput {...baseProps} {...editorProps} value={null} />)
 
-    screen.getByRole('button', { name: 'Modifier la surface : 87 m²' }).focus()
-    await user.keyboard('{Enter}')
-    expect(screen.getByRole('textbox')).toHaveFocus()
-
-    await user.keyboard('{Escape}')
-
-    await waitFor(() =>
-      expect(
-        screen.getByRole('button', { name: 'Modifier la surface : 87 m²' })
-      ).toHaveFocus()
-    )
+    expect(screen.getByRole('textbox')).toHaveValue('0')
   })
 
-  it('updates the value locally while typing without committing', async () => {
+  it('does not update state while typing', async () => {
     const user = userEvent.setup()
     const onValueChange = vi.fn()
     const onValueCommit = vi.fn()
     render(
       <SliderNumberInput
         {...baseProps}
-        {...editableProps}
+        {...editorProps}
         onValueChange={onValueChange}
         onValueCommit={onValueCommit}
       />
     )
 
-    await user.click(screen.getByRole('button'))
     const input = screen.getByRole('textbox')
     await user.clear(input)
     await user.type(input, '120')
 
-    expect(onValueChange).toHaveBeenLastCalledWith(120)
+    expect(input).toHaveValue('120')
+    expect(onValueChange).not.toHaveBeenCalled()
     expect(onValueCommit).not.toHaveBeenCalled()
   })
 
-  it('commits on Enter and returns focus to the button', async () => {
+  it('commits on blur when the value changed', async () => {
     const user = userEvent.setup()
     const onValueCommit = vi.fn()
     render(
       <SliderNumberInput
         {...baseProps}
-        {...editableProps}
+        {...editorProps}
         onValueCommit={onValueCommit}
       />
     )
 
-    await user.click(screen.getByRole('button'))
-    const input = screen.getByRole('textbox')
-    await user.clear(input)
-    await user.type(input, '120')
-    await user.keyboard('{Enter}')
-
-    expect(onValueCommit).toHaveBeenCalledWith(120)
-    await waitFor(() => expect(screen.getByRole('button')).toHaveFocus())
-  })
-
-  it('commits on blur without stealing focus', async () => {
-    const user = userEvent.setup()
-    const onValueCommit = vi.fn()
-    render(
-      <SliderNumberInput
-        {...baseProps}
-        {...editableProps}
-        onValueCommit={onValueCommit}
-      />
-    )
-
-    await user.click(screen.getByRole('button'))
     const input = screen.getByRole('textbox')
     await user.clear(input)
     await user.type(input, '120')
     await user.tab()
 
     expect(onValueCommit).toHaveBeenCalledWith(120)
-    expect(screen.queryByRole('textbox')).not.toBeInTheDocument()
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 
-  it('keeps an out-of-range value, shows an error and does not commit', async () => {
+  it('does not commit on blur when the value is unchanged', async () => {
     const user = userEvent.setup()
     const onValueCommit = vi.fn()
     render(
       <SliderNumberInput
         {...baseProps}
-        {...editableProps}
+        {...editorProps}
         onValueCommit={onValueCommit}
       />
     )
 
-    await user.click(screen.getByRole('button'))
+    const input = screen.getByRole('textbox')
+    await user.click(input)
+    await user.tab()
+
+    expect(onValueCommit).not.toHaveBeenCalled()
+  })
+
+  it('does not commit on blur when the value is null and the draft is 0', async () => {
+    const user = userEvent.setup()
+    const onValueCommit = vi.fn()
+    render(
+      <SliderNumberInput
+        {...baseProps}
+        {...editorProps}
+        value={null}
+        onValueCommit={onValueCommit}
+      />
+    )
+
+    const input = screen.getByRole('textbox')
+    await user.click(input)
+    await user.tab()
+
+    expect(onValueCommit).not.toHaveBeenCalled()
+  })
+
+  it('commits on Enter and blurs the input', async () => {
+    const user = userEvent.setup()
+    const onValueCommit = vi.fn()
+    render(
+      <SliderNumberInput
+        {...baseProps}
+        {...editorProps}
+        onValueCommit={onValueCommit}
+      />
+    )
+
+    const input = screen.getByRole('textbox')
+    await user.clear(input)
+    await user.type(input, '120')
+    await user.keyboard('{Enter}')
+
+    expect(onValueCommit).toHaveBeenCalledWith(120)
+    await waitFor(() => expect(input).not.toHaveFocus())
+  })
+
+  it('keeps focus and shows an error on Enter with an out-of-range value', async () => {
+    const user = userEvent.setup()
+    const onValueCommit = vi.fn()
+    render(
+      <SliderNumberInput
+        {...baseProps}
+        {...editorProps}
+        onValueCommit={onValueCommit}
+      />
+    )
+
     const input = screen.getByRole('textbox')
     await user.clear(input)
     await user.type(input, '400')
@@ -187,7 +194,30 @@ describe('SliderNumberInput', () => {
     expect(screen.getByRole('alert')).toHaveTextContent(
       'Saisissez un nombre entier entre 0 et 300 m².'
     )
-    expect(screen.getByRole('textbox')).toHaveFocus()
+    expect(input).toHaveFocus()
+  })
+
+  it('keeps an out-of-range value on blur and does not commit', async () => {
+    const user = userEvent.setup()
+    const onValueCommit = vi.fn()
+    render(
+      <SliderNumberInput
+        {...baseProps}
+        {...editorProps}
+        onValueCommit={onValueCommit}
+      />
+    )
+
+    const input = screen.getByRole('textbox')
+    await user.clear(input)
+    await user.type(input, '301')
+    await user.tab()
+
+    expect(onValueCommit).not.toHaveBeenCalled()
+    expect(input).toHaveValue('301')
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'Saisissez un nombre entier entre 0 et 300 m².'
+    )
   })
 
   it('keeps non-numeric input, shows an error and does not commit', async () => {
@@ -196,12 +226,11 @@ describe('SliderNumberInput', () => {
     render(
       <SliderNumberInput
         {...baseProps}
-        {...editableProps}
+        {...editorProps}
         onValueCommit={onValueCommit}
       />
     )
 
-    await user.click(screen.getByRole('button'))
     const input = screen.getByRole('textbox')
     await user.clear(input)
     await user.type(input, '12a3')
@@ -214,18 +243,17 @@ describe('SliderNumberInput', () => {
     )
   })
 
-  it('does not commit an empty value', async () => {
+  it('does not commit an empty value and shows an error', async () => {
     const user = userEvent.setup()
     const onValueCommit = vi.fn()
     render(
       <SliderNumberInput
         {...baseProps}
-        {...editableProps}
+        {...editorProps}
         onValueCommit={onValueCommit}
       />
     )
 
-    await user.click(screen.getByRole('button'))
     const input = screen.getByRole('textbox')
     await user.clear(input)
     await user.keyboard('{Enter}')
@@ -243,12 +271,11 @@ describe('SliderNumberInput', () => {
     render(
       <SliderNumberInput
         {...baseProps}
-        {...editableProps}
+        {...editorProps}
         onValueCommit={onValueCommit}
       />
     )
 
-    await user.click(screen.getByRole('button'))
     const input = screen.getByRole('textbox')
     await user.clear(input)
     await user.type(input, '400')
@@ -266,52 +293,40 @@ describe('SliderNumberInput', () => {
     expect(onValueCommit).toHaveBeenCalledWith(300)
   })
 
-  it('does not commit an invalid value on blur', async () => {
+  it('restores the committed value on Escape and keeps focus', async () => {
     const user = userEvent.setup()
-    const onValueCommit = vi.fn()
-    render(
-      <SliderNumberInput
-        {...baseProps}
-        {...editableProps}
-        onValueCommit={onValueCommit}
-      />
-    )
+    render(<SliderNumberInput {...baseProps} {...editorProps} />)
 
-    await user.click(screen.getByRole('button'))
     const input = screen.getByRole('textbox')
     await user.clear(input)
-    await user.type(input, '301')
-    await user.tab()
+    await user.type(input, '400')
+    await user.keyboard('{Enter}')
 
-    expect(onValueCommit).not.toHaveBeenCalled()
-    expect(screen.getByRole('textbox')).toHaveValue('301')
-    expect(screen.getByRole('alert')).toHaveTextContent(
-      'Saisissez un nombre entier entre 0 et 300 m².'
-    )
+    expect(screen.getByRole('alert')).toBeInTheDocument()
+
+    await user.keyboard('{Escape}')
+
+    expect(input).toHaveValue('87')
+    expect(input).toHaveFocus()
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 
-  it('does not update the slider locally for an invalid value', async () => {
+  it('replaces an invalid draft and clears the error when the value changes externally', async () => {
     const user = userEvent.setup()
-    const onValueChange = vi.fn()
-    render(
-      <SliderNumberInput
-        {...baseProps}
-        {...editableProps}
-        onValueChange={onValueChange}
-      />
+    const { rerender } = render(
+      <SliderNumberInput {...baseProps} {...editorProps} />
     )
 
-    await user.click(screen.getByRole('button'))
     const input = screen.getByRole('textbox')
     await user.clear(input)
-    await user.type(input, '120')
+    await user.type(input, '400')
+    await user.tab()
 
-    expect(onValueChange).toHaveBeenLastCalledWith(120)
+    expect(screen.getByRole('alert')).toBeInTheDocument()
 
-    onValueChange.mockClear()
-    await user.type(input, '1')
+    rerender(<SliderNumberInput {...baseProps} {...editorProps} value={120} />)
 
-    expect(input).toHaveValue('1201')
-    expect(onValueChange).not.toHaveBeenCalled()
+    expect(input).toHaveValue('120')
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 })

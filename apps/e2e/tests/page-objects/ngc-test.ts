@@ -25,9 +25,8 @@ interface NGCTestOptions {
 
 /**
  * Questions whose standard input is replaced by a slider. The thumb's testid
- * signals that the variant is active; the edit button opens the editable
- * input, which then carries the standard question testid so the generic input
- * loop can fill it.
+ * signals that the variant is active; its editable input carries the standard
+ * question testid so the generic input loop can fill it.
  */
 const SLIDER_QUESTIONS: Record<string, DottedName> = {
   'housing-surface-slider': 'logement . surface',
@@ -122,11 +121,9 @@ export class NGCTest {
   }
 
   /**
-   * Waits for the slider variant to replace the control input, then opens the
-   * editable value so the generic input loop can fill the question's testid.
-   * The feature flag resolves in an effect, so the control input is rendered
-   * first. Questions that are not on screen are left untouched: their control
-   * input and edit button are not visible.
+   * Waits for the slider variant to replace the control input. The feature flag
+   * resolves in an effect, so the control input is rendered first. Questions
+   * that are not on screen are left untouched.
    */
   private async prepareSliderQuestions(situation: Situation) {
     for (const [testId, question] of Object.entries(SLIDER_QUESTIONS)) {
@@ -134,13 +131,9 @@ export class NGCTest {
         continue
       }
       // The control input is rendered until the flag resolves: wait for the
-      // slider to replace it before opening the editor.
+      // slider to replace it.
       if (await this.page.getByTestId(question).isVisible()) {
         await this.page.getByTestId(testId).waitFor()
-      }
-      const editButton = this.page.getByTestId(`${testId}-edit-button`)
-      if (await editButton.isVisible()) {
-        await editButton.click()
       }
     }
   }
