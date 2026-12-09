@@ -19,7 +19,7 @@ import {
   getAirportLabel,
   useAirportComboBox,
   type AirportOption,
-} from './useAirportComboBox'
+} from './airportComboBox/useAirportComboBox'
 
 export type { AirportOption }
 

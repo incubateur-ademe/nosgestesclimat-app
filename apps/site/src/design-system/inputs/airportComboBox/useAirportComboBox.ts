@@ -30,19 +30,6 @@ interface UseAirportComboBoxOptions {
   limit?: number
 }
 
-export const getAirportLabel = (airport: AirportOption) =>
-  `${airport.airport.replace(/\s+Airport$/i, '')} (${airport.iata})`
-
-const toAirportOption = (airport: Airport): AirportOption => ({
-  iata: airport.iata,
-  airport: airport.airport,
-  city: airport.city,
-  country_code: airport.country_code,
-  city_code: airport.city_code,
-})
-
-const isSearchable = (query: string) => query.trim().length >= 2
-
 export function useAirportComboBox({
   defaultValue = null,
   onChange,
@@ -325,3 +312,16 @@ export function useAirportComboBox({
     retry,
   }
 }
+
+export const getAirportLabel = (airport: AirportOption) =>
+  `${airport.airport.replace(/\s+Airport$/i, '')} (${airport.iata})`
+
+const toAirportOption = (airport: Airport): AirportOption => ({
+  iata: airport.iata,
+  airport: airport.airport,
+  city: airport.city,
+  country_code: airport.country_code,
+  city_code: airport.city_code,
+})
+
+const isSearchable = (query: string) => query.trim().length >= 2

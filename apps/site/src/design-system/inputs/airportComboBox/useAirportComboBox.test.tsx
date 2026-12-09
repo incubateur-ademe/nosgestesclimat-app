@@ -4,7 +4,7 @@ import {
   getAirportLabel,
   useAirportComboBox,
   type AirportOption,
-} from '../useAirportComboBox'
+} from './useAirportComboBox'
 
 const { searchMock, getAirportsByCityMock, getAirportsByCityCodeMock } =
   vi.hoisted(() => ({
@@ -231,7 +231,7 @@ describe('useAirportComboBox', () => {
     })
 
     const { useAirportComboBox: useIsolatedHook } =
-      await import('../useAirportComboBox')
+      await import('./useAirportComboBox')
     const { result } = renderHook(() => useIsolatedHook())
 
     await waitFor(() => expect(result.current.status).toBe('error'))
