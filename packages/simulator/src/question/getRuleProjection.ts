@@ -106,3 +106,5 @@ export function getRuleProjection<T extends PublicodesValue = PublicodesValue>({
     outOfBoundsQuestions,
   }
 }
+
+export type RuleProjection = ReturnType<typeof getRuleProjection>

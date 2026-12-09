@@ -48,7 +48,12 @@ describe('model', () => {
   it('reuses the cached question model on draft edits and invalidates on each committed answer', () => {
     const initial = simulator.getQuestions()
 
-    simulator.setDraft(SURFACE, { kind: 'number', value: 85 })
+    const surface = simulator.getQuestion(SURFACE, {
+      schedule() {},
+      cancel() {},
+    })
+    if (surface.kind !== 'number') throw new Error('Expected number')
+    surface.onChange(85)
     expect(simulator.getQuestions()).toBe(initial)
 
     simulator.commitDraft(SURFACE)

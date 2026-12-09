@@ -1,7 +1,7 @@
 import { getWarningId } from '@/helpers/question/getWarningId'
 import { useClientTranslation } from '@/hooks/useClientTranslation'
-import type { QuestionView } from '@/publicodes-state/hooks/useQuestion/useQuestion'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
+import type { QuestionView } from '@nosgestesclimat/simulator'
 import MosaicQuestion from './mosaic/MosaicQuestion'
 import MosaicBooleanInput from './mosaic/mosaicQuestion/MosaicBooleanInput'
 

@@ -11,6 +11,8 @@ const CAR_USER = 'transport . voiture . utilisateur' satisfies DottedName
 const CAR_KM = 'transport . voiture . km' satisfies DottedName
 const SURFACE = 'logement . surface' satisfies DottedName
 
+const noopScheduler = { schedule() {}, cancel() {} }
+
 describe('createSimulator', () => {
   it('binds external state/setState, merges writes in one tick, and resyncs on external reset', () => {
     let state: SimulationState = { situation: {}, foldedSteps: [] }
@@ -57,7 +59,9 @@ describe('createSimulator', () => {
       drafts,
       setDrafts,
     })
-    sim1.setDraft(SURFACE, { kind: 'number', value: 85 })
+    const surface = sim1.getQuestion(SURFACE, noopScheduler)
+    if (surface.kind !== 'number') throw new Error('Expected number')
+    surface.onChange(85)
 
     expect(state.situation).toEqual({})
     expect(drafts).toEqual({ [SURFACE]: { kind: 'number', value: 85 } })
@@ -84,7 +88,9 @@ describe('createSimulator', () => {
   it('works in standalone mode without external state or draft setters', () => {
     const standalone = createSimulator({ model: testModel })
 
-    standalone.setDraft(SURFACE, { kind: 'number', value: 50 })
+    const surface = standalone.getQuestion(SURFACE, noopScheduler)
+    if (surface.kind !== 'number') throw new Error('Expected number')
+    surface.onChange(50)
     expect(standalone.situation).toEqual({})
     expect(standalone.getRule(SURFACE).answer).toEqual({
       kind: 'number',
