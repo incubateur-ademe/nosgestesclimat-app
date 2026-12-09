@@ -145,7 +145,6 @@ entries:
   Partagez le test pour obtenir vos premiers résultats.: Partagez le test pour obtenir vos premiers résultats.
   Télécharger le kit, ouvrir dans un nouvel onglet: Télécharger le kit, ouvrir dans un nouvel onglet
   Valorisez vos données carbone: Valorisez vos données carbone
-  Veuillez entrer votre code postal: Veuillez entrer votre code postal
   Vos données seront stockées de manière sécurisée et anonyme. Elles seront agrégées à des fins statistiques ; lesdites statistiques seront consultables sur la page "Rapport détaillé" de votre sondage en fin de parcours. Cette page restera exclusivement accessible aux participant·es ainsi qu'aux organisateur·ices.: Vos données seront stockées de manière sécurisée et anonyme. Elles seront agrégées à des fins statistiques ; lesdites statistiques seront consultables sur la page "Rapport détaillé" de votre sondage en fin de parcours. Cette page restera exclusivement accessible aux participant·es ainsi qu'aux organisateur·ices.
   En cliquant sur le bouton Accepter, vous autorisez {{ parent }} à récupérer le bilan de votre empreinte climat.: En cliquant sur le bouton Accepter, vous autorisez {{ parent }} à récupérer le bilan de votre empreinte climat.
   Nosgestesclimat.fr n'est pas affilié au site {{ parent }}.: Nosgestesclimat.fr n'est pas affilié au site {{ parent }}.
@@ -436,7 +435,6 @@ entries:
   Calculez votre <2>empreinte carbone</2> et votre <6>empreinte eau</6> en <9>seulement 10 minutes</9>.: Calculez votre <2>empreinte carbone</2> et votre <6>empreinte eau</6> en <9>seulement 10 minutes</9>.
   Chez Nos Gestes Climat, nous croyons au pouvoir de <2>l’action collective</2> pour relever les défis environnementaux. Notre mission est de <6>sensibiliser</6> et d’accompagner chacun, citoyens, entreprises et collectivités, à mieux comprendre son empreinte écologique, carbone ou eau, <9>identifier les gestes</9> pour la réduire et <13>entraîner leur entourage</13> dans ce mouvement.: Chez Nos Gestes Climat, nous croyons au pouvoir de <2>l’action collective</2> pour relever les défis environnementaux. Notre mission est de <6>sensibiliser</6> et d’accompagner chacun, citoyens, entreprises et collectivités, à mieux comprendre son empreinte écologique, carbone ou eau, <9>identifier les gestes</9> pour la réduire et <13>entraîner leur entourage</13> dans ce mouvement.
   Une fille tapant sur son ordinateur, entouré d'objets aux empreintes carbone et eau variées.: Une fille tapant sur son ordinateur, entouré d'objets aux empreintes carbone et eau variées.
-  Le saviez vous ?: Le saviez vous ?
   Calculez votre <2>empreinte carbone</2> en quelques minutes et découvrez les <6>actions</6> les plus efficaces pour <9>réduire vos émissions</9> de gaz à effet de serre.: Calculez votre <2>empreinte carbone</2> en quelques minutes et découvrez les <6>actions</6> les plus efficaces pour <9>réduire vos émissions</9> de gaz à effet de serre.
   Deux personnes accolées levant le bras en signe de succès, illustrant l'importance du collectif dans la réduction de nos empreintes carbone: Deux personnes accolées levant le bras en signe de succès, illustrant l'importance du collectif dans la réduction de nos empreintes carbone
   Une jeune femme cuisinant, illustrant l'importance de ses choix d'alimentation dans le calcul de son empreinte carbone: Une jeune femme cuisinant, illustrant l'importance de ses choix d'alimentation dans le calcul de son empreinte carbone
@@ -683,7 +681,6 @@ entries:
   common.navigation.nextQuestion.finish.label: Terminer le test et accéder à la page de résultats
   common.navigation.nextQuestion.next.label: Aller à la question suivante
   common.navigation.previousButton.label: Aller à la question précédente
-  Fenêtre modale de partage: Fenêtre modale de partage
   group.results.rankingMember.delete.modal.ariaLabel: Fenêtre modale de confirmation de suppression du membre du groupe
   organisations.emailVerificationModal.title: Fenêtre modale de confirmation d'e-mail
   organisations.polls.settings.confirmDeletion: Fenêtre modale de confirmation de suppression du test collectif
@@ -1061,7 +1058,6 @@ entries:
   endPage.waterActions.description2: 'Retrouvez nos conseils dans ces articles :'
   endPage.waterActions.readArticle: Lire l'article
   endPage.waterActions.title: Comment agir ?
-  simulation.carbone.title: 'Vos émissions annuelles :'
   simulation.eau.climateAndWater.description1: Les activités humaines menacent les équilibres naturels de notre planète.
   simulation.eau.climateAndWater.description2: "Comme le climat, <2>le cycle de l'eau est fortement impacté partout dans le monde</2> : accès à l'eau potable, disparition et migration d'espèces (animales et végétales), déplacement de populations."
   simulation.eau.climateAndWater.title: Eau, climat, même combat ?
@@ -1392,12 +1388,7 @@ entries:
   common.errors.errorHappening: Une erreur est survenue. Veuillez réessayer.
   Gérez vos abonnements aux infolettres Nos Gestes Climat. Sélectionnez les newsletters qui vous intéressent pour recevoir des conseils personnalisés sur la réduction de votre empreinte carbone.: Gérez vos abonnements aux infolettres Nos Gestes Climat. Sélectionnez les newsletters qui vous intéressent pour recevoir des conseils personnalisés sur la réduction de votre empreinte carbone.
   Gestion des infolettres - Nos Gestes Climat: Gestion des infolettres - Nos Gestes Climat
-  Mentions légales Base Empreinte - Nos Gestes Climat: Mentions légales Base Empreinte - Nos Gestes Climat
-  Mentions légales de la Base Empreinte.: Mentions légales de la Base Empreinte.
-  simulator.funFact.housing: <0><0><0>💡</0> Le saviez-vous ?</0><1><0>La taille des logements français a très fortement augmenté</0> sur ces 50 dernières années, passant de 23 à 40 m² par habitant, soit <4>90 m² en moyenne pour un foyer de 2,2 personnes.</4></1></0>
   userParams.updateInfo: Mettre à jour mes coordonnées
-  simulator.funFact.clothing: <0><0><0>💡</0> Le saviez-vous ?</0><1>En moyenne, les Français achètent chaque année, <2>9,5 kg de vêtements... mais n'en trient que 3,4 kg !</2></1></0>
-  simulator.funFact.ia: <0><0><0>💡</0> Un mot sur l'IA</0><1>Le recours à l'intelligence artificielle entraîne une <2>hausse de la consommation d'électricité, d'eau et d'espace pour les data centers</2>. Des études sont en cours pour disposer de données fiables sur les impacts et mieux vous informer.</1></0>
   Quitter le groupe: Quitter le groupe
   actions.components.actionCard.highlighted.impactUnit: CO<1>2</1>e / an
   actions.components.themeSections.testWhiteBackground.title: Voici d’autres actions qui vous aideront à réduire votre empreinte
@@ -1497,8 +1488,6 @@ entries:
   actions.myPlanPage.empty.title: Ajoutez des actions à votre sélection
   actions.abandonCommitment.success: Action retirée de votre plan
   actions.abandonCommitment.undo: Annuler
-  errors.generic_error: Une erreur s'est produite, veuillez réessayer.
-  my_space.account_deletion: Votre compte a été supprimé avec succès.
   common.close: Fermer
   mon-espace.settings.delete.button: Supprimer mon compte
   mon-espace.settings.delete.dialog.cancel: Annuler
@@ -1538,3 +1527,4 @@ entries:
   stats.impact_matrix.description: Consultez notre <2>matrice d'impact</2> afin de prendre connaissance de <5>nos indicateurs d’usage et d’impact</5>.
   stats.impact_matrix.title: Matrice d'impact
   stats.title: Statistiques
+  Le saviez-vous ?: Le saviez-vous ?

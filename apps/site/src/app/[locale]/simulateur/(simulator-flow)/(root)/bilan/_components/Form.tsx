@@ -13,7 +13,6 @@ import { useFormState } from '@/publicodes-state'
 import { cn } from 'cn'
 import { useEffect } from 'react'
 import { useCompleteSimulation } from '../_hooks/useCompleteSimulation'
-import FunFact from './form/FunFact'
 import ResultsBlocksDesktop from './form/ResultsBlockDesktop'
 import ResultsBlockMobile from './form/ResultsBlockMobile'
 
@@ -67,8 +66,6 @@ export default function Form() {
           <div
             className={`short:gap-2 flex flex-col gap-8 md:w-60 md:self-start md:${getBgCategoryColor(currentCategory ?? 'transport', '500')}`}>
             <ResultsBlocksDesktop />
-
-            <FunFact question={currentQuestion} />
 
             <div
               className={cn(
