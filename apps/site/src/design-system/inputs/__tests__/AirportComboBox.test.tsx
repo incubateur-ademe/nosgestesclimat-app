@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event'
 import * as axe from 'axe-core'
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import AirportComboBox from '../AirportComboBox'
-import type { AirportOption } from '../useAirportComboBox'
+import type { AirportOption } from '../airportComboBox/useAirportComboBox'
 
 const { searchMock, getAirportsByCityMock, getAirportsByCityCodeMock } =
   vi.hoisted(() => ({
