@@ -1,6 +1,5 @@
 export type FlagDefinition =
-  | { kind: 'boolean' }
-  | { kind: 'variant'; variants: readonly string[] }
+  { kind: 'boolean' } | { kind: 'variant'; variants: readonly string[] }
 
 export const FLAGS = {
   'abc-test-layout-catalogue': {
@@ -10,6 +9,10 @@ export const FLAGS = {
   'abc-test-action-card': {
     kind: 'variant',
     variants: ['control', 'cta', 'teaser-cta'],
+  },
+  'abc-test-onglet-actions': {
+    kind: 'variant',
+    variants: ['control', 'j-agis', 'mes-actions'],
   },
 } as const satisfies Record<string, FlagDefinition>
 
