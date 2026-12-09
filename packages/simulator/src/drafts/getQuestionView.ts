@@ -116,18 +116,13 @@ export function getQuestionView({
   const { mosaicChildren } = ruleInfo
   const commitDelay = getCommitDelay(kind)
 
-  const answerNow = (value: Answer) => {
-    commitScheduler?.cancel()
-    actions.commit(value)
-  }
-
-  const stageOrCommit = (value: Answer) => {
-    if (!commitScheduler || commitDelay === 0) {
+  const stageOrCommit = (value: Answer, delay = commitDelay) => {
+    if (!commitScheduler) {
       actions.commit(value)
       return
     }
     actions.stage(value)
-    commitScheduler.schedule(commitDelay)
+    commitScheduler.schedule(delay)
   }
 
   const clearAnswer = () => {
@@ -150,7 +145,7 @@ export function getQuestionView({
         ...common,
         kind: 'boolean',
         answer: answer.value,
-        onChange: (value) => answerNow({ kind: 'boolean', value }),
+        onChange: (value) => stageOrCommit({ kind: 'boolean', value }),
       }
     case 'number':
       return {
@@ -164,7 +159,7 @@ export function getQuestionView({
         ...common,
         kind: 'choices',
         answer: answer.value,
-        onChange: (value) => answerNow({ kind: 'choices', value }),
+        onChange: (value) => stageOrCommit({ kind: 'choices', value }),
       }
     case 'selectMosaic':
       return {
@@ -176,10 +171,10 @@ export function getQuestionView({
           dottedName,
           value: answer.children[dottedName],
           onChange: (value) =>
-            answerNow(setChild(answer, mosaicChildren, dottedName, value)),
+            stageOrCommit(setChild(answer, mosaicChildren, dottedName, value)),
         })),
         onNoneChange: (selected) =>
-          answerNow(setNone('selectMosaic', selected)),
+          stageOrCommit(setNone('selectMosaic', selected)),
       }
     case 'numberMosaic':
       return {
@@ -194,7 +189,7 @@ export function getQuestionView({
             stageOrCommit(setChild(answer, mosaicChildren, dottedName, value)),
         })),
         onNoneChange: (selected) =>
-          answerNow(setNone('numberMosaic', selected)),
+          stageOrCommit(setNone('numberMosaic', selected), 0),
       }
   }
 }
