@@ -1,12 +1,7 @@
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
-import {
-  getCommitDelay,
-  setChild,
-  setNone,
-  type Answer,
-  type MosaicKind,
-} from '../answers/answer.ts'
-import type { RuleProjection } from './getRuleProjection.ts'
+import type { Answer, MosaicKind } from '../simulator/answers/answer.ts'
+import type { RuleProjection } from '../simulator/rule/getRuleProjection.ts'
+import { getCommitDelay, setChild, setNone } from './editAnswer.ts'
 
 export interface CommitScheduler {
   schedule: (delayMs: number) => void

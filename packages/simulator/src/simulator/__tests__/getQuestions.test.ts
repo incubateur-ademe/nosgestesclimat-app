@@ -1,6 +1,6 @@
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import { describe, expect, it } from 'vitest'
-import { createTestSimulator } from './testSimulator.ts'
+import { createTestSimulator } from '../../__tests__/testSimulator.ts'
 
 const HOT_DRINKS = 'alimentation . boisson . chaude' satisfies DottedName
 const CAR_USER = 'transport . voiture . utilisateur' satisfies DottedName
@@ -90,5 +90,25 @@ describe('getQuestions', () => {
     })
 
     expect(simulator.getQuestions().relevantAnsweredQuestions).toEqual([CAR_KM])
+  })
+
+  it('reuses the cached result across reads and invalidates on each committed write', () => {
+    const simulator = createTestSimulator()
+    const initial = simulator.getQuestions()
+
+    expect(simulator.getQuestions()).toBe(initial)
+
+    simulator.answerQuestion(SURFACE, { kind: 'number', value: 85 })
+    const afterSurface = simulator.getQuestions()
+    expect(afterSurface).not.toBe(initial)
+    expect(afterSurface.remainingQuestions).not.toContain(SURFACE)
+
+    simulator.answerQuestion(CAR_USER, {
+      kind: 'choices',
+      value: 'propriétaire',
+    })
+    const afterCar = simulator.getQuestions()
+    expect(afterCar).not.toBe(afterSurface)
+    expect(afterCar.remainingQuestions).toContain(CAR_KM)
   })
 })

@@ -1,6 +1,6 @@
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import { utils } from 'publicodes'
-import type { Entries, MissingVariables, SafeEvaluate } from '../types.ts'
+import type { Entries, MissingVariables, SafeEvaluate } from '../../types.ts'
 import {
   MUST_ASK_QUESTIONS,
   MUST_NOT_ASK_QUESTIONS,

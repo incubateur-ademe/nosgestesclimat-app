@@ -12,7 +12,7 @@ interface Props {
   root: DottedName
 }
 
-export function getRules({ engine, root }: Props) {
+export function indexRules({ engine, root }: Props) {
   const parsedRules = engine?.getParsedRules()
 
   const parsedRulesEntries = Object.entries(
@@ -20,10 +20,6 @@ export function getRules({ engine, root }: Props) {
   ) as Entries<ParsedRules>
 
   const everyRules = parsedRulesEntries.map((rule) => rule[0])
-
-  const everyInactiveRules = parsedRulesEntries
-    .filter((rule) => rule[1].rawNode.inactif === 'oui')
-    .map((rule) => rule[0])
 
   const everyQuestions = parsedRulesEntries
     .filter((rule) => rule[1].rawNode.question)
@@ -83,7 +79,6 @@ export function getRules({ engine, root }: Props) {
   return {
     parsedRules,
     everyRules,
-    everyInactiveRules,
     everyQuestions,
     everyNotifications,
     everyMosaicChildrenWithParent,

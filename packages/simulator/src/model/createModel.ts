@@ -16,8 +16,8 @@ import {
   type Situation,
 } from '../types.ts'
 import { orderedCategories } from './categories.ts'
-import { getRules } from './getRules.ts'
 import { getSubcategories } from './getSubcategories.ts'
+import { indexRules } from './indexRules.ts'
 import { safeEvaluate } from './safeEvaluate.ts'
 import { safeGetRule } from './safeGetRule.ts'
 
@@ -82,7 +82,7 @@ export function createModel({
     safeGetRule(rule, engine, logger) ?? undefined
 
   // Empty situation: the index lists every question, not only those still missing.
-  const index = getRules({
+  const index = indexRules({
     engine: engine.shallowCopy().setSituation({}),
     root,
   })

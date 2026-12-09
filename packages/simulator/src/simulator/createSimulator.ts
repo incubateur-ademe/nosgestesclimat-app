@@ -1,4 +1,11 @@
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
+import {
+  orderedCategories,
+  orderedTestCategoriesWithProfile,
+} from '../model/categories.ts'
+import type { SimulatorModel } from '../model/createModel.ts'
+import { toNumericValue } from '../model/safeEvaluate.ts'
+import type { Metric, PublicodesValue, Situation } from '../types.ts'
 import type { Answer } from './answers/answer.ts'
 import {
   answerQuestion as writeAnswer,
@@ -9,17 +16,10 @@ import {
   type SimulationUpdate,
 } from './answers/writeAnswers.ts'
 import {
-  orderedCategories,
-  orderedTestCategoriesWithProfile,
-} from './model/categories.ts'
-import type { SimulatorModel } from './model/createModel.ts'
-import { toNumericValue } from './model/safeEvaluate.ts'
-import { getRuleProjection } from './question/getRuleProjection.ts'
-import {
-  getQuestionModel,
+  getQuestions as computeQuestions,
   type QuestionModel,
-} from './questions/getQuestionModel.ts'
-import type { Metric, PublicodesValue, Situation } from './types.ts'
+} from './questions/getQuestions.ts'
+import { getRuleProjection } from './rule/getRuleProjection.ts'
 
 export interface SimulationState {
   situation: Situation
@@ -87,7 +87,7 @@ export function createSimulator({
       return cachedQuestions.result
     }
     model.setSituation(state.situation)
-    const result = getQuestionModel({
+    const result = computeQuestions({
       root: model.root,
       evaluate: model.evaluate,
       categories: orderedTestCategoriesWithProfile,

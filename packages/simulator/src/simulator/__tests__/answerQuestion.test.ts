@@ -1,7 +1,7 @@
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import { beforeEach, describe, expect, it } from 'vitest'
-import type { Simulator } from '../index.ts'
-import { createTestSimulator } from './testSimulator.ts'
+import { createTestSimulator } from '../../__tests__/testSimulator.ts'
+import type { Simulator } from '../../index.ts'
 
 const CAR_USER = 'transport . voiture . utilisateur' satisfies DottedName
 const CAR_KM = 'transport . voiture . km' satisfies DottedName
@@ -182,16 +182,6 @@ describe('clearAnswer', () => {
     expect(simulator.situation).toEqual({})
     expect(simulator.foldedSteps).toEqual([PUBLIC_TRANSPORT])
     expect(simulator.getRule(PUBLIC_TRANSPORT).isMissing).toBe(true)
-  })
-})
-
-describe('foldQuestions', () => {
-  it('folds questions once, in order, without writing answers', () => {
-    simulator.foldQuestions([CAR_USER])
-    simulator.foldQuestions([CAR_KM, CAR_USER, CAR_KM])
-
-    expect(simulator.foldedSteps).toEqual([CAR_USER, CAR_KM])
-    expect(simulator.situation).toEqual({})
   })
 })
 

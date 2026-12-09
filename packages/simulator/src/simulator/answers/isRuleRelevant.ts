@@ -1,5 +1,5 @@
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
-import type { MissingVariables, SafeEvaluate } from '../types.ts'
+import type { MissingVariables, SafeEvaluate } from '../../types.ts'
 
 interface Props {
   dottedName: DottedName
@@ -7,7 +7,7 @@ interface Props {
   rawMissingVariables: MissingVariables
 }
 
-export const checkIfDottedNameShouldNotBeIgnored = ({
+export const isRuleRelevant = ({
   dottedName,
   safeEvaluate,
   rawMissingVariables,
