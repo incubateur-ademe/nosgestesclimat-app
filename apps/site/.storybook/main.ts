@@ -8,6 +8,7 @@ const config: StorybookConfig = {
     '@chromatic-com/storybook',
     '@storybook/addon-vitest',
     '@storybook/addon-docs',
+    '@storybook/addon-a11y',
     'msw-storybook-addon',
   ],
   framework: {

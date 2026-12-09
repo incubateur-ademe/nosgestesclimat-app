@@ -2345,3 +2345,15 @@ entries:
   stats.description.lock: Cette section est générée via Posthog.
   stats.impact_matrix.description: Please refer to our <2>impact matrix</2> to find out about <5>our usage and impact indicators</5>.
   stats.impact_matrix.description.lock: Consultez notre <2>matrice d'impact</2> afin de prendre connaissance de <5>nos indicateurs d’usage et d’impact</5>.
+  airportComboBox.hint: Enter at least 2 characters to search for an airport
+  airportComboBox.hint.lock: Saisissez au moins 2 caractères pour rechercher un aéroport
+  airportComboBox.loadError: Unable to load the airport list
+  airportComboBox.loadError.lock: Impossible de charger la liste des aéroports
+  airportComboBox.noResults: No airports found
+  airportComboBox.noResults.lock: Aucun aéroport trouvé
+  airportComboBox.placeholder: Type a city or a code (e.g. Paris, CDG)
+  airportComboBox.placeholder.lock: Tapez une ville ou un code (ex. Paris, CDG)
+  airportComboBox.retry: Try again
+  airportComboBox.retry.lock: Réessayer
+  airportComboBox.searching: Searching…
+  airportComboBox.searching.lock: Recherche…
