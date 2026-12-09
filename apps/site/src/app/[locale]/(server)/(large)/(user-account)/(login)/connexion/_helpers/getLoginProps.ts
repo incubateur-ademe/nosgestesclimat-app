@@ -1,20 +1,24 @@
 import { ACTIONS_MY_PLAN_PATH, MON_ESPACE_PATH } from '@/constants/urls/paths'
 import { getServerTranslation } from '@/helpers/getServerTranslation'
+import type { Intent } from '@nosgestesclimat/core/features/auth/schemas/auth.schema'
 import { match } from 'ts-pattern'
 import type { AuthorizedFromSearchParamsValues } from '../../_constants/search-params'
 
-export async function getLoginProps(
-  from?: AuthorizedFromSearchParamsValues
-): Promise<{
+interface LoginProps {
   labels: {
     title: string
     buttonLabel: string
   }
   redirectPathname: string
-}> {
+  intent: Intent
+}
+
+export async function getLoginProps(
+  from?: AuthorizedFromSearchParamsValues
+): Promise<LoginProps> {
   const { t } = await getServerTranslation()
 
-  return match(from)
+  return match<AuthorizedFromSearchParamsValues | undefined, LoginProps>(from)
     .with('build-action-plan', () => ({
       labels: {
         title: t(
@@ -27,6 +31,7 @@ export async function getLoginProps(
         ),
       },
       redirectPathname: ACTIONS_MY_PLAN_PATH,
+      intent: 'save-action-plan',
     }))
     .otherwise(() => ({
       labels: {
@@ -37,5 +42,6 @@ export async function getLoginProps(
         buttonLabel: t('signIn.emailForm.buttonLabel', 'Accéder à mon espace'),
       },
       redirectPathname: MON_ESPACE_PATH,
+      intent: 'create-account',
     }))
 }
