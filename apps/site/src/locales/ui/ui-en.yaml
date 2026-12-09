@@ -989,8 +989,8 @@ entries:
   mon-espace.instructions.list.item1.part2.lock: vos résultats d'empreinte
   mon-espace.welcome.description.part1: Here you can <1>track your results</1>, take <4>action</4> and <7>get other people on board</7>.
   mon-espace.welcome.description.part1.lock: Ici, vous pourrez <1>suivre vos résultats</1>, passer à <4>l’action</4>, et <7>embarquer d’autres personnes</7> avec vous.
-  mon-espace.tabs.actions: My action plan
-  mon-espace.tabs.actions.lock: Mon plan d'action
+  mon-espace.tabs.actions: Action plan
+  mon-espace.tabs.actions.lock: Plan d'action
   mon-espace.tabs.groups: Groups
   mon-espace.tabs.groups.lock: Groupes
   mon-espace.instructions.link.text: Taking the test
@@ -1047,8 +1047,8 @@ entries:
   mon-espace.evolutionGraph.yAxis.lock: Empreinte en tonnes
   mon-espace.evolutionGraph.chartLabel: Carbon footprint evolution graph showing {{simulationsCount}} résultats de test. {{simulationsData}}
   mon-espace.evolutionGraph.chartLabel.lock: Graphique d'évolution de l'empreinte carbone montrant {{simulationsCount}} résultats de test. {{simulationsData}}
-  mon-espace.tabs.myActions: My action plan
-  mon-espace.tabs.myActions.lock: Mon plan d'action
+  mon-espace.tabs.myActions: Action plan
+  mon-espace.tabs.myActions.lock: Plan d'action
   mon-espace.tabs.myGroups: Group tests
   mon-espace.tabs.myGroups.lock: Tests collectifs
   mon-espace.resultsList.result.viewDetail: See details
@@ -1470,8 +1470,12 @@ entries:
   results.footprintSources.you.lock: Vous
   results.footprintSources.average: Average
   results.footprintSources.average.lock: Moyenne
+  results.footprintSources.sameForEveryone: Same for every citizen
+  results.footprintSources.sameForEveryone.lock: Identique pour tous les citoyens
   results.footprintSources.row.label: '{{title}}: {{share}} of your footprint. You: {{value}}. Average: {{average}}.'
   results.footprintSources.row.label.lock: '{{title}} : {{share}} de votre empreinte. Vous : {{value}}. Moyenne : {{average}}.'
+  results.footprintSources.row.sameForEveryoneLabel: '{{title}}: {{share}} of your footprint. Average: {{value}}, same for every citizen.'
+  results.footprintSources.row.sameForEveryoneLabel.lock: '{{title}} : {{share}} de votre empreinte. Moyenne : {{value}}, identique pour tous les citoyens.'
   results.footprintSources.button.expand: See more sources making up my carbon footprint
   results.footprintSources.button.expand.lock: Voir plus de postes composant mon empreinte carbone
   results.footprintSources.button.expandShort: See more sources

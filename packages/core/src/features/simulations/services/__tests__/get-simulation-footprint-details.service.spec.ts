@@ -278,11 +278,16 @@ describe('getSimulationFootprintDetails', () => {
     ])
   })
 
-  it('resolves the source titles in the requested locale', async () => {
+  it('resolves the source titles and notes in the requested locale', async () => {
     const { user, simulation } = await createUserSimulation()
     await evaluateSimulationWith(
       simulation,
-      footprintModel({ carbone: { bilan: 1000, 'transport . voiture': 1000 } })
+      footprintModel({
+        carbone: {
+          bilan: 1000,
+          'page de fin . consommation . autres achats et loisirs': 1000,
+        },
+      })
     )
 
     const footprintSources = await getSimulationFootprintDetails({
@@ -295,8 +300,9 @@ describe('getSimulationFootprintDetails', () => {
     expect(footprintSources?.sources).toEqual([
       {
         source: expect.objectContaining({
-          ruleName: 'transport . voiture',
-          title: 'Car',
+          ruleName: 'page de fin . consommation . autres achats et loisirs',
+          title: 'Shopping and leisure',
+          note: 'Excluding clothes and digital devices',
           locale: 'en',
         }),
         value: 1000,

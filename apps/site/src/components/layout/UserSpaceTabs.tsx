@@ -71,10 +71,10 @@ export default function UserSpaceTabs({ isAuth, activeTabId }: Props) {
             )}
           />
           <span className="hidden md:block">
-            <Trans i18nKey="mon-espace.tabs.myActions">Mon plan d'action</Trans>
+            <Trans i18nKey="mon-espace.tabs.myActions">Plan d'action</Trans>
           </span>
           <span className="block text-center text-sm md:hidden">
-            <Trans i18nKey="mon-espace.tabs.actions">Mon plan d'action</Trans>
+            <Trans i18nKey="mon-espace.tabs.actions">Plan d'action</Trans>
           </span>
         </span>
       ),

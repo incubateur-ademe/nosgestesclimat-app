@@ -841,14 +841,14 @@ entries:
   mon-espace.noResults.description: Passez le test pour débloquer le contenu ici
   mon-espace.noResults.link.text: Je calcule mon empreinte
   mon-espace.settings.title: Paramètres
-  mon-espace.tabs.actions: Mon plan d'action
+  mon-espace.tabs.actions: Plan d'action
   mon-espace.tabs.groups: Groupes
   mon-espace.tabs.results: Résultats
   mon-espace.tabs.settings: Paramètres
   mon-espace.welcome.close-banner: Fermer la bannière de bienvenue
   mon-espace.welcome.description.part1: Ici, vous pourrez <1>suivre vos résultats</1>, passer à <4>l’action</4>, et <7>embarquer d’autres personnes</7> avec vous.
   mon-espace.welcome.title: Bienvenue dans votre espace Nos Gestes climat !
-  mon-espace.tabs.myActions: Mon plan d'action
+  mon-espace.tabs.myActions: Plan d'action
   mon-espace.tabs.myGroups: Tests collectifs
   mon-espace.tabs.myResults: Mes résultats
   mon-espace.evolutionGraph.title: Evolution de mes résultats d'empreinte
@@ -1083,7 +1083,9 @@ entries:
   results.footprintSources.rank.third: 3e poste
   results.footprintSources.you: Vous
   results.footprintSources.average: Moyenne
+  results.footprintSources.sameForEveryone: Identique pour tous les citoyens
   results.footprintSources.row.label: '{{title}} : {{share}} de votre empreinte. Vous : {{value}}. Moyenne : {{average}}.'
+  results.footprintSources.row.sameForEveryoneLabel: '{{title}} : {{share}} de votre empreinte. Moyenne : {{value}}, identique pour tous les citoyens.'
   results.footprintSources.button.expand: Voir plus de postes composant mon empreinte carbone
   results.footprintSources.button.expandShort: Voir plus de postes
   results.footprintSources.button.counter: ({{visible}}/{{total}})
