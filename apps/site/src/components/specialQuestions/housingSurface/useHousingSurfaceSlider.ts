@@ -7,7 +7,7 @@ import { useCallback, useState } from 'react'
 
 const SURFACE_SLIDER_ID = 'housing-surface-slider'
 const SURFACE_SLIDER_MIN = 0
-const SURFACE_SLIDER_MAX = 300
+const SURFACE_SLIDER_MAX = 500
 const SURFACE_UNIT = 'm²'
 const SURFACE_THRESHOLDS = {
   studioBelow: 30,
