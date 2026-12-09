@@ -1,13 +1,13 @@
 import type { Categories } from '@incubateur-ademe/nosgestesclimat'
 
-export const orderedTestCategories: Categories[] = [
-  'logement',
-  'alimentation',
-  'transport',
-  'divers',
-]
+export type TestCategory = Exclude<Categories, 'services sociétaux'> | 'profil'
 
-export const orderedTestCategoriesWithProfile: (Categories | 'profil')[] = [
+export const orderedTestCategories: Exclude<
+  Categories,
+  'services sociétaux'
+>[] = ['logement', 'alimentation', 'transport', 'divers']
+
+export const orderedTestCategoriesWithProfile: TestCategory[] = [
   ...orderedTestCategories,
   'profil',
 ]

@@ -23,7 +23,7 @@ function FormProvider({ children }: PropsWithChildren) {
 
   const {
     remainingQuestions,
-    relevantAnsweredQuestions,
+    foldedQuestions: relevantAnsweredQuestions,
     relevantQuestions,
     questionsByCategories,
     missingVariables,

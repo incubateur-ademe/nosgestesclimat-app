@@ -15,6 +15,7 @@ export {
   orderedCategories,
   orderedTestCategories,
   orderedTestCategoriesWithProfile,
+  type TestCategory,
 } from './model/categories.ts'
 export {
   createModel,
