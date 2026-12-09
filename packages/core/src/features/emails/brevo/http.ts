@@ -20,7 +20,7 @@ const isRetryableError = (error: unknown) =>
     (error.name === 'TimeoutError' || error.name === 'AbortError'))
 
 const createRequest =
-  (method: 'GET' | 'POST' | 'PUT' | 'DELETE') =>
+  (method: 'GET' | 'POST' | 'PUT') =>
   ({ url, apiKey }: BrevoConfig) =>
   async (
     path: string,
@@ -89,7 +89,7 @@ export const createGet = (config: BrevoConfig) => {
     request(path, undefined, options)
 }
 
-const createVoidRequest = (method: 'POST' | 'PUT' | 'DELETE') => {
+const createVoidRequest = (method: 'POST' | 'PUT') => {
   const request = createRequest(method)
 
   return (config: BrevoConfig) =>
@@ -114,37 +114,3 @@ const createVoidRequest = (method: 'POST' | 'PUT' | 'DELETE') => {
 export const createPost = createVoidRequest('POST')
 
 export const createPut = createVoidRequest('PUT')
-
-export const createDelete = createVoidRequest('DELETE')
-
-const createJsonRequest = (method: 'GET' | 'POST') => {
-  const request = createRequest(method)
-
-  return (config: BrevoConfig) =>
-    async (
-      path: string,
-      body?: unknown,
-      options?: RequestOptions
-    ): Promise<Result<unknown, EmailRequestError>> => {
-      const result = await request(config)(path, body, options)
-
-      if (!result.success) {
-        return result
-      }
-
-      try {
-        const data: unknown = await result.data.json()
-        return success(data)
-      } catch (error) {
-        return failure(
-          new EmailRequestError(`Brevo response to ${path} is not valid JSON`, {
-            cause: error,
-          })
-        )
-      }
-    }
-}
-
-export const createGetJson = createJsonRequest('GET')
-
-export const createPostJson = createJsonRequest('POST')

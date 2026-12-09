@@ -28,7 +28,6 @@
     "start:worker": "DATABASE_POOL_MAX=3 node --experimental-strip-types --import ./worker/observability.ts ./worker/worker.ts",
     "start:worker:e2e": "DATABASE_POOL_MAX=3 node --env-file=.env.e2e --experimental-strip-types --import ./worker/observability.ts ./worker/worker.ts",
     "cron:runRetentionSweep": "DATABASE_POOL_MAX=2 node --experimental-strip-types --import ./cron/observability.ts ./cron/run-retention-sweep.ts --no-dry",
-    "syncUserContacts": "DATABASE_POOL_MAX=2 node --experimental-strip-types --import ./scripts/observability.ts ./scripts/temp/sync-user-contacts.ts",
     "start:all": "pnpm run '/start(:worker)?$/'",
     "lint": "eslint",
     "typegen": "next typegen",

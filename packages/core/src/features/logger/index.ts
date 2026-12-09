@@ -37,9 +37,6 @@ export type ScopeLayer =
   | 'sideEffect'
   /** A scheduled task: one run, then it exits. One scope per task. */
   | 'cron'
-  /** A manually-run maintenance task: one run, then it exits. One scope per
-   * task. */
-  | 'scripts'
   /** The loop that consumes jobs: one scope per iteration. */
   | 'worker'
 
