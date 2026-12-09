@@ -7,7 +7,7 @@ import { useCallback, useState } from 'react'
 
 const SURFACE_SLIDER_ID = 'housing-surface-slider'
 const SURFACE_SLIDER_MIN = 0
-const SURFACE_SLIDER_MAX = 250
+const SURFACE_SLIDER_MAX = 300
 const SURFACE_UNIT = 'm²'
 const SURFACE_THRESHOLDS = {
   studioBelow: 30,
@@ -64,7 +64,7 @@ export function useHousingSurfaceSlider(question: DottedName) {
     unit: SURFACE_UNIT,
     instructionLabel: t(
       'simulator.customQuestions.housingSurface.instruction',
-      'Utilisez le curseur pour renseigner la surface :'
+      'Utiliser le curseur ou sélectionner la valeur pour la modifier :'
     ),
     hint: surface === null ? undefined : hintLabels[getHintKey(surface)],
     minLabel: t(
@@ -73,9 +73,25 @@ export function useHousingSurfaceSlider(question: DottedName) {
     ),
     maxLabel: t(
       'simulator.customQuestions.housingSurface.maxLabel',
-      `${SURFACE_SLIDER_MAX} ${SURFACE_UNIT} et +`
+      `${SURFACE_SLIDER_MAX} ${SURFACE_UNIT}`
     ),
-    onValueChange: setSurface,
+    editable: true,
+    inputTestId: question,
+    editLabel: t(
+      'simulator.customQuestions.housingSurface.editLabel',
+      'Modifier la surface : {{value}} {{unit}}',
+      { value: surface ?? 0, unit: SURFACE_UNIT }
+    ),
+    keyboardHint: t(
+      'simulator.customQuestions.housingSurface.keyboardHint',
+      'Entrée pour modifier'
+    ),
+    inputError: t(
+      'simulator.customQuestions.housingSurface.inputError',
+      'Saisir un nombre entier entre {{min}} et {{max}} m²',
+      { min: SURFACE_SLIDER_MIN, max: SURFACE_SLIDER_MAX }
+    ),
+    onValueChange: (value: number | null) => setSurface(value),
     onValueCommit: handleValueCommit,
   }
 }
