@@ -112,12 +112,6 @@ export default function AirportComboBox({
           className="max-120 mb-2 flex w-full text-left">
           <span className="w-full text-base font-bold text-slate-900">
             {label}
-            {required ? (
-              <span aria-hidden="true" className="text-pink-600">
-                {' '}
-                *
-              </span>
-            ) : null}
           </span>
         </label>
       ) : null}
