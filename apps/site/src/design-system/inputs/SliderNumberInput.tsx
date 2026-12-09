@@ -50,7 +50,7 @@ export default function SliderNumberInput(props: SliderNumberInputProps) {
 
   return (
     <div className="w-xl max-w-full">
-      <p id={`${id}-instruction`} className="mb-0 text-base font-medium">
+      <p id={`${id}-instruction`} className="mb-2 text-base font-medium">
         {instructionLabel}
       </p>
 
