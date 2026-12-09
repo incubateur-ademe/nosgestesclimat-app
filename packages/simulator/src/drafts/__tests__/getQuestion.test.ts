@@ -84,7 +84,7 @@ describe('getQuestion', () => {
     expect(simulator.foldedSteps).toEqual([SURFACE])
   })
 
-  it('stages numberMosaic child edits with an 800ms delay while onNoneChange cancels and commits immediately', () => {
+  it('stages numberMosaic child edits with an 800ms delay while onNoneChange schedules with 0ms', () => {
     const scheduler = createSchedulerSpy()
     const view = answerDrafts.getQuestion(DEVICES, scheduler)
     if (view.kind !== 'numberMosaic') throw new Error('Expected numberMosaic')
@@ -95,12 +95,19 @@ describe('getQuestion', () => {
     expect(answerDrafts.drafts[DEVICES]).toBeDefined()
 
     view.onNoneChange(true)
-    expect(scheduler.cancel).toHaveBeenCalledTimes(1)
+    expect(scheduler.schedule).toHaveBeenLastCalledWith(0)
+    expect(answerDrafts.drafts[DEVICES]).toEqual({
+      kind: 'numberMosaic',
+      none: true,
+      children: {},
+    })
+
+    answerDrafts.commitDraft(DEVICES)
     expect(answerDrafts.drafts[DEVICES]).toBeUndefined()
     expect(simulator.situation[view.children[0].dottedName]).toBe(0)
   })
 
-  it('commits non-numeric questions immediately without staging a draft, and cancels any pending schedule', () => {
+  it('stages non-numeric questions with a 0ms delay when scheduled, and commits them on commitDraft', () => {
     const scheduler = createSchedulerSpy()
 
     const boolView = answerDrafts.getQuestion(TWO_WHEELER_USER, scheduler)
@@ -119,8 +126,15 @@ describe('getQuestion', () => {
     if (!bus) throw new Error(`Expected ${BUS} in mosaic children`)
     bus.onChange(true)
 
-    expect(scheduler.schedule).not.toHaveBeenCalled()
-    expect(scheduler.cancel).toHaveBeenCalledTimes(3)
+    expect(scheduler.schedule).toHaveBeenCalledTimes(3)
+    expect(scheduler.schedule).toHaveBeenNthCalledWith(1, 0)
+    expect(scheduler.schedule).toHaveBeenNthCalledWith(2, 0)
+    expect(scheduler.schedule).toHaveBeenNthCalledWith(3, 0)
+    expect(simulator.situation).toEqual({})
+
+    answerDrafts.commitDraft(TWO_WHEELER_USER)
+    answerDrafts.commitDraft(HOUSING_TYPE)
+    answerDrafts.commitDraft(PUBLIC_TRANSPORT)
     expect(answerDrafts.drafts).toEqual({})
     expect(simulator.situation).toMatchObject({
       [TWO_WHEELER_USER]: 'oui',
