@@ -17,7 +17,7 @@ import {
 } from '../../../simulation-computation/factories/engine.factory.ts'
 import { PublicRulesEvaluationError } from '../../errors/simulations.error.ts'
 import { simulationFactory } from '../../factories/simulation.factory.ts'
-import { findRuleEvaluationsBySimulation } from '../../repository/rule-evaluations.repository.ts'
+import { findPublicRuleEvaluationsBySimulation } from '../../repository/rule-evaluations.repository.ts'
 import type { Simulation } from '../../types/simulation.ts'
 import { createEvaluateSimulation } from '../evaluate-simulation.service.ts'
 
@@ -67,7 +67,9 @@ describe('evaluateSimulation', () => {
     rules: { name: string; metric?: Metric | null }[]
   ) => {
     const keys = rules.map(({ name, metric }) => ruleKey(name, metric))
-    return (await findRuleEvaluationsBySimulation(simulation.id)).toSorted(
+    return (
+      await findPublicRuleEvaluationsBySimulation(simulation.id)
+    ).toSorted(
       (a, b) =>
         keys.indexOf(ruleKey(a.name, a.metric)) -
         keys.indexOf(ruleKey(b.name, b.metric))
@@ -464,7 +466,8 @@ describe('evaluateSimulation', () => {
       return rule
     }
 
-    const findEvaluations = () => findRuleEvaluationsBySimulation(simulation.id)
+    const findEvaluations = () =>
+      findPublicRuleEvaluationsBySimulation(simulation.id)
 
     const findLinks = () =>
       prisma.ruleEvaluationMissingVariable.findMany({

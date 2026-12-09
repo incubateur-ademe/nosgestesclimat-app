@@ -93,6 +93,7 @@ export function authReducer(state: AuthPhase, event: AuthEvent): AuthPhase {
             phase: 'authenticated',
             email: state.email,
             userId: event.userId,
+            mode: event.mode,
           }
         case 'CODE_INVALID':
           return {

@@ -8,8 +8,8 @@ import { TemplateIds } from '../../../emails/email.constant.ts'
 import type { Model } from '../../../models/types/model.ts'
 import { organisationFactory } from '../../../organisations/factories/organisation.factory.ts'
 import { SimulationNotFoundError } from '../../../simulations/errors/simulations.error.ts'
+import { computedResultsFactory } from '../../../simulations/factories/computed-results.factory.ts'
 import { simulationFactory } from '../../../simulations/factories/simulation.factory.ts'
-import { emptyComputedResults } from '../../../simulations/helpers/empty-computed-results.ts'
 import { findSimulationById } from '../../../simulations/repository/simulation.repository.ts'
 import { userFactory } from '../../../users/factories/user.factory.ts'
 import { PollNotFoundError } from '../../errors/polls.error.ts'
@@ -52,7 +52,7 @@ describe('participateToPoll', () => {
         status: 'not_started',
         situation: {},
         foldedSteps: [],
-        computedResults: emptyComputedResults(),
+        computedResults: computedResultsFactory.empty().build(),
         createdAt: expect.any(Date),
         updatedAt: expect.any(Date),
         userId: user.id,

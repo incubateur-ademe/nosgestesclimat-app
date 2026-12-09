@@ -21,7 +21,11 @@ import { findManyPollSummariesBySimulationId } from '../../polls/repositories/po
 import { enqueuePollStatsComputation } from '../../polls/stats/services/enqueue-poll-stats-computation.ts'
 import type { PollSummary } from '../../polls/types/poll.ts'
 import { isModelSupported } from '../../simulation-computation/model-support/is-model-supported.ts'
-import { createSimulationComputation } from '../../simulation-computation/repositories/simulation-computations.repository.ts'
+import {
+  createSimulationComputation,
+  findSimulationComputation,
+} from '../../simulation-computation/repositories/simulation-computations.repository.ts'
+import type { SimulationComputationStatus } from '../../simulation-computation/types/computation.ts'
 import { findUserById } from '../../users/repositories/users.repository.ts'
 import { mapComputedResultsToContactAttributes } from '../emails/map-computed-results-to-contact-attributes.ts'
 import {
@@ -53,7 +57,13 @@ interface CompleteSimulationDependencies {
   origin: string
   /** Runs the post-completion side effects outside of the request lifecycle */
   backgroundTaskRunner: BackgroundTaskRunner
+  /** Injectable so tests assert the poll schedule; defaults to a real
+   * promise-based `setTimeout`. */
+  sleep?: (ms: number) => Promise<void>
 }
+
+const defaultSleep = (ms: number) =>
+  new Promise<void>((resolve) => setTimeout(resolve, ms))
 
 export function createCompleteSimulation({
   logger,
@@ -61,6 +71,7 @@ export function createCompleteSimulation({
   sendEmail,
   origin,
   backgroundTaskRunner,
+  sleep = defaultSleep,
 }: CompleteSimulationDependencies) {
   return logger.withSpan(
     'core.service.completeSimulation',
@@ -159,6 +170,12 @@ export function createCompleteSimulation({
 
       if (!updated.success) return updated
 
+      // A computation row exists only when the model was supported: wait for
+      // it, bounded, so the redirect lands with the rule evaluations written.
+      if (isModelSupportedForComputation) {
+        await waitForSimulationComputation({ logger, sleep, simulationId })
+      }
+
       const groups = await findManyGroupsBySimulationId({
         simulationId,
       })
@@ -223,6 +240,43 @@ export function createCompleteSimulation({
         groups,
         polls,
       })
+    }
+  )
+}
+
+/**
+ * Delays before each status read. Avoid too frequent polling as it is a hot
+ * path: P50 is slightly below 1s, P9x slightly below 3s, timeout at 5s.
+ */
+const COMPUTATION_POLL_DELAYS_MS = [
+  1000, 500, 500, 500, 500, 1000, 1000,
+] as const
+
+/**
+ * Waits up to 5s for the computation to reach a terminal status; on timeout
+ * logs a warning and returns — completion proceeds anyway.
+ */
+const waitForSimulationComputation = async ({
+  logger,
+  sleep,
+  simulationId,
+}: {
+  logger: Logger
+  sleep: (ms: number) => Promise<void>
+  simulationId: string
+}): Promise<void> => {
+  let lastSeenStatus: SimulationComputationStatus | null = null
+  for (const delayMs of COMPUTATION_POLL_DELAYS_MS) {
+    await sleep(delayMs)
+    const computation = await findSimulationComputation(simulationId)
+    lastSeenStatus = computation?.status ?? null
+    if (lastSeenStatus === 'completed' || lastSeenStatus === 'failed') return
+  }
+  logger.warn(
+    'Simulation computation unfinished after the 5s wait on completion',
+    {
+      simulationId,
+      status: lastSeenStatus,
     }
   )
 }

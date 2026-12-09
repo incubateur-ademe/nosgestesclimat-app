@@ -3,7 +3,7 @@ import { prisma } from '../../../../prisma/client.ts'
 import { emptyDatabase } from '../../../../test-utils/empty-database.ts'
 import type { Model } from '../../../models/types/model.ts'
 import { userFactory } from '../../../users/factories/user.factory.ts'
-import { emptyComputedResults } from '../../helpers/empty-computed-results.ts'
+import { computedResultsFactory } from '../../factories/computed-results.factory.ts'
 import { findSimulationById } from '../../repository/simulation.repository.ts'
 import { startSimulation } from '../start-simulation.service.ts'
 
@@ -26,7 +26,7 @@ describe('startSimulation', () => {
       status: 'not_started',
       situation: {},
       foldedSteps: [],
-      computedResults: emptyComputedResults(),
+      computedResults: computedResultsFactory.empty().build(),
       createdAt: expect.any(Date),
       updatedAt: expect.any(Date),
       userId: user.id,

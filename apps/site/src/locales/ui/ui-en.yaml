@@ -164,7 +164,6 @@ entries:
   Mes données restent-elles privées ?: Will my data remain private?
   Impact CO2: CO2 impact
   Mon organisation: My organisation
-  Veuillez entrer votre code postal: Please enter your postcode
   Accéder au kit: Access the kit
   Partagez le test pour obtenir vos premiers résultats.: Share the test to get your first results.
   Télécharger le kit, ouvrir dans un nouvel onglet: Download the kit, open in a new tab
@@ -461,7 +460,6 @@ entries:
   Calculez votre <2>empreinte carbone</2> et votre <6>empreinte eau</6> en <9>seulement 10 minutes</9>.: Calculate your <2>carbon</2> and <6>water</6> <2>footprints</2> in <9>just 10 minutes</9>.
   Chez Nos Gestes Climat, nous croyons au pouvoir de <2>l’action collective</2> pour relever les défis environnementaux. Notre mission est de <6>sensibiliser</6> et d’accompagner chacun, citoyens, entreprises et collectivités, à mieux comprendre son empreinte écologique, carbone ou eau, <9>identifier les gestes</9> pour la réduire et <13>entraîner leur entourage</13> dans ce mouvement.: At Nos Gestes Climat, we believe in the power of <2>collective action</2> to meet environmental challenges. Our mission is to <6>raise awareness</6> and help everyone - citizens, businesses and local authorities - to better understand their ecological, carbon and water footprints, to <9>identify the steps</9> they can take to reduce them and to <13>involve those around them</13> in this movement.
   Une fille tapant sur son ordinateur, entouré d'objets aux empreintes carbone et eau variées.: A girl typing on her computer, surrounded by objects with various carbon and water footprints.
-  Le saviez vous ?: Did you know?
   Une jeune femme lisant un journal, illustrant l'empreinte carbone liée à son logement: A young woman reading a newspaper, illustrating the carbon footprint of her home
   Une jeune femme cuisinant, illustrant l'importance de ses choix d'alimentation dans le calcul de son empreinte carbone: A young woman cooking, illustrating the importance of her food choices in calculating her carbon footprint
   Une mère et son fils sur un vélo, illustrant la possibilité de réduire son empreinte carbone en privilégiant les transports doux: A mother and her son on a bicycle, illustrating how you can reduce your carbon footprint by using environmentally-friendly transport
@@ -684,9 +682,6 @@ entries:
   cookieConsent.banner.title.lock: Fenêtre modale de gestion des cookies
   cookieConsent.board.title: Cookie management panel
   cookieConsent.board.title.lock: Panneau de gestion des cookies
-  simulator.customQuestions.textile.open: I want to detail my wardrobe
-  simulator.customQuestions.textile.open.lock: Je détaille ma garde-robe
-  'Pour plus de précision:': 'More precision:'
   simulator.customQuestions.voiture.passengers: passenger(s)
   simulator.customQuestions.voiture.passengers.lock: passager(s)
   simulator.customQuestions.voiture.summaryStart: In total
@@ -762,7 +757,6 @@ entries:
   simulator.label.moreInfoButton.lock: Plus d'informations - {{label}}
   common.interactiveIllustration.item.shirt: Blouse
   common.interactiveIllustration.item.shirt.lock: Chemisier
-  Fenêtre modale de partage: Modal sharing window
   common.buttons.close: Close
   common.buttons.close.lock: Fermer
   organisations.polls.settings.confirmDeletion: Modal window confirming deletion of the collective test
@@ -1406,8 +1400,6 @@ entries:
   simulation.eau.whatIsWaterFootprint.list.fruitsAndVegetables.lock: les <1>fruits, légumes</1> et <4>céréales</4> que vous mangez
   simulation.eau.documentation.link: Understanding calculations
   simulation.eau.documentation.link.lock: Comprendre le calcul
-  simulation.carbone.title: Your annual carbon footprint is
-  simulation.carbone.title.lock: 'Vos émissions annuelles :'
   simulation.eau.whatIsWaterFootprint.list.digitalDevices: extracting materials from your <2>digital devices</2>
   simulation.eau.whatIsWaterFootprint.list.digitalDevices.lock: l'extraction des matériaux de vos <2>appareils numériques</2>
   endPage.waterActions.article1Title: 4 steps to take for a water-efficient wardrobe
@@ -2080,16 +2072,8 @@ entries:
   signIn.verificationForm.submitButton.lock: Valider mon code
   signIn.emailForm.error.required.lock: Merci de renseigner votre adresse e-mail
   signIn.emailForm.inputLabel.lock: Votre adresse e-mail
-  Mentions légales Base Empreinte - Nos Gestes Climat: 'Legal Notice: Base Empreinte – Nos Gestes Climat'
-  simulator.funFact.housing: <0><0><0>💡</0> Did you know?</0><1><0>The size of French homes has increased significantly</0> over the last 50 years, rising from 23 to 40 m² per person, or <4>an average of 90 m² for a household of 2.2 people.</4></1></0>
-  simulator.funFact.housing.lock: <0><0><0>💡</0> Le saviez-vous ?</0><1><0>La taille des logements français a très fortement augmenté</0> sur ces 50 dernières années, passant de 23 à 40 m² par habitant, soit <4>90 m² en moyenne pour un foyer de 2,2 personnes.</4></1></0>
-  Mentions légales de la Base Empreinte.: Legal notices for the Empreinte database.
   Gestion des infolettres - Nos Gestes Climat: Newsletter Management – Nos Gestes Climat
   Gérez vos abonnements aux infolettres Nos Gestes Climat. Sélectionnez les newsletters qui vous intéressent pour recevoir des conseils personnalisés sur la réduction de votre empreinte carbone.: Manage your subscriptions to the ‘Nos Gestes Climat’ newsletters. Select the newsletters that interest you to receive personalised advice on reducing your carbon footprint.
-  simulator.funFact.clothing: <0><0><0>💡</0> Did you know?</0><1>On average, the French buy <2>9.5 kg of clothes</2> every <2>year… but only sort 3.4 kg of them!</2></1></0>
-  simulator.funFact.clothing.lock: <0><0><0>💡</0> Le saviez-vous ?</0><1>En moyenne, les Français achètent chaque année, <2>9,5 kg de vêtements... mais n'en trient que 3,4 kg !</2></1></0>
-  simulator.funFact.ia: <0><0><0>💡</0> A word on AI</0><1>The use of artificial intelligence leads <2>to increased consumption of electricity, water and space in data centres</2>. Studies are currently being carried out to gather reliable data on the impacts and keep you better informed.</1></0>
-  simulator.funFact.ia.lock: <0><0><0>💡</0> Un mot sur l'IA</0><1>Le recours à l'intelligence artificielle entraîne une <2>hausse de la consommation d'électricité, d'eau et d'espace pour les data centers</2>. Des études sont en cours pour disposer de données fiables sur les impacts et mieux vous informer.</1></0>
   Quitter le groupe: Leave group
   actions.components.themeSections.testWhiteBackground.description: 'Varying levels of impact: from high-impact actions to small steps.'
   actions.components.themeSections.testWhiteBackground.description.lock: 'À impact variable : des gestes à fort impact aux petit pas.'
@@ -2296,10 +2280,6 @@ entries:
   actions.abandonCommitment.success.lock: Action retirée de votre plan
   actions.abandonCommitment.undo: Undo
   actions.abandonCommitment.undo.lock: Annuler
-  errors.generic_error: An error has occurred. Please try again.
-  errors.generic_error.lock: Une erreur s'est produite, veuillez réessayer.
-  my_space.account_deletion: Your account has been successfully deleted.
-  my_space.account_deletion.lock: Votre compte a été supprimé avec succès.
   mon-espace.settings.delete.dialog.confirm: Confirm deletion
   mon-espace.settings.delete.dialog.confirm.lock: Confirmer la suppression
   mon-espace.settings.delete.dialog.cancel: Cancel
@@ -2362,3 +2342,4 @@ entries:
   stats.description.lock: Cette section est générée via Posthog.
   stats.impact_matrix.description: Please refer to our <2>impact matrix</2> to find out about <5>our usage and impact indicators</5>.
   stats.impact_matrix.description.lock: Consultez notre <2>matrice d'impact</2> afin de prendre connaissance de <5>nos indicateurs d’usage et d’impact</5>.
+  Le saviez-vous ?: Did you know?
