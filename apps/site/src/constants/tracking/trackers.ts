@@ -2,6 +2,7 @@ import type { Locale } from '@/i18nConfig'
 import type { CookieState } from '@/services/tracking/cookieStateStore'
 import type { AuthenticationMode } from '@/types/authentication'
 import type { DottedName, NodeValue } from '@incubateur-ademe/nosgestesclimat'
+import type { Intent } from '@nosgestesclimat/core/features/auth/schemas/auth.schema'
 interface PosthogProps {
   question?: DottedName | null
   label?: string
@@ -18,6 +19,7 @@ interface PosthogProps {
   cookieState?: CookieState
   age?: string
   location?: string
+  intent?: Intent
 }
 
 // Form
@@ -164,15 +166,37 @@ export const captureOrganisationsLoginComplete = {
   eventName: 'Organisations Login - Verification code validé',
 }
 
+/**
+ * A successful code validation, which the page-based events above cannot
+ * tell apart: `isNewUser` distinguishes a first account creation from a
+ * return visit.
+ */
+export const captureAuthCompletion = ({
+  mode,
+  intent,
+}: {
+  mode: AuthenticationMode
+  intent?: Intent
+}) => ({
+  eventName: 'authentication completed',
+  properties: {
+    isNewUser: mode === 'signUp',
+    intent,
+  },
+})
+
 export const captureClickSubmitEmail = ({
   mode,
+  intent,
 }: {
   mode?: AuthenticationMode
+  intent?: Intent
 }) => {
   return {
     eventName: 'click submit email',
     properties: {
       mode,
+      intent,
     },
   }
 }
