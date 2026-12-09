@@ -682,6 +682,27 @@ entries:
   cookieConsent.banner.title.lock: Fenêtre modale de gestion des cookies
   cookieConsent.board.title: Cookie management panel
   cookieConsent.board.title.lock: Panneau de gestion des cookies
+  simulator.customQuestions.housingSurface.instruction: 'Use the slider or enter a value:'
+  simulator.customQuestions.housingSurface.instruction.lock: 'Utilisez le curseur ou saisissez une valeur :'
+  simulator.customQuestions.housingSurface.hint.studio: about one room (studio)
+  simulator.customQuestions.housingSurface.hint.studio.lock: une pièce environ (studio)
+  simulator.customQuestions.housingSurface.hint.twoRooms: about a 2-room home (1 bedroom)
+  simulator.customQuestions.housingSurface.hint.twoRooms.lock: environ un 2 pièces (1 chambre)
+  simulator.customQuestions.housingSurface.hint.threeRooms: about a 3-room home (2 bedrooms)
+  simulator.customQuestions.housingSurface.hint.threeRooms.lock: environ un 3 pièces (2 chambres)
+  simulator.customQuestions.housingSurface.hint.fourRooms: about a 4-room home (3 bedrooms)
+  simulator.customQuestions.housingSurface.hint.fourRooms.lock: environ un 4 pièces (3 chambres)
+  simulator.customQuestions.housingSurface.hint.fiveRooms: More than 5 rooms (4 bedrooms)
+  simulator.customQuestions.housingSurface.hint.fiveRooms.lock: Plus de 5 pièces (4 chambres)
+  simulator.customQuestions.housingSurface.minLabel: 0 m²
+  simulator.customQuestions.housingSurface.minLabel.lock: 0 m²
+  simulator.customQuestions.housingSurface.maxLabel: 300 m²
+  simulator.customQuestions.housingSurface.maxLabel.lock: 300 m²
+  simulator.customQuestions.housingSurface.inputError: Enter a whole number between {{min}} and {{max}} m².
+  simulator.customQuestions.housingSurface.inputError.lock: Saisissez un nombre entier entre {{min}} et {{max}} m².
+  simulator.customQuestions.textile.open: I want to detail my wardrobe
+  simulator.customQuestions.textile.open.lock: Je détaille ma garde-robe
+  'Pour plus de précision:': 'More precision:'
   simulator.customQuestions.voiture.passengers: passenger(s)
   simulator.customQuestions.voiture.passengers.lock: passager(s)
   simulator.customQuestions.voiture.summaryStart: In total
