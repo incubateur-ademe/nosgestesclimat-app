@@ -7,8 +7,8 @@ export type AnswerKind = Exclude<QuestionKind, 'notQuestion'>
 interface AnswerShapes {
   boolean: { value: boolean | undefined }
   number: { value: number | undefined }
-  /** The choice's value, as the model lists it (a name or a number). */
-  choices: { value: string | number | undefined }
+  /** The choice's name, as the model lists it. */
+  choices: { value: string | undefined }
   selectMosaic: {
     none: boolean
     children: Partial<Record<DottedName, boolean>>
@@ -137,12 +137,7 @@ export function answerToSituation(
     case 'number':
       return { [question]: answer.value }
     case 'choices':
-      return {
-        [question]:
-          typeof answer.value === 'number'
-            ? answer.value
-            : quoted(answer.value as string),
-      }
+      return { [question]: quoted(answer.value as string) }
     case 'selectMosaic':
       return Object.fromEntries(
         mosaicChildren.map((child) => [
@@ -190,12 +185,7 @@ export function answerFromSituation(
     case 'choices':
       return {
         kind,
-        value:
-          typeof value === 'string'
-            ? unquoted(value)
-            : typeof value === 'number'
-              ? value
-              : undefined,
+        value: typeof value === 'string' ? unquoted(value) : undefined,
       }
     case 'selectMosaic': {
       const children: Partial<Record<DottedName, boolean>> = Object.fromEntries(

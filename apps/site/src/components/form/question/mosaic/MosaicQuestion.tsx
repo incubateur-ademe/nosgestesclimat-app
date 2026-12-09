@@ -2,46 +2,41 @@
 
 import { useRule } from '@/publicodes-state'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
+import type { MosaicChildView } from '@nosgestesclimat/simulator'
 import MosaicBooleanInput from './mosaicQuestion/MosaicBooleanInput'
 import MosaicNumberInput from './mosaicQuestion/MosaicNumberInput'
 
-type Props = {
-  question: DottedName
+interface Props {
+  child: MosaicChildView
   parentMosaic: DottedName
   index: number
   firstInputId: string
   warningId?: string
-} & (
-  | {
-      kind: 'numberMosaic'
-      value: number | undefined
-      onChange: (value: number | undefined) => void
-    }
-  | {
-      kind: 'selectMosaic'
-      value: boolean | undefined
-      onChange: (value: boolean) => void
-    }
-)
+}
 
-export default function MosaicQuestion(props: Props) {
-  const { question, parentMosaic, index, firstInputId, warningId } = props
-  const { parent, isInactive } = useRule(question)
+export default function MosaicQuestion({
+  child,
+  parentMosaic,
+  index,
+  firstInputId,
+  warningId,
+}: Props) {
+  const { parent, isInactive } = useRule(child.dottedName)
   const { title, icons, description } = useRule(parent)
 
   const maybeIdFirstInput = { ...(index === 0 ? { id: firstInputId } : {}) }
 
-  if (props.kind === 'numberMosaic') {
+  if (child.kind === 'numberMosaic') {
     return (
       <MosaicNumberInput
-        question={question}
+        question={child.dottedName}
         title={title}
         icons={icons}
         description={description}
         parentMosaic={parentMosaic}
         index={index}
-        value={props.value}
-        setValue={props.onChange}
+        value={child.value}
+        setValue={child.onChange}
         warningId={warningId}
         {...maybeIdFirstInput}
       />
@@ -50,12 +45,12 @@ export default function MosaicQuestion(props: Props) {
 
   return (
     <MosaicBooleanInput
-      question={question}
+      question={child.dottedName}
       title={title}
       icons={icons}
       description={description}
-      value={props.value}
-      setValue={props.onChange}
+      value={child.value}
+      setValue={child.onChange}
       index={index}
       isInactive={isInactive}
       warningId={warningId}

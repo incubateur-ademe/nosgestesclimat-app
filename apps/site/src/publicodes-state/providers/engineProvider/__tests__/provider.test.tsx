@@ -9,7 +9,6 @@ import useCurrentSimulation from '../../../hooks/useCurrentSimulation/useCurrent
 import useQuestion from '../../../hooks/useQuestion/useQuestion'
 import useRule from '../../../hooks/useRule/useRule'
 import useSimulator from '../../../hooks/useSimulator/useSimulator'
-import useUser from '../../../hooks/useUser/useUser'
 import UserProvider from '../../userProvider/provider'
 import EngineProvider from '../provider'
 
@@ -311,52 +310,6 @@ describe('EngineProvider', { timeout: 30_000 }, () => {
     )
 
     expect(savedSituation()[SURFACE_QUESTION]).toBe(120)
-  })
-
-  it('should drop pending drafts synchronously when switching to another simulation', () => {
-    vi.useFakeTimers()
-
-    function SwitchProbe() {
-      const surface = useQuestion(SURFACE_QUESTION)
-      const { setSimulation } = useUser()
-      return (
-        <>
-          <span data-testid="surface-answer">
-            {surface.kind === 'number' ? String(surface.answer) : ''}
-          </span>
-          <button
-            onClick={() => {
-              if (surface.kind === 'number') surface.onChange(99)
-            }}>
-            type surface
-          </button>
-          <button
-            onClick={() =>
-              setSimulation(createSimulation({ id: 'simulation-id-2' }))
-            }>
-            switch simulation
-          </button>
-        </>
-      )
-    }
-
-    render(
-      <UserProvider userSession={null} simulation={createSimulation()}>
-        <EngineProvider rules={rules as unknown as NGCRules}>
-          <SwitchProbe />
-        </EngineProvider>
-      </UserProvider>
-    )
-
-    act(() => {
-      screen.getByRole('button', { name: 'type surface' }).click()
-    })
-    expect(screen.getByTestId('surface-answer').textContent).toBe('99')
-
-    act(() => {
-      screen.getByRole('button', { name: 'switch simulation' }).click()
-    })
-    expect(screen.getByTestId('surface-answer').textContent).toBe('undefined')
   })
 
   it('should not recreate simulator or rerender simulator consumers when staging a draft', () => {

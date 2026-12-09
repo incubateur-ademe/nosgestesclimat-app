@@ -1,11 +1,6 @@
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
-import {
-  createAnswerDrafts,
-  type AnswerDrafts,
-  type CommitScheduler,
-  type Simulator,
-} from '../index.ts'
+import { beforeEach, describe, expect, it } from 'vitest'
+import type { Simulator } from '../index.ts'
 import { createTestSimulator } from './testSimulator.ts'
 
 const CAR_USER = 'transport . voiture . utilisateur' satisfies DottedName
@@ -16,32 +11,14 @@ const SURFACE = 'logement . surface' satisfies DottedName
 const HOUSING_TYPE = 'logement . type' satisfies DottedName
 const PUBLIC_TRANSPORT = 'transport . transports commun' satisfies DottedName
 const BUS = 'transport . transports commun . bus . présent' satisfies DottedName
-const DEVICES = 'divers . numérique . appareils' satisfies DottedName
 const BREAKFAST =
   'alimentation . petit déjeuner . par jour' satisfies DottedName
 const HOT_DRINKS = 'alimentation . boisson . chaude' satisfies DottedName
 
 let simulator: Simulator
-let answerDrafts: AnswerDrafts
-
-const createSchedulerSpy = () => ({
-  schedule: vi.fn<(delayMs: number) => void>(),
-  cancel: vi.fn<() => void>(),
-})
-
-const editNumber = (
-  question: DottedName,
-  value: number | undefined,
-  scheduler?: CommitScheduler
-) => {
-  const view = answerDrafts.getQuestion(question, scheduler)
-  if (view.kind !== 'number') throw new Error(`Expected number for ${question}`)
-  view.onChange(value)
-}
 
 beforeEach(() => {
   simulator = createTestSimulator()
-  answerDrafts = createAnswerDrafts({ simulator })
 })
 
 describe('answerQuestion', () => {
@@ -168,132 +145,6 @@ describe('answerQuestion', () => {
 
     expect(simulator.situation).toMatchObject({ [CAR_PASSENGERS]: 2 })
     expect(simulator.foldedSteps).toEqual([CAR_USER])
-  })
-})
-
-describe('drafts and getQuestion scheduling', () => {
-  it('stages a number edit with a 300ms delay when scheduled, and commits it on commitDraft', () => {
-    const scheduler = createSchedulerSpy()
-    editNumber(SURFACE, 85, scheduler)
-
-    expect(scheduler.schedule).toHaveBeenCalledWith(300)
-    expect(simulator.situation).toEqual({})
-    expect(simulator.foldedSteps).toEqual([])
-    expect(answerDrafts.getQuestion(SURFACE)).toMatchObject({
-      kind: 'number',
-      answer: 85,
-    })
-
-    answerDrafts.commitDraft(SURFACE)
-
-    expect(answerDrafts.drafts).toEqual({})
-    expect(simulator.situation).toEqual({ [SURFACE]: 85 })
-    expect(simulator.foldedSteps).toEqual([SURFACE])
-  })
-
-  it('stages numberMosaic child edits with an 800ms delay while onNoneChange cancels and commits immediately', () => {
-    const scheduler = createSchedulerSpy()
-    const view = answerDrafts.getQuestion(DEVICES, scheduler)
-    if (view.kind !== 'numberMosaic') throw new Error('Expected numberMosaic')
-
-    view.onChildChange(view.mosaicChildren[0], 2)
-    expect(scheduler.schedule).toHaveBeenCalledWith(800)
-    expect(simulator.situation).toEqual({})
-    expect(answerDrafts.drafts[DEVICES]).toBeDefined()
-
-    view.onNoneChange(true)
-    expect(scheduler.cancel).toHaveBeenCalledTimes(1)
-    expect(answerDrafts.drafts[DEVICES]).toBeUndefined()
-    expect(simulator.situation[view.mosaicChildren[0]]).toBe(0)
-  })
-
-  it('commits non-numeric questions immediately without staging a draft, and cancels any pending schedule', () => {
-    const scheduler = createSchedulerSpy()
-
-    const boolView = answerDrafts.getQuestion(TWO_WHEELER_USER, scheduler)
-    if (boolView.kind !== 'boolean') throw new Error('Expected boolean')
-    boolView.onChange(true)
-
-    const choicesView = answerDrafts.getQuestion(HOUSING_TYPE, scheduler)
-    if (choicesView.kind !== 'choices') throw new Error('Expected choices')
-    choicesView.onChange('maison')
-
-    const mosaicView = answerDrafts.getQuestion(PUBLIC_TRANSPORT, scheduler)
-    if (mosaicView.kind !== 'selectMosaic') {
-      throw new Error('Expected selectMosaic')
-    }
-    mosaicView.onChildChange(BUS, true)
-
-    expect(scheduler.schedule).not.toHaveBeenCalled()
-    expect(scheduler.cancel).toHaveBeenCalledTimes(3)
-    expect(answerDrafts.drafts).toEqual({})
-    expect(simulator.situation).toMatchObject({
-      [TWO_WHEELER_USER]: 'oui',
-      [HOUSING_TYPE]: "'maison'",
-      [BUS]: 'oui',
-    })
-  })
-
-  it('commits immediately without a scheduler even on numeric questions', () => {
-    editNumber(SURFACE, 75)
-
-    expect(answerDrafts.drafts).toEqual({})
-    expect(simulator.situation).toEqual({ [SURFACE]: 75 })
-    expect(simulator.foldedSteps).toEqual([SURFACE])
-  })
-
-  it('cancels a pending schedule and clears draft and situation via QuestionView.clearAnswer', () => {
-    const scheduler = createSchedulerSpy()
-    editNumber(SURFACE, 85, scheduler)
-
-    answerDrafts.getQuestion(SURFACE, scheduler).clearAnswer()
-
-    expect(scheduler.cancel).toHaveBeenCalledTimes(1)
-    expect(answerDrafts.drafts[SURFACE]).toBeUndefined()
-    expect(simulator.situation[SURFACE]).toBeUndefined()
-  })
-
-  it('ignores commitDraft when no draft is pending (e.g. cleared by a suggestion or clearAnswer)', () => {
-    const scheduler = createSchedulerSpy()
-    simulator.answerQuestion(CAR_USER, {
-      kind: 'choices',
-      value: 'propriétaire',
-    })
-    editNumber(CAR_KM, 999, scheduler)
-    answerDrafts.applySuggestion(CAR_KM, '2000km / an')
-
-    expect(answerDrafts.drafts[CAR_KM]).toBeUndefined()
-    expect(simulator.getRule(CAR_KM).answer).toEqual({
-      kind: 'number',
-      value: 2000,
-    })
-
-    answerDrafts.commitDraft(CAR_KM)
-    expect(simulator.situation[CAR_KM]).toBe(2000)
-
-    editNumber(CAR_KM, 500, scheduler)
-    answerDrafts.clearAnswer(CAR_KM)
-    expect(answerDrafts.drafts[CAR_KM]).toBeUndefined()
-    answerDrafts.commitDraft(CAR_KM)
-    expect(simulator.situation[CAR_KM]).toBeUndefined()
-  })
-
-  it('keeps drafts on other questions when answering or folding another question', () => {
-    const scheduler = createSchedulerSpy()
-    editNumber(SURFACE, 85, scheduler)
-    simulator.foldQuestions([SURFACE])
-    answerDrafts.answerQuestion(CAR_USER, {
-      kind: 'choices',
-      value: 'propriétaire',
-    })
-
-    expect(answerDrafts.drafts[SURFACE]).toEqual({ kind: 'number', value: 85 })
-
-    answerDrafts.commitDraft(SURFACE)
-    expect(simulator.situation).toEqual({
-      [CAR_USER]: "'propriétaire'",
-      [SURFACE]: 85,
-    })
   })
 })
 

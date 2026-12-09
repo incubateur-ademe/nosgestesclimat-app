@@ -13,7 +13,7 @@ export function getChoices({
   kind,
   engine,
   safeEvaluate,
-}: Props): (string | number)[] | null {
+}: Props): string[] | null {
   if (kind === 'choices' && engine) {
     const possibilities = engine
       .getPossibilitiesFor(rule?.dottedName as DottedName)
@@ -27,6 +27,7 @@ export function getChoices({
         )
       })
       .map(({ nodeValue }) => nodeValue)
+      .filter((value): value is string => typeof value === 'string')
 
     return possibilities ?? []
   }
