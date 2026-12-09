@@ -105,6 +105,7 @@ export function useTrackSimulator() {
           bilanCarbone: getNumericValue('bilan'),
           bilanEau: getNumericValue('bilan', 'eau'),
           timeSpentOnSimulation,
+          simulationId,
           age:
             (situation['profil . âge'] as string | undefined) ?? 'non défini',
           location:
