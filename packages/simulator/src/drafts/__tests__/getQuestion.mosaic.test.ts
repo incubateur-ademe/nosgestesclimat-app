@@ -1,11 +1,11 @@
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import { beforeEach, describe, expect, it } from 'vitest'
+import { createTestSimulator } from '../../__tests__/testSimulator.ts'
 import {
   createAnswerDrafts,
   type AnswerDrafts,
   type Simulator,
-} from '../index.ts'
-import { createTestSimulator } from './testSimulator.ts'
+} from '../../index.ts'
 
 const PUBLIC_TRANSPORT = 'transport . transports commun' satisfies DottedName
 const BUS = 'transport . transports commun . bus . présent' satisfies DottedName

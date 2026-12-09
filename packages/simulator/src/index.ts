@@ -4,8 +4,12 @@ export {
   type AnswerDraftMap,
   type AnswerDrafts,
   type AnswerDraftsOptions,
-} from './answerDrafts.ts'
-export type { Answer } from './answers/answer.ts'
+} from './drafts/createAnswerDrafts.ts'
+export type {
+  CommitScheduler,
+  MosaicChildView,
+  QuestionView,
+} from './drafts/getQuestionView.ts'
 export type { Logger } from './logger.ts'
 export {
   orderedCategories,
@@ -20,27 +24,23 @@ export {
 export { getNamespace } from './model/getNamespace.ts'
 export { getSomme } from './model/getSomme.ts'
 export { getSubcategoriesOfCategory } from './model/getSubcategoriesOfCategory.ts'
-export {
-  getQuestionKind,
-  type QuestionKind,
-} from './question/getQuestionKind.ts'
-export type {
-  CommitScheduler,
-  MosaicChildView,
-  QuestionView,
-} from './question/getQuestionView.ts'
-export {
-  MUST_SHOW_DESCRIPTION,
-  NUMBER_MOSAIC_WITHOUT_BUTTONS,
-} from './questions/constants.ts'
-export type { QuestionModel } from './questions/getQuestionModel.ts'
-export { getQuestionsWithForgottenAtTheEnd } from './questions/getQuestionsWithForgottenAtTheEnd.ts'
+export type { Answer } from './simulator/answers/answer.ts'
 export {
   createSimulator,
   type SimulationState,
   type Simulator,
   type SimulatorOptions,
-} from './simulator.ts'
+} from './simulator/createSimulator.ts'
+export {
+  MUST_SHOW_DESCRIPTION,
+  NUMBER_MOSAIC_WITHOUT_BUTTONS,
+} from './simulator/questions/constants.ts'
+export type { QuestionModel } from './simulator/questions/getQuestions.ts'
+export { getQuestionsWithForgottenAtTheEnd } from './simulator/questions/getQuestionsWithForgottenAtTheEnd.ts'
+export {
+  getQuestionKind,
+  type QuestionKind,
+} from './simulator/rule/getQuestionKind.ts'
 export type {
   Engine,
   Entries,

@@ -1,14 +1,7 @@
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import { beforeEach, describe, expect, it } from 'vitest'
-import {
-  createAnswerDrafts,
-  type AnswerDrafts,
-  type CommitScheduler,
-  type Simulator,
-} from '../index.ts'
-import { createTestSimulator } from './testSimulator.ts'
-
-const noopScheduler: CommitScheduler = { schedule() {}, cancel() {} }
+import { createTestSimulator } from '../../__tests__/testSimulator.ts'
+import type { Simulator } from '../../index.ts'
 
 const CAR_USER = 'transport . voiture . utilisateur' satisfies DottedName
 const CAR_PASSENGERS = 'transport . voiture . voyageurs' satisfies DottedName
@@ -25,11 +18,9 @@ const PHONE =
 const TV = 'divers . numérique . appareils . TV . nombre' satisfies DottedName
 
 let simulator: Simulator
-let answerDrafts: AnswerDrafts
 
 beforeEach(() => {
   simulator = createTestSimulator()
-  answerDrafts = createAnswerDrafts({ simulator })
 })
 
 describe('getRule', () => {
@@ -44,13 +35,24 @@ describe('getRule', () => {
     expect(simulator.getRule(dottedName).kind).toBe(kind)
   })
 
-  it('returns undefined kind for an unknown rule and notQuestion for a non-question rule', () => {
-    const unknown = answerDrafts.getQuestion('nope' as DottedName)
+  it('returns undefined kind and answer for an unknown rule and notQuestion for a non-question rule', () => {
+    const unknown = simulator.getRule('nope' as DottedName)
     expect(unknown.kind).toBeUndefined()
+    expect(unknown.answer).toBeUndefined()
     expect(unknown.outOfBoundsQuestions).toEqual([])
-    expect(simulator.getRule('nope' as DottedName).answer).toBeUndefined()
 
-    expect(answerDrafts.getQuestion('bilan').kind).toBe('notQuestion')
+    expect(simulator.getRule('bilan').kind).toBe('notQuestion')
+  })
+
+  it('evaluates value and numericValue consistently for carbone and eau metrics', () => {
+    const carbone = simulator.getRule('bilan', 'carbone')
+    const eau = simulator.getRule('bilan', 'eau')
+
+    expect(carbone.numericValue).toBeGreaterThan(0)
+    expect(eau.numericValue).toBeGreaterThan(0)
+    expect(eau.numericValue).not.toBe(carbone.numericValue)
+    expect(eau.value).toBe(eau.numericValue)
+    expect(simulator.getNumericValue('bilan', 'eau')).toBe(eau.numericValue)
   })
 
   it('lists mosaic children in full on the parent question', () => {
@@ -84,73 +86,51 @@ describe('getRule', () => {
       CAR_NOTIF_NEVER
     )
   })
-})
 
-describe('bounds and outOfBoundsQuestions', () => {
-  const stageNumber = (question: DottedName, value: number) => {
-    const view = answerDrafts.getQuestion(question, noopScheduler)
-    if (view.kind !== 'number') throw new Error(`Expected number`)
-    view.onChange(value)
-  }
-
-  const stageMosaicNumber = (child: DottedName, value: number) => {
-    const view = answerDrafts.getQuestion(DEVICES, noopScheduler)
-    if (view.kind !== 'numberMosaic') throw new Error(`Expected numberMosaic`)
-    const entry = view.children.find((item) => item.dottedName === child)
-    if (!entry) throw new Error(`Expected ${child} in mosaic children`)
-    entry.onChange(value)
-  }
-
-  it('checks single numeric floor and ceiling bounds, including staged drafts', () => {
+  it('checks single numeric floor and ceiling bounds on committed answers', () => {
     const { floor, ceiling, outOfBoundsQuestions } =
       simulator.getRule(CAR_PASSENGERS)
     expect({ floor, ceiling }).toEqual({ floor: 1, ceiling: 9 })
     expect(outOfBoundsQuestions).toEqual([])
 
-    stageNumber(CAR_PASSENGERS, 0)
-    expect(
-      answerDrafts.getQuestion(CAR_PASSENGERS).outOfBoundsQuestions
-    ).toEqual([CAR_PASSENGERS])
+    simulator.answerQuestion(CAR_PASSENGERS, { kind: 'number', value: 0 })
+    expect(simulator.getRule(CAR_PASSENGERS).outOfBoundsQuestions).toEqual([
+      CAR_PASSENGERS,
+    ])
+
+    simulator.answerQuestion(CAR_PASSENGERS, { kind: 'number', value: 1 })
     expect(simulator.getRule(CAR_PASSENGERS).outOfBoundsQuestions).toEqual([])
 
-    stageNumber(CAR_PASSENGERS, 1)
-    expect(
-      answerDrafts.getQuestion(CAR_PASSENGERS).outOfBoundsQuestions
-    ).toEqual([])
+    simulator.answerQuestion(CAR_PASSENGERS, { kind: 'number', value: 9 })
+    expect(simulator.getRule(CAR_PASSENGERS).outOfBoundsQuestions).toEqual([])
 
-    stageNumber(CAR_PASSENGERS, 9)
-    expect(
-      answerDrafts.getQuestion(CAR_PASSENGERS).outOfBoundsQuestions
-    ).toEqual([])
-
-    stageNumber(CAR_PASSENGERS, 10)
-    expect(
-      answerDrafts.getQuestion(CAR_PASSENGERS).outOfBoundsQuestions
-    ).toEqual([CAR_PASSENGERS])
-
-    answerDrafts.commitDraft(CAR_PASSENGERS)
+    simulator.answerQuestion(CAR_PASSENGERS, { kind: 'number', value: 10 })
     expect(simulator.getRule(CAR_PASSENGERS).outOfBoundsQuestions).toEqual([
       CAR_PASSENGERS,
     ])
   })
 
-  it('checks each numberMosaic child against its own bounds, including drafts', () => {
-    stageMosaicNumber(PHONE, 7)
-    stageMosaicNumber(TV, 7)
-    expect(answerDrafts.getQuestion(DEVICES).outOfBoundsQuestions).toEqual([
-      PHONE,
-    ])
+  it('checks each numberMosaic child against its own bounds on committed answers', () => {
+    simulator.answerQuestion(DEVICES, {
+      kind: 'numberMosaic',
+      none: false,
+      children: { [PHONE]: 7, [TV]: 7 },
+    })
+    expect(simulator.getRule(DEVICES).outOfBoundsQuestions).toEqual([PHONE])
 
-    stageMosaicNumber(PHONE, -1)
-    stageMosaicNumber(TV, 11)
-    expect(answerDrafts.getQuestion(DEVICES).outOfBoundsQuestions).toEqual([
-      PHONE,
-      TV,
-    ])
+    simulator.answerQuestion(DEVICES, {
+      kind: 'numberMosaic',
+      none: false,
+      children: { [PHONE]: -1, [TV]: 11 },
+    })
+    expect(simulator.getRule(DEVICES).outOfBoundsQuestions).toEqual([PHONE, TV])
 
-    stageMosaicNumber(PHONE, 2)
-    stageMosaicNumber(TV, 2)
-    expect(answerDrafts.getQuestion(DEVICES).outOfBoundsQuestions).toEqual([])
+    simulator.answerQuestion(DEVICES, {
+      kind: 'numberMosaic',
+      none: false,
+      children: { [PHONE]: 2, [TV]: 2 },
+    })
+    expect(simulator.getRule(DEVICES).outOfBoundsQuestions).toEqual([])
   })
 
   it('returns no outOfBoundsQuestions for non-numeric questions', () => {

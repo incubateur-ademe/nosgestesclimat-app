@@ -1,5 +1,5 @@
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
-import type { SafeEvaluate } from '../types.ts'
+import type { SafeEvaluate } from '../../types.ts'
 import {
   getMissingVariables,
   getQuestionsByCategories,
@@ -7,7 +7,7 @@ import {
   getRelevantQuestions,
   getRemainingQuestions,
   getRemainingQuestionsByCategories,
-} from './getQuestions.ts'
+} from './questionLists.ts'
 
 interface Props {
   root: DottedName
@@ -20,7 +20,7 @@ interface Props {
 }
 
 /** The form's question model: what to ask, in order, and what is left. */
-export function getQuestionModel({
+export function getQuestions({
   root,
   evaluate,
   categories,
@@ -72,4 +72,4 @@ export function getQuestionModel({
   }
 }
 
-export type QuestionModel = ReturnType<typeof getQuestionModel>
+export type QuestionModel = ReturnType<typeof getQuestions>

@@ -1,14 +1,14 @@
 import type { DottedName, NodeValue } from '@incubateur-ademe/nosgestesclimat'
 import { utils } from 'publicodes'
-import { answerFromSituation } from '../answers/answer.ts'
-import type { SimulatorModel } from '../model/createModel.ts'
-import { toNumericValue } from '../model/safeEvaluate.ts'
+import type { SimulatorModel } from '../../model/createModel.ts'
+import { toNumericValue } from '../../model/safeEvaluate.ts'
 import {
   CARBONE,
   type Metric,
   type PublicodesValue,
   type Situation,
-} from '../types.ts'
+} from '../../types.ts'
+import { answerFromSituation } from '../answers/answer.ts'
 import { getOutOfBoundsQuestions, getRuleBounds } from './bounds.ts'
 import { getChoices } from './getChoices.ts'
 import { getDisplayValue } from './getDisplayValue.ts'

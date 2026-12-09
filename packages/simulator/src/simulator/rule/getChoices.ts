@@ -1,5 +1,5 @@
 import type { DottedName, NGCRuleNode } from '@incubateur-ademe/nosgestesclimat'
-import type { Engine, SafeEvaluate } from '../types.ts'
+import type { Engine, SafeEvaluate } from '../../types.ts'
 import type { QuestionKind } from './getQuestionKind.ts'
 interface Props {
   rule: NGCRuleNode | undefined

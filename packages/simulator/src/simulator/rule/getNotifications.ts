@@ -1,6 +1,6 @@
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
-import { getNamespace } from '../model/getNamespace.ts'
-import type { SafeEvaluate } from '../types.ts'
+import { getNamespace } from '../../model/getNamespace.ts'
+import type { SafeEvaluate } from '../../types.ts'
 
 interface Props {
   dottedName: DottedName

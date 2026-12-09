@@ -1,16 +1,16 @@
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import { utils } from 'publicodes'
-import type { SimulatorModel } from '../model/createModel.ts'
-import { getQuestionKind } from '../question/getQuestionKind.ts'
-import { getRawSuggestions } from '../question/getRuleContent.ts'
-import type { Situation } from '../types.ts'
+import type { SimulatorModel } from '../../model/createModel.ts'
+import type { Situation } from '../../types.ts'
+import { getQuestionKind } from '../rule/getQuestionKind.ts'
+import { getRawSuggestions } from '../rule/getRuleContent.ts'
 import {
   answerToSituation,
   clearedSituation,
   type Answer,
   type AnswerKind,
 } from './answer.ts'
-import { checkIfDottedNameShouldNotBeIgnored } from './checkIfDottedNameShouldNotBeIgnored.ts'
+import { isRuleRelevant } from './isRuleRelevant.ts'
 
 /** A change to apply to the simulation. */
 export interface SimulationUpdate {
@@ -20,7 +20,7 @@ export interface SimulationUpdate {
 }
 
 const isRelevant = (model: SimulatorModel, dottedName: DottedName) =>
-  checkIfDottedNameShouldNotBeIgnored({
+  isRuleRelevant({
     dottedName,
     safeEvaluate: model.evaluate,
     rawMissingVariables: model.rawMissingVariables,

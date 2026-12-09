@@ -1,5 +1,5 @@
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
-import { getSubcategoriesOfCategory } from '../model/getSubcategoriesOfCategory.ts'
+import { getSubcategoriesOfCategory } from '../../model/getSubcategoriesOfCategory.ts'
 
 interface Props {
   questions: DottedName[]

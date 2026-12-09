@@ -1,12 +1,12 @@
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
-import type { Answer } from './answers/answer.ts'
-import { getOutOfBoundsQuestions } from './question/bounds.ts'
+import type { Answer } from '../simulator/answers/answer.ts'
+import type { Simulator } from '../simulator/createSimulator.ts'
+import { getOutOfBoundsQuestions } from '../simulator/rule/bounds.ts'
 import {
   getQuestionView,
   type CommitScheduler,
   type QuestionView,
-} from './question/getQuestionView.ts'
-import type { Simulator } from './simulator.ts'
+} from './getQuestionView.ts'
 
 export type AnswerDraftMap = Partial<Record<DottedName, Answer>>
 

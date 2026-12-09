@@ -3,7 +3,7 @@ import type {
   NGCRuleNode,
   Suggestions,
 } from '@incubateur-ademe/nosgestesclimat'
-import { getNamespace } from '../model/getNamespace.ts'
+import { getNamespace } from '../../model/getNamespace.ts'
 import { getRuleBounds } from './bounds.ts'
 
 interface Props {
