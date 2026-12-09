@@ -682,9 +682,6 @@ entries:
   cookieConsent.banner.title.lock: Fenêtre modale de gestion des cookies
   cookieConsent.board.title: Cookie management panel
   cookieConsent.board.title.lock: Panneau de gestion des cookies
-  simulator.customQuestions.textile.open: I want to detail my wardrobe
-  simulator.customQuestions.textile.open.lock: Je détaille ma garde-robe
-  'Pour plus de précision:': 'More precision:'
   simulator.customQuestions.voiture.passengers: passenger(s)
   simulator.customQuestions.voiture.passengers.lock: passager(s)
   simulator.customQuestions.voiture.summaryStart: In total
@@ -2345,3 +2342,4 @@ entries:
   stats.description.lock: Cette section est générée via Posthog.
   stats.impact_matrix.description: Please refer to our <2>impact matrix</2> to find out about <5>our usage and impact indicators</5>.
   stats.impact_matrix.description.lock: Consultez notre <2>matrice d'impact</2> afin de prendre connaissance de <5>nos indicateurs d’usage et d’impact</5>.
+  Le saviez-vous ?: Did you know?

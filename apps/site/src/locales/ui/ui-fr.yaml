@@ -630,8 +630,6 @@ entries:
   copyInput.sharingInProgress: Partage en cours...
   cookieConsent.banner.title: Fenêtre modale de gestion des cookies
   cookieConsent.board.title: Panneau de gestion des cookies
-  simulator.customQuestions.textile.open: Je détaille ma garde-robe
-  'Pour plus de précision:': 'Pour plus de précision:'
   simulator.customQuestions.voiture.passengers: passager(s)
   simulator.customQuestions.voiture.summaryEnd: C’est bien cette distance qui sera comptabilisée en fin de test.
   simulator.customQuestions.voiture.summaryKmPerPerson: km par personne
