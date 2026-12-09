@@ -1,6 +1,5 @@
 import type { DottedName, NGCRuleNode } from '@incubateur-ademe/nosgestesclimat'
 import type { Answer } from '../answers/answer.ts'
-import type { SimulatorModel } from '../model/createModel.ts'
 
 export const DEFAULT_FLOOR = 0
 export const DEFAULT_CEILING = 1_000_000
@@ -27,19 +26,19 @@ export function isOutOfBounds(
 
 /** Return the question (or mosaic children) whose current numeric value is outside bounds. */
 export function getOutOfBoundsQuestions({
-  model,
+  getBounds,
   dottedName,
   answer,
   mosaicChildren,
 }: {
-  model: SimulatorModel
+  getBounds: (name: DottedName) => { floor: number; ceiling: number }
   dottedName: DottedName
   answer: Answer | undefined
   mosaicChildren: DottedName[]
 }): DottedName[] {
   if (answer?.kind === 'number') {
     return typeof answer.value === 'number' &&
-      isOutOfBounds(answer.value, getRuleBounds(model.getRule(dottedName)))
+      isOutOfBounds(answer.value, getBounds(dottedName))
       ? [dottedName]
       : []
   }
@@ -49,7 +48,7 @@ export function getOutOfBoundsQuestions({
       const childValue = answer.children[child]
       return (
         typeof childValue === 'number' &&
-        isOutOfBounds(childValue, getRuleBounds(model.getRule(child)))
+        isOutOfBounds(childValue, getBounds(child))
       )
     })
   }

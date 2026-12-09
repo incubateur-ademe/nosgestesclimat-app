@@ -1,4 +1,4 @@
-import { useSimulator } from '@/publicodes-state'
+import { useAnswerDrafts } from '@/publicodes-state'
 import type { Journey } from '@/types/journey'
 
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -30,7 +30,7 @@ export default function JourneysInput({
   setTempValue,
   setDisplayedValue,
 }: Props) {
-  const { answerQuestion } = useSimulator()
+  const { answerQuestion } = useAnswerDrafts()
 
   const [isInitialized, setIsInitialized] = useState(false)
 

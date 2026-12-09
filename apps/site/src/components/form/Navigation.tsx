@@ -16,7 +16,7 @@ import logger from '@/logger/logger.browser'
 import {
   useCurrentSimulation,
   useFormState,
-  useRule,
+  useQuestion,
   useSimulator,
 } from '@/publicodes-state'
 import { useGotoNextQuestion } from '@/publicodes-state/hooks/useGotoNextQuestion/useGotoNextQuestion'
@@ -141,7 +141,7 @@ export default function Navigation({
     value,
     activeNotifications,
     outOfBoundsQuestions,
-  } = useRule(question)
+  } = useQuestion(question)
 
   const canNavigateFromAnsweredForgottenQuestion =
     forgottenQuestions.includes(question) && !isMissing

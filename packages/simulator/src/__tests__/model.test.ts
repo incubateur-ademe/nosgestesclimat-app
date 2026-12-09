@@ -1,7 +1,12 @@
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import rules from '@incubateur-ademe/nosgestesclimat/public/co2-model.FR-lang.fr.json' with { type: 'json' }
 import { beforeEach, describe, expect, it } from 'vitest'
-import { createModel, createSimulator, type Simulator } from '../index.ts'
+import {
+  createAnswerDrafts,
+  createModel,
+  createSimulator,
+  type Simulator,
+} from '../index.ts'
 import { createTestSimulator, silentLogger } from './testSimulator.ts'
 
 const CAR_USER = 'transport . voiture . utilisateur' satisfies DottedName
@@ -46,9 +51,10 @@ describe('model', () => {
   })
 
   it('reuses the cached question model on draft edits and invalidates on each committed answer', () => {
+    const answerDrafts = createAnswerDrafts({ simulator })
     const initial = simulator.getQuestions()
 
-    const surface = simulator.getQuestion(SURFACE, {
+    const surface = answerDrafts.getQuestion(SURFACE, {
       schedule() {},
       cancel() {},
     })
@@ -56,7 +62,7 @@ describe('model', () => {
     surface.onChange(85)
     expect(simulator.getQuestions()).toBe(initial)
 
-    simulator.commitDraft(SURFACE)
+    answerDrafts.commitDraft(SURFACE)
     const afterSurface = simulator.getQuestions()
     expect(afterSurface).not.toBe(initial)
     expect(afterSurface.remainingQuestions).not.toContain(SURFACE)

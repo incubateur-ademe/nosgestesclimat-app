@@ -1,6 +1,6 @@
 import type { DottedName, NodeValue } from '@incubateur-ademe/nosgestesclimat'
 import { utils } from 'publicodes'
-import { answerFromSituation, type Answer } from '../answers/answer.ts'
+import { answerFromSituation } from '../answers/answer.ts'
 import type { SimulatorModel } from '../model/createModel.ts'
 import { toNumericValue } from '../model/safeEvaluate.ts'
 import {
@@ -9,7 +9,7 @@ import {
   type PublicodesValue,
   type Situation,
 } from '../types.ts'
-import { getOutOfBoundsQuestions } from './bounds.ts'
+import { getOutOfBoundsQuestions, getRuleBounds } from './bounds.ts'
 import { getChoices } from './getChoices.ts'
 import { getDisplayValue } from './getDisplayValue.ts'
 import { getMosaicChildren } from './getMosaicChildren.ts'
@@ -23,17 +23,15 @@ interface Props {
   dottedName: DottedName
   situation: Situation
   foldedSteps: DottedName[]
-  draft?: Answer
   metric?: Metric
 }
 
-/** Everything the form reads about one rule, including staged edits and bounds checks. */
+/** Everything the form reads about one rule for the committed simulation state. */
 export function getRuleProjection<T extends PublicodesValue = PublicodesValue>({
   model,
   dottedName,
   situation,
   foldedSteps,
-  draft,
   metric = CARBONE,
 }: Props) {
   const evaluation = model.evaluate<T>(dottedName, metric)
@@ -71,11 +69,10 @@ export function getRuleProjection<T extends PublicodesValue = PublicodesValue>({
   const displayValue = getDisplayValue({ value, kind })
   const answer =
     kind && kind !== 'notQuestion'
-      ? (draft ??
-        answerFromSituation(kind, situation, dottedName, mosaicChildren))
+      ? answerFromSituation(kind, situation, dottedName, mosaicChildren)
       : undefined
   const outOfBoundsQuestions = getOutOfBoundsQuestions({
-    model,
+    getBounds: (name) => getRuleBounds(model.getRule(name)),
     dottedName,
     answer,
     mosaicChildren,
@@ -100,7 +97,7 @@ export function getRuleProjection<T extends PublicodesValue = PublicodesValue>({
     isMissing: missing,
     /** True when in `foldedSteps`, answered or not. */
     isFolded,
-    /** Staged draft if present, otherwise committed answer. */
+    /** Committed answer for this question. */
     answer,
     /** This question (or mosaic children) whose current numeric value is outside bounds. */
     outOfBoundsQuestions,

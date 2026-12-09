@@ -4,6 +4,7 @@ import rules from '@incubateur-ademe/nosgestesclimat/public/co2-model.FR-lang.fr
 import { act, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import useAnswerDrafts from '../../../hooks/useAnswerDrafts/useAnswerDrafts'
 import useCurrentSimulation from '../../../hooks/useCurrentSimulation/useCurrentSimulation'
 import useQuestion from '../../../hooks/useQuestion/useQuestion'
 import useRule from '../../../hooks/useRule/useRule'
@@ -216,7 +217,7 @@ describe('EngineProvider', { timeout: 30_000 }, () => {
 
     function SuggestionProbe() {
       const carKm = useQuestion(CAR_KM_QUESTION)
-      const { applySuggestion } = useSimulator()
+      const { applySuggestion } = useAnswerDrafts()
       const { situation } = useCurrentSimulation()
       return (
         <>
@@ -356,5 +357,57 @@ describe('EngineProvider', { timeout: 30_000 }, () => {
       screen.getByRole('button', { name: 'switch simulation' }).click()
     })
     expect(screen.getByTestId('surface-answer').textContent).toBe('undefined')
+  })
+
+  it('should not recreate simulator or rerender simulator consumers when staging a draft', () => {
+    vi.useFakeTimers()
+
+    const renderCount = vi.fn()
+    const seenSimulators = new Set<unknown>()
+
+    function SimulatorConsumer() {
+      const simulator = useSimulator()
+      renderCount()
+      seenSimulators.add(simulator)
+      return <span data-testid="bilan">{simulator.getNumericValue('bilan')}</span>
+    }
+
+    function DraftInput() {
+      const surface = useQuestion(SURFACE_QUESTION)
+      return (
+        <button
+          onClick={() => {
+            if (surface.kind === 'number') surface.onChange(85)
+          }}>
+          type surface
+        </button>
+      )
+    }
+
+    render(
+      <UserProvider userSession={null} simulation={createSimulation()}>
+        <EngineProvider rules={rules as unknown as NGCRules}>
+          <SimulatorConsumer />
+          <DraftInput />
+        </EngineProvider>
+      </UserProvider>
+    )
+
+    expect(renderCount).toHaveBeenCalledTimes(1)
+    expect(seenSimulators.size).toBe(1)
+
+    act(() => {
+      screen.getByRole('button', { name: 'type surface' }).click()
+    })
+
+    expect(renderCount).toHaveBeenCalledTimes(1)
+    expect(seenSimulators.size).toBe(1)
+
+    act(() => {
+      vi.advanceTimersByTime(400)
+    })
+
+    expect(renderCount).toHaveBeenCalledTimes(2)
+    expect(seenSimulators.size).toBe(2)
   })
 })

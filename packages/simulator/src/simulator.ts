@@ -8,15 +8,17 @@ import {
   applySuggestion as writeSuggestion,
   type SimulationUpdate,
 } from './answers/writeAnswers.ts'
-import { orderedCategories } from './model/categories.ts'
+import {
+  orderedCategories,
+  orderedTestCategoriesWithProfile,
+} from './model/categories.ts'
 import type { SimulatorModel } from './model/createModel.ts'
 import { toNumericValue } from './model/safeEvaluate.ts'
-import {
-  getQuestionView,
-  type CommitScheduler,
-  type QuestionView,
-} from './question/getQuestionView.ts'
 import { getRuleProjection } from './question/getRuleProjection.ts'
+import {
+  getQuestionModel,
+  type QuestionModel,
+} from './questions/getQuestionModel.ts'
 import type { Metric, PublicodesValue, Situation } from './types.ts'
 
 export interface SimulationState {
@@ -24,47 +26,33 @@ export interface SimulationState {
   foldedSteps: DottedName[]
 }
 
-export type QuestionDrafts = Partial<Record<DottedName, Answer>>
-
 export interface SimulatorOptions {
   model: SimulatorModel
   state?: Partial<SimulationState>
   setState?: (updater: (prev: SimulationState) => SimulationState) => void
-  drafts?: QuestionDrafts
-  setDrafts?: (updater: (prev: QuestionDrafts) => QuestionDrafts) => void
 }
 
-/** Bind a compiled model to simulation state and optional drafts. */
+/** Bind a compiled model to simulation state. */
 export function createSimulator({
   model,
   state: initialState,
   setState: externalSetState,
-  drafts: initialDrafts,
-  setDrafts: externalSetDrafts,
 }: SimulatorOptions) {
   let state: SimulationState = {
     situation: initialState?.situation ?? {},
     foldedSteps: initialState?.foldedSteps ?? [],
   }
-  let drafts: QuestionDrafts = initialDrafts ?? {}
+  let cachedQuestions:
+    | {
+        situation: Situation
+        foldedSteps: DottedName[]
+        result: QuestionModel
+      }
+    | undefined
 
   const updateState = (updater: (prev: SimulationState) => SimulationState) => {
     state = updater(state)
     externalSetState?.(updater)
-  }
-
-  const updateDrafts = (updater: (prev: QuestionDrafts) => QuestionDrafts) => {
-    drafts = updater(drafts)
-    externalSetDrafts?.(updater)
-  }
-
-  const dropDraft = (name: DottedName) => {
-    updateDrafts((prev) => {
-      if (!(name in prev)) return prev
-      const next = { ...prev }
-      delete next[name]
-      return next
-    })
   }
 
   const apply = (update: SimulationUpdate) => {
@@ -86,28 +74,34 @@ export function createSimulator({
       dottedName: name,
       situation: state.situation,
       foldedSteps: state.foldedSteps,
-      draft: drafts[name],
       metric,
     })
   }
 
-  const setDraft = (name: DottedName, answer: Answer) => {
-    updateDrafts((prev) => ({ ...prev, [name]: answer }))
-  }
-
-  const answerQuestion = (
-    name: DottedName,
-    answer: Answer,
-    options?: { fold?: boolean }
-  ) => {
-    dropDraft(name)
-    apply(writeAnswer(model, state.situation, name, answer, options))
-  }
-
-  const clearAnswer = (name: DottedName) => {
-    dropDraft(name)
-    const update = writeClearAnswer(model, state.situation, name)
-    if (update) apply(update)
+  const getQuestions = (): QuestionModel => {
+    if (
+      cachedQuestions &&
+      cachedQuestions.situation === state.situation &&
+      cachedQuestions.foldedSteps === state.foldedSteps
+    ) {
+      return cachedQuestions.result
+    }
+    model.setSituation(state.situation)
+    const result = getQuestionModel({
+      root: model.root,
+      evaluate: model.evaluate,
+      categories: orderedTestCategoriesWithProfile,
+      subcategories: model.subcategories,
+      foldedSteps: state.foldedSteps,
+      everyQuestions: model.everyQuestions,
+      everyMosaicChildrenWithParent: model.everyMosaicChildrenWithParent,
+    })
+    cachedQuestions = {
+      situation: state.situation,
+      foldedSteps: state.foldedSteps,
+      result,
+    }
+    return result
   }
 
   return {
@@ -117,24 +111,8 @@ export function createSimulator({
     get foldedSteps(): DottedName[] {
       return state.foldedSteps
     },
-    get drafts(): QuestionDrafts {
-      return drafts
-    },
     getRule,
-    getQuestion: (
-      name: DottedName,
-      commitScheduler?: CommitScheduler
-    ): QuestionView =>
-      getQuestionView(
-        getRule(name),
-        {
-          stage: (answer) => setDraft(name, answer),
-          commit: (answer) => answerQuestion(name, answer),
-          clear: () => clearAnswer(name),
-        },
-        commitScheduler
-      ),
-    getQuestions: () => model.getQuestions(state.situation, state.foldedSteps),
+    getQuestions,
     getNumericValue: (name: DottedName, metric?: Metric): number => {
       model.setSituation(state.situation)
       return toNumericValue(model.evaluate(name, metric)?.nodeValue)
@@ -144,18 +122,20 @@ export function createSimulator({
       model.setSituation(state.situation)
       return model.evaluate({ 'est non applicable': name })?.nodeValue === true
     },
-    commitDraft: (name: DottedName, options?: { fold?: boolean }) => {
-      const draft = drafts[name]
-      if (!draft) return
-      dropDraft(name)
-      apply(writeAnswer(model, state.situation, name, draft, options))
+    answerQuestion: (
+      name: DottedName,
+      answer: Answer,
+      options?: { fold?: boolean }
+    ) => {
+      apply(writeAnswer(model, state.situation, name, answer, options))
     },
-    answerQuestion,
     applySuggestion: (name: DottedName, label: string) => {
-      dropDraft(name)
       apply(writeSuggestion(model, state.situation, name, label))
     },
-    clearAnswer,
+    clearAnswer: (name: DottedName) => {
+      const update = writeClearAnswer(model, state.situation, name)
+      if (update) apply(update)
+    },
     foldQuestions: (names: DottedName[]) => {
       apply(writeFoldQuestions(names))
     },

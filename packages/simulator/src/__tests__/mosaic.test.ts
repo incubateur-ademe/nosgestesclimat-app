@@ -1,6 +1,10 @@
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import { beforeEach, describe, expect, it } from 'vitest'
-import type { Simulator } from '../index.ts'
+import {
+  createAnswerDrafts,
+  type AnswerDrafts,
+  type Simulator,
+} from '../index.ts'
 import { createTestSimulator } from './testSimulator.ts'
 
 const PUBLIC_TRANSPORT = 'transport . transports commun' satisfies DottedName
@@ -9,13 +13,15 @@ const TRAIN = 'transport . train . usager' satisfies DottedName
 const DEVICES = 'divers . numérique . appareils' satisfies DottedName
 
 let simulator: Simulator
+let answerDrafts: AnswerDrafts
 
 beforeEach(() => {
   simulator = createTestSimulator()
+  answerDrafts = createAnswerDrafts({ simulator })
 })
 
 const selectMosaic = (question: DottedName) => {
-  const view = simulator.getQuestion(question)
+  const view = answerDrafts.getQuestion(question)
   if (view.kind !== 'selectMosaic') {
     throw new Error(`Expected selectMosaic for ${question}, got ${view.kind}`)
   }
@@ -23,7 +29,7 @@ const selectMosaic = (question: DottedName) => {
 }
 
 const numberMosaic = (question: DottedName) => {
-  const view = simulator.getQuestion(question)
+  const view = answerDrafts.getQuestion(question)
   if (view.kind !== 'numberMosaic') {
     throw new Error(`Expected numberMosaic for ${question}, got ${view.kind}`)
   }
@@ -170,11 +176,11 @@ describe('numberMosaic', () => {
 
     numberMosaic(DEVICES).onNoneChange(true)
     for (const child of children) {
-      const view = simulator.getQuestion(DEVICES, scheduler)
+      const view = answerDrafts.getQuestion(DEVICES, scheduler)
       if (view.kind !== 'numberMosaic') throw new Error('Expected numberMosaic')
       view.onChildChange(child, undefined)
     }
-    simulator.commitDraft(DEVICES)
+    answerDrafts.commitDraft(DEVICES)
 
     expect(numberMosaic(DEVICES).isMissing).toBe(true)
     for (const child of children) {

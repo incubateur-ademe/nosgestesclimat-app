@@ -11,17 +11,19 @@ import type { Situation } from '@/publicodes-state/types'
 import { isServerSide } from '@/utils/nextjs/isServerSide'
 import type { DottedName, NGCRules } from '@incubateur-ademe/nosgestesclimat'
 import {
+  createAnswerDrafts,
   createModel,
   createSimulator,
-  type QuestionDrafts,
+  type AnswerDraftMap,
+  type AnswerDrafts,
   type SimulationState,
   type Simulator,
 } from '@nosgestesclimat/simulator'
 import { type PropsWithChildren, useCallback, useMemo, useState } from 'react'
-import { SimulatorContext } from './context'
+import { AnswerDraftsContext, SimulatorContext } from './context'
 
 const logger = _logger.child({ scope: 'site.engine.simulator' })
-const EMPTY_DRAFTS: QuestionDrafts = {}
+const EMPTY_DRAFTS: AnswerDraftMap = {}
 
 interface Props {
   rules: Partial<NGCRules>
@@ -45,14 +47,14 @@ export default function EngineProvider({
   // Scope drafts to the active simulation id so switching simulations drops them synchronously.
   const [draftState, setDraftState] = useState<{
     simulationId: string | undefined
-    entries: QuestionDrafts
+    entries: AnswerDraftMap
   }>({ simulationId, entries: EMPTY_DRAFTS })
 
   const drafts =
     draftState.simulationId === simulationId ? draftState.entries : EMPTY_DRAFTS
 
   const setDrafts = useCallback(
-    (updater: (prev: QuestionDrafts) => QuestionDrafts) => {
+    (updater: (prev: AnswerDraftMap) => AnswerDraftMap) => {
       setDraftState((prev) => {
         const current =
           prev.simulationId === simulationId ? prev.entries : EMPTY_DRAFTS
@@ -94,15 +96,26 @@ export default function EngineProvider({
         model,
         state: { situation, foldedSteps },
         setState,
+      }),
+    [model, situation, foldedSteps, setState]
+  )
+
+  const answerDrafts = useMemo<AnswerDrafts | undefined>(
+    () =>
+      simulator &&
+      createAnswerDrafts({
+        simulator,
         drafts,
         setDrafts,
       }),
-    [model, situation, foldedSteps, setState, drafts, setDrafts]
+    [simulator, drafts, setDrafts]
   )
 
   return (
     <SimulatorContext.Provider value={simulator}>
-      {children}
+      <AnswerDraftsContext.Provider value={answerDrafts}>
+        {children}
+      </AnswerDraftsContext.Provider>
     </SimulatorContext.Provider>
   )
 }
