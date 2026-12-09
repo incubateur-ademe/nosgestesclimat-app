@@ -75,8 +75,8 @@ importers:
   apps/e2e:
     dependencies:
       '@incubateur-ademe/nosgestesclimat':
-        specifier: https://pkg.pr.new/@incubateur-ademe/nosgestesclimat@48c4fc2
-        version: https://pkg.pr.new/@incubateur-ademe/nosgestesclimat@48c4fc2(publicodes@1.10.4)
+        specifier: 5.2.0
+        version: 5.2.0(publicodes@1.10.4)
       '@mswjs/http-middleware':
         specifier: ^0.10.3
         version: 0.10.3(msw@2.12.14(@types/node@26.6.11)(typescript@6.0.3))
@@ -115,8 +115,8 @@ importers:
         specifier: ^3.1181.0
         version: 3.1181.0
       '@incubateur-ademe/nosgestesclimat':
-        specifier: https://pkg.pr.new/@incubateur-ademe/nosgestesclimat@48c4fc2
-        version: https://pkg.pr.new/@incubateur-ademe/nosgestesclimat@48c4fc2(publicodes@1.10.4)
+        specifier: 5.2.0
+        version: 5.2.0(publicodes@1.10.4)
       '@nosgestesclimat/core':
         specifier: workspace:*
         version: link:../../packages/core
@@ -239,8 +239,8 @@ importers:
   apps/site:
     dependencies:
       '@incubateur-ademe/nosgestesclimat':
-        specifier: https://pkg.pr.new/@incubateur-ademe/nosgestesclimat@48c4fc2
-        version: https://pkg.pr.new/@incubateur-ademe/nosgestesclimat@48c4fc2(publicodes@1.10.4)
+        specifier: 5.2.0
+        version: 5.2.0(publicodes@1.10.4)
       '@next/mdx':
         specifier: ^16.4.6
         version: 16.4.6(@mdx-js/loader@3.1.1(webpack@5.113.0(esbuild@0.28.2)(postcss@8.5.34)))(@mdx-js/react@3.1.1(@types/react@19.3.3)(react@19.3.1))
@@ -546,8 +546,8 @@ importers:
         specifier: ^10.6.0
         version: 10.6.0
       '@incubateur-ademe/nosgestesclimat':
-        specifier: https://pkg.pr.new/@incubateur-ademe/nosgestesclimat@48c4fc2
-        version: https://pkg.pr.new/@incubateur-ademe/nosgestesclimat@48c4fc2(publicodes@1.10.4)
+        specifier: 5.2.0
+        version: 5.2.0(publicodes@1.10.4)
       '@prisma/adapter-pg':
         specifier: ^7.10.1
         version: 7.10.1
@@ -2219,9 +2219,8 @@ packages:
   '@incubateur-ademe/nosgestesclimat-scripts@0.8.0':
     resolution: {integrity: sha512-Jc3d3SAWDDBQNLG1d7+ao+5QPMpiEZg2tfY0EDmray0UBpP9lj0LvWG0uwWoA0waeYFroYNuK58yBrbqGRQMLg==}
 
-  '@incubateur-ademe/nosgestesclimat@https://pkg.pr.new/@incubateur-ademe/nosgestesclimat@48c4fc2':
-    resolution: {integrity: sha512-WIDXqs+S7vDcOGTUG+dvSfRiHPey1nDZ+ZfBHx/BpVXCA+cDNWTLfn5+VjINESdlAU9rVElJxUdAg1KD0emStA==, tarball: https://pkg.pr.new/@incubateur-ademe/nosgestesclimat@48c4fc2}
-    version: 5.1.1
+  '@incubateur-ademe/nosgestesclimat@5.2.0':
+    resolution: {integrity: sha512-oDZ4D5cxi9MV1fnFLiIFBLu0qVj8J/9+3y3wal2m4GQy/QzWptpCYm6uTciTNTXTCPJmBYdBI1MLzvD7tpUDNw==}
     engines: {node: '>=24'}
     peerDependencies:
       publicodes: ^1.8.5
@@ -13230,7 +13229,7 @@ snapshots:
       - encoding
       - supports-color
 
-  '@incubateur-ademe/nosgestesclimat@https://pkg.pr.new/@incubateur-ademe/nosgestesclimat@48c4fc2(publicodes@1.10.4)':
+  '@incubateur-ademe/nosgestesclimat@5.2.0(publicodes@1.10.4)':
     dependencies:
       publicodes: 1.10.4
 
