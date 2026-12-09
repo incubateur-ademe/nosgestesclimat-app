@@ -3,9 +3,9 @@ import Choice from './choicesInput/Choice'
 
 interface Props {
   question: DottedName
-  value: string | number | undefined
-  choices: (string | number)[] | null
-  onChange: (value: string | number | undefined) => void
+  value: string | undefined
+  choices: string[] | null
+  onChange: (value: string | undefined) => void
   'data-testid': string
   label: string
   firstInputId?: string
@@ -38,14 +38,14 @@ export default function ChoicesInput(props: Props) {
       }>
       <legend className="sr-only">{label}</legend>
 
-      {choices?.map((choice: string | number, index: number) =>
+      {choices?.map((choice, index) =>
         choice ? (
           <Choice
             key={choice}
             question={question}
             choice={choice}
             active={value === choice}
-            setValue={(choice: string | number) =>
+            setValue={(choice) =>
               onChange(value === choice ? undefined : choice)
             }
             isWithinGrid={isGrid}

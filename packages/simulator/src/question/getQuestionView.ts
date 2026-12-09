@@ -4,6 +4,7 @@ import {
   setChild,
   setNone,
   type Answer,
+  type MosaicKind,
 } from '../answers/answer.ts'
 import type { RuleProjection } from './getRuleProjection.ts'
 
@@ -11,6 +12,22 @@ export interface CommitScheduler {
   schedule: (delayMs: number) => void
   cancel: () => void
 }
+
+interface MosaicChildShapes {
+  selectMosaic: {
+    value: boolean | undefined
+    onChange: (value: boolean) => void
+  }
+  numberMosaic: {
+    value: number | undefined
+    onChange: (value: number | undefined) => void
+  }
+}
+
+/** One child of a mosaic question, with its current value and typed change handler. */
+export type MosaicChildView<K extends MosaicKind = MosaicKind> = {
+  [P in K]: { kind: P; dottedName: DottedName } & MosaicChildShapes[P]
+}[K]
 
 type RuleInfo = Omit<RuleProjection, 'kind' | 'answer'>
 
@@ -32,21 +49,19 @@ export type QuestionView =
     })
   | (CommonQuestion & {
       kind: 'choices'
-      answer: string | number | undefined
-      onChange: (value: string | number | undefined) => void
+      answer: string | undefined
+      onChange: (value: string | undefined) => void
     })
   | (CommonQuestion & {
       kind: 'selectMosaic'
       none: boolean
-      children: Partial<Record<DottedName, boolean>>
-      onChildChange: (child: DottedName, value: boolean) => void
+      children: MosaicChildView<'selectMosaic'>[]
       onNoneChange: (selected: boolean) => void
     })
   | (CommonQuestion & {
       kind: 'numberMosaic'
       none: boolean
-      children: Partial<Record<DottedName, number>>
-      onChildChange: (child: DottedName, value: number | undefined) => void
+      children: MosaicChildView<'numberMosaic'>[]
       onNoneChange: (selected: boolean) => void
     })
   | (CommonQuestion & {
@@ -124,9 +139,13 @@ export function getQuestionView(
         ...common,
         kind: 'selectMosaic',
         none: answer.none,
-        children: answer.children,
-        onChildChange: (child, value) =>
-          answerNow(setChild(answer, mosaicChildren, child, value)),
+        children: mosaicChildren.map((dottedName) => ({
+          kind: 'selectMosaic',
+          dottedName,
+          value: answer.children[dottedName],
+          onChange: (value) =>
+            answerNow(setChild(answer, mosaicChildren, dottedName, value)),
+        })),
         onNoneChange: (selected) =>
           answerNow(setNone('selectMosaic', selected)),
       }
@@ -135,9 +154,13 @@ export function getQuestionView(
         ...common,
         kind: 'numberMosaic',
         none: answer.none,
-        children: answer.children,
-        onChildChange: (child, value) =>
-          stageOrCommit(setChild(answer, mosaicChildren, child, value)),
+        children: mosaicChildren.map((dottedName) => ({
+          kind: 'numberMosaic',
+          dottedName,
+          value: answer.children[dottedName],
+          onChange: (value) =>
+            stageOrCommit(setChild(answer, mosaicChildren, dottedName, value)),
+        })),
         onNoneChange: (selected) =>
           answerNow(setNone('numberMosaic', selected)),
       }

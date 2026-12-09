@@ -6,9 +6,9 @@ import { cn } from 'cn'
 
 interface Props {
   question: DottedName
-  choice: string | number
+  choice: string
   active: boolean
-  setValue: (value: string | number) => void
+  setValue: (value: string) => void
   id?: string
   isWithinGrid?: boolean
 }

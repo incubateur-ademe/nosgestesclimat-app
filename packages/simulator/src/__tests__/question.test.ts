@@ -96,7 +96,9 @@ describe('bounds and outOfBoundsQuestions', () => {
   const stageMosaicNumber = (child: DottedName, value: number) => {
     const view = answerDrafts.getQuestion(DEVICES, noopScheduler)
     if (view.kind !== 'numberMosaic') throw new Error(`Expected numberMosaic`)
-    view.onChildChange(child, value)
+    const entry = view.children.find((item) => item.dottedName === child)
+    if (!entry) throw new Error(`Expected ${child} in mosaic children`)
+    entry.onChange(value)
   }
 
   it('checks single numeric floor and ceiling bounds, including staged drafts', () => {

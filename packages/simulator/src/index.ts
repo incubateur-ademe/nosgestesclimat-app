@@ -26,6 +26,7 @@ export {
 } from './question/getQuestionKind.ts'
 export type {
   CommitScheduler,
+  MosaicChildView,
   QuestionView,
 } from './question/getQuestionView.ts'
 export {

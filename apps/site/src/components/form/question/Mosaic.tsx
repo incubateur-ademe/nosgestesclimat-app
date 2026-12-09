@@ -18,44 +18,26 @@ interface Props {
 
 export default function Mosaic({ question, firstInputId, mosaic }: Props) {
   const { t } = useClientTranslation()
-  const { mosaicChildren, outOfBoundsQuestions, label } = mosaic
+  const { children, outOfBoundsQuestions, label } = mosaic
 
   return (
     <fieldset
-      className={`grid w-[90%] auto-rows-fr items-stretch gap-2 md:w-full ${mosaicChildren.length <= 2 ? 'md:max-w-128 md:grid-cols-1' : 'md:grid-cols-2'} md:gap-4`}>
+      className={`grid w-[90%] auto-rows-fr items-stretch gap-2 md:w-full ${children.length <= 2 ? 'md:max-w-128 md:grid-cols-1' : 'md:grid-cols-2'} md:gap-4`}>
       <legend className="sr-only">{label ?? ''}</legend>
-      {mosaicChildren.map((child, index) => {
-        const childProps =
-          mosaic.kind === 'numberMosaic'
-            ? {
-                kind: 'numberMosaic' as const,
-                value: mosaic.children[child],
-                onChange: (value: number | undefined) =>
-                  mosaic.onChildChange(child, value),
-              }
-            : {
-                kind: 'selectMosaic' as const,
-                value: mosaic.children[child],
-                onChange: (value: boolean) =>
-                  mosaic.onChildChange(child, value),
-              }
-
-        return (
-          <MosaicQuestion
-            key={child}
-            parentMosaic={question}
-            question={child}
-            index={index}
-            firstInputId={firstInputId}
-            warningId={
-              outOfBoundsQuestions.includes(child)
-                ? getWarningId(child)
-                : undefined
-            }
-            {...childProps}
-          />
-        )
-      })}
+      {children.map((child, index) => (
+        <MosaicQuestion
+          key={child.dottedName}
+          parentMosaic={question}
+          child={child}
+          index={index}
+          firstInputId={firstInputId}
+          warningId={
+            outOfBoundsQuestions.includes(child.dottedName)
+              ? getWarningId(child.dottedName)
+              : undefined
+          }
+        />
+      ))}
       {mosaic.noneOption && (
         <MosaicBooleanInput
           question={`${question} . aucun` as DottedName}
@@ -67,7 +49,7 @@ export default function Mosaic({ question, firstInputId, mosaic }: Props) {
           icons="❌"
           value={mosaic.none}
           setValue={mosaic.onNoneChange}
-          index={mosaicChildren.length}
+          index={children.length}
         />
       )}
     </fieldset>

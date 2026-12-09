@@ -36,32 +36,47 @@ const numberMosaic = (question: DottedName) => {
   return view
 }
 
+const childOf = <T extends { dottedName: DottedName }>(
+  children: T[],
+  dottedName: DottedName
+): T => {
+  const child = children.find((entry) => entry.dottedName === dottedName)
+  if (!child) throw new Error(`Expected ${dottedName} in mosaic children`)
+  return child
+}
+
+const childValues = <V>(
+  children: Array<{ dottedName: DottedName; value: V }>
+) =>
+  Object.fromEntries(children.map((child) => [child.dottedName, child.value]))
+
 describe('selectMosaic', () => {
   it('initializes sibling children to non on first selection and folds only the parent', () => {
-    selectMosaic(PUBLIC_TRANSPORT).onChildChange(BUS, true)
+    childOf(selectMosaic(PUBLIC_TRANSPORT).children, BUS).onChange(true)
 
     expect(simulator.situation).toMatchObject({
       [BUS]: 'oui',
       [TRAIN]: 'non',
     })
     expect(simulator.foldedSteps).toEqual([PUBLIC_TRANSPORT])
-    expect(selectMosaic(PUBLIC_TRANSPORT)).toMatchObject({
-      isMissing: false,
-      none: false,
-      children: { [BUS]: true, [TRAIN]: false },
+    const after = selectMosaic(PUBLIC_TRANSPORT)
+    expect(after).toMatchObject({ isMissing: false, none: false })
+    expect(childValues(after.children)).toMatchObject({
+      [BUS]: true,
+      [TRAIN]: false,
     })
   })
 
   it('withdraws every child and leaves none false when the last selected child is unchecked', () => {
     const children = selectMosaic(PUBLIC_TRANSPORT).mosaicChildren
 
-    selectMosaic(PUBLIC_TRANSPORT).onChildChange(BUS, true)
-    selectMosaic(PUBLIC_TRANSPORT).onChildChange(BUS, false)
+    childOf(selectMosaic(PUBLIC_TRANSPORT).children, BUS).onChange(true)
+    childOf(selectMosaic(PUBLIC_TRANSPORT).children, BUS).onChange(false)
 
     const after = selectMosaic(PUBLIC_TRANSPORT)
     expect(after.isMissing).toBe(true)
     expect(after.none).toBe(false)
-    expect(after.children).toEqual(
+    expect(childValues(after.children)).toEqual(
       Object.fromEntries(children.map((child) => [child, undefined]))
     )
     for (const child of children) {
@@ -70,17 +85,19 @@ describe('selectMosaic', () => {
   })
 
   it('keeps other selected children when unchecking one of several', () => {
-    selectMosaic(PUBLIC_TRANSPORT).onChildChange(BUS, true)
-    selectMosaic(PUBLIC_TRANSPORT).onChildChange(TRAIN, true)
-    selectMosaic(PUBLIC_TRANSPORT).onChildChange(BUS, false)
+    childOf(selectMosaic(PUBLIC_TRANSPORT).children, BUS).onChange(true)
+    childOf(selectMosaic(PUBLIC_TRANSPORT).children, TRAIN).onChange(true)
+    childOf(selectMosaic(PUBLIC_TRANSPORT).children, BUS).onChange(false)
 
     expect(simulator.situation).toMatchObject({
       [BUS]: 'non',
       [TRAIN]: 'oui',
     })
-    expect(selectMosaic(PUBLIC_TRANSPORT)).toMatchObject({
-      none: false,
-      children: { [BUS]: false, [TRAIN]: true },
+    const after = selectMosaic(PUBLIC_TRANSPORT)
+    expect(after.none).toBe(false)
+    expect(childValues(after.children)).toMatchObject({
+      [BUS]: false,
+      [TRAIN]: true,
     })
   })
 
@@ -108,13 +125,12 @@ describe('selectMosaic', () => {
 
   it('clears none when selecting a child afterward', () => {
     selectMosaic(PUBLIC_TRANSPORT).onNoneChange(true)
-    selectMosaic(PUBLIC_TRANSPORT).onChildChange(BUS, true)
+    childOf(selectMosaic(PUBLIC_TRANSPORT).children, BUS).onChange(true)
 
     expect(simulator.situation[BUS]).toBe('oui')
-    expect(selectMosaic(PUBLIC_TRANSPORT)).toMatchObject({
-      none: false,
-      children: { [BUS]: true },
-    })
+    const after = selectMosaic(PUBLIC_TRANSPORT)
+    expect(after.none).toBe(false)
+    expect(childValues(after.children)).toMatchObject({ [BUS]: true })
   })
 })
 
@@ -122,16 +138,17 @@ describe('numberMosaic', () => {
   it('writes untouched children as 0 on first edit and round-trips values', () => {
     const [first, second] = numberMosaic(DEVICES).mosaicChildren
 
-    numberMosaic(DEVICES).onChildChange(first, 2)
+    childOf(numberMosaic(DEVICES).children, first).onChange(2)
 
     expect(simulator.situation).toMatchObject({
       [first]: 2,
       [second]: 0,
     })
-    expect(numberMosaic(DEVICES)).toMatchObject({
-      isMissing: false,
-      none: false,
-      children: { [first]: 2, [second]: 0 },
+    const after = numberMosaic(DEVICES)
+    expect(after).toMatchObject({ isMissing: false, none: false })
+    expect(childValues(after.children)).toMatchObject({
+      [first]: 2,
+      [second]: 0,
     })
   })
 
@@ -161,13 +178,12 @@ describe('numberMosaic', () => {
     const first = numberMosaic(DEVICES).mosaicChildren[0]
 
     numberMosaic(DEVICES).onNoneChange(true)
-    numberMosaic(DEVICES).onChildChange(first, 3)
+    childOf(numberMosaic(DEVICES).children, first).onChange(3)
 
     expect(simulator.situation[first]).toBe(3)
-    expect(numberMosaic(DEVICES)).toMatchObject({
-      none: false,
-      children: { [first]: 3 },
-    })
+    const after = numberMosaic(DEVICES)
+    expect(after.none).toBe(false)
+    expect(childValues(after.children)).toMatchObject({ [first]: 3 })
   })
 
   it('withdraws every child when all children are emptied to undefined before commit', () => {
@@ -178,7 +194,7 @@ describe('numberMosaic', () => {
     for (const child of children) {
       const view = answerDrafts.getQuestion(DEVICES, scheduler)
       if (view.kind !== 'numberMosaic') throw new Error('Expected numberMosaic')
-      view.onChildChange(child, undefined)
+      childOf(view.children, child).onChange(undefined)
     }
     answerDrafts.commitDraft(DEVICES)
 
