@@ -1,6 +1,6 @@
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
-import { beforeEach, describe, expect, it } from 'vitest'
-import { getCommitDelay, type Simulator } from '../index.ts'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import type { CommitScheduler, Simulator } from '../index.ts'
 import { createTestSimulator } from './testSimulator.ts'
 
 const CAR_USER = 'transport . voiture . utilisateur' satisfies DottedName
@@ -11,11 +11,27 @@ const SURFACE = 'logement . surface' satisfies DottedName
 const HOUSING_TYPE = 'logement . type' satisfies DottedName
 const PUBLIC_TRANSPORT = 'transport . transports commun' satisfies DottedName
 const BUS = 'transport . transports commun . bus . présent' satisfies DottedName
+const DEVICES = 'divers . numérique . appareils' satisfies DottedName
 const BREAKFAST =
   'alimentation . petit déjeuner . par jour' satisfies DottedName
 const HOT_DRINKS = 'alimentation . boisson . chaude' satisfies DottedName
 
 let simulator: Simulator
+
+const createSchedulerSpy = () => ({
+  schedule: vi.fn<(delayMs: number) => void>(),
+  cancel: vi.fn<() => void>(),
+})
+
+const editNumber = (
+  question: DottedName,
+  value: number | undefined,
+  scheduler?: CommitScheduler
+) => {
+  const view = simulator.getQuestion(question, scheduler)
+  if (view.kind !== 'number') throw new Error(`Expected number for ${question}`)
+  view.onChange(value)
+}
 
 beforeEach(() => {
   simulator = createTestSimulator()
@@ -148,15 +164,17 @@ describe('answerQuestion', () => {
   })
 })
 
-describe('drafts', () => {
-  it('stages a draft without touching the situation and commits it on commitDraft', () => {
-    simulator.setDraft(SURFACE, { kind: 'number', value: 85 })
+describe('drafts and getQuestion scheduling', () => {
+  it('stages a number edit with a 300ms delay when scheduled, and commits it on commitDraft', () => {
+    const scheduler = createSchedulerSpy()
+    editNumber(SURFACE, 85, scheduler)
 
+    expect(scheduler.schedule).toHaveBeenCalledWith(300)
     expect(simulator.situation).toEqual({})
     expect(simulator.foldedSteps).toEqual([])
-    expect(simulator.getRule(SURFACE).answer).toEqual({
+    expect(simulator.getQuestion(SURFACE)).toMatchObject({
       kind: 'number',
-      value: 85,
+      answer: 85,
     })
 
     simulator.commitDraft(SURFACE)
@@ -166,12 +184,75 @@ describe('drafts', () => {
     expect(simulator.foldedSteps).toEqual([SURFACE])
   })
 
+  it('stages numberMosaic child edits with an 800ms delay while onNoneChange cancels and commits immediately', () => {
+    const scheduler = createSchedulerSpy()
+    const view = simulator.getQuestion(DEVICES, scheduler)
+    if (view.kind !== 'numberMosaic') throw new Error('Expected numberMosaic')
+
+    view.onChildChange(view.mosaicChildren[0], 2)
+    expect(scheduler.schedule).toHaveBeenCalledWith(800)
+    expect(simulator.situation).toEqual({})
+    expect(simulator.drafts[DEVICES]).toBeDefined()
+
+    view.onNoneChange(true)
+    expect(scheduler.cancel).toHaveBeenCalledTimes(1)
+    expect(simulator.drafts[DEVICES]).toBeUndefined()
+    expect(simulator.situation[view.mosaicChildren[0]]).toBe(0)
+  })
+
+  it('commits non-numeric questions immediately without staging a draft, and cancels any pending schedule', () => {
+    const scheduler = createSchedulerSpy()
+
+    const boolView = simulator.getQuestion(TWO_WHEELER_USER, scheduler)
+    if (boolView.kind !== 'boolean') throw new Error('Expected boolean')
+    boolView.onChange(true)
+
+    const choicesView = simulator.getQuestion(HOUSING_TYPE, scheduler)
+    if (choicesView.kind !== 'choices') throw new Error('Expected choices')
+    choicesView.onChange('maison')
+
+    const mosaicView = simulator.getQuestion(PUBLIC_TRANSPORT, scheduler)
+    if (mosaicView.kind !== 'selectMosaic') {
+      throw new Error('Expected selectMosaic')
+    }
+    mosaicView.onChildChange(BUS, true)
+
+    expect(scheduler.schedule).not.toHaveBeenCalled()
+    expect(scheduler.cancel).toHaveBeenCalledTimes(3)
+    expect(simulator.drafts).toEqual({})
+    expect(simulator.situation).toMatchObject({
+      [TWO_WHEELER_USER]: 'oui',
+      [HOUSING_TYPE]: "'maison'",
+      [BUS]: 'oui',
+    })
+  })
+
+  it('commits immediately without a scheduler even on numeric questions', () => {
+    editNumber(SURFACE, 75)
+
+    expect(simulator.drafts).toEqual({})
+    expect(simulator.situation).toEqual({ [SURFACE]: 75 })
+    expect(simulator.foldedSteps).toEqual([SURFACE])
+  })
+
+  it('cancels a pending schedule and clears draft and situation via QuestionView.clearAnswer', () => {
+    const scheduler = createSchedulerSpy()
+    editNumber(SURFACE, 85, scheduler)
+
+    simulator.getQuestion(SURFACE, scheduler).clearAnswer()
+
+    expect(scheduler.cancel).toHaveBeenCalledTimes(1)
+    expect(simulator.drafts[SURFACE]).toBeUndefined()
+    expect(simulator.situation[SURFACE]).toBeUndefined()
+  })
+
   it('ignores commitDraft when no draft is pending (e.g. cleared by a suggestion or clearAnswer)', () => {
+    const scheduler = createSchedulerSpy()
     simulator.answerQuestion(CAR_USER, {
       kind: 'choices',
       value: 'propriétaire',
     })
-    simulator.setDraft(CAR_KM, { kind: 'number', value: 999 })
+    editNumber(CAR_KM, 999, scheduler)
     simulator.applySuggestion(CAR_KM, '2000km / an')
 
     expect(simulator.drafts[CAR_KM]).toBeUndefined()
@@ -183,7 +264,7 @@ describe('drafts', () => {
     simulator.commitDraft(CAR_KM)
     expect(simulator.situation[CAR_KM]).toBe(2000)
 
-    simulator.setDraft(CAR_KM, { kind: 'number', value: 500 })
+    editNumber(CAR_KM, 500, scheduler)
     simulator.clearAnswer(CAR_KM)
     expect(simulator.drafts[CAR_KM]).toBeUndefined()
     simulator.commitDraft(CAR_KM)
@@ -191,7 +272,8 @@ describe('drafts', () => {
   })
 
   it('keeps drafts on other questions when answering or folding another question', () => {
-    simulator.setDraft(SURFACE, { kind: 'number', value: 85 })
+    const scheduler = createSchedulerSpy()
+    editNumber(SURFACE, 85, scheduler)
     simulator.foldQuestions([SURFACE])
     simulator.answerQuestion(CAR_USER, {
       kind: 'choices',
@@ -205,15 +287,6 @@ describe('drafts', () => {
       [CAR_USER]: "'propriétaire'",
       [SURFACE]: 85,
     })
-  })
-
-  it('returns the commit delay per question kind', () => {
-    expect(getCommitDelay('number')).toBe(300)
-    expect(getCommitDelay('numberMosaic')).toBe(800)
-    expect(getCommitDelay('boolean')).toBe(0)
-    expect(getCommitDelay('choices')).toBe(0)
-    expect(getCommitDelay('selectMosaic')).toBe(0)
-    expect(getCommitDelay(undefined)).toBe(0)
   })
 })
 

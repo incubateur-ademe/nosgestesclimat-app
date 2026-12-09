@@ -1,16 +1,21 @@
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import type { Answer } from './answers/answer.ts'
 import {
-  answerQuestion,
-  applySuggestion,
-  clearAnswer,
-  dismissNotification,
-  foldQuestions,
+  answerQuestion as writeAnswer,
+  clearAnswer as writeClearAnswer,
+  dismissNotification as writeDismissNotification,
+  foldQuestions as writeFoldQuestions,
+  applySuggestion as writeSuggestion,
   type SimulationUpdate,
 } from './answers/writeAnswers.ts'
 import { orderedCategories } from './model/categories.ts'
 import type { SimulatorModel } from './model/createModel.ts'
 import { toNumericValue } from './model/safeEvaluate.ts'
+import {
+  getQuestionView,
+  type CommitScheduler,
+  type QuestionView,
+} from './question/getQuestionView.ts'
 import { getRuleProjection } from './question/getRuleProjection.ts'
 import type { Metric, PublicodesValue, Situation } from './types.ts'
 
@@ -71,6 +76,40 @@ export function createSimulator({
     }))
   }
 
+  const getRule = <T extends PublicodesValue = PublicodesValue>(
+    name: DottedName,
+    metric?: Metric
+  ) => {
+    model.setSituation(state.situation)
+    return getRuleProjection<T>({
+      model,
+      dottedName: name,
+      situation: state.situation,
+      foldedSteps: state.foldedSteps,
+      draft: drafts[name],
+      metric,
+    })
+  }
+
+  const setDraft = (name: DottedName, answer: Answer) => {
+    updateDrafts((prev) => ({ ...prev, [name]: answer }))
+  }
+
+  const answerQuestion = (
+    name: DottedName,
+    answer: Answer,
+    options?: { fold?: boolean }
+  ) => {
+    dropDraft(name)
+    apply(writeAnswer(model, state.situation, name, answer, options))
+  }
+
+  const clearAnswer = (name: DottedName) => {
+    dropDraft(name)
+    const update = writeClearAnswer(model, state.situation, name)
+    if (update) apply(update)
+  }
+
   return {
     get situation(): Situation {
       return state.situation
@@ -81,20 +120,20 @@ export function createSimulator({
     get drafts(): QuestionDrafts {
       return drafts
     },
-    getRule: <T extends PublicodesValue = PublicodesValue>(
+    getRule,
+    getQuestion: (
       name: DottedName,
-      metric?: Metric
-    ) => {
-      model.setSituation(state.situation)
-      return getRuleProjection<T>({
-        model,
-        dottedName: name,
-        situation: state.situation,
-        foldedSteps: state.foldedSteps,
-        draft: drafts[name],
-        metric,
-      })
-    },
+      commitScheduler?: CommitScheduler
+    ): QuestionView =>
+      getQuestionView(
+        getRule(name),
+        {
+          stage: (answer) => setDraft(name, answer),
+          commit: (answer) => answerQuestion(name, answer),
+          clear: () => clearAnswer(name),
+        },
+        commitScheduler
+      ),
     getQuestions: () => model.getQuestions(state.situation, state.foldedSteps),
     getNumericValue: (name: DottedName, metric?: Metric): number => {
       model.setSituation(state.situation)
@@ -105,37 +144,23 @@ export function createSimulator({
       model.setSituation(state.situation)
       return model.evaluate({ 'est non applicable': name })?.nodeValue === true
     },
-    setDraft: (name: DottedName, answer: Answer) => {
-      updateDrafts((prev) => ({ ...prev, [name]: answer }))
-    },
     commitDraft: (name: DottedName, options?: { fold?: boolean }) => {
       const draft = drafts[name]
       if (!draft) return
       dropDraft(name)
-      apply(answerQuestion(model, state.situation, name, draft, options))
+      apply(writeAnswer(model, state.situation, name, draft, options))
     },
-    answerQuestion: (
-      name: DottedName,
-      answer: Answer,
-      options?: { fold?: boolean }
-    ) => {
-      dropDraft(name)
-      apply(answerQuestion(model, state.situation, name, answer, options))
-    },
+    answerQuestion,
     applySuggestion: (name: DottedName, label: string) => {
       dropDraft(name)
-      apply(applySuggestion(model, state.situation, name, label))
+      apply(writeSuggestion(model, state.situation, name, label))
     },
-    clearAnswer: (name: DottedName) => {
-      dropDraft(name)
-      const update = clearAnswer(model, state.situation, name)
-      if (update) apply(update)
-    },
+    clearAnswer,
     foldQuestions: (names: DottedName[]) => {
-      apply(foldQuestions(names))
+      apply(writeFoldQuestions(names))
     },
     dismissNotification: (name: DottedName) => {
-      apply(dismissNotification(model, state.situation, name))
+      apply(writeDismissNotification(model, state.situation, name))
     },
     categories: orderedCategories,
     subcategories: model.subcategories,

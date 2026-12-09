@@ -1,11 +1,5 @@
 // Public API: what is not exported here stays private.
-export {
-  getCommitDelay,
-  setChild,
-  setNone,
-  type Answer,
-  type AnswerKind,
-} from './answers/answer.ts'
+export type { Answer } from './answers/answer.ts'
 export type { Logger } from './logger.ts'
 export {
   orderedCategories,
@@ -24,6 +18,10 @@ export {
   getQuestionKind,
   type QuestionKind,
 } from './question/getQuestionKind.ts'
+export type {
+  CommitScheduler,
+  QuestionView,
+} from './question/getQuestionView.ts'
 export {
   MUST_SHOW_DESCRIPTION,
   NUMBER_MOSAIC_WITHOUT_BUTTONS,
