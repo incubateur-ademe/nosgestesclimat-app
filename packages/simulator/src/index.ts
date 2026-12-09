@@ -1,4 +1,10 @@
 // Public API: what is not exported here stays private.
+export {
+  createAnswerDrafts,
+  type AnswerDraftMap,
+  type AnswerDrafts,
+  type AnswerDraftsOptions,
+} from './answerDrafts.ts'
 export type { Answer } from './answers/answer.ts'
 export type { Logger } from './logger.ts'
 export {
@@ -26,10 +32,10 @@ export {
   MUST_SHOW_DESCRIPTION,
   NUMBER_MOSAIC_WITHOUT_BUTTONS,
 } from './questions/constants.ts'
+export type { QuestionModel } from './questions/getQuestionModel.ts'
 export { getQuestionsWithForgottenAtTheEnd } from './questions/getQuestionsWithForgottenAtTheEnd.ts'
 export {
   createSimulator,
-  type QuestionDrafts,
   type SimulationState,
   type Simulator,
   type SimulatorOptions,

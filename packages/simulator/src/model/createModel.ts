@@ -6,7 +6,6 @@ import type {
 import type { EvaluatedNode, NodeKind, PublicodesExpression } from 'publicodes'
 import Engine from 'publicodes'
 import type { Logger } from '../logger.ts'
-import { getQuestionModel } from '../questions/getQuestionModel.ts'
 import {
   CARBONE,
   type Metric,
@@ -16,10 +15,7 @@ import {
   type SafeEvaluate,
   type Situation,
 } from '../types.ts'
-import {
-  orderedCategories,
-  orderedTestCategoriesWithProfile,
-} from './categories.ts'
+import { orderedCategories } from './categories.ts'
 import { getRules } from './getRules.ts'
 import { getSubcategories } from './getSubcategories.ts'
 import { safeEvaluate } from './safeEvaluate.ts'
@@ -31,8 +27,6 @@ export interface ModelOptions {
   logger: Logger
 }
 
-export type QuestionModel = ReturnType<typeof getQuestionModel>
-
 /** Compiled rules model and engine wrappers, reusable across state updates. */
 export interface SimulatorModel {
   root: DottedName
@@ -40,10 +34,6 @@ export interface SimulatorModel {
   evaluate: SafeEvaluate
   getRule: (rule: DottedName) => NGCRuleNode | undefined
   setSituation: (situation: Situation) => void
-  getQuestions: (
-    situation: Situation,
-    foldedSteps: DottedName[]
-  ) => QuestionModel
   parsedRules: ParsedRules | undefined
   everyQuestions: DottedName[]
   everyNotifications: DottedName[]
@@ -105,44 +95,11 @@ export function createModel({
   })
 
   let currentSituation: Situation | undefined
-  let cachedQuestions:
-    | {
-        situation: Situation
-        foldedSteps: DottedName[]
-        result: QuestionModel
-      }
-    | undefined
 
   const setSituation = (situation: Situation) => {
     if (situation === currentSituation) return
     engine.setSituation(situation)
     currentSituation = situation
-    cachedQuestions = undefined
-  }
-
-  const getQuestions = (
-    situation: Situation,
-    foldedSteps: DottedName[]
-  ): QuestionModel => {
-    setSituation(situation)
-    if (
-      cachedQuestions &&
-      cachedQuestions.situation === situation &&
-      cachedQuestions.foldedSteps === foldedSteps
-    ) {
-      return cachedQuestions.result
-    }
-    const result = getQuestionModel({
-      root,
-      evaluate,
-      categories: orderedTestCategoriesWithProfile,
-      subcategories,
-      foldedSteps,
-      everyQuestions: index.everyQuestions,
-      everyMosaicChildrenWithParent: index.everyMosaicChildrenWithParent,
-    })
-    cachedQuestions = { situation, foldedSteps, result }
-    return result
   }
 
   return {
@@ -151,7 +108,6 @@ export function createModel({
     evaluate,
     getRule,
     setSituation,
-    getQuestions,
     parsedRules: index.parsedRules,
     everyQuestions: index.everyQuestions,
     everyNotifications: index.everyNotifications,

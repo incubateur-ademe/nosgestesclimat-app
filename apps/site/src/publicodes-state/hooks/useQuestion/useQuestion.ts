@@ -3,7 +3,7 @@
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import type { CommitScheduler, QuestionView } from '@nosgestesclimat/simulator'
 import { useEffect, useMemo } from 'react'
-import useSimulator from '../useSimulator/useSimulator'
+import useAnswerDrafts from '../useAnswerDrafts/useAnswerDrafts'
 
 interface QuestionCommitScheduler extends CommitScheduler {
   flush: () => void
@@ -42,17 +42,17 @@ function createCommitScheduler(question: DottedName): QuestionCommitScheduler {
 
 /** Binding: the question's view with debounced draft commits flushed on unmount. */
 export default function useQuestion(question: DottedName): QuestionView {
-  const simulator = useSimulator()
+  const answerDrafts = useAnswerDrafts()
   const scheduler = useMemo(() => createCommitScheduler(question), [question])
 
   useEffect(() => {
-    scheduler.setCommit(simulator.commitDraft)
-  }, [scheduler, simulator])
+    scheduler.setCommit(answerDrafts.commitDraft)
+  }, [scheduler, answerDrafts])
 
   useEffect(() => () => scheduler.flush(), [scheduler])
 
   return useMemo(
-    () => simulator.getQuestion(question, scheduler),
-    [simulator, question, scheduler]
+    () => answerDrafts.getQuestion(question, scheduler),
+    [answerDrafts, question, scheduler]
   )
 }

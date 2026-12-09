@@ -1,6 +1,11 @@
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import { beforeEach, describe, expect, it } from 'vitest'
-import type { CommitScheduler, Simulator } from '../index.ts'
+import {
+  createAnswerDrafts,
+  type AnswerDrafts,
+  type CommitScheduler,
+  type Simulator,
+} from '../index.ts'
 import { createTestSimulator } from './testSimulator.ts'
 
 const noopScheduler: CommitScheduler = { schedule() {}, cancel() {} }
@@ -20,9 +25,11 @@ const PHONE =
 const TV = 'divers . numérique . appareils . TV . nombre' satisfies DottedName
 
 let simulator: Simulator
+let answerDrafts: AnswerDrafts
 
 beforeEach(() => {
   simulator = createTestSimulator()
+  answerDrafts = createAnswerDrafts({ simulator })
 })
 
 describe('getRule', () => {
@@ -38,12 +45,12 @@ describe('getRule', () => {
   })
 
   it('returns undefined kind for an unknown rule and notQuestion for a non-question rule', () => {
-    const unknown = simulator.getQuestion('nope' as DottedName)
+    const unknown = answerDrafts.getQuestion('nope' as DottedName)
     expect(unknown.kind).toBeUndefined()
     expect(unknown.outOfBoundsQuestions).toEqual([])
     expect(simulator.getRule('nope' as DottedName).answer).toBeUndefined()
 
-    expect(simulator.getQuestion('bilan').kind).toBe('notQuestion')
+    expect(answerDrafts.getQuestion('bilan').kind).toBe('notQuestion')
   })
 
   it('lists mosaic children in full on the parent question', () => {
@@ -81,13 +88,13 @@ describe('getRule', () => {
 
 describe('bounds and outOfBoundsQuestions', () => {
   const stageNumber = (question: DottedName, value: number) => {
-    const view = simulator.getQuestion(question, noopScheduler)
+    const view = answerDrafts.getQuestion(question, noopScheduler)
     if (view.kind !== 'number') throw new Error(`Expected number`)
     view.onChange(value)
   }
 
   const stageMosaicNumber = (child: DottedName, value: number) => {
-    const view = simulator.getQuestion(DEVICES, noopScheduler)
+    const view = answerDrafts.getQuestion(DEVICES, noopScheduler)
     if (view.kind !== 'numberMosaic') throw new Error(`Expected numberMosaic`)
     view.onChildChange(child, value)
   }
@@ -99,17 +106,27 @@ describe('bounds and outOfBoundsQuestions', () => {
     expect(outOfBoundsQuestions).toEqual([])
 
     stageNumber(CAR_PASSENGERS, 0)
-    expect(simulator.getRule(CAR_PASSENGERS).outOfBoundsQuestions).toEqual([
-      CAR_PASSENGERS,
-    ])
+    expect(
+      answerDrafts.getQuestion(CAR_PASSENGERS).outOfBoundsQuestions
+    ).toEqual([CAR_PASSENGERS])
+    expect(simulator.getRule(CAR_PASSENGERS).outOfBoundsQuestions).toEqual([])
 
     stageNumber(CAR_PASSENGERS, 1)
-    expect(simulator.getRule(CAR_PASSENGERS).outOfBoundsQuestions).toEqual([])
+    expect(
+      answerDrafts.getQuestion(CAR_PASSENGERS).outOfBoundsQuestions
+    ).toEqual([])
 
     stageNumber(CAR_PASSENGERS, 9)
-    expect(simulator.getRule(CAR_PASSENGERS).outOfBoundsQuestions).toEqual([])
+    expect(
+      answerDrafts.getQuestion(CAR_PASSENGERS).outOfBoundsQuestions
+    ).toEqual([])
 
     stageNumber(CAR_PASSENGERS, 10)
+    expect(
+      answerDrafts.getQuestion(CAR_PASSENGERS).outOfBoundsQuestions
+    ).toEqual([CAR_PASSENGERS])
+
+    answerDrafts.commitDraft(CAR_PASSENGERS)
     expect(simulator.getRule(CAR_PASSENGERS).outOfBoundsQuestions).toEqual([
       CAR_PASSENGERS,
     ])
@@ -118,15 +135,20 @@ describe('bounds and outOfBoundsQuestions', () => {
   it('checks each numberMosaic child against its own bounds, including drafts', () => {
     stageMosaicNumber(PHONE, 7)
     stageMosaicNumber(TV, 7)
-    expect(simulator.getRule(DEVICES).outOfBoundsQuestions).toEqual([PHONE])
+    expect(answerDrafts.getQuestion(DEVICES).outOfBoundsQuestions).toEqual([
+      PHONE,
+    ])
 
     stageMosaicNumber(PHONE, -1)
     stageMosaicNumber(TV, 11)
-    expect(simulator.getRule(DEVICES).outOfBoundsQuestions).toEqual([PHONE, TV])
+    expect(answerDrafts.getQuestion(DEVICES).outOfBoundsQuestions).toEqual([
+      PHONE,
+      TV,
+    ])
 
     stageMosaicNumber(PHONE, 2)
     stageMosaicNumber(TV, 2)
-    expect(simulator.getRule(DEVICES).outOfBoundsQuestions).toEqual([])
+    expect(answerDrafts.getQuestion(DEVICES).outOfBoundsQuestions).toEqual([])
   })
 
   it('returns no outOfBoundsQuestions for non-numeric questions', () => {

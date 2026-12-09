@@ -71,3 +71,5 @@ export function getQuestionModel({
     remainingQuestionsByCategories,
   }
 }
+
+export type QuestionModel = ReturnType<typeof getQuestionModel>
