@@ -1179,48 +1179,9 @@ entries:
   '{group.administrator.name} vous a invité à rejoindre le groupe <3>{group.name}</3>': '{group.administrator.name} vous a invité à rejoindre le groupe <3>{group.name}</3>'
   common.previous: Précédent
   Créez une organisation afin de diffuser un ou plusieurs liens de test collectif: Créez une organisation afin de diffuser un ou plusieurs liens de test collectif
-  simulator.intercalaire.graphDefault: Ce graphique te permet de mieux comprendre les différents impacts
-  simulator.intercalaire.seeResults: Voir mes résultats
-  simulator.intercalaire.subtitle.remaining.all: Plus que {{remainingCategories}} !
-  simulator.intercalaire.subtitle.remaining.one: Plus qu'une !
-  simulator.intercalaire.title.default: Section {{category}} terminée
-  simulator.intercalaire.title.last: Bravo, tu as répondu à toutes les questions
-  simulator.intercalaire.logement.meta.title: Section logement terminée - Nos Gestes Climat
-  simulator.intercalaire.logement.meta.description: Bravo, tu as terminé la section logement. Découvre l’impact des différents modes de chauffage sur le climat.
-  simulator.intercalaire.logement.iframe.title: Comparateur d'impact CO₂ du chauffage
-  simulator.intercalaire.alimentation.meta.title: Section alimentation terminée - Nos Gestes Climat
-  simulator.intercalaire.alimentation.meta.description: Bravo, tu as terminé la section alimentation. Découvre l’impact carbone de différents repas.
-  simulator.intercalaire.alimentation.iframe.title: Comparateur d'impact CO₂ de l'alimentation
-  simulator.intercalaire.transport.meta.title: Section transport terminée - Nos Gestes Climat
-  simulator.intercalaire.transport.meta.description: Bravo, tu as terminé la section transport. Découvre l’impact carbone de différents moyens de transport.
-  simulator.intercalaire.transport.iframe.title: Comparateur d'impact CO₂ des transports
-  simulator.intercalaire.divers.meta.title: Section consommation terminée - Nos Gestes Climat
-  simulator.intercalaire.divers.meta.description: Bravo, tu as terminé la section consommation. Découvre l’impact du numérique et de la consommation.
-  simulator.intercalaire.divers.iframe.title: Comparateur d'impact CO₂ du numérique
-  simulator.transition.alimentation.funFact.line1: Tous les repas
-  simulator.transition.alimentation.funFact.line2: n'ont pas
-  simulator.transition.alimentation.funFact.line2Suffix: <0>le même impact !</0>
-  simulator.transition.alimentation.info.title: <0>À retenir</0> sur l'alimentation
-  simulator.transition.divers.funFact.line1: 85% de l'impact
-  simulator.transition.divers.funFact.line2: d'un appareil numérique
-  simulator.transition.divers.funFact.line3: provient de sa
-  simulator.transition.divers.funFact.line4: fabrication
-  simulator.transition.divers.info.title: <0>À retenir</0> sur le numérique
-  simulator.transition.logement.funFact.line1: Tous les modes de <1>chauffage</1>
-  simulator.transition.logement.funFact.line2: n'ont pas
-  simulator.transition.logement.funFact.line3: <0>le même impact</0> sur le climat
-  simulator.transition.logement.info.title: <0>À retenir</0> sur le chauffage
-  simulator.transition.transport.funFact.graphDescription: Ce graphique te permet de comparer l'impact de différents moyens de transport
-  simulator.transition.transport.funFact.line1: Privilégie
-  simulator.transition.transport.funFact.line2: la marche, le vélo ou la trottinette
-  simulator.transition.transport.info.title: <0>À retenir</0> sur les transports
   common.previousExtended: Précédent, revenir à la page précédente
   common.consommation: consommation
   common.logement: logement
-  simulator.intercalaire.goToAlimentation: Passer à l'alimentation
-  simulator.intercalaire.goToConsommation: Passer à la consommation
-  simulator.intercalaire.goToLogement: Passer au logement
-  simulator.intercalaire.goToTransport: Passer au transport
   common.authentication.verifyEmail: Vérifier mon adresse e-mail
   common.optional: facultatif
   common.skip: Passer
@@ -1240,9 +1201,6 @@ entries:
   components.carousel.itemRoleDescriptionMessage: Diapo
   components.carousel.roleDescription: Carrousel
   common.byDay: / jour
-  simulator.transition.alimentation.graph.arrowText: Ce graphique te permet de mieux comprendre l’impact carbone de tout ce que tu manges
-  simulator.transition.divers.graph.arrowText: Ce graphique te permet d’observer l’empreinte carbone de tous tes appareils numériques
-  simulator.transition.housing.graph.arrowText: Ce graphique te permet de mieux comprendre l’impact carbone des différents modes de chauffage
   simulator.tutorial.letsGoButton.label: C'est parti !
   L'empreinte moyenne d'un Français est de <2>8,2 tonnes de CO2e par an</2> (source SDES).: L'empreinte moyenne d'un Français est de <2>8,2 tonnes de CO2e par an</2> (source SDES).
   iframe.safari.askPermission: Autoriser

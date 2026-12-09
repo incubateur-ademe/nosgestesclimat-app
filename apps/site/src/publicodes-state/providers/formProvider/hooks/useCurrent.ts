@@ -2,7 +2,7 @@ import { getLinkToSimulateur } from '@/helpers/navigation/simulateurPages'
 import { useDebug } from '@/hooks/useDebug'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat/types/dottedNames'
 import { getNamespace } from '@nosgestesclimat/simulator'
-import { usePathname, useSearchParams } from 'next/navigation'
+import { useSearchParams } from 'next/navigation'
 import { useEffect, useMemo, useState } from 'react'
 
 export const useCurrent = (
@@ -11,13 +11,10 @@ export const useCurrent = (
 ) => {
   const isDebug = useDebug()
   const questionInQueryParams = useQuestionInQueryParams()
-  const pathname = usePathname()
   const nextQuestion = remainingQuestions.at(0)
-  const lastAnsweredQuestion = relevantAnsweredQuestions.at(-1)
-  const defaultCurrentQuestion = pathname.includes('intercalaire')
-    ? lastAnsweredQuestion
-    : questionInQueryParams &&
-        (relevantAnsweredQuestions.includes(questionInQueryParams) || isDebug)
+  const defaultCurrentQuestion =
+    questionInQueryParams &&
+    (relevantAnsweredQuestions.includes(questionInQueryParams) || isDebug)
       ? questionInQueryParams
       : nextQuestion
   const [currentQuestion, setCurrentQuestion] = useState(

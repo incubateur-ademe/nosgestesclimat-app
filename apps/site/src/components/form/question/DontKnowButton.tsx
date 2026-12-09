@@ -6,11 +6,11 @@ import Button from '@/design-system/buttons/Button'
 import { getSimulationMode } from '@/helpers/server/model/simulations'
 import { useClientTranslation } from '@/hooks/useClientTranslation'
 import {
+  useFormState,
   useOptionalSimulation,
   useRule,
   useSimulator,
 } from '@/publicodes-state'
-import { useGotoNextQuestion } from '@/publicodes-state/hooks/useGotoNextQuestion/useGotoNextQuestion'
 import { trackEvent } from '@/utils/analytics/trackEvent'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import { useCallback } from 'react'
@@ -21,7 +21,7 @@ interface Props {
 
 export default function DontKnowButton({ question }: Props) {
   const { t } = useClientTranslation()
-  const { goToNextQuestion } = useGotoNextQuestion()
+  const { gotoNextQuestion } = useFormState()
   const { foldQuestions } = useSimulator()
   const maybeSimulation = useOptionalSimulation()
 
@@ -48,7 +48,7 @@ export default function DontKnowButton({ question }: Props) {
     // Fold the step with the default value (skip behavior)
     handleFoldWithDefaultValue()
 
-    goToNextQuestion()
+    gotoNextQuestion()
   }
 
   return (
