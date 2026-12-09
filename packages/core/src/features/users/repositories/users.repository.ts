@@ -62,6 +62,34 @@ export const findUserById = async (
   return row ? mapUser(row) : null
 }
 
+// @TODO: remove with the temp/sync-user-contacts.ts one-shot script once the
+// Brevo contacts have been updated.
+/** Reads a page of active verified accounts created after the login migration,
+ * ordered by id, for a keyset scan. */
+export const findVerifiedUsersBatch = async (
+  {
+    cursor,
+    take,
+    createdAfter,
+  }: { cursor?: string; take: number; createdAfter: Date },
+  { session = prisma }: { session?: Transaction } = {}
+) => {
+  return session.user.findMany({
+    where: {
+      deletedAt: null,
+      verifiedUsers: { some: { createdAt: { gte: createdAfter } } },
+      ...(cursor ? { id: { gt: cursor } } : {}),
+    },
+    orderBy: { id: 'asc' },
+    take,
+    select: {
+      id: true,
+      name: true,
+      verifiedUsers: { select: { email: true } },
+    },
+  })
+}
+
 /** The email of a verified account, the only place it is stored. */
 export const findVerifiedEmail = async (
   userId: string,
