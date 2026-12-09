@@ -1091,7 +1091,9 @@ entries:
   results.footprintSources.rank.third: 3e poste
   results.footprintSources.you: Vous
   results.footprintSources.average: Moyenne
+  results.footprintSources.sameForEveryone: Identique pour tous les citoyens
   results.footprintSources.row.label: '{{title}} : {{share}} de votre empreinte. Vous : {{value}}. Moyenne : {{average}}.'
+  results.footprintSources.row.sameForEveryoneLabel: '{{title}} : {{share}} de votre empreinte. Moyenne : {{value}}, identique pour tous les citoyens.'
   results.footprintSources.button.expand: Voir plus de postes composant mon empreinte carbone
   results.footprintSources.button.expandShort: Voir plus de postes
   results.footprintSources.button.counter: ({{visible}}/{{total}})

@@ -20,6 +20,10 @@ export interface FootprintSourceAmount {
 export interface FootprintSourceDisplayRow {
   id: string
   title: string
+  /** « Hors vêtements et appareils numériques » */
+  note?: string
+  /** Shown greyed out, against no average of its own */
+  isSameForEveryone?: boolean
   /** Share of the total footprint, « 23 % » or « <1 % » */
   share: string
   value: FootprintSourceAmount
@@ -72,6 +76,8 @@ export function getFootprintSourceRows({
   return visibleSources.map(({ source, value }, index) => ({
     id: source.id,
     title: source.title,
+    note: source.note,
+    isSameForEveryone: source.isSameForEveryone,
     share: formatShare(total > 0 ? value / total : 0, locale),
     value: toAmount(amounts[index].value),
     average: toAmount(amounts[index].average),

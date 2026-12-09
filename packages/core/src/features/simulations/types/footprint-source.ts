@@ -22,6 +22,13 @@ export interface FootprintSource {
    */
   ruleName: DottedName
   title: string
+  /** What the source leaves out, when its title alone could mislead */
+  note?: string
+  /**
+   * Its emissions are split equally between all citizens: the value is
+   * everyone's, independent of the user's answers.
+   */
+  isSameForEveryone?: boolean
   locale: ISOSupportedLanguage
   display: FootprintSourceDisplay
   /** Participants' average, in kg CO2e */
@@ -34,6 +41,9 @@ export interface FootprintSourceRow {
   ruleName: DottedName
   title: string
   titleEn: string
+  note?: string
+  noteEn?: string
+  isSameForEveryone?: boolean
   display: FootprintSourceDisplay
   /** Participants' average, in kg CO2e */
   average: number

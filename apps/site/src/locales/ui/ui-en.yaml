@@ -1486,8 +1486,12 @@ entries:
   results.footprintSources.you.lock: Vous
   results.footprintSources.average: Average
   results.footprintSources.average.lock: Moyenne
+  results.footprintSources.sameForEveryone: Same for every citizen
+  results.footprintSources.sameForEveryone.lock: Identique pour tous les citoyens
   results.footprintSources.row.label: '{{title}}: {{share}} of your footprint. You: {{value}}. Average: {{average}}.'
   results.footprintSources.row.label.lock: '{{title}} : {{share}} de votre empreinte. Vous : {{value}}. Moyenne : {{average}}.'
+  results.footprintSources.row.sameForEveryoneLabel: '{{title}}: {{share}} of your footprint. Average: {{value}}, same for every citizen.'
+  results.footprintSources.row.sameForEveryoneLabel.lock: '{{title}} : {{share}} de votre empreinte. Moyenne : {{value}}, identique pour tous les citoyens.'
   results.footprintSources.button.expand: See more sources making up my carbon footprint
   results.footprintSources.button.expand.lock: Voir plus de postes composant mon empreinte carbone
   results.footprintSources.button.expandShort: See more sources

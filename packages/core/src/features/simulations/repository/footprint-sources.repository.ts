@@ -7,9 +7,10 @@ export const findFootprintSources = async (
   locale: ISOSupportedLanguage = 'fr'
   // eslint-disable-next-line @typescript-eslint/require-await
 ): Promise<FootprintSource[]> => {
-  return footprintSources.map(({ titleEn, ...source }) => ({
+  return footprintSources.map(({ titleEn, noteEn, ...source }) => ({
     ...source,
     title: locale === 'en' ? titleEn : source.title,
+    note: locale === 'en' ? noteEn : source.note,
     locale,
   }))
 }
