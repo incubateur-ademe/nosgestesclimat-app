@@ -1,13 +1,13 @@
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import type { Situation } from '@nosgestesclimat/core/features/simulations/validators/situation.schema'
-import type { Locator, Page } from '@playwright/test'
+import type { Page } from '@playwright/test'
 
 import { TutorialPage } from './tutorial'
 
 interface AnsweredQuestion {
   question: DottedName
   value: string | number
-  via: 'input' | 'slider'
+  via: 'input'
 }
 
 interface AnswerTestOptions {
@@ -16,16 +16,18 @@ interface AnswerTestOptions {
 
 interface NGCTestOptions {
   /**
-   * Wait for the slider replacing a question's input instead of answering the
-   * control input. The feature flag resolves in an effect, so the question's
+   * Wait for the slider variant to replace a question's control input before
+   * answering it. The feature flag resolves in an effect, so the question's
    * first render can still show the control input under the slider variant.
    */
   sliderQuestions?: boolean
 }
 
 /**
- * Questions whose standard input is replaced by a slider: the thumb's testid
- * is then the only place carrying the question's value.
+ * Questions whose standard input is replaced by a slider. The thumb's testid
+ * signals that the variant is active; the edit button opens the editable
+ * input, which then carries the standard question testid so the generic input
+ * loop can fill it.
  */
 const SLIDER_QUESTIONS: Record<string, DottedName> = {
   'housing-surface-slider': 'logement . surface',
@@ -52,9 +54,9 @@ export class NGCTest {
     situation: Situation
   ): Promise<AnsweredQuestion[]> {
     if (this.sliderQuestions) {
-      await this.waitForSliderQuestions(situation)
+      await this.prepareSliderQuestions(situation)
     }
-    const answers = await this.answerSliders(situation)
+    const answers: AnsweredQuestion[] = []
 
     // Visible-only inputs: the question is remounted on each navigation
     // (key={currentQuestion}), but during a route transition the previous
@@ -96,9 +98,13 @@ export class NGCTest {
           await mainUnitSwitch.click()
         }
         // @TODO : when copying a number with a "." instead of ",", it removes it
-        await this.page
-          .getByTestId(dottedName)
-          .fill(String(value).replace('.', ','))
+        const input = this.page.getByTestId(dottedName)
+        await input.fill(String(value).replace('.', ','))
+
+        // The slider's editable value commits on Enter or blur, not on input.
+        if (this.isSliderQuestion(dottedName)) {
+          await input.press('Enter')
+        }
 
         answers.push({
           question: dottedName as DottedName,
@@ -111,69 +117,31 @@ export class NGCTest {
     return answers
   }
 
-  private async waitForSliderQuestions(situation: Situation) {
+  private isSliderQuestion(question: string): boolean {
+    return Object.values(SLIDER_QUESTIONS).includes(question as DottedName)
+  }
+
+  /**
+   * Waits for the slider variant to replace the control input, then opens the
+   * editable value so the generic input loop can fill the question's testid.
+   * The feature flag resolves in an effect, so the control input is rendered
+   * first. Questions that are not on screen are left untouched: their control
+   * input and edit button are not visible.
+   */
+  private async prepareSliderQuestions(situation: Situation) {
     for (const [testId, question] of Object.entries(SLIDER_QUESTIONS)) {
       if (!(question in situation)) {
         continue
       }
       // The control input is rendered until the flag resolves: wait for the
-      // slider to replace it before answering.
-      if ((await this.page.getByTestId(question).count()) === 0) {
-        continue
+      // slider to replace it before opening the editor.
+      if (await this.page.getByTestId(question).isVisible()) {
+        await this.page.getByTestId(testId).waitFor()
       }
-      await this.page.getByTestId(testId).waitFor()
-    }
-  }
-
-  private async answerSliders(
-    situation: Situation
-  ): Promise<AnsweredQuestion[]> {
-    const sliders = this.page.locator('[role="slider"]:visible')
-    const sliderCount = await sliders.count()
-    const answers: AnsweredQuestion[] = []
-    for (let i = 0; i < sliderCount; i++) {
-      const slider = sliders.nth(i)
-      const testId = await slider.getAttribute('data-testid')
-      if (!testId) {
-        continue
+      const editButton = this.page.getByTestId(`${testId}-edit-button`)
+      if (await editButton.isVisible()) {
+        await editButton.click()
       }
-      const question = SLIDER_QUESTIONS[testId]
-      if (!question || !(question in situation)) {
-        continue
-      }
-      const value = situation[question]
-      if (typeof value !== 'number') {
-        continue
-      }
-      await this.setSliderValue(slider, value)
-      answers.push({ question, value, via: 'slider' })
-    }
-    return answers
-  }
-
-  /**
-   * Radix sliders jump by 10 steps on PageUp/PageDown, by one on arrows, and
-   * Home resets to the minimum (committing it). The step of the surface slider
-   * is 1.
-   */
-  private async setSliderValue(slider: Locator, value: number) {
-    const target = Math.round(value)
-    await slider.press('Home')
-    const min = Number((await slider.getAttribute('aria-valuemin')) ?? 0)
-    const max = Number((await slider.getAttribute('aria-valuemax')) ?? target)
-    if (target < min || target > max) {
-      throw new Error(
-        `Slider value ${target} is outside its bounds (${min}–${max}).`
-      )
-    }
-    const delta = target - min
-    const pageSteps = Math.floor(delta / 10)
-    const arrowSteps = delta % 10
-    for (let i = 0; i < pageSteps; i++) {
-      await slider.press('PageUp')
-    }
-    for (let i = 0; i < arrowSteps; i++) {
-      await slider.press('ArrowRight')
     }
   }
 

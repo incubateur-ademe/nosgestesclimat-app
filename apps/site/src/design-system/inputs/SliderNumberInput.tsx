@@ -99,6 +99,7 @@ export default function SliderNumberInput(props: SliderNumberInputProps) {
             onClick={openEditor}
             aria-label={model.editor.editLabel}
             aria-describedby={`${id}-keyboard-hint`}
+            data-testid={`${id}-edit-button`}
             className={cn(
               'peer group inline-flex cursor-pointer items-center px-1 text-left',
               'focus-visible:ring-primary-700 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-hidden',

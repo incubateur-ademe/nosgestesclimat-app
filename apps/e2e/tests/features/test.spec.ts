@@ -17,7 +17,7 @@ for (const persona of Object.values(personas)) {
 }
 
 test.describe('With the housing surface slider variant', () => {
-  test(`It should work for persona « Yoram » with the housing surface slider`, async ({
+  test(`It should let the user enter the surface with the slider's editable value`, async ({
     page,
     featureFlags,
   }) => {
@@ -29,16 +29,16 @@ test.describe('With the housing surface slider variant', () => {
     const persona = personas['personas . yoram']
     const surface = persona.situation['logement . surface']
     const ngcTest = new NGCTest(page, { sliderQuestions: true })
-    let surfaceAnsweredWithSlider = false
+    let surfaceAnsweredWithInput = false
 
     await ngcTest.start()
     await ngcTest.answerTest(persona.situation, {
       onAnswer: async (answer) => {
         if (answer.question !== 'logement . surface') return
 
-        expect(answer.via).toBe('slider')
+        expect(answer.via).toBe('input')
         expect(answer.value).toBe(surface)
-        surfaceAnsweredWithSlider = true
+        surfaceAnsweredWithInput = true
 
         const slider = page.getByTestId('housing-surface-slider')
         await expect(slider).toBeVisible()
@@ -46,13 +46,17 @@ test.describe('With the housing surface slider variant', () => {
           'aria-valuetext',
           `${surface} m², environ un 3 pièces (2 chambres)`
         )
-        await expect(page.getByTestId('logement . surface')).toHaveCount(0)
+        await expect(
+          page.getByRole('button', {
+            name: `Modifier la surface : ${surface} m²`,
+          })
+        ).toBeVisible()
         await expect.poll(() => ngcTest.isNextButtonEnabled()).toBe(true)
       },
     })
 
     await expect(page).toHaveURL(/\/fin/)
-    expect(surfaceAnsweredWithSlider).toBe(true)
+    expect(surfaceAnsweredWithInput).toBe(true)
   })
 })
 
