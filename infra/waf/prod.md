@@ -170,25 +170,41 @@ Scalingo. Rien à défaire côté Scalingo ni côté WAF.
 
 Toutes les actions sur la VM ont lieu ce jour-là, en root.
 
-1. **Vérifier l'IP de sortie du nginx** :
-   `curl -s https://waf.nosgestesclimat.fr/__waf/ip` doit afficher `51.15.219.230`.
-2. **Vérifier que la conf de `main` est en place** :
+1. **Vérifier que la conf de `main` est en place** :
    `journalctl -u nginx-config-pull.service -n 20 --no-pager` montre le commit
    du merge (`OK: config deployed and nginx reloaded`).
-3. **Bascule vers le WAF** :
-   - créer `/etc/nginx/waf-edge.conf` (droits 0600) avec la valeur de
+2. **Bascule vers le WAF** :
+   - créer `/etc/nginx/waf-edge.conf`, qui n'existe pas encore (le cloud-init
+     de la prod ne l'écrit pas). Il contient exactement ces deux lignes :
+
+     ```nginx
+     proxy_set_header X-Ademe-Edge "VALEUR_DE_EDGE_SECRET_NGC_PROD";
+     proxy_set_header CF-Connecting-IP $remote_addr;
+     ```
+
+     `VALEUR_DE_EDGE_SECRET_NGC_PROD` est remplacé par la valeur de
      `EDGE_SECRET_NGC_PROD` (Coolify, équipe SecOps, Shared Variables, Team
-     wide), sans la laisser dans l'historique du shell ;
+     wide), guillemets gardés. `$remote_addr` s'écrit tel quel : nginx y met
+     l'IP du visiteur. Pour ne pas laisser le secret dans l'historique du
+     shell :
+
+     ```bash
+     read -rs S   # coller le secret puis Entrée : rien ne s'affiche
+     ( umask 077; printf 'proxy_set_header X-Ademe-Edge "%s";\nproxy_set_header CF-Connecting-IP $remote_addr;\n' "$S" > /etc/nginx/waf-edge.conf ); unset S
+     ```
+
+     `ls -l /etc/nginx/waf-edge.conf` doit afficher `-rw-------` (droits 0600,
+     root seul) ;
    - dans `/etc/nginx/deploy.env`, `UPSTREAM=waf.nosgestesclimat.fr` ;
    - `rm /var/lib/nginx-config/last-sha`, puis
      `systemctl start nginx-config-pull.service` et lire le journal.
-4. **Vérifier** que `https://nosgestesclimat.fr/__waf/ip` affiche l'IP de la
+3. **Vérifier** que `https://nosgestesclimat.fr/__waf/ip` affiche l'IP de la
    personne qui teste.
-5. **Tests fonctionnels**, avec des comptes et adresses de test.
-6. **Surveiller** pendant l'heure qui suit : mémoire de `waf-ngc-prod-1`
+4. **Tests fonctionnels**, avec des comptes et adresses de test.
+5. **Surveiller** pendant l'heure qui suit : mémoire de `waf-ngc-prod-1`
    (Coolify, app, Metrics), requêtes et erreurs de l'app de prod (Scalingo,
    Metrics), blocages du WAF (logs de l'app dans Coolify).
-7. En cas de problème : retour arrière (section 6).
+6. En cas de problème : retour arrière (section 6).
 
 ### Tests fonctionnels du jour J
 
