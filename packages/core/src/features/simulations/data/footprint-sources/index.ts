@@ -1,5 +1,15 @@
 import type { FootprintSourceRow } from '../../types/footprint-source.ts'
 
+/**
+ * `solutions.linkedActions` is a workaround until the model or Notion tells
+ * which actions are about which source: kept in sync with the model by hand.
+ * - A new action created in Notion shows on the results page only once it is
+ *   linked to its sources here.
+ * - Each `targeted` boolean mirrors the applicability rule of its action in the
+ *   model, and must be updated when that rule changes. A condition on the
+ *   profile alone (minor, working, parent of pupils) does not make an action
+ *   targeted: the content sheet counts those actions as being for everyone.
+ */
 export const footprintSources: FootprintSourceRow[] = [
   {
     id: '9b28c822-dd23-484f-a66d-0101fc5cf361',
@@ -44,6 +54,72 @@ export const footprintSources: FootprintSourceRow[] = [
     solutions: {
       title: 'Des solutions pour vous',
       titleEn: 'Solutions for you',
+      intro: {
+        targeted:
+          "Se passer de la voiture dès que possible, c'est bon pour **le climat, la santé et le porte-monnaie** !",
+        targetedEn:
+          'Going without the car whenever you can is good for **the climate, your health and your wallet**!',
+        everyone:
+          'Vous semblez avoir un usage modéré de la voiture, bravo ! Et si vous proposiez à vos proches, vos voisins et vos collègues de passer également à une mobilité moins carbonée ?',
+        everyoneEn:
+          'You seem to use the car in moderation, well done! Why not suggest that your family, neighbours and colleagues switch to lower-carbon travel too?',
+        none: "Nous n'avons pas encore de contenus spécifiques à vous proposer.",
+        noneEn: "We don't have specific content to suggest to you yet.",
+      },
+      linkedActions: [
+        {
+          actionRuleId: '14f89d9a-36b4-4047-8b92-0f829a544512',
+          targeted: true,
+        },
+        {
+          actionRuleId: '4ff71cbb-c342-4e2f-a153-400598678858',
+          targeted: true,
+        },
+        {
+          actionRuleId: '598fbb1e-0137-42c0-8e19-903df10f39db',
+          targeted: true,
+        },
+        {
+          actionRuleId: '102027d7-0229-48cb-9f2a-3d836d6665ff',
+          targeted: true,
+        },
+        {
+          actionRuleId: '9ec9c596-7675-470d-a306-1e63d5293aed',
+          targeted: true,
+        },
+        {
+          actionRuleId: '88f48ec8-6127-45e8-8732-2678e9aac8f0',
+          targeted: true,
+        },
+        {
+          actionRuleId: '1fe0115d-d4fd-4bab-b04b-7bf36a47073d',
+          targeted: true,
+        },
+        {
+          actionRuleId: '11973409-c85d-4d0c-95ea-2eb365ea5f4b',
+          targeted: true,
+        },
+        {
+          actionRuleId: '0a161fc2-5c25-453e-93de-db38c8cbf3d9',
+          targeted: true,
+        },
+        {
+          actionRuleId: '285f6bfa-2836-4f50-93ba-a75a30466110',
+          targeted: false,
+        },
+        {
+          actionRuleId: '7b39a171-9db7-4f16-bfdd-9ee12c53006e',
+          targeted: false,
+        },
+        {
+          actionRuleId: 'f17d3734-d32e-4d93-b757-e00eed03a41a',
+          targeted: false,
+        },
+        {
+          actionRuleId: '83942267-f887-4c99-9e4e-9a0fefeb31d0',
+          targeted: false,
+        },
+      ],
     },
   },
   {
@@ -89,6 +165,49 @@ export const footprintSources: FootprintSourceRow[] = [
     solutions: {
       title: 'Des solutions pour vous',
       titleEn: 'Solutions for you',
+      intro: {
+        targeted:
+          "En France, seulement **33 %** des vols sont pour motifs professionnels ou familiaux : le reste relève de voyages récréatifs, et bonne nouvelle : il existe **plein de façons de s'évader sans prendre l'avion**.",
+        targetedEn:
+          'In France, only **33%** of flights are for work or family reasons: the rest are leisure trips, and the good news is that there are **plenty of ways to get away without flying**.',
+        everyone:
+          "Ces dernières années, vous n'avez pas pris l'avion ou très peu, bravo, c'est un des gestes les plus impactants ! Parlez-en autour de vous pour inspirer votre entourage à faire de même.",
+        everyoneEn:
+          "You have flown little or not at all in recent years, well done: it's one of the most impactful choices! Talk about it to inspire the people around you to do the same.",
+        none: "Nous n'avons pas encore de contenus spécifiques à vous proposer.",
+        noneEn: "We don't have specific content to suggest to you yet.",
+      },
+      linkedActions: [
+        {
+          actionRuleId: '0a161fc2-5c25-453e-93de-db38c8cbf3d9',
+          targeted: true,
+        },
+        {
+          // Not in the model yet: `targeted` from the content sheet
+          actionRuleId: 'c0932b7e-5950-483c-aea8-2838ec7d2aa1',
+          targeted: true,
+        },
+        {
+          actionRuleId: '7b39a171-9db7-4f16-bfdd-9ee12c53006e',
+          targeted: false,
+        },
+        {
+          actionRuleId: 'f17d3734-d32e-4d93-b757-e00eed03a41a',
+          targeted: false,
+        },
+        {
+          actionRuleId: '3122683a-e542-4d91-9ea8-fc221ffe2783',
+          targeted: true,
+        },
+        {
+          actionRuleId: '63ef8805-04fa-48ae-afa7-765070c5d913',
+          targeted: true,
+        },
+        {
+          actionRuleId: 'b7c151e0-1614-4a8c-a8d2-a7f83a3731a9',
+          targeted: true,
+        },
+      ],
     },
   },
   {
@@ -134,6 +253,15 @@ export const footprintSources: FootprintSourceRow[] = [
     solutions: {
       title: 'Des solutions pour vous',
       titleEn: 'Solutions for you',
+      intro: {
+        targeted: '',
+        targetedEn: '',
+        everyone: '',
+        everyoneEn: '',
+        none: "Nous n'avons pas encore de contenus spécifiques à vous proposer.",
+        noneEn: "We don't have specific content to suggest to you yet.",
+      },
+      linkedActions: [],
     },
   },
   {
@@ -177,6 +305,15 @@ export const footprintSources: FootprintSourceRow[] = [
     solutions: {
       title: 'Des solutions pour vous',
       titleEn: 'Solutions for you',
+      intro: {
+        targeted: '',
+        targetedEn: '',
+        everyone: '',
+        everyoneEn: '',
+        none: "Nous n'avons pas encore de contenus spécifiques à vous proposer.",
+        noneEn: "We don't have specific content to suggest to you yet.",
+      },
+      linkedActions: [],
     },
   },
   {
@@ -222,6 +359,25 @@ export const footprintSources: FootprintSourceRow[] = [
     solutions: {
       title: 'Des solutions pour vous',
       titleEn: 'Solutions for you',
+      intro: {
+        targeted:
+          "Changer d'horizon... cela fait un bien fou. Découvrez nos recommandations pour alléger l'empreinte carbone de vos vacances !",
+        targetedEn:
+          'A change of scenery does you a world of good. Discover our tips to lighten the carbon footprint of your holidays!',
+        everyone:
+          "Changer d'horizon... cela fait un bien fou. Découvrez nos recommandations pour alléger l'empreinte carbone de vos vacances !",
+        everyoneEn:
+          'A change of scenery does you a world of good. Discover our tips to lighten the carbon footprint of your holidays!',
+        none: "Changer d'horizon... cela fait un bien fou. Intéressez-vous aux pratiques des lieux où vous prévoyez de loger.",
+        noneEn:
+          'A change of scenery does you a world of good. Find out about the practices of the places where you plan to stay.',
+      },
+      linkedActions: [
+        {
+          actionRuleId: '82613c47-967c-4962-a741-3da34ec2fd94',
+          targeted: true,
+        },
+      ],
     },
   },
   {
@@ -266,6 +422,66 @@ export const footprintSources: FootprintSourceRow[] = [
     solutions: {
       title: 'Des solutions pour vous',
       titleEn: 'Solutions for you',
+      intro: {
+        targeted:
+          'Moins de viande rouge, plus de légumineuses : toutes ces solutions sont aussi **bonnes pour votre santé** !',
+        targetedEn:
+          'Less red meat, more pulses: all these solutions are also **good for your health**!',
+        everyone:
+          'Vous semblez déjà avoir une consommation de viande raisonnée : découvrez nos recommandations pour continuer et partagez-les !',
+        everyoneEn:
+          'You already seem to eat meat in moderation: discover our tips to keep it up, and share them!',
+        none: "Nous n'avons pas encore de contenus spécifiques à vous proposer.",
+        noneEn: "We don't have specific content to suggest to you yet.",
+      },
+      linkedActions: [
+        {
+          // Not in the model yet: `targeted` from the content sheet
+          actionRuleId: 'c5a909d7-14c8-4754-82dd-4d43bcc1c53a',
+          targeted: false,
+        },
+        {
+          actionRuleId: '0a337de3-ca74-4d7d-bb67-0938887fb6e9',
+          targeted: false,
+        },
+        {
+          actionRuleId: 'afa26f9d-71bf-4280-a26a-75e4e86fe829',
+          targeted: true,
+        },
+        {
+          actionRuleId: '4ced090b-b551-4e95-880d-696de229f6c3',
+          targeted: false,
+        },
+        {
+          actionRuleId: 'a125877c-7d6b-4290-ba4f-cce5d2bd94e8',
+          targeted: false,
+        },
+        {
+          actionRuleId: '594a61c3-97b3-4fb0-9d04-a44f044d5bcc',
+          targeted: true,
+        },
+        {
+          actionRuleId: 'cf49172e-9f9f-417e-be9d-ac5a29af34f3',
+          targeted: false,
+        },
+        {
+          // Not in the model yet: `targeted` from the content sheet
+          actionRuleId: '3733e071-06c4-4198-98af-f6f63c4d21a0',
+          targeted: true,
+        },
+        {
+          actionRuleId: '62ad3f76-e4d1-4fcc-acdf-0c69a89b03f3',
+          targeted: true,
+        },
+        {
+          actionRuleId: 'ef60db60-7d8d-46f0-96b9-9a0101120dac',
+          targeted: true,
+        },
+        {
+          actionRuleId: '3c63dd61-46c0-4c0a-8b08-c8a972b155a2',
+          targeted: true,
+        },
+      ],
     },
   },
   {
@@ -311,6 +527,51 @@ export const footprintSources: FootprintSourceRow[] = [
     solutions: {
       title: 'Des solutions pour vous',
       titleEn: 'Solutions for you',
+      intro: {
+        targeted: '',
+        targetedEn: '',
+        everyone:
+          'Vous semblez déjà avoir une consommation de poisson raisonnée : découvrez nos recommandations pour continuer et partagez-les !',
+        everyoneEn:
+          'You already seem to eat fish in moderation: discover our tips to keep it up, and share them!',
+        none: "Nous n'avons pas encore de contenus spécifiques à vous proposer.",
+        noneEn: "We don't have specific content to suggest to you yet.",
+      },
+      linkedActions: [
+        {
+          // Not in the model yet: `targeted` from the content sheet
+          actionRuleId: 'c5a909d7-14c8-4754-82dd-4d43bcc1c53a',
+          targeted: false,
+        },
+        {
+          actionRuleId: '0a337de3-ca74-4d7d-bb67-0938887fb6e9',
+          targeted: false,
+        },
+        {
+          actionRuleId: 'afa26f9d-71bf-4280-a26a-75e4e86fe829',
+          targeted: true,
+        },
+        {
+          actionRuleId: '4ced090b-b551-4e95-880d-696de229f6c3',
+          targeted: false,
+        },
+        {
+          actionRuleId: 'a125877c-7d6b-4290-ba4f-cce5d2bd94e8',
+          targeted: false,
+        },
+        {
+          actionRuleId: '594a61c3-97b3-4fb0-9d04-a44f044d5bcc',
+          targeted: true,
+        },
+        {
+          actionRuleId: '248146c7-9d4b-4fad-bfef-05dda313e3c8',
+          targeted: true,
+        },
+        {
+          actionRuleId: 'cf49172e-9f9f-417e-be9d-ac5a29af34f3',
+          targeted: false,
+        },
+      ],
     },
   },
   {
@@ -330,6 +591,28 @@ export const footprintSources: FootprintSourceRow[] = [
     solutions: {
       title: 'Des solutions pour vous',
       titleEn: 'Solutions for you',
+      intro: {
+        targeted: '',
+        targetedEn: '',
+        everyone: '',
+        everyoneEn: '',
+        none: "Nous n'avons pas encore de contenus spécifiques à vous proposer.",
+        noneEn: "We don't have specific content to suggest to you yet.",
+      },
+      linkedActions: [
+        {
+          actionRuleId: 'afa26f9d-71bf-4280-a26a-75e4e86fe829',
+          targeted: true,
+        },
+        {
+          actionRuleId: 'd53531cc-b965-4129-b337-1122f0c0f7db',
+          targeted: true,
+        },
+        {
+          actionRuleId: '4ced090b-b551-4e95-880d-696de229f6c3',
+          targeted: false,
+        },
+      ],
     },
   },
   {
@@ -373,6 +656,53 @@ export const footprintSources: FootprintSourceRow[] = [
     solutions: {
       title: 'Des solutions pour vous',
       titleEn: 'Solutions for you',
+      intro: {
+        targeted:
+          'Continuez à décarboner votre alimentation en mangeant végétal, local et de saison !',
+        targetedEn:
+          'Keep decarbonising your diet by eating plant-based, local and seasonal food!',
+        everyone:
+          'Continuez à décarboner votre alimentation en mangeant végétal, local et de saison, et embarquez vos proches !',
+        everyoneEn:
+          'Keep decarbonising your diet by eating plant-based, local and seasonal food, and bring your loved ones along!',
+        none: "Nous n'avons pas encore de contenus spécifiques à vous proposer.",
+        noneEn: "We don't have specific content to suggest to you yet.",
+      },
+      linkedActions: [
+        {
+          // Not in the model yet: `targeted` from the content sheet
+          actionRuleId: 'c5a909d7-14c8-4754-82dd-4d43bcc1c53a',
+          targeted: false,
+        },
+        {
+          actionRuleId: '0a337de3-ca74-4d7d-bb67-0938887fb6e9',
+          targeted: false,
+        },
+        {
+          actionRuleId: 'afa26f9d-71bf-4280-a26a-75e4e86fe829',
+          targeted: true,
+        },
+        {
+          actionRuleId: '4ced090b-b551-4e95-880d-696de229f6c3',
+          targeted: false,
+        },
+        {
+          actionRuleId: 'a125877c-7d6b-4290-ba4f-cce5d2bd94e8',
+          targeted: false,
+        },
+        {
+          actionRuleId: '594a61c3-97b3-4fb0-9d04-a44f044d5bcc',
+          targeted: true,
+        },
+        {
+          actionRuleId: '413f99ad-f198-4f6b-acd8-53f644b9d11e',
+          targeted: true,
+        },
+        {
+          actionRuleId: 'cf49172e-9f9f-417e-be9d-ac5a29af34f3',
+          targeted: false,
+        },
+      ],
     },
   },
   {
@@ -418,6 +748,24 @@ export const footprintSources: FootprintSourceRow[] = [
     solutions: {
       title: 'Des solutions pour vous',
       titleEn: 'Solutions for you',
+      intro: {
+        targeted: '',
+        targetedEn: '',
+        everyone: '',
+        everyoneEn: '',
+        none: "Nous n'avons pas encore de contenus spécifiques à vous proposer.",
+        noneEn: "We don't have specific content to suggest to you yet.",
+      },
+      linkedActions: [
+        {
+          actionRuleId: '1d8c7bd0-abad-4890-ba4b-77276e1e61e4',
+          targeted: true,
+        },
+        {
+          actionRuleId: '4425f8fb-a40c-41ed-9f38-294d71d598ab',
+          targeted: true,
+        },
+      ],
     },
   },
   {
@@ -463,6 +811,64 @@ export const footprintSources: FootprintSourceRow[] = [
     solutions: {
       title: 'Des solutions pour vous',
       titleEn: 'Solutions for you',
+      intro: {
+        targeted:
+          "Découvrez nos recommandations pour maîtriser vos dépenses d'énergie à la maison.",
+        targetedEn:
+          'Discover our tips to keep your energy use at home under control.',
+        everyone:
+          "Découvrez nos recommandations pour maîtriser vos dépenses d'énergie à la maison.",
+        everyoneEn:
+          'Discover our tips to keep your energy use at home under control.',
+        none: "Nous n'avons pas encore de contenus spécifiques à vous proposer.",
+        noneEn: "We don't have specific content to suggest to you yet.",
+      },
+      linkedActions: [
+        {
+          actionRuleId: 'cb8deb1d-5019-495d-9e7e-bcd5cffb80ee',
+          targeted: true,
+        },
+        {
+          actionRuleId: '529b9ec8-c5f2-461e-9bb8-d763cdbc2a99',
+          targeted: true,
+        },
+        {
+          actionRuleId: '1ca8754b-ba9e-470f-b932-db5e5f4dd7c4',
+          targeted: true,
+        },
+        {
+          actionRuleId: '9181c3b4-8994-4259-b8d2-6c0313eb29f8',
+          targeted: true,
+        },
+        {
+          actionRuleId: '01d5a5e6-9ae1-432a-b4d0-7c1b80dc851d',
+          targeted: true,
+        },
+        {
+          actionRuleId: 'c748c8fe-aafe-4b32-9bb3-3f7f2903ffd6',
+          targeted: true,
+        },
+        {
+          actionRuleId: '17c3a837-c924-491a-a20e-f6d5086d4857',
+          targeted: true,
+        },
+        {
+          actionRuleId: '1844d1c4-a91d-43d9-94b5-45559c6e88b2',
+          targeted: true,
+        },
+        {
+          actionRuleId: 'abaf07c3-59c8-408c-bbd6-755ec90ec10a',
+          targeted: true,
+        },
+        {
+          actionRuleId: '14fec429-b563-4fb7-89c3-5e030b9d57c2',
+          targeted: false,
+        },
+        {
+          actionRuleId: '15ce7f04-1898-4b38-b73e-e4411cc227d5',
+          targeted: false,
+        },
+      ],
     },
   },
   {
@@ -508,6 +914,56 @@ export const footprintSources: FootprintSourceRow[] = [
     solutions: {
       title: 'Des solutions pour vous',
       titleEn: 'Solutions for you',
+      intro: {
+        targeted:
+          "Les solutions électriques (chauffage, voiture etc) sont bien souvent meilleures pour le climat (et le porte-feuille) que leurs alternatives ! Mais même l'électricité génère du CO2 : voici quelques astuces pour limiter sa consommation.",
+        targetedEn:
+          'Electric solutions (heating, cars, etc.) are very often better for the climate (and your wallet) than the alternatives! But even electricity emits CO2: here are a few tips to use less of it.',
+        everyone:
+          "Les solutions électriques (chauffage, voiture etc) sont bien souvent meilleures pour le climat (et le porte-feuille) que leurs alternatives ! Mais même l'électricité génère du CO2 : voici quelques astuces pour limiter sa consommation.",
+        everyoneEn:
+          'Electric solutions (heating, cars, etc.) are very often better for the climate (and your wallet) than the alternatives! But even electricity emits CO2: here are a few tips to use less of it.',
+        none: "Nous n'avons pas encore de contenus spécifiques à vous proposer.",
+        noneEn: "We don't have specific content to suggest to you yet.",
+      },
+      linkedActions: [
+        {
+          actionRuleId: '1ca8754b-ba9e-470f-b932-db5e5f4dd7c4',
+          targeted: true,
+        },
+        {
+          actionRuleId: '9181c3b4-8994-4259-b8d2-6c0313eb29f8',
+          targeted: true,
+        },
+        {
+          actionRuleId: '01d5a5e6-9ae1-432a-b4d0-7c1b80dc851d',
+          targeted: true,
+        },
+        {
+          actionRuleId: 'c748c8fe-aafe-4b32-9bb3-3f7f2903ffd6',
+          targeted: true,
+        },
+        {
+          actionRuleId: '17c3a837-c924-491a-a20e-f6d5086d4857',
+          targeted: true,
+        },
+        {
+          actionRuleId: '1844d1c4-a91d-43d9-94b5-45559c6e88b2',
+          targeted: true,
+        },
+        {
+          actionRuleId: 'abaf07c3-59c8-408c-bbd6-755ec90ec10a',
+          targeted: true,
+        },
+        {
+          actionRuleId: '14fec429-b563-4fb7-89c3-5e030b9d57c2',
+          targeted: false,
+        },
+        {
+          actionRuleId: '15ce7f04-1898-4b38-b73e-e4411cc227d5',
+          targeted: false,
+        },
+      ],
     },
   },
   {
@@ -527,6 +983,20 @@ export const footprintSources: FootprintSourceRow[] = [
     solutions: {
       title: 'Des solutions pour vous',
       titleEn: 'Solutions for you',
+      intro: {
+        targeted: '',
+        targetedEn: '',
+        everyone: '',
+        everyoneEn: '',
+        none: "Nous n'avons pas encore de contenus spécifiques à vous proposer.",
+        noneEn: "We don't have specific content to suggest to you yet.",
+      },
+      linkedActions: [
+        {
+          actionRuleId: '7d32634e-1f91-4e7b-9ed4-ff50482e4230',
+          targeted: true,
+        },
+      ],
     },
   },
   {
@@ -573,6 +1043,16 @@ export const footprintSources: FootprintSourceRow[] = [
     solutions: {
       title: 'Des solutions pour vous',
       titleEn: 'Solutions for you',
+      intro: {
+        targeted: '',
+        targetedEn: '',
+        everyone: '',
+        everyoneEn: '',
+        none: "On ne peut pas faire grand-chose à l'empreinte de construction d'un bâtiment déjà construit. Mais si vous avez des projets de construction pour l'avenir, vous pouvez en limiter l'empreinte carbone par le choix de **la surface, des matériaux et des techniques utilisés** !",
+        noneEn:
+          "There isn't much you can do about the construction footprint of a building that already exists. But if you plan to build in the future, you can limit its carbon footprint through your choice of **size, materials and building techniques**!",
+      },
+      linkedActions: [],
     },
   },
   {
@@ -592,6 +1072,16 @@ export const footprintSources: FootprintSourceRow[] = [
     solutions: {
       title: 'Des solutions pour vous',
       titleEn: 'Solutions for you',
+      intro: {
+        targeted: '',
+        targetedEn: '',
+        everyone: '',
+        everyoneEn: '',
+        none: "Envisagez des matériaux durables et locaux pour limiter l'empreinte de vos travaux de rénovation !",
+        noneEn:
+          'Consider durable, local materials to limit the footprint of your renovation work!',
+      },
+      linkedActions: [],
     },
   },
   {
@@ -611,6 +1101,16 @@ export const footprintSources: FootprintSourceRow[] = [
     solutions: {
       title: 'Des solutions pour vous',
       titleEn: 'Solutions for you',
+      intro: {
+        targeted: '',
+        targetedEn: '',
+        everyone: '',
+        everyoneEn: '',
+        none: "Le geste le plus impactant pour limiter l'empreinte d'une maison secondaire est d'en **optimiser le chauffage** en optant pour un système moins carboné et en limitant sa consommation par des gestes quotidiens ou des travaux d'isolation.",
+        noneEn:
+          "The most impactful way to limit a second home's footprint is to **optimise its heating**, by choosing a lower-carbon system and cutting its use through everyday habits or insulation work.",
+      },
+      linkedActions: [],
     },
   },
   {
@@ -653,6 +1153,28 @@ export const footprintSources: FootprintSourceRow[] = [
     solutions: {
       title: 'Des solutions pour vous',
       titleEn: 'Solutions for you',
+      intro: {
+        targeted:
+          "Pour faire baisser l'empreinte carbone de votre garde-robe, achetez moins, d'occasion, et faites durer vos vêtements !",
+        targetedEn:
+          "To lower your wardrobe's carbon footprint, buy less, buy second-hand, and make your clothes last!",
+        everyone:
+          "Pour continuer à limiter l'empreinte carbone de votre garde-robe, faites durer vos vêtements !",
+        everyoneEn:
+          "To keep your wardrobe's carbon footprint down, make your clothes last!",
+        none: "Nous n'avons pas encore de contenus spécifiques à vous proposer.",
+        noneEn: "We don't have specific content to suggest to you yet.",
+      },
+      linkedActions: [
+        {
+          actionRuleId: '1ba06fce-2f9c-4840-93fe-cf44bf4b0850',
+          targeted: false,
+        },
+        {
+          actionRuleId: '6eb1d3fe-785c-4dfc-99b9-438d4aa24e99',
+          targeted: true,
+        },
+      ],
     },
   },
   {
@@ -698,6 +1220,36 @@ export const footprintSources: FootprintSourceRow[] = [
     solutions: {
       title: 'Des solutions pour vous',
       titleEn: 'Solutions for you',
+      intro: {
+        targeted:
+          "Pour faire baisser votre empreinte carbone sur ce poste, achetez moins, d'occasion, et faites durer vos appareils !",
+        targetedEn:
+          'To lower this part of your carbon footprint, buy less, buy second-hand, and make your devices last!',
+        everyone:
+          'Pour continuer à limiter votre empreinte carbone sur ce poste, faites durer vos appareils !',
+        everyoneEn:
+          'To keep this part of your carbon footprint down, make your devices last!',
+        none: "Nous n'avons pas encore de contenus spécifiques à vous proposer.",
+        noneEn: "We don't have specific content to suggest to you yet.",
+      },
+      linkedActions: [
+        {
+          actionRuleId: '1ba06fce-2f9c-4840-93fe-cf44bf4b0850',
+          targeted: false,
+        },
+        {
+          actionRuleId: '6eb1d3fe-785c-4dfc-99b9-438d4aa24e99',
+          targeted: true,
+        },
+        {
+          actionRuleId: '7ec479b9-3905-4ea6-b06f-f78e6baaf70a',
+          targeted: true,
+        },
+        {
+          actionRuleId: 'de2b3785-bd6f-44c4-a219-635ec3bd6542',
+          targeted: true,
+        },
+      ],
     },
   },
   {
@@ -744,6 +1296,32 @@ export const footprintSources: FootprintSourceRow[] = [
     solutions: {
       title: 'Des solutions pour vous',
       titleEn: 'Solutions for you',
+      intro: {
+        targeted: '',
+        targetedEn: '',
+        everyone: '',
+        everyoneEn: '',
+        none: "Nous n'avons pas encore de contenus spécifiques à vous proposer.",
+        noneEn: "We don't have specific content to suggest to you yet.",
+      },
+      linkedActions: [
+        {
+          actionRuleId: '75257893-6e72-49dd-a090-d046456db5af',
+          targeted: true,
+        },
+        {
+          actionRuleId: '1ba06fce-2f9c-4840-93fe-cf44bf4b0850',
+          targeted: false,
+        },
+        {
+          actionRuleId: '6eb1d3fe-785c-4dfc-99b9-438d4aa24e99',
+          targeted: true,
+        },
+        {
+          actionRuleId: '7ec479b9-3905-4ea6-b06f-f78e6baaf70a',
+          targeted: true,
+        },
+      ],
     },
   },
   {
@@ -764,6 +1342,32 @@ export const footprintSources: FootprintSourceRow[] = [
     solutions: {
       title: 'Comment agir',
       titleEn: 'How to act',
+      intro: {
+        targeted:
+          "Ce poste ne dépend pas de vos choix individuels, mais peut baisser **par le biais d'actions collectives** !",
+        targetedEn:
+          "This part of your footprint doesn't depend on your individual choices, but it can go down **through collective action**!",
+        everyone:
+          "Ce poste ne dépend pas de vos choix individuels, mais peut baisser **par le biais d'actions collectives** !",
+        everyoneEn:
+          "This part of your footprint doesn't depend on your individual choices, but it can go down **through collective action**!",
+        none: "Nous n'avons pas encore de contenus spécifiques à vous proposer.",
+        noneEn: "We don't have specific content to suggest to you yet.",
+      },
+      linkedActions: [
+        {
+          actionRuleId: 'f521de66-58e2-4c6c-8db8-ae7b0ed2af8e',
+          targeted: false,
+        },
+        {
+          actionRuleId: '96b830f1-e3fa-4b5e-b133-678dc3e20e79',
+          targeted: false,
+        },
+        {
+          actionRuleId: '2b95b4ed-47f5-486f-a859-a7219571e081',
+          targeted: false,
+        },
+      ],
     },
   },
 ]

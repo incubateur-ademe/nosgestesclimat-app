@@ -38,11 +38,7 @@ export function getFootprintSourceRows({
   locale,
   visibleCount,
 }: {
-  /** Only the values matter here, not the opened source's content */
-  footprintSources: {
-    total: number
-    sources: Pick<FootprintSources['sources'][number], 'source' | 'value'>[]
-  }
+  footprintSources: FootprintSources
   locale: Locale
   visibleCount: number
 }): FootprintSourceDisplayRow[] {

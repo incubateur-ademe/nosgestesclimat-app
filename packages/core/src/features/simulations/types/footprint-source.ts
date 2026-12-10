@@ -1,4 +1,5 @@
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
+import type { PersonalizedAction } from '../../actions/types/action.ts'
 import type { ISOSupportedLanguage } from '../../geo/types/language.ts'
 import type { ImpactCo2Slug } from '../../impact-co2/client.ts'
 
@@ -103,6 +104,28 @@ export type FootprintSourceEquivalent = FootprintSourceEquivalentDefinition & {
 export interface FootprintSourceSolutions {
   /** « Des solutions pour vous », or « Comment agir » for public services */
   title: string
+  /** Markdown shown above the actions, chosen by the actions shown. Any can be empty. */
+  intro: {
+    /** At least one targeted action is shown */
+    targeted: string
+    /** Only actions that apply to everyone are shown */
+    everyone: string
+    /** No action is shown */
+    none: string
+  }
+  linkedActions: FootprintSourceLinkedAction[]
+}
+
+/** An action about the source, shown when it applies to the participant */
+export interface FootprintSourceLinkedAction {
+  /** The action's publicodes rule `meta.id`, stored as the action's `ruleId` */
+  actionRuleId: string
+  /**
+   * Whether the action applies only to some people, depending on their
+   * situation: its rule has no hard-coded `applicable si: oui` / `non`.
+   * Display-only: it picks the intro text, never which actions are shown.
+   */
+  targeted: boolean
 }
 
 /** Persisted footprint source row, carrying every locale's title as its own column */
@@ -152,6 +175,15 @@ export interface FootprintSourceEquivalentRow {
 export interface FootprintSourceSolutionsRow {
   title: string
   titleEn: string
+  intro: {
+    targeted: string
+    targetedEn: string
+    everyone: string
+    everyoneEn: string
+    none: string
+    noneEn: string
+  }
+  linkedActions: FootprintSourceLinkedAction[]
 }
 
 /** A simulation's detailed footprint sources */
@@ -162,6 +194,10 @@ export type FootprintSources = {
   sources: {
     source: FootprintSource
     value: number
+    /** The linked actions that apply to the participant, most impactful first */
+    actions: PersonalizedAction[]
+    /** The source's intro text matching the actions shown */
+    introText: string
     /** `null` without a definition, or when Impact CO₂ can't value it */
     equivalence: FootprintSourceEquivalence | null
   }[]

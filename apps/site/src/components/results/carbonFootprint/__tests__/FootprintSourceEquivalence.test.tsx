@@ -68,9 +68,15 @@ const footprintSourcesWith = (
           title: "L'impact de la voiture sur le climat",
           text: 'Les émissions de la voiture viennent de deux sources',
         },
-        solutions: { title: 'Des solutions pour vous' },
+        solutions: {
+          title: 'Des solutions pour vous',
+          intro: { targeted: '', everyone: '', none: '' },
+          linkedActions: [],
+        },
       },
       value: 1600,
+      actions: [],
+      introText: '',
       equivalence,
     },
   ],
@@ -85,6 +91,7 @@ const renderOpenedSource = (
     <FootprintSourcesSection
       footprintSources={footprintSourcesWith(equivalence)}
       locale={locale}
+      actionCards={{}}
     />
   )
   return screen.getByRole('region', { name: /Voiture/ })

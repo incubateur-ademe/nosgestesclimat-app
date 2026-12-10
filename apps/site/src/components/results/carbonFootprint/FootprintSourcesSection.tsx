@@ -14,7 +14,7 @@ import type { Locale } from '@/i18nConfig'
 import { trackEvent } from '@/utils/analytics/trackEvent'
 import type { FootprintSources } from '@nosgestesclimat/core/features/simulations/types/footprint-source'
 import { cn } from 'cn'
-import { useRef, useState, type CSSProperties } from 'react'
+import { useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import FootprintSourceAccordionItem, {
   type FootprintSourceToggleTrigger,
 } from './FootprintSourceAccordionItem'
@@ -32,11 +32,14 @@ const LIST_ID = 'footprint-sources-list'
 
 interface Props {
   footprintSources: FootprintSources
+  /** Each shown action's card, rendered on the server, by action id */
+  actionCards: Record<string, ReactNode>
   locale: Locale
 }
 
 export default function FootprintSourcesSection({
   footprintSources,
+  actionCards,
   locale,
 }: Props) {
   const { t } = useClientTranslation()
@@ -238,6 +241,7 @@ export default function FootprintSourcesSection({
                 <FootprintSourceDetail
                   entry={footprintSources.sources[index]}
                   locale={locale}
+                  actionCards={actionCards}
                 />
               </FootprintSourceAccordionItem>
             </li>

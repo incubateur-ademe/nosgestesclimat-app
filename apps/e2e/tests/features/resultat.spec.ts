@@ -8,7 +8,9 @@ import type {
   VerifiedUser,
 } from '@nosgestesclimat/core/features/users/types/user'
 import {
+  SEEDED_CAR_ACTION,
   SEEDED_FOOTPRINT_SOURCES,
+  seedApplicableCarAction,
   seedEvaluatedSimulation,
 } from '../helpers/footprint-sources'
 import { signIn } from '../helpers/session'
@@ -125,7 +127,8 @@ base.describe(
     /**
      * An anonymous (unverified) user with one completed simulation whose rule
      * evaluations are stored (helpers/footprint-sources): six footprint
-     * sources, Voiture first. Auto fixture for the same reason as above: the
+     * sources, Voiture first, with an action that applies to the car. Auto
+     * fixture for the same reason as above: the
      * seeding must run before the file-level beforeEach navigates to /fin.
      */
     const test = base.extend<{
@@ -135,6 +138,7 @@ base.describe(
         async ({ context }, use) => {
           const user = await userFactory.create()
           const simulation = await seedEvaluatedSimulation(user.id)
+          await seedApplicableCarAction(simulation.id)
           await signIn(context, { id: user.id })
           await use({ user, simulation })
         },
@@ -153,7 +157,7 @@ base.describe(
         page.getByRole('heading', { name: 'Répartition de votre empreinte' })
       ).toBeHidden()
 
-      // The rows only: the source open on load lists its impact points too
+      // The rows only: the source open on load lists its impact points and actions too
       const rows = section.locator('#footprint-sources-list > li')
       await expect(rows).toHaveCount(3)
       await expect(rows.nth(0)).toContainText('1er poste')
@@ -209,6 +213,12 @@ base.describe(
       ).toBeVisible()
       await expect(
         carPanel.getByRole('heading', { name: 'Des solutions pour vous' })
+      ).toBeVisible()
+      await expect(
+        carPanel.getByText(/Se passer de la voiture dès que possible/)
+      ).toBeVisible()
+      await expect(
+        carPanel.getByRole('link', { name: SEEDED_CAR_ACTION.title })
       ).toBeVisible()
 
       const planeHeader = section.getByRole('button', { name: /Avion/ })

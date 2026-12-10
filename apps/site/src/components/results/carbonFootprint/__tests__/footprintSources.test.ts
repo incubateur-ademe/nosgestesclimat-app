@@ -10,7 +10,11 @@ const source = (title: string, average: number): FootprintSource => ({
   display: 'always',
   average,
   impact: { title: `L'impact de ${title}`, text: '' },
-  solutions: { title: 'Des solutions pour vous' },
+  solutions: {
+    title: 'Des solutions pour vous',
+    intro: { targeted: '', everyone: '', none: '' },
+    linkedActions: [],
+  },
 })
 
 describe('getFootprintSourceRows', () => {
@@ -19,9 +23,27 @@ describe('getFootprintSourceRows', () => {
       footprintSources: {
         total: 10000,
         sources: [
-          { source: source('Voiture', 994.4), value: 2345 },
-          { source: source('Avion', 0), value: 995 },
-          { source: source('Viande', 460), value: 49 },
+          {
+            source: source('Voiture', 994.4),
+            value: 2345,
+            actions: [],
+            introText: '',
+            equivalence: null,
+          },
+          {
+            source: source('Avion', 0),
+            value: 995,
+            actions: [],
+            introText: '',
+            equivalence: null,
+          },
+          {
+            source: source('Viande', 460),
+            value: 49,
+            actions: [],
+            introText: '',
+            equivalence: null,
+          },
         ],
       },
       locale: 'fr',
@@ -43,10 +65,34 @@ describe('getFootprintSourceRows', () => {
       footprintSources: {
         total: 10000,
         sources: [
-          { source: source('Voiture', 0), value: 2345 },
-          { source: source('Avion', 0), value: 50 },
-          { source: source('Viande', 0), value: 49 },
-          { source: source('Services sociétaux', 0), value: 0 },
+          {
+            source: source('Voiture', 0),
+            value: 2345,
+            actions: [],
+            introText: '',
+            equivalence: null,
+          },
+          {
+            source: source('Avion', 0),
+            value: 50,
+            actions: [],
+            introText: '',
+            equivalence: null,
+          },
+          {
+            source: source('Viande', 0),
+            value: 49,
+            actions: [],
+            introText: '',
+            equivalence: null,
+          },
+          {
+            source: source('Services sociétaux', 0),
+            value: 0,
+            actions: [],
+            introText: '',
+            equivalence: null,
+          },
         ],
       },
       locale: 'fr',
@@ -66,7 +112,15 @@ describe('getFootprintSourceRows', () => {
     const [row] = getFootprintSourceRows({
       footprintSources: {
         total: 8000,
-        sources: [{ source: source('Car', 1292), value: 2000 }],
+        sources: [
+          {
+            source: source('Car', 1292),
+            value: 2000,
+            actions: [],
+            introText: '',
+            equivalence: null,
+          },
+        ],
       },
       locale: 'en',
       visibleCount: 1,
@@ -84,9 +138,27 @@ describe('getFootprintSourceRows', () => {
       footprintSources: {
         total: 10000,
         sources: [
-          { source: source('Voiture', 1000), value: 2000 },
-          { source: source('Services sociétaux', 4000), value: 1500 },
-          { source: source('Avion', 0), value: 0 },
+          {
+            source: source('Voiture', 1000),
+            value: 2000,
+            actions: [],
+            introText: '',
+            equivalence: null,
+          },
+          {
+            source: source('Services sociétaux', 4000),
+            value: 1500,
+            actions: [],
+            introText: '',
+            equivalence: null,
+          },
+          {
+            source: source('Avion', 0),
+            value: 0,
+            actions: [],
+            introText: '',
+            equivalence: null,
+          },
         ],
       },
       locale: 'fr',
@@ -107,9 +179,27 @@ describe('getFootprintSourceRows', () => {
       footprintSources: {
         total: 10000,
         sources: [
-          { source: source('Voiture', 1000), value: 2000 },
-          { source: source('Avion', 0), value: 1000 },
-          { source: source('Services sociétaux', 4000), value: 500 },
+          {
+            source: source('Voiture', 1000),
+            value: 2000,
+            actions: [],
+            introText: '',
+            equivalence: null,
+          },
+          {
+            source: source('Avion', 0),
+            value: 1000,
+            actions: [],
+            introText: '',
+            equivalence: null,
+          },
+          {
+            source: source('Services sociétaux', 4000),
+            value: 500,
+            actions: [],
+            introText: '',
+            equivalence: null,
+          },
         ],
       },
       locale: 'fr',
@@ -135,9 +225,27 @@ describe('getFootprintSourceRows', () => {
         // 2 049 and 1 951 kg both read « 2 t », 449 and 351 kg « 0,4 t »,
         // 49 and 0 kg « 0 t »
         sources: [
-          { source: source('Voiture', 1951), value: 2049 },
-          { source: source('Viande', 351), value: 449 },
-          { source: source('Avion', 0), value: 49 },
+          {
+            source: source('Voiture', 1951),
+            value: 2049,
+            actions: [],
+            introText: '',
+            equivalence: null,
+          },
+          {
+            source: source('Viande', 351),
+            value: 449,
+            actions: [],
+            introText: '',
+            equivalence: null,
+          },
+          {
+            source: source('Avion', 0),
+            value: 49,
+            actions: [],
+            introText: '',
+            equivalence: null,
+          },
         ],
       },
       locale: 'fr',
@@ -157,7 +265,15 @@ describe('getFootprintSourceRows', () => {
     const [row] = getFootprintSourceRows({
       footprintSources: {
         total: 0,
-        sources: [{ source: source('Avion', 0), value: 0 }],
+        sources: [
+          {
+            source: source('Avion', 0),
+            value: 0,
+            actions: [],
+            introText: '',
+            equivalence: null,
+          },
+        ],
       },
       locale: 'fr',
       visibleCount: 10,

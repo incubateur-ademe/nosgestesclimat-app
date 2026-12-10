@@ -1492,6 +1492,14 @@ entries:
   results.footprintSources.detail.show.lock: Voir le détail
   results.footprintSources.detail.hide: Hide
   results.footprintSources.detail.hide.lock: Masquer
+  results.footprintSources.solutions.showActions_one: See {{count}} more action
+  results.footprintSources.solutions.showActions_one.lock: Voir {{count}} autre(s) action(s)
+  results.footprintSources.solutions.showActions_many: See {{count}} more actions
+  results.footprintSources.solutions.showActions_many.lock: Voir {{count}} autre(s) action(s)
+  results.footprintSources.solutions.showActions_other: See {{count}} more actions
+  results.footprintSources.solutions.showActions_other.lock: Voir {{count}} autre(s) action(s)
+  results.footprintSources.solutions.hideActions: Hide
+  results.footprintSources.solutions.hideActions.lock: Masquer
   common.housing: Housing
   common.housing.lock: Logement
   common.alimentation: Food
