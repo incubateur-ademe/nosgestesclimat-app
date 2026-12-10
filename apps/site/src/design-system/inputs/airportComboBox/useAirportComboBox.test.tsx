@@ -1,10 +1,7 @@
 import { act, renderHook, waitFor } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import {
-  getAirportLabel,
-  useAirportComboBox,
-  type AirportOption,
-} from './useAirportComboBox'
+import { getAirportLabel, type AirportOption } from './airportHelpers'
+import { useAirportComboBox } from './useAirportComboBox'
 
 const { searchMock, getAirportsByCityMock, getAirportsByCityCodeMock } =
   vi.hoisted(() => ({
@@ -111,6 +108,39 @@ describe('useAirportComboBox', () => {
     })
 
     expect(result.current.results).toEqual([LHR])
+  })
+
+  it('clears results when the input goes back to the selected label', async () => {
+    const { result } = renderHook(() => useAirportComboBox())
+
+    await waitFor(() => expect(result.current.status).toBe('ready'))
+
+    act(() => result.current.handleValueChange(CDG))
+    act(() => result.current.handleInputValueChange('lond'))
+
+    await waitFor(() => expect(result.current.results).toEqual([CDG, LHR]))
+
+    act(() => result.current.handleInputValueChange(getAirportLabel(CDG)))
+
+    expect(result.current.results).toEqual([])
+    expect(result.current.canSearch).toBe(false)
+    expect(result.current.isBusy).toBe(false)
+  })
+
+  it('clears results without searching when the input is emptied', async () => {
+    const { result } = renderHook(() => useAirportComboBox())
+
+    await waitFor(() => expect(result.current.status).toBe('ready'))
+
+    act(() => result.current.handleInputValueChange('paris'))
+    await waitFor(() => expect(result.current.results).toEqual([CDG, LHR]))
+
+    act(() => result.current.handleInputValueChange(''))
+
+    expect(result.current.results).toEqual([])
+    expect(result.current.canSearch).toBe(false)
+    expect(result.current.isBusy).toBe(false)
+    expect(searchMock).toHaveBeenCalledTimes(1)
   })
 
   it('keeps the selected airport until another one is selected', async () => {

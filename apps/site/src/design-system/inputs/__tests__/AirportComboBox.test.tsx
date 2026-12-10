@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event'
 import * as axe from 'axe-core'
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import AirportComboBox from '../AirportComboBox'
-import type { AirportOption } from '../airportComboBox/useAirportComboBox'
+import type { AirportOption } from '../airportComboBox/airportHelpers'
 
 const { searchMock, getAirportsByCityMock, getAirportsByCityCodeMock } =
   vi.hoisted(() => ({
@@ -159,7 +159,7 @@ describe('AirportComboBox', () => {
     const onChange = vi.fn()
     const user = userEvent.setup()
 
-    render(
+    const { container } = render(
       <AirportComboBox
         name="airport"
         label="Aéroport de départ"
@@ -182,6 +182,7 @@ describe('AirportComboBox', () => {
       'input[name="airport"][aria-hidden="true"]'
     )
     expect(hiddenInput).toHaveValue('CDG')
+    expect(container.querySelectorAll('input[name="airport"]')).toHaveLength(1)
   })
 
   it('selects an airport with the keyboard', async () => {

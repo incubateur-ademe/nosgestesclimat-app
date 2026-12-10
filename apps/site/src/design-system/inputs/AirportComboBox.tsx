@@ -17,9 +17,9 @@ import { cn } from '@/utils/cn'
 import { defaultInputStyleClassNames } from './TextInput'
 import {
   getAirportLabel,
-  useAirportComboBox,
   type AirportOption,
-} from './airportComboBox/useAirportComboBox'
+} from './airportComboBox/airportHelpers'
+import { useAirportComboBox } from './airportComboBox/useAirportComboBox'
 
 export type { AirportOption }
 
@@ -109,7 +109,7 @@ export default function AirportComboBox({
         <label
           id={labelId}
           htmlFor={inputId}
-          className="max-120 mb-2 flex w-full text-left">
+          className="mb-2 flex w-full max-w-120 text-left">
           <span className="w-full text-base font-bold text-slate-900">
             {label}
           </span>
@@ -141,7 +141,6 @@ export default function AirportComboBox({
         required={required}>
         <ComboboxInput
           id={inputId}
-          name={name}
           placeholder={
             placeholder ??
             t(
