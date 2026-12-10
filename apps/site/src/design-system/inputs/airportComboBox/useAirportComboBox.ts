@@ -1,26 +1,14 @@
 'use client'
 
-import type { Airport, SearchOptions } from 'airport-data-js/lite'
+import type * as AirportData from 'airport-data-js/lite'
 import { useCallback, useEffect, useRef, useState } from 'react'
 
-export interface AirportOption {
-  iata: string
-  airport: string
-  city: string
-  country_code: string
-  city_code?: string
-}
-
-type AirportSearch = (
-  query?: string,
-  options?: SearchOptions
-) => Promise<Airport[]>
-
-interface AirportDataModule {
-  search: AirportSearch
-  getAirportsByCity: (city?: string) => Promise<Airport[]>
-  getAirportsByCityCode: (cityCode?: string) => Promise<Airport[]>
-}
+import {
+  getAirportLabel,
+  getSearchQuery,
+  toAirportOption,
+  type AirportOption,
+} from './airportHelpers'
 
 type Status = 'loading' | 'ready' | 'error'
 
@@ -43,31 +31,19 @@ export function useAirportComboBox({
   const [inputValue, setInputValue] = useState(() =>
     defaultValue ? getAirportLabel(defaultValue) : ''
   )
-  const [query, setQuery] = useState('')
   const [results, setResults] = useState<AirportOption[]>([])
   const [isSearching, setIsSearching] = useState(false)
   const [open, setOpen] = useState(false)
 
-  const importPromiseRef = useRef<Promise<AirportDataModule> | null>(null)
-  const moduleRef = useRef<AirportDataModule | null>(null)
+  const importPromiseRef = useRef<Promise<typeof AirportData> | null>(null)
+  const moduleRef = useRef<typeof AirportData | null>(null)
   const selectedAirportRef = useRef<AirportOption | null>(defaultValue)
-  const onChangeRef = useRef(onChange)
-  const requestIdRef = useRef(0)
   const contextRequestIdRef = useRef(0)
-  const resultsRef = useRef<AirportOption[]>([])
-  const selectionResultsRef = useRef<AirportOption[] | null>(null)
-  const cityCacheRef = useRef(new Map<string, AirportOption[]>())
+  const resultsCacheRef = useRef(new Map<string, AirportOption[]>())
   const openRef = useRef(false)
-  const queryRef = useRef('')
-
-  const updateResults = useCallback((nextResults: AirportOption[]) => {
-    resultsRef.current = nextResults
-    setResults(nextResults)
-  }, [])
-
-  useEffect(() => {
-    onChangeRef.current = onChange
-  }, [onChange])
+  const inputValueRef = useRef(
+    defaultValue ? getAirportLabel(defaultValue) : ''
+  )
 
   useEffect(() => {
     let cancelled = false
@@ -98,28 +74,35 @@ export function useAirportComboBox({
     const airportData = moduleRef.current
     if (status !== 'ready' || !airportData) return
 
-    if (!isSearchable(query)) return
+    const searchQuery = getSearchQuery(inputValue, selectedAirport)
+    if (!searchQuery) return
 
     let cancelled = false
-    const requestId = ++requestIdRef.current
 
     airportData
-      .search(query, { limit })
+      .search(searchQuery, { limit })
       .then((airports) => {
-        if (cancelled || requestId !== requestIdRef.current) return
-        updateResults(airports.map(toAirportOption))
+        if (cancelled) return
+        setResults(airports.map(toAirportOption))
         setIsSearching(false)
       })
       .catch(() => {
-        if (cancelled || requestId !== requestIdRef.current) return
-        updateResults([])
+        if (cancelled) return
+        setResults([])
         setIsSearching(false)
       })
 
     return () => {
       cancelled = true
     }
-  }, [limit, query, status, updateResults])
+  }, [inputValue, limit, selectedAirport, status])
+
+  const isEditingInput = useCallback(() => {
+    const selected = selectedAirportRef.current
+    if (inputValueRef.current === '') return false
+
+    return inputValueRef.current !== (selected ? getAirportLabel(selected) : '')
+  }, [])
 
   const loadCityContext = useCallback(
     async (airport: AirportOption) => {
@@ -149,23 +132,23 @@ export function useAirportComboBox({
             index
         )
 
-        cityCacheRef.current.set(airport.iata, uniqueResults)
+        resultsCacheRef.current.set(airport.iata, uniqueResults)
 
         if (
           requestId !== contextRequestIdRef.current ||
           !openRef.current ||
-          queryRef.current !== '' ||
+          isEditingInput() ||
           selectedAirportRef.current?.iata !== airport.iata
         ) {
           return
         }
 
-        updateResults(uniqueResults)
+        setResults(uniqueResults)
       } catch {
-        cityCacheRef.current.set(airport.iata, [airport])
+        resultsCacheRef.current.set(airport.iata, [airport])
       }
     },
-    [updateResults]
+    [isEditingInput]
   )
 
   useEffect(() => {
@@ -173,66 +156,52 @@ export function useAirportComboBox({
 
     const selected = selectedAirportRef.current
     if (!selected) return
-    if (
-      selectionResultsRef.current?.some(
-        (result) => result.iata === selected.iata
-      )
-    ) {
-      return
-    }
-    if (cityCacheRef.current.has(selected.iata)) return
+    if (resultsCacheRef.current.has(selected.iata)) return
 
     void loadCityContext(selected)
   }, [loadCityContext, open, status])
+
+  const restoreSelectedLabel = useCallback(() => {
+    const label = selectedAirportRef.current
+      ? getAirportLabel(selectedAirportRef.current)
+      : ''
+    inputValueRef.current = label
+    setInputValue(label)
+  }, [])
 
   const handleValueChange = useCallback(
     (airport: AirportOption | null) => {
       if (!airport) return
 
-      const snapshot = resultsRef.current.some(
-        (result) => result.iata === airport.iata
-      )
-        ? resultsRef.current
+      const snapshot = results.some((result) => result.iata === airport.iata)
+        ? results
         : [airport]
 
-      selectionResultsRef.current = snapshot
-      updateResults(snapshot)
+      resultsCacheRef.current.set(airport.iata, snapshot)
+      setResults(snapshot)
       selectedAirportRef.current = airport
       setSelectedAirport(airport)
-      setInputValue(getAirportLabel(airport))
-      queryRef.current = ''
-      setQuery('')
+      restoreSelectedLabel()
       setIsSearching(false)
-      onChangeRef.current?.(airport)
+      onChange?.(airport)
     },
-    [updateResults]
+    [onChange, results, restoreSelectedLabel]
   )
 
-  const handleInputValueChange = useCallback(
-    (nextValue: string) => {
-      queryRef.current = nextValue
-      setInputValue(nextValue)
+  const handleInputValueChange = useCallback((nextValue: string) => {
+    inputValueRef.current = nextValue
+    setInputValue(nextValue)
 
-      if (
-        selectedAirportRef.current &&
-        nextValue === getAirportLabel(selectedAirportRef.current)
-      ) {
-        queryRef.current = ''
-        setQuery('')
-        return
-      }
+    const searchQuery = getSearchQuery(nextValue, selectedAirportRef.current)
 
-      setQuery(nextValue)
+    if (!searchQuery) {
+      setResults([])
+      setIsSearching(false)
+      return
+    }
 
-      if (isSearchable(nextValue)) {
-        setIsSearching(true)
-      } else {
-        updateResults([])
-        setIsSearching(false)
-      }
-    },
-    [updateResults]
-  )
+    setIsSearching(true)
+  }, [])
 
   const handleOpenChange = useCallback(
     (nextOpen: boolean) => {
@@ -240,13 +209,7 @@ export function useAirportComboBox({
       setOpen(nextOpen)
 
       if (!nextOpen) {
-        setInputValue(
-          selectedAirportRef.current
-            ? getAirportLabel(selectedAirportRef.current)
-            : ''
-        )
-        queryRef.current = ''
-        setQuery('')
+        restoreSelectedLabel()
         setIsSearching(false)
         return
       }
@@ -254,53 +217,29 @@ export function useAirportComboBox({
       const selected = selectedAirportRef.current
 
       if (!selected) {
-        updateResults([])
+        setResults([])
         return
       }
 
-      const snapshot = selectionResultsRef.current
-
-      if (snapshot?.some((result) => result.iata === selected.iata)) {
-        updateResults(snapshot)
-        return
-      }
-
-      const cached = cityCacheRef.current.get(selected.iata)
-
-      if (cached) {
-        updateResults(cached)
-        return
-      }
-
-      updateResults([selected])
+      setResults(resultsCacheRef.current.get(selected.iata) ?? [selected])
     },
-    [updateResults]
+    [restoreSelectedLabel]
   )
-
-  const handleInputBlur = useCallback(() => {
-    setInputValue(
-      selectedAirportRef.current
-        ? getAirportLabel(selectedAirportRef.current)
-        : ''
-    )
-    queryRef.current = ''
-    setQuery('')
-  }, [])
 
   const retry = useCallback(() => {
     importPromiseRef.current = null
     moduleRef.current = null
     contextRequestIdRef.current += 1
     setStatus('loading')
-    updateResults([])
+    setResults([])
     setIsSearching(false)
     setReloadCount((count) => count + 1)
-  }, [updateResults])
+  }, [])
 
   return {
     status,
     isBusy: status === 'loading' || isSearching,
-    canSearch: isSearchable(query),
+    canSearch: getSearchQuery(inputValue, selectedAirport) !== '',
     inputValue,
     results,
     selectedAirport,
@@ -308,20 +247,7 @@ export function useAirportComboBox({
     handleOpenChange,
     handleInputValueChange,
     handleValueChange,
-    handleInputBlur,
+    handleInputBlur: restoreSelectedLabel,
     retry,
   }
 }
-
-export const getAirportLabel = (airport: AirportOption) =>
-  `${airport.airport.replace(/\s+Airport$/i, '')} (${airport.iata})`
-
-const toAirportOption = (airport: Airport): AirportOption => ({
-  iata: airport.iata,
-  airport: airport.airport,
-  city: airport.city,
-  country_code: airport.country_code,
-  city_code: airport.city_code,
-})
-
-const isSearchable = (query: string) => query.trim().length >= 2
