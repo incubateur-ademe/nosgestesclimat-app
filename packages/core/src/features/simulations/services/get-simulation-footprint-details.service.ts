@@ -1,5 +1,6 @@
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import type { ISOSupportedLanguage } from '../../geo/types/language.ts'
+import type { FindImpactCo2Values } from '../../impact-co2/client.ts'
 import type { Logger } from '../../logger/index.ts'
 import type { RuleEvaluation } from '../../models/types/rule-evaluation.ts'
 import { findFootprintSources } from '../repository/footprint-sources.repository.ts'
@@ -13,6 +14,8 @@ const TOTAL_RULE = 'bilan' satisfies DottedName
 
 export interface GetSimulationFootprintDetailsDeps {
   logger: Logger
+  /** The site injects a cached reader: Impact CO₂ values change rarely. */
+  findImpactCo2Values: FindImpactCo2Values
 }
 
 export type GetSimulationFootprintDetails = ReturnType<
