@@ -2,6 +2,10 @@ import type { ISOSupportedLanguage } from '../../geo/types/language.ts'
 import { footprintSources } from '../data/footprint-sources/index.ts'
 import type {
   FootprintSource,
+  FootprintSourceEquivalenceDefinition,
+  FootprintSourceEquivalenceRow,
+  FootprintSourceEquivalentDefinition,
+  FootprintSourceEquivalentRow,
   FootprintSourceImpact,
   FootprintSourceImpactRow,
   FootprintSourceSolutions,
@@ -28,11 +32,41 @@ export const findFootprintSources = async (
 }
 
 const localiseImpact = (
-  { title, titleEn, text, textEn }: FootprintSourceImpactRow,
+  { title, titleEn, text, textEn, equivalence }: FootprintSourceImpactRow,
   isEn: boolean
 ): FootprintSourceImpact => ({
   title: isEn ? titleEn : title,
   text: isEn ? textEn : text,
+  ...(equivalence && {
+    equivalence: localiseEquivalence(equivalence, isEn),
+  }),
+})
+
+const localiseEquivalence = (
+  {
+    reference: { labelEn, subLabelEn, ...reference },
+    equivalents: [first, second],
+  }: FootprintSourceEquivalenceRow,
+  isEn: boolean
+): FootprintSourceEquivalenceDefinition => ({
+  reference: {
+    ...reference,
+    label: isEn ? labelEn : reference.label,
+    subLabel: isEn ? subLabelEn : reference.subLabel,
+  },
+  equivalents: [
+    localiseEquivalent(first, isEn),
+    localiseEquivalent(second, isEn),
+  ],
+})
+
+const localiseEquivalent = (
+  { unitEn, subLabelEn, ...equivalent }: FootprintSourceEquivalentRow,
+  isEn: boolean
+): FootprintSourceEquivalentDefinition => ({
+  ...equivalent,
+  unit: isEn ? unitEn : equivalent.unit,
+  subLabel: isEn ? subLabelEn : equivalent.subLabel,
 })
 
 const localiseSolutions = (

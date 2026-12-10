@@ -1,5 +1,6 @@
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import type { ISOSupportedLanguage } from '../../geo/types/language.ts'
+import type { ImpactCo2Slug } from '../../impact-co2/client.ts'
 
 /**
  * `always`: listed even at 0 (a big lever that does not apply to the user).
@@ -44,6 +45,59 @@ export interface FootprintSourceImpact {
   title: string
   /** Where the emissions come from, in markdown: a leading emoji is a list item's bullet */
   text: string
+  /** Absent when no comparison is meaningful (air conditioning, waste…) */
+  equivalence?: FootprintSourceEquivalenceDefinition
+}
+
+/**
+ * A fixed reference amount, « 1 000 km en voiture thermique, seul », set equal
+ * to two amounts of other things with the same carbon footprint. Each amount
+ * is valued with Impact CO₂.
+ */
+export interface FootprintSourceEquivalenceDefinition {
+  reference: FootprintSourceEquivalenceReferenceDefinition
+  equivalents: [
+    FootprintSourceEquivalentDefinition,
+    FootprintSourceEquivalentDefinition,
+  ]
+}
+
+export interface FootprintSourceEquivalenceReferenceDefinition {
+  impactCo2Slug: ImpactCo2Slug
+  /** In the slug's Impact CO₂ unit (km, meal, m² over a year…) */
+  quantity: number
+  /** The quantity in words, « 1 000 km » */
+  label: string
+  /** « en voiture thermique, seul » */
+  subLabel?: string
+}
+
+export interface FootprintSourceEquivalentDefinition {
+  impactCo2Slug: ImpactCo2Slug
+  /** Written after the count: « 1,5 repas », « 32 allers-retours » */
+  unit: FootprintSourceEquivalentUnit
+  /** « en voiture électrique, seul » */
+  subLabel?: string
+}
+
+/** The unit's singular and plural forms, picked with the locale's plural rules */
+export interface FootprintSourceEquivalentUnit {
+  one: string
+  other: string
+}
+
+/** An equivalence valued with Impact CO₂: the site only formats it */
+export interface FootprintSourceEquivalence {
+  reference: FootprintSourceEquivalenceReferenceDefinition & {
+    /** `quantity` × its Impact CO₂ value, in kg CO2e */
+    footprintInKg: number
+  }
+  equivalents: [FootprintSourceEquivalent, FootprintSourceEquivalent]
+}
+
+export type FootprintSourceEquivalent = FootprintSourceEquivalentDefinition & {
+  /** How many units weigh the reference's footprint, unrounded */
+  count: number
 }
 
 export interface FootprintSourceSolutions {
@@ -72,6 +126,27 @@ export interface FootprintSourceImpactRow {
   titleEn: string
   text: string
   textEn: string
+  equivalence?: FootprintSourceEquivalenceRow
+}
+
+export interface FootprintSourceEquivalenceRow {
+  reference: {
+    impactCo2Slug: ImpactCo2Slug
+    quantity: number
+    label: string
+    labelEn: string
+    subLabel?: string
+    subLabelEn?: string
+  }
+  equivalents: [FootprintSourceEquivalentRow, FootprintSourceEquivalentRow]
+}
+
+export interface FootprintSourceEquivalentRow {
+  impactCo2Slug: ImpactCo2Slug
+  unit: FootprintSourceEquivalentUnit
+  unitEn: FootprintSourceEquivalentUnit
+  subLabel?: string
+  subLabelEn?: string
 }
 
 export interface FootprintSourceSolutionsRow {
@@ -84,5 +159,10 @@ export type FootprintSources = {
   /** The `bilan` evaluation, in kg CO2e */
   total: number
   /** Largest first, values in kg CO2e */
-  sources: { source: FootprintSource; value: number }[]
+  sources: {
+    source: FootprintSource
+    value: number
+    /** `null` without a definition, or when Impact CO₂ can't value it */
+    equivalence: FootprintSourceEquivalence | null
+  }[]
 }

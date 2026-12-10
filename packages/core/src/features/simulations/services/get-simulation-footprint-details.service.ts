@@ -1,12 +1,18 @@
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import type { ISOSupportedLanguage } from '../../geo/types/language.ts'
-import type { FindImpactCo2Values } from '../../impact-co2/client.ts'
+import type {
+  FindImpactCo2Values,
+  ImpactCo2Slug,
+  ImpactCo2Values,
+} from '../../impact-co2/client.ts'
 import type { Logger } from '../../logger/index.ts'
 import type { RuleEvaluation } from '../../models/types/rule-evaluation.ts'
 import { findFootprintSources } from '../repository/footprint-sources.repository.ts'
 import { findCarbonRuleEvaluationsByUserSimulation } from '../repository/rule-evaluations.repository.ts'
 import type {
   FootprintSource,
+  FootprintSourceEquivalence,
+  FootprintSourceEquivalenceDefinition,
   FootprintSources,
 } from '../types/footprint-source.ts'
 
@@ -42,13 +48,32 @@ export function createGetSimulationFootprintDetails(
       names: [...catalogue.map(({ ruleName }) => ruleName), TOTAL_RULE],
     })
 
-    return toFootprintSources(catalogue, evaluations, {
-      logger: deps.logger.child({
-        scope: 'core.service.getSimulationFootprintDetails',
-        simulationId,
-      }),
+    const logger = deps.logger.child({
+      scope: 'core.service.getSimulationFootprintDetails',
+      simulationId,
     })
+
+    const valuedSources = toValuedSources(catalogue, evaluations, { logger })
+    if (!valuedSources) return null
+
+    const impactCo2Values = await findCatalogueImpactCo2Values(catalogue, {
+      findImpactCo2Values: deps.findImpactCo2Values,
+      logger,
+    })
+
+    return {
+      total: valuedSources.total,
+      sources: valuedSources.sources.map((entry) => ({
+        ...entry,
+        equivalence: toEquivalence(entry.source, impactCo2Values, { logger }),
+      })),
+    }
   }
+}
+
+type ValuedSources = {
+  total: number
+  sources: Omit<FootprintSources['sources'][number], 'equivalence'>[]
 }
 
 /**
@@ -57,11 +82,11 @@ export function createGetSimulationFootprintDetails(
  * evaluation is a rule the simulation's model lacks: left out, and logged as
  * an error whenever evaluations exist.
  */
-const toFootprintSources = (
+const toValuedSources = (
   catalogue: FootprintSource[],
   evaluations: RuleEvaluation[],
   { logger }: { logger: Logger }
-): FootprintSources | null => {
+): ValuedSources | null => {
   const valueByRuleName = new Map(
     evaluations.map((evaluation) => [evaluation.name, valueOf(evaluation)])
   )
@@ -116,3 +141,73 @@ const valueOf = (evaluation: RuleEvaluation): number =>
   evaluation.applicable === true && typeof evaluation.value === 'number'
     ? evaluation.value
     : 0
+
+/**
+ * Values every slug of the catalogue in one read, whichever sources are
+ * shown, so that every simulation shares the site's cached read. `null`, and
+ * logged, when Impact CO₂ can't be read.
+ */
+const findCatalogueImpactCo2Values = async (
+  catalogue: FootprintSource[],
+  {
+    findImpactCo2Values,
+    logger,
+  }: { findImpactCo2Values: FindImpactCo2Values; logger: Logger }
+): Promise<ImpactCo2Values | null> => {
+  const slugs = new Set(
+    catalogue.flatMap(({ impact: { equivalence } }) =>
+      equivalence ? slugsOf(equivalence) : []
+    )
+  )
+  const result = await findImpactCo2Values([...slugs])
+  if (!result.success) {
+    logger.error(result.error)
+    return null
+  }
+  return result.data
+}
+
+const slugsOf = ({
+  reference,
+  equivalents,
+}: FootprintSourceEquivalenceDefinition): ImpactCo2Slug[] => [
+  reference.impactCo2Slug,
+  ...equivalents.map(({ impactCo2Slug }) => impactCo2Slug),
+]
+
+/**
+ * `null` without a definition or Impact CO₂ values, and when a slug has no
+ * usable value: logged, so that the rest of the source still shows.
+ */
+const toEquivalence = (
+  source: FootprintSource,
+  impactCo2Values: ImpactCo2Values | null,
+  { logger }: { logger: Logger }
+): FootprintSourceEquivalence | null => {
+  const { equivalence } = source.impact
+  if (!equivalence || !impactCo2Values) return null
+
+  const missingSlug = slugsOf(equivalence).find(
+    (slug) => !((impactCo2Values.get(slug) ?? 0) > 0)
+  )
+  if (missingSlug) {
+    logger.error(
+      new Error(`No Impact CO₂ value for the equivalence slug ${missingSlug}`),
+      { footprintSourceId: source.id, impactCo2Slug: missingSlug }
+    )
+    return null
+  }
+
+  const ecv = (slug: ImpactCo2Slug) => impactCo2Values.get(slug) ?? 0
+  const { reference, equivalents } = equivalence
+  const footprintInKg = ecv(reference.impactCo2Slug) * reference.quantity
+  const [first, second] = equivalents.map((equivalent) => ({
+    ...equivalent,
+    count: footprintInKg / ecv(equivalent.impactCo2Slug),
+  }))
+
+  return {
+    reference: { ...reference, footprintInKg },
+    equivalents: [first, second],
+  }
+}
