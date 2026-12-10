@@ -8,6 +8,14 @@ export const footprintSources: FootprintSourceRow[] = [
     titleEn: 'Car',
     display: 'always',
     average: 1292,
+    impact: {
+      title: "L'impact de la voiture sur le climat",
+      titleEn: 'The climate impact of cars',
+    },
+    solutions: {
+      title: 'Des solutions pour vous',
+      titleEn: 'Solutions for you',
+    },
   },
   {
     id: 'b6aec6ad-1f3b-41c0-8426-2a97b4b6033f',
@@ -16,6 +24,14 @@ export const footprintSources: FootprintSourceRow[] = [
     titleEn: 'Plane',
     display: 'always',
     average: 933,
+    impact: {
+      title: "L'impact de l'avion sur le climat",
+      titleEn: 'The climate impact of flying',
+    },
+    solutions: {
+      title: 'Des solutions pour vous',
+      titleEn: 'Solutions for you',
+    },
   },
   {
     id: 'acd6a7bb-135b-4b7e-abf1-b165c45e0901',
@@ -24,6 +40,14 @@ export const footprintSources: FootprintSourceRow[] = [
     titleEn: 'Motorised two-wheeler',
     display: 'positive',
     average: 36,
+    impact: {
+      title: "L'impact des deux-roues sur le climat",
+      titleEn: 'The climate impact of motorised two-wheelers',
+    },
+    solutions: {
+      title: 'Des solutions pour vous',
+      titleEn: 'Solutions for you',
+    },
   },
   {
     id: '45d92642-d827-4f67-b32e-13cedfafcb5d',
@@ -32,6 +56,14 @@ export const footprintSources: FootprintSourceRow[] = [
     titleEn: 'Public transport and cycling',
     display: 'positive',
     average: 125,
+    impact: {
+      title: "L'impact sur le climat",
+      titleEn: 'The climate impact',
+    },
+    solutions: {
+      title: 'Des solutions pour vous',
+      titleEn: 'Solutions for you',
+    },
   },
   {
     id: '05129c17-94b2-439e-8daa-e78f5cb16297',
@@ -40,6 +72,14 @@ export const footprintSources: FootprintSourceRow[] = [
     titleEn: 'Holiday accommodation',
     display: 'positive',
     average: 65,
+    impact: {
+      title: "L'impact de vos vacances sur le climat",
+      titleEn: 'The climate impact of your holidays',
+    },
+    solutions: {
+      title: 'Des solutions pour vous',
+      titleEn: 'Solutions for you',
+    },
   },
   {
     id: '321b0c53-0b70-4063-86b7-cd033e90b593',
@@ -48,6 +88,14 @@ export const footprintSources: FootprintSourceRow[] = [
     titleEn: 'Meat',
     display: 'always',
     average: 655,
+    impact: {
+      title: "L'impact de la viande sur le climat",
+      titleEn: 'The climate impact of meat',
+    },
+    solutions: {
+      title: 'Des solutions pour vous',
+      titleEn: 'Solutions for you',
+    },
   },
   {
     id: '82b7f39d-8252-40af-85ae-1cd2eb60805b',
@@ -56,6 +104,14 @@ export const footprintSources: FootprintSourceRow[] = [
     titleEn: 'Fish',
     display: 'positive',
     average: 109,
+    impact: {
+      title: "L'impact du poisson sur le climat",
+      titleEn: 'The climate impact of fish',
+    },
+    solutions: {
+      title: 'Des solutions pour vous',
+      titleEn: 'Solutions for you',
+    },
   },
   {
     id: '81649afc-3585-4f68-b0e0-b04b01c74b09',
@@ -64,6 +120,14 @@ export const footprintSources: FootprintSourceRow[] = [
     titleEn: 'Waste',
     display: 'positive',
     average: 165,
+    impact: {
+      title: "L'impact des déchets sur le climat",
+      titleEn: 'The climate impact of waste',
+    },
+    solutions: {
+      title: 'Des solutions pour vous',
+      titleEn: 'Solutions for you',
+    },
   },
   {
     id: '684ed9d9-299a-4f97-8610-679d6de8c1b9',
@@ -72,6 +136,14 @@ export const footprintSources: FootprintSourceRow[] = [
     titleEn: 'Vegetarian food',
     display: 'positive',
     average: 593,
+    impact: {
+      title: "L'impact des aliments végétariens sur le climat",
+      titleEn: 'The climate impact of vegetarian food',
+    },
+    solutions: {
+      title: 'Des solutions pour vous',
+      titleEn: 'Solutions for you',
+    },
   },
   {
     id: 'be7372dc-ac8d-4154-b8fa-1e8a010c2ef0',
@@ -80,6 +152,14 @@ export const footprintSources: FootprintSourceRow[] = [
     titleEn: 'Drinks',
     display: 'positive',
     average: 234,
+    impact: {
+      title: "L'impact des boissons sur le climat",
+      titleEn: 'The climate impact of drinks',
+    },
+    solutions: {
+      title: 'Des solutions pour vous',
+      titleEn: 'Solutions for you',
+    },
   },
   {
     id: 'd0e46438-51ab-4e40-8018-54987be52bdf',
@@ -88,6 +168,14 @@ export const footprintSources: FootprintSourceRow[] = [
     titleEn: 'Heating (excluding electricity)',
     display: 'positive',
     average: 434,
+    impact: {
+      title: "L'impact du chauffage sur le climat",
+      titleEn: 'The climate impact of heating',
+    },
+    solutions: {
+      title: 'Des solutions pour vous',
+      titleEn: 'Solutions for you',
+    },
   },
   {
     id: '4e826f72-6bcf-48cc-9ade-10a3b2686e23',
@@ -96,6 +184,14 @@ export const footprintSources: FootprintSourceRow[] = [
     titleEn: 'Electricity',
     display: 'positive',
     average: 135,
+    impact: {
+      title: "L'impact de l'électricité sur le climat",
+      titleEn: 'The climate impact of electricity',
+    },
+    solutions: {
+      title: 'Des solutions pour vous',
+      titleEn: 'Solutions for you',
+    },
   },
   {
     id: 'e1932db5-7c3a-492a-aac2-0abea618218f',
@@ -104,6 +200,14 @@ export const footprintSources: FootprintSourceRow[] = [
     titleEn: 'Air conditioning gases',
     display: 'positive',
     average: 53,
+    impact: {
+      title: "L'impact de la climatisation sur le climat",
+      titleEn: 'The climate impact of air conditioning',
+    },
+    solutions: {
+      title: 'Des solutions pour vous',
+      titleEn: 'Solutions for you',
+    },
   },
   {
     id: '747ddc6c-ec23-40eb-9fa2-e6869e7d0c81',
@@ -112,6 +216,14 @@ export const footprintSources: FootprintSourceRow[] = [
     titleEn: 'Building your home',
     display: 'positive',
     average: 436,
+    impact: {
+      title: "L'impact sur le climat",
+      titleEn: 'The climate impact',
+    },
+    solutions: {
+      title: 'Des solutions pour vous',
+      titleEn: 'Solutions for you',
+    },
   },
   {
     id: '4b985ade-744d-4513-beca-0816523975b5',
@@ -120,6 +232,14 @@ export const footprintSources: FootprintSourceRow[] = [
     titleEn: 'Renovation work',
     display: 'positive',
     average: 200,
+    impact: {
+      title: "L'impact des travaux dans votre logement sur le climat",
+      titleEn: 'The climate impact of renovation work in your home',
+    },
+    solutions: {
+      title: 'Des solutions pour vous',
+      titleEn: 'Solutions for you',
+    },
   },
   {
     id: 'f07ef734-57ec-4d94-aeb3-f6729cb7395c',
@@ -128,6 +248,14 @@ export const footprintSources: FootprintSourceRow[] = [
     titleEn: 'Second home',
     display: 'positive',
     average: 92,
+    impact: {
+      title: "L'impact d'une résidence secondaire sur le climat",
+      titleEn: 'The climate impact of a second home',
+    },
+    solutions: {
+      title: 'Des solutions pour vous',
+      titleEn: 'Solutions for you',
+    },
   },
   {
     id: '7677d942-144a-4096-a136-126326855060',
@@ -136,6 +264,14 @@ export const footprintSources: FootprintSourceRow[] = [
     titleEn: 'Clothing purchases',
     display: 'positive',
     average: 286,
+    impact: {
+      title: "L'impact des vêtements sur le climat",
+      titleEn: 'The climate impact of clothing',
+    },
+    solutions: {
+      title: 'Des solutions pour vous',
+      titleEn: 'Solutions for you',
+    },
   },
   {
     id: '6f32ac1b-c47b-4e24-bb43-e945523f4998',
@@ -144,6 +280,14 @@ export const footprintSources: FootprintSourceRow[] = [
     titleEn: 'Digital device purchases',
     display: 'positive',
     average: 89,
+    impact: {
+      title: "L'impact des appareils numériques sur le climat",
+      titleEn: 'The climate impact of digital devices',
+    },
+    solutions: {
+      title: 'Des solutions pour vous',
+      titleEn: 'Solutions for you',
+    },
   },
   {
     id: '91b92f0c-9c9f-4f33-8f95-b66922d2428b',
@@ -154,6 +298,14 @@ export const footprintSources: FootprintSourceRow[] = [
     noteEn: 'Excluding clothes and digital devices',
     display: 'positive',
     average: 662,
+    impact: {
+      title: "L'impact des achats et loisirs sur le climat",
+      titleEn: 'The climate impact of shopping and leisure',
+    },
+    solutions: {
+      title: 'Des solutions pour vous',
+      titleEn: 'Solutions for you',
+    },
   },
   {
     id: '62050829-a7d4-4f8c-9fed-d4e94c54bf98',
@@ -163,5 +315,13 @@ export const footprintSources: FootprintSourceRow[] = [
     isSameForEveryone: true,
     display: 'always',
     average: 1406,
+    impact: {
+      title: "L'impact des services sociétaux sur le climat",
+      titleEn: 'The climate impact of societal services',
+    },
+    solutions: {
+      title: 'Comment agir',
+      titleEn: 'How to act',
+    },
   },
 ]
