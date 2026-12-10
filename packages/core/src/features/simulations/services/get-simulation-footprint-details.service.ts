@@ -11,31 +11,41 @@ import type {
 
 const TOTAL_RULE = 'bilan' satisfies DottedName
 
-/** The simulation's footprint details, read only when it belongs to `userId`. */
-export const getSimulationFootprintDetails = async ({
-  simulationId,
-  userId,
-  locale,
-  logger,
-}: {
-  simulationId: string
-  userId: string
-  locale: ISOSupportedLanguage
+export interface GetSimulationFootprintDetailsDeps {
   logger: Logger
-}): Promise<FootprintSources | null> => {
-  const catalogue = await findFootprintSources(locale)
-  const evaluations = await findCarbonRuleEvaluationsByUserSimulation({
+}
+
+export type GetSimulationFootprintDetails = ReturnType<
+  typeof createGetSimulationFootprintDetails
+>
+
+export function createGetSimulationFootprintDetails(
+  deps: GetSimulationFootprintDetailsDeps
+) {
+  /** The simulation's footprint details, read only when it belongs to `userId`. */
+  return async function getSimulationFootprintDetails({
     simulationId,
     userId,
-    names: [...catalogue.map(({ ruleName }) => ruleName), TOTAL_RULE],
-  })
-
-  return toFootprintSources(catalogue, evaluations, {
-    logger: logger.child({
-      scope: 'core.service.getSimulationFootprintDetails',
+    locale,
+  }: {
+    simulationId: string
+    userId: string
+    locale: ISOSupportedLanguage
+  }): Promise<FootprintSources | null> {
+    const catalogue = await findFootprintSources(locale)
+    const evaluations = await findCarbonRuleEvaluationsByUserSimulation({
       simulationId,
-    }),
-  })
+      userId,
+      names: [...catalogue.map(({ ruleName }) => ruleName), TOTAL_RULE],
+    })
+
+    return toFootprintSources(catalogue, evaluations, {
+      logger: deps.logger.child({
+        scope: 'core.service.getSimulationFootprintDetails',
+        simulationId,
+      }),
+    })
+  }
 }
 
 /**

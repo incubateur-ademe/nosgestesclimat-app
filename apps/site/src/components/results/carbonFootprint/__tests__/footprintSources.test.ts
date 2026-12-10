@@ -14,47 +14,27 @@ const source = (title: string, average: number): FootprintSource => ({
 })
 
 describe('getFootprintSourceRows', () => {
-  it('formats values in tonnes with one decimal from 995 kg, in kg below', () => {
+  it('formats values and averages in tonnes, like action cards', () => {
     const rows = getFootprintSourceRows({
       footprintSources: {
         total: 10000,
         sources: [
           { source: source('Voiture', 994.4), value: 2345 },
           { source: source('Avion', 0), value: 995 },
-          { source: source('Viande', 450), value: 994.6 },
+          { source: source('Viande', 460), value: 49 },
         ],
       },
       locale: 'fr',
       visibleCount: 3,
     })
 
+    // Values under 50 kg read « 0 t »
     expect(
       rows.map(({ value, average }) => [value.label, average.label])
     ).toEqual([
-      ['2,3 t', '994 kg'],
-      ['1,0 t', '0 kg'],
-      ['1,0 t', '450 kg'],
-    ])
-  })
-
-  it('rounds tonnes from the raw value, not from the value rounded to the kg', () => {
-    const rows = getFootprintSourceRows({
-      footprintSources: {
-        total: 10000,
-        sources: [
-          { source: source('Voiture', 994.5), value: 1049.6 },
-          { source: source('Avion', 0), value: 1050 },
-        ],
-      },
-      locale: 'fr',
-      visibleCount: 2,
-    })
-
-    expect(
-      rows.map(({ value, average }) => [value.label, average.label])
-    ).toEqual([
-      ['1,0 t', '1,0 t'],
-      ['1,1 t', '0 kg'],
+      ['2,3 t', '1 t'],
+      ['1 t', '0 t'],
+      ['0 t', '0,5 t'],
     ])
   })
 
@@ -94,7 +74,7 @@ describe('getFootprintSourceRows', () => {
 
     expect([row.share, row.value.label, row.average.label]).toEqual([
       '25%',
-      '2.0 t',
+      '2 t',
       '1.3 t',
     ])
   })
@@ -152,10 +132,12 @@ describe('getFootprintSourceRows', () => {
     const rows = getFootprintSourceRows({
       footprintSources: {
         total: 10000,
-        // 2 049 and 1 951 kg both read « 2,0 t », 449.6 and 450.4 kg « 450 kg »
+        // 2 049 and 1 951 kg both read « 2 t », 449 and 351 kg « 0,4 t »,
+        // 49 and 0 kg « 0 t »
         sources: [
           { source: source('Voiture', 1951), value: 2049 },
-          { source: source('Viande', 450.4), value: 449.6 },
+          { source: source('Viande', 351), value: 449 },
+          { source: source('Avion', 0), value: 49 },
         ],
       },
       locale: 'fr',
@@ -166,7 +148,8 @@ describe('getFootprintSourceRows', () => {
       rows.map(({ value, average }) => [value.percent, average.percent])
     ).toEqual([
       [100, 100],
-      [22.5, 22.5],
+      [20, 20],
+      [0, 0],
     ])
   })
 

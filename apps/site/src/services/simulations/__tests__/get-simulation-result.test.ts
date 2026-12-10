@@ -22,7 +22,7 @@ vi.mock('@/services/auth/get-user-session', () => ({
 vi.mock(
   '@nosgestesclimat/core/features/simulations/services/get-simulation-result.service',
   () => ({
-    getSimulationResult: serviceMock.getSimulationResultService,
+    createGetSimulationResult: () => serviceMock.getSimulationResultService,
   })
 )
 
@@ -66,7 +66,6 @@ describe('getSimulationResult', () => {
       id: simulationId,
       userId,
       locale: 'fr',
-      logger: serverLoggerMock,
     })
   })
 
