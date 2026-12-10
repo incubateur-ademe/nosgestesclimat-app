@@ -3,7 +3,7 @@
 #   poste -> nginx (preprod.nosgestesclimat.fr) -> WAF (ngc-preprod.incubateur.ademe.dev, waf-1)
 #         -> app Scalingo nosgestesclimat-site-preprod.
 # Usage : bash infra/waf/test-waf-preprod.sh
-# Prérequis (détail dans infra/waf/preprod.md, « Script de test du WAF ») :
+# Prérequis (détail dans infra/waf/README.md, « Script de test du WAF ») :
 #   - nginx de la préprod basculé vers le WAF ;
 #   - « Public router logs » activés sur l'app Scalingo pour la colonne APP, désactivés juste après ;
 #   - CLI scalingo connectée, curl >= 7.83, aucun VPN, WSL avec un curl HTTP/2 pour la rafale.

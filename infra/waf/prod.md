@@ -5,7 +5,7 @@ derrière le WAF mutualisé de l'incubateur ADEME : l'infrastructure visée, les
 réglages propres à la prod et toutes les étapes, de la préparation à la
 bascule.
 
-- Il suit la mise en service de la préprod, décrite dans [`preprod.md`](preprod.md),
+- Il suit la mise en service de la préprod, décrite dans [`README.md`](README.md),
   dont il reprend le montage. Seules les différences sont détaillées ici.
 - Le dimensionnement vient des tests de charge de
   [`tests-de-charge.md`](tests-de-charge.md).
@@ -56,6 +56,9 @@ upstream`, option Traefik). Les différences :
 | IP du nginx (option Traefik) | 51.158.108.252 | 51.15.219.230 |
 | Mémoire du conteneur WAF | 512 Mio (défaut) | **1 Go** |
 | Mise à jour de la conf du nginx | pull de la branche suivie, sans condition | pull de `main`, seulement quand les checks GitHub du commit sont verts |
+| Image de base (`WAF_BASE` de waf-1) | waf-base v2.2.0 | la même : v2.2.0 ou plus, requise par les règles `Next-Action` |
+| Verrouillage de l'origine | en place depuis le 10/12/2026 | à décider (section 7) |
+| Script de test du WAF | `test-waf-preprod.sh` | à décider : version prod à écrire |
 
 ## 3. Dimensionnement
 
@@ -77,13 +80,14 @@ D'après [`tests-de-charge.md`](tests-de-charge.md) :
 | --- | --- | --- |
 | DNS de `waf.nosgestesclimat.fr` | enregistrement A | → 78.232.54.148 (waf-1), sans AAAA |
 | Inventaire waf-base | entrée `ngc-prod` | voir ci-dessous |
-| Coolify, équipe SecOps, Shared Variables, Team wide | `UPSTREAM_NGC_PROD` | `https://nosgestesclimat-site.osc-secnum-fr1.scalingo.io` (sans `/` final, sans verrou) |
+| Coolify, équipe SecOps, Shared Variables, Team wide | `UPSTREAM_NGC_PROD` | `https://nosgestesclimat-site.osc-secnum-fr1.scalingo.io` (sans `/` final, variable non verrouillée dans Coolify) |
 | Coolify, équipe SecOps, Shared Variables, Team wide | `EDGE_SECRET_NGC_PROD` | secret, créé par `wafgen provision` |
 | Coolify, Servers, waf-1, Proxy | option de Traefik | ajouter `51.15.219.230/32` à `--entrypoints.https.forwardedheaders.trustedips` |
 | VM nginx de prod, `/etc/nginx/deploy.env` | `UPSTREAM` | `waf.nosgestesclimat.fr` |
 | VM nginx de prod, `/etc/nginx/waf-edge.conf` (0600) | deux en-têtes | `X-Ademe-Edge` (secret) et `CF-Connecting-IP $remote_addr` |
 | Dépôt NGC, `infra/nginx/generate-cloud-init.sh` | bloc `prod` | `UPSTREAM` vers le WAF et `WAF_EDGE_SECRET` obligatoire, comme la préprod |
-| App Scalingo de prod | — | rien |
+| App Scalingo `nosgestesclimat-site`, « Firewall rules » | seulement si le verrouillage est décidé | `78.232.54.148/32`, libellé `waf-1` ; sinon rien |
+| Coolify, équipe SecOps, Shared Variables, Team wide | `LOCK_NGC_PROD`, seulement si le verrouillage est décidé | valeur non vide |
 
 Entrée de l'inventaire waf-base :
 
@@ -112,25 +116,44 @@ Pas de ligne `branch` (défaut `main`) ni `stage` (l'app tourne sur waf-1).
   WAF sur un E2E bloque donc le déploiement de la prod.
 - **Une VM nginx de prod recréée** par `generate-cloud-init.sh` irait
   directement à Scalingo tant que le bloc `prod` n'est pas mis à jour.
+- **Les Server Actions** : les règles `Next-Action` de `waf/coraza/before.conf`
+  arrivent en prod avec le merge. Elles demandent waf-base v2.2.0 ou plus sur
+  waf-1 ; avec une version plus ancienne, le build de `waf-ngc-prod-1` est
+  refusé.
+- **Un build refusé** par le contrôle de waf-base (`wafgen check`) laisse
+  l'ancienne version de l'app en place : vérifier dans Coolify que chaque
+  déploiement va au bout.
 - **Le choix du moment** : la bascule se fait en dehors d'un envoi de mailing.
 
 ## 6. Retour arrière
 
-Sur la VM nginx de prod : remettre `UPSTREAM` sur
-`nosgestesclimat-site.osc-secnum-fr1.scalingo.io` dans `/etc/nginx/deploy.env`,
-retirer `/etc/nginx/waf-edge.conf`, supprimer `/var/lib/nginx-config/last-sha`
-puis `systemctl start nginx-config-pull.service`. La prod repart en direct sur
-Scalingo. Rien à défaire côté Scalingo ni côté WAF.
+1. **Si l'origine est verrouillée, d'abord la déverrouiller** : retirer la
+   règle `78.232.54.148/32` du firewall de l'app Scalingo et la variable
+   `LOCK_NGC_PROD` de Coolify. Attendre que, depuis la VM nginx,
+   `curl -s -o /dev/null -w '%{http_code}\n' https://nosgestesclimat-site.osc-secnum-fr1.scalingo.io/`
+   rende `200` (jusqu'à 2 minutes). Sans cela, le nginx recevrait le 403 de
+   Scalingo et la prod serait coupée pour tout le monde.
+2. **Sur la VM nginx de prod** : remettre `UPSTREAM` sur
+   `nosgestesclimat-site.osc-secnum-fr1.scalingo.io` dans
+   `/etc/nginx/deploy.env`, retirer `/etc/nginx/waf-edge.conf`, supprimer
+   `/var/lib/nginx-config/last-sha` puis
+   `systemctl start nginx-config-pull.service`. La prod repart en direct sur
+   Scalingo. Rien à défaire côté WAF.
 
 ## 7. Étapes
 
 ### Prérequis
 
-- [ ] Préprod derrière le WAF et validée (jour J de la préprod, voir
-      [`preprod.md`](preprod.md)).
+- [x] Préprod derrière le WAF et validée (jour J de la préprod le 10/12/2026,
+      voir [`README.md`](README.md)).
+- [x] waf-1 en waf-base v2.2.0 (10/12/2026), requise par les règles
+      `Next-Action`.
 - [ ] Host interne de la prod confirmé (`waf.nosgestesclimat.fr` pressenti).
 - [ ] Branche `feat/waf-preprod` mergée dans `main` par un dev de l'équipe NGC.
 - [ ] Décision sur le passage de waf-1 à 4 vCPU.
+- [ ] Décision sur le verrouillage de l'origine de la prod (fait en préprod).
+- [ ] Décision sur un script de test pour la prod : il enverrait des attaques
+      et une rafale de 120 requêtes sur la vraie prod.
 
 ### Avant le jour J
 
@@ -165,6 +188,12 @@ Scalingo. Rien à défaire côté Scalingo ni côté WAF.
 10. [ ] **Dépôt NGC** : mettre à jour le bloc `prod` de
         `infra/nginx/generate-cloud-init.sh` (PR par l'équipe NGC).
 11. [ ] **Liste des tests** du jour J validée par les devs NGC.
+12. [ ] **Si le verrouillage est décidé** : vérifier dans Scalingo que l'app
+        `nosgestesclimat-site` (région `osc-secnum-fr1`) a bien le bloc
+        « Firewall rules » (Settings, Public Routing).
+13. [ ] **Si le script de test est décidé** : en écrire la version prod à
+        partir de `test-waf-preprod.sh` (`BASE`, `HOTE_DIRECT`, `ORIGINE`,
+        `APP`, `REGION`).
 
 ### Jour J, sur la VM nginx de prod, avec l'équipe NGC
 
@@ -201,10 +230,26 @@ Toutes les actions sur la VM ont lieu ce jour-là, en root.
 3. **Vérifier** que `https://nosgestesclimat.fr/__waf/ip` affiche l'IP de la
    personne qui teste.
 4. **Tests fonctionnels**, avec des comptes et adresses de test.
-5. **Surveiller** pendant l'heure qui suit : mémoire de `waf-ngc-prod-1`
+5. **Verrouillage de l'origine**, si décidé, et seulement si les tests sont
+   bons :
+   - Scalingo, app `nosgestesclimat-site`, bloc « Firewall rules » : IP Range
+     `78.232.54.148/32`, Label `waf-1`, Save. Aucune autre règle ;
+   - attendre 2 minutes (délai annoncé par Scalingo), puis vérifier :
+     - `curl -s -o /dev/null -w '%{http_code}\n' https://nosgestesclimat-site.osc-secnum-fr1.scalingo.io/`
+       rend `403` (page « Access denied - Scalingo ») ;
+     - `https://nosgestesclimat.fr/` marche toujours : refaire les tests
+       fonctionnels 1 et 3 ;
+   - Coolify, équipe SecOps, Shared Variables, Team wide : créer
+     `LOCK_NGC_PROD`, valeur non vide.
+6. **Script de test du WAF**, si décidé, depuis un poste sans VPN :
+   - Scalingo, app `nosgestesclimat-site` : **activer** « Public router logs » ;
+   - lancer le script : la dernière ligne doit annoncer
+     `0 test(s) en échec ou non concluant(s)` ;
+   - Scalingo, même app : **désactiver** « Public router logs ».
+7. **Surveiller** pendant l'heure qui suit : mémoire de `waf-ngc-prod-1`
    (Coolify, app, Metrics), requêtes et erreurs de l'app de prod (Scalingo,
    Metrics), blocages du WAF (logs de l'app dans Coolify).
-6. En cas de problème : retour arrière (section 6).
+8. En cas de problème : retour arrière (section 6).
 
 ### Tests fonctionnels du jour J
 
@@ -226,6 +271,5 @@ Toutes les actions sur la VM ont lieu ce jour-là, en root.
 - [ ] Suivre la mémoire de `waf-ngc-prod-1` lors du prochain gros mailing.
 - [ ] Exclusions dans `waf/coraza/after.conf` selon les blocages constatés.
 - [ ] `GOMEMLIMIT` dans waf-base (voir [`tests-de-charge.md`](tests-de-charge.md)).
-- [ ] Verrouillage de l'origine Scalingo (non décidé).
 - [ ] Prérequis de la surveillance waf-ops avant l'ajout de `prod` à
-      `WAF_OPS_STAGES` (section 5 de [`preprod.md`](preprod.md)).
+      `WAF_OPS_STAGES` (section 5 de [`README.md`](README.md)).

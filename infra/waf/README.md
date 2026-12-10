@@ -4,6 +4,8 @@ Ce document décrit comment la préprod de Nos Gestes Climat (NGC) passe par le
 WAF mutualisé de l'incubateur ADEME ([waf-base](https://github.com/incubateur-ademe/waf-base)),
 ce qui est déjà fait et ce qui reste à faire.
 
+- **Bascule faite le 10/12/2026** : la préprod passe par le WAF, et son origine
+  Scalingo est verrouillée.
 - Seule la **préprod** est concernée. La prod continue d'aller directement à
   Scalingo ; son passage derrière le WAF est décrit dans [`prod.md`](prod.md).
 - Après la bascule, la préprod **reste** derrière le WAF : elle sert aux tests
@@ -12,14 +14,14 @@ ce qui est déjà fait et ce qui reste à faire.
 
 ## 1. Le chemin d'une requête
 
-Aujourd'hui :
+Avant la bascule :
 
 ```text
 Visiteur → preprod.nosgestesclimat.fr → nosgestesclimat-site-preprod.osc-fr1.scalingo.io
            (nginx, VM Scaleway)         (app Scalingo)
 ```
 
-Après la bascule :
+Depuis la bascule (10/12/2026) :
 
 ```text
 Visiteur → preprod.nosgestesclimat.fr → ngc-preprod.incubateur.ademe.dev → nosgestesclimat-site-preprod.osc-fr1.scalingo.io
@@ -39,7 +41,7 @@ transmet à Scalingo ce qu'il laisse passer.
 
 ### nginx (VM Scaleway de la préprod)
 
-Ce qui change par rapport à aujourd'hui :
+Ce qui a changé à la bascule :
 
 - **Il appelle le WAF.** `UPSTREAM` (dans `/etc/nginx/deploy.env`) vaut
   `ngc-preprod.incubateur.ademe.dev` au lieu de l'adresse Scalingo.
@@ -60,9 +62,9 @@ Ce qui ne change pas : le cache, la limite de 30 requêtes/s par IP (rafale de
 La configuration est dans [`infra/nginx/`](../nginx/) (modèle `nginx.conf.tpl`,
 cloud-init, section « WAF de l'incubateur » du README).
 
-> Point d'attention : la VM regénère sa conf depuis `main` (`TEMPLATE_REF`)
-> dès que `main` bouge. Tant que la branche `feat/waf-preprod` n'est pas
-> mergée, ce mécanisme peut retirer les réglages WAF de la VM.
+> Point d'attention : depuis le 10/12/2026, la VM suit la branche
+> `feat/waf-preprod` (`TEMPLATE_REF`) : un commit sur `main` ne change plus sa
+> conf. Au merge de la branche, remettre `TEMPLATE_REF=main`.
 
 ### WAF (VM waf-1, gérée dans Coolify)
 
@@ -91,8 +93,8 @@ Réglages de NGC :
 - **Exclusions** (`waf/coraza/after.conf`) : les cookies PostHog
   (`ph_phc_…`) ne sont pas inspectés. Leur JSON contient `$initial_person_info`,
   où la règle 942290 voit l'opérateur MongoDB `$in` et bloque tout visiteur qui
-  revient sur le site. Même exclusion que le WAF de tacct. Les suivantes
-  viendront des blocages réels constatés en préprod.
+  revient sur le site. Les suivantes viendront des blocages réels constatés en
+  préprod.
 - **Taille des requêtes** : 12,5 Mio au plus, au-dessus de la limite de nginx
   (1 Mio) : aucun réglage à faire.
 
@@ -119,7 +121,8 @@ Le WAF l'appelle exactement comme nginx le fait aujourd'hui :
   en-têtes envoyés par le nginx (voir section 3).
 - **IP du visiteur** (`X-Forwarded-For`) : la vraie IP du visiteur.
 
-**Verrouillage de l'origine** (jour J, étape 5) : le firewall de l'app
+**Verrouillage de l'origine** (en place depuis le 10/12/2026, étape 5 du
+jour J) : le firewall de l'app
 Scalingo n'accepte que waf-1 (`78.232.54.148/32`). Appelée en direct,
 `nosgestesclimat-site-preprod.osc-fr1.scalingo.io` rend un 403
 « Access denied - Scalingo » : personne ne peut contourner le WAF.
@@ -166,6 +169,7 @@ les Server Actions seraient refusées.
 | Coolify, variables d'équipe SecOps | `EDGE_SECRET_NGC_PREPROD` | secret, créé par `wafgen provision` |
 | Coolify, proxy Traefik de waf-1 | option de démarrage | `--entrypoints.https.forwardedheaders.trustedips=51.158.108.252/32` |
 | Coolify, app `waf-ngc-preprod-1` | créée par `wafgen provision` | aucun réglage à la main |
+| Coolify, Shared Variables, Server wide, waf-1 | `WAF_BASE` | empreinte de waf-base v2.2.0 ou plus (`ghcr.io/incubateur-ademe/waf-base@sha256:0cc821c2…`), requise par la règle 922130 de `before.conf` |
 | VM nginx, `/etc/nginx/deploy.env` | `UPSTREAM` | `ngc-preprod.incubateur.ademe.dev` |
 | VM nginx, `/etc/nginx/waf-edge.conf` | deux en-têtes | `X-Ademe-Edge` (secret) et `CF-Connecting-IP $remote_addr` |
 | VM nginx, conf nginx | modèle | `infra/nginx/nginx.conf.tpl` de la branche `feat/waf-preprod` |
@@ -250,11 +254,22 @@ pour que la surveillance reste au vert :
 - [x] Exclusion des cookies PostHog (`waf/coraza/after.conf`) : sans elle, tout
       visiteur qui revient sur le site était bloqué (règle 942290).
 - [x] Option Traefik `trustedips` ajoutée sur waf-1, proxy redémarré
-      (08/12/2026). Coupure mesurée sur tacct : **7 s environ** (de 14:35:50 à
-      14:35:57).
+      (08/12/2026). Coupure mesurée sur une autre app de waf-1 : **7 s
+      environ** (de 14:35:50 à 14:35:57).
 - [x] Jeton d'API Coolify utilisé pour `provision` supprimé.
-
 - [x] Liste des tests fonctionnels du jour J préparée (ci-dessous).
+- [x] Jour J (10/12/2026) : conf nginx de la branche, bascule vers le WAF,
+      secret d'edge reconnu (`/__waf/ip`), tests fonctionnels validés.
+- [x] Server Actions de formulaire débloquées (10/12/2026) : la lecture forcée
+      en JSON les refusait (400), la règle 922130 aussi (403, champs
+      `1_$ACTION_1:0`). Retrait de 922130 sous l'en-tête `Next-Action`, admis
+      par waf-base v2.2.0 ([waf-base#43](https://github.com/incubateur-ademe/waf-base/pull/43)) ;
+      `WAF_BASE` de waf-1 passé de v2.1.0 (`…@sha256:6f7ce42…`) à v2.2.0
+      (`…@sha256:0cc821c2…`).
+- [x] Verrouillage de l'origine (10/12/2026) : règle `78.232.54.148/32` sur
+      l'app Scalingo, `LOCK_NGC_PREPROD` dans Coolify ; l'origine en direct
+      rend 403.
+- [x] Script de test du WAF passé (10/12/2026).
 
 ### Tests fonctionnels du jour J
 
@@ -292,7 +307,7 @@ bash infra/waf/test-waf-preprod.sh
   HTTP/2 (pour la rafale de 120 requêtes qui teste la limite de 100 requêtes/s
   par IP).
 
-### Jour J, sur la VM nginx de la préprod, avec l'équipe NGC
+### Jour J (fait le 10/12/2026), sur la VM nginx de la préprod, avec l'équipe NGC
 
 Toutes les actions sur la VM ont lieu ce jour-là, en root.
 
@@ -358,6 +373,3 @@ Toutes les actions sur la VM ont lieu ce jour-là, en root.
 ### Plus tard
 
 - [ ] Exclusions dans `waf/coraza/after.conf` selon les blocages constatés.
-- [ ] Merger `feat/waf-preprod` dans `main`, puis retirer `branch:` de
-      l'entrée d'inventaire et relancer `provision`.
-- [ ] Prod.
