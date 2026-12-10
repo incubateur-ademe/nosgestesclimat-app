@@ -10,9 +10,12 @@ import {
   footprintModel,
 } from '../../test-utils/rule-evaluations.ts'
 import type { FootprintSources } from '../../types/footprint-source.ts'
-import { getSimulationFootprintDetails } from '../get-simulation-footprint-details.service.ts'
+import { createGetSimulationFootprintDetails } from '../get-simulation-footprint-details.service.ts'
 
 const logger = createTestLogger()
+const getSimulationFootprintDetails = createGetSimulationFootprintDetails({
+  logger,
+})
 
 const createUserSimulation = async () => {
   const user = await userFactory.create()
@@ -42,7 +45,6 @@ describe('getSimulationFootprintDetails', () => {
       simulationId: simulation.id,
       userId: user.id,
       locale: 'fr',
-      logger,
     })
 
     expect(footprintSources).toBeNull()
@@ -64,7 +66,6 @@ describe('getSimulationFootprintDetails', () => {
       simulationId: simulation.id,
       userId: user.id,
       locale: 'fr',
-      logger,
     })
 
     expect(footprintSources).toEqual({
@@ -92,7 +93,6 @@ describe('getSimulationFootprintDetails', () => {
       simulationId: simulation.id,
       userId: user.id,
       locale: 'fr',
-      logger,
     })
 
     expect(footprintSources).toBeNull()
@@ -109,7 +109,6 @@ describe('getSimulationFootprintDetails', () => {
       simulationId: simulation.id,
       userId: user.id,
       locale: 'fr',
-      logger,
     })
 
     expect(footprintSources).toBeNull()
@@ -129,7 +128,6 @@ describe('getSimulationFootprintDetails', () => {
       simulationId: simulation.id,
       userId: otherUser.id,
       locale: 'fr',
-      logger,
     })
 
     expect(footprintSources).toBeNull()
@@ -154,7 +152,6 @@ describe('getSimulationFootprintDetails', () => {
       simulationId: simulation.id,
       userId: user.id,
       locale: 'fr',
-      logger,
     })
 
     expect(valuesByRuleName(footprintSources)).toEqual([
@@ -176,7 +173,6 @@ describe('getSimulationFootprintDetails', () => {
       simulationId: simulation.id,
       userId: user.id,
       locale: 'fr',
-      logger,
     })
 
     expect(valuesByRuleName(footprintSources)).toEqual([
@@ -196,7 +192,6 @@ describe('getSimulationFootprintDetails', () => {
       simulationId: simulation.id,
       userId: user.id,
       locale: 'fr',
-      logger,
     })
 
     const catalogue = await findFootprintSources('fr')
@@ -238,7 +233,6 @@ describe('getSimulationFootprintDetails', () => {
       simulationId: simulation.id,
       userId: user.id,
       locale: 'fr',
-      logger,
     })
 
     expect(valuesByRuleName(footprintSources)).toEqual([
@@ -267,7 +261,6 @@ describe('getSimulationFootprintDetails', () => {
       simulationId: simulation.id,
       userId: user.id,
       locale: 'fr',
-      logger,
     })
 
     expect(valuesByRuleName(footprintSources)).toEqual([
@@ -294,7 +287,6 @@ describe('getSimulationFootprintDetails', () => {
       simulationId: simulation.id,
       userId: user.id,
       locale: 'en',
-      logger,
     })
 
     expect(footprintSources?.sources).toEqual([
