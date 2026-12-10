@@ -11,7 +11,7 @@ import {
 import { useDebug } from '@/hooks/useDebug'
 import {
   useCurrentSimulation,
-  useFormState,
+  useFormFlow,
   useRule,
   useSimulator,
 } from '@/publicodes-state'
@@ -41,12 +41,8 @@ export default function Question({
   const { foldedSteps } = useCurrentSimulation()
   const { foldQuestions } = useSimulator()
 
-  const {
-    currentQuestion,
-    setCurrentQuestion,
-    relevantQuestions,
-    missingVariables,
-  } = useFormState()
+  const { currentQuestion, goTo, relevantQuestions, missingVariables } =
+    useFormFlow()
 
   const isDebug = useDebug()
 
@@ -78,7 +74,7 @@ export default function Question({
             relevantQuestions.slice(0, relevantQuestions.indexOf(question))
           )
         }
-        setCurrentQuestion(question)
+        goTo(question)
 
         // Reset the scroll position to the top of the page
         window.scrollTo({ top: 0, behavior: 'instant' })

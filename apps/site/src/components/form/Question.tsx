@@ -15,8 +15,9 @@ import Button from '@/design-system/buttons/Button'
 import { getWarningId } from '@/helpers/question/getWarningId'
 import { useUpdatePageTitle } from '@/hooks/simulation/useUpdatePageTitle'
 import { useLocale } from '@/hooks/useLocale'
-import { useFormState, useQuestion } from '@/publicodes-state'
+import { useFormFlow, useQuestion } from '@/publicodes-state'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
+import type { TestCategory } from '@nosgestesclimat/simulator'
 import { cn } from 'cn'
 import { AnimatePresence } from 'framer-motion'
 import { useRef, useState } from 'react'
@@ -41,9 +42,12 @@ export default function Question({
 }: Props) {
   const question = useQuestion(dottedName)
 
-  const { questionsByCategories } = useFormState()
+  const { questionsByCategories } = useFormFlow()
 
-  const currentCategoryQuestions = questionsByCategories[question.category]
+  const currentCategoryQuestions =
+    question.category in questionsByCategories
+      ? questionsByCategories[question.category as TestCategory]
+      : []
 
   const refCurrentCategoryQuestions = useRef(currentCategoryQuestions)
 

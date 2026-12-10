@@ -47,7 +47,6 @@ export {
   NUMBER_MOSAIC_WITHOUT_BUTTONS,
 } from './simulator/questions/constants.ts'
 export type { QuestionModel } from './simulator/questions/getQuestions.ts'
-export { getQuestionsWithForgottenAtTheEnd } from './simulator/questions/getQuestionsWithForgottenAtTheEnd.ts'
 export {
   getQuestionKind,
   type QuestionKind,

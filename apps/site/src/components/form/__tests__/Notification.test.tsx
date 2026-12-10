@@ -6,11 +6,11 @@ import Notification from '../question/Notification'
 // Mock the publicodes-state hooks
 const mockDismissNotification = vi.fn()
 const mockUseRule = vi.fn()
-const mockUseFormState = vi.fn()
+const mockUseFormFlow = vi.fn()
 
 vi.mock('@/publicodes-state', () => ({
   useRule: () => mockUseRule(),
-  useFormState: () => mockUseFormState(),
+  useFormFlow: () => mockUseFormFlow(),
   useSimulator: () => ({ dismissNotification: mockDismissNotification }),
 }))
 
@@ -25,8 +25,8 @@ describe('Notification', () => {
       description: 'Test notification description',
     })
 
-    mockUseFormState.mockReturnValue({
-      currentQuestion: 'test-category',
+    mockUseFormFlow.mockReturnValue({
+      currentCategory: 'transport',
     })
   })
 
