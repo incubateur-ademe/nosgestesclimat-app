@@ -2357,3 +2357,41 @@ entries:
   airportComboBox.retry.lock: Réessayer
   airportComboBox.searching: Searching…
   airportComboBox.searching.lock: Recherche…
+  airplaneTravel.count.announcement_many: '{{count}} times per year'
+  airplaneTravel.count.announcement_many.lock: '{{count}} fois sur l’année'
+  airplaneTravel.count.announcement_one: '{{count}} time per year'
+  airplaneTravel.count.announcement_one.lock: '{{count}} fois sur l’année'
+  airplaneTravel.count.announcement_other: '{{count}} times per year'
+  airplaneTravel.count.announcement_other.lock: '{{count}} fois sur l’année'
+  airplaneTravel.count.decrement: Decrease the number of times per year
+  airplaneTravel.count.decrement.lock: Diminuer le nombre de fois sur l’année
+  airplaneTravel.count.increment: Increase the number of times per year
+  airplaneTravel.count.increment.lock: Augmenter le nombre de fois sur l’année
+  airplaneTravel.count.label: Number of times per year
+  airplaneTravel.count.label.lock: Nombre de fois sur l’année
+  airplaneTravel.departure.label: Departure airport
+  airplaneTravel.departure.label.lock: Aéroport de départ
+  airplaneTravel.destination.label: Destination airport
+  airplaneTravel.destination.label.lock: Aéroport de destination
+  airplaneTravel.edit: Edit
+  airplaneTravel.edit.lock: Modifier
+  airplaneTravel.remove: Remove
+  airplaneTravel.remove.lock: Supprimer
+  airplaneTravel.route.direction: to
+  airplaneTravel.route.direction.lock: vers
+  airplaneTravel.summary_many: '{{tripType}} · {{count}} times'
+  airplaneTravel.summary_many.lock: '{{tripType}} · {{count}} fois'
+  airplaneTravel.summary_one: '{{tripType}} · {{count}} time'
+  airplaneTravel.summary_one.lock: '{{tripType}} · {{count}} fois'
+  airplaneTravel.summary_other: '{{tripType}} · {{count}} times'
+  airplaneTravel.summary_other.lock: '{{tripType}} · {{count}} fois'
+  airplaneTravel.type.label: Trip type
+  airplaneTravel.type.label.lock: Type de voyage
+  airplaneTravel.type.oneWay: One way
+  airplaneTravel.type.oneWay.lock: Aller simple
+  airplaneTravel.type.oneWaySummary: One way
+  airplaneTravel.type.oneWaySummary.lock: Aller simple
+  airplaneTravel.type.roundTrip: Round trip
+  airplaneTravel.type.roundTrip.lock: Aller retour
+  airplaneTravel.type.roundTripSummary: Round trip
+  airplaneTravel.type.roundTripSummary.lock: Aller-retour

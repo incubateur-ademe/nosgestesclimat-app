@@ -1525,4 +1525,23 @@ entries:
   airportComboBox.placeholder: Tapez une ville ou un code (ex. Paris, CDG)
   airportComboBox.retry: Réessayer
   airportComboBox.searching: Recherche…
+  airplaneTravel.count.announcement_many: '{{count}} fois sur l’année'
+  airplaneTravel.count.announcement_one: '{{count}} fois sur l’année'
+  airplaneTravel.count.announcement_other: '{{count}} fois sur l’année'
+  airplaneTravel.count.decrement: Diminuer le nombre de fois sur l’année
+  airplaneTravel.count.increment: Augmenter le nombre de fois sur l’année
+  airplaneTravel.count.label: Nombre de fois sur l’année
+  airplaneTravel.departure.label: Aéroport de départ
+  airplaneTravel.destination.label: Aéroport de destination
+  airplaneTravel.edit: Modifier
+  airplaneTravel.remove: Supprimer
+  airplaneTravel.route.direction: vers
+  airplaneTravel.summary_many: '{{tripType}} · {{count}} fois'
+  airplaneTravel.summary_one: '{{tripType}} · {{count}} fois'
+  airplaneTravel.summary_other: '{{tripType}} · {{count}} fois'
+  airplaneTravel.type.label: Type de voyage
+  airplaneTravel.type.oneWay: Aller simple
+  airplaneTravel.type.oneWaySummary: Aller simple
+  airplaneTravel.type.roundTrip: Aller retour
+  airplaneTravel.type.roundTripSummary: Aller-retour
   Le saviez-vous ?: Le saviez-vous ?
