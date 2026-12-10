@@ -106,8 +106,7 @@ réglages par défaut (512 Mio).
 
 ### App Scalingo
 
-Rien ne change sur l'app. Le WAF l'appelle exactement comme nginx le fait
-aujourd'hui :
+Le WAF l'appelle exactement comme nginx le fait aujourd'hui :
 
 - **Nom annoncé** (`Host`) : `nosgestesclimat-site-preprod.osc-fr1.scalingo.io`
   (réglage `host_header: upstream`). Aucun domaine à ajouter sur l'app.
@@ -117,8 +116,18 @@ aujourd'hui :
   en-têtes envoyés par le nginx (voir section 3).
 - **IP du visiteur** (`X-Forwarded-For`) : la vraie IP du visiteur.
 
-L'origine reste joignable en direct, sans passer par le WAF : son verrouillage
-n'est pas prévu à ce stade.
+**Verrouillage de l'origine** (jour J, étape 5) : le firewall de l'app
+Scalingo n'accepte que waf-1 (`78.232.54.148/32`). Appelée en direct,
+`nosgestesclimat-site-preprod.osc-fr1.scalingo.io` rend un 403
+« Access denied - Scalingo » : personne ne peut contourner le WAF.
+
+**Review apps.** À leur création, les review apps de la préprod copient les
+règles de firewall de la préprod ([doc Scalingo](https://doc.scalingo.com/platform/app/app-manifest)) :
+elles ne s'ouvriraient plus que depuis waf-1, donc plus pour les devs.
+`"firewall_rules": []` dans `apps/site/scalingo.json` (le `PROJECT_DIR` de
+l'app) les crée sans règle. Scalingo lit ce fichier dans la branche de la PR,
+à la création de la review app : la ligne ne vaut pour toutes les PR qu'une
+fois sur `main`. Les review apps qui existent déjà ne changent pas.
 
 ## 3. Comment le WAF reconnaît le visiteur
 
@@ -157,7 +166,9 @@ les Server Actions seraient refusées.
 | VM nginx, `/etc/nginx/deploy.env` | `UPSTREAM` | `ngc-preprod.incubateur.ademe.dev` |
 | VM nginx, `/etc/nginx/waf-edge.conf` | deux en-têtes | `X-Ademe-Edge` (secret) et `CF-Connecting-IP $remote_addr` |
 | VM nginx, conf nginx | modèle | `infra/nginx/nginx.conf.tpl` de la branche `feat/waf-preprod` |
-| App Scalingo | — | rien |
+| App Scalingo `nosgestesclimat-site-preprod`, « Firewall rules » | une seule règle | `78.232.54.148/32`, libellé `waf-1` |
+| Coolify, variables d'équipe SecOps | `LOCK_NGC_PREPROD` | valeur non vide (waf-ops ne lit que sa présence) |
+| `apps/site/scalingo.json`, sur `main` | `firewall_rules` | `[]` : review apps créées sans règle (section 2) |
 
 Entrée de l'inventaire waf-base :
 
@@ -188,7 +199,8 @@ surveillée pour l'instant.
 Quand `prod` entrera dans `WAF_OPS_STAGES`, ces points devront être en place
 pour que la surveillance reste au vert :
 
-- accès en lecture de waf-ops à l'app Scalingo NGC (blob FGP `osc-fr1` à régénérer) ;
+- accès en lecture de waf-ops à l'app Scalingo NGC, règles du firewall
+  comprises (blob FGP `osc-fr1` à régénérer) ;
 - dépôt NGC ajouté à l'App GitHub `waf-ops-audit` ;
 - CODEOWNERS sur la branche de l'inventaire : `@incubateur-ademe/secops` seul
   propriétaire de `waf/`, de la CODEOWNERS elle-même, de `.gitmodules`,
@@ -200,11 +212,18 @@ pour que la surveillance reste au vert :
 
 ## 6. Retour arrière
 
-Sur la VM nginx : remettre `UPSTREAM` sur
-`nosgestesclimat-site-preprod.osc-fr1.scalingo.io` dans `/etc/nginx/deploy.env`,
-retirer `/etc/nginx/waf-edge.conf`, supprimer `/var/lib/nginx-config/last-sha`
-puis `systemctl start nginx-config-pull.service`. La préprod repart en direct
-sur Scalingo. Rien à défaire côté Scalingo ni côté WAF.
+1. **Si l'origine est verrouillée, d'abord la déverrouiller** : retirer la
+   règle `78.232.54.148/32` du firewall de l'app Scalingo et la variable
+   `LOCK_NGC_PREPROD` de Coolify. Attendre que, depuis la VM nginx,
+   `curl -s -o /dev/null -w '%{http_code}\n' https://nosgestesclimat-site-preprod.osc-fr1.scalingo.io/`
+   rende `200` (jusqu'à 2 minutes). Sans cela, le nginx recevrait le 403 de
+   Scalingo et la préprod serait coupée pour tout le monde.
+2. **Sur la VM nginx** : remettre `UPSTREAM` sur
+   `nosgestesclimat-site-preprod.osc-fr1.scalingo.io` dans
+   `/etc/nginx/deploy.env`, retirer `/etc/nginx/waf-edge.conf`, supprimer
+   `/var/lib/nginx-config/last-sha` puis
+   `systemctl start nginx-config-pull.service`. La préprod repart en direct sur
+   Scalingo. Rien à défaire côté WAF.
 
 ## 7. Étapes
 
@@ -248,37 +267,93 @@ sur Scalingo. Rien à défaire côté Scalingo ni côté WAF.
 9. Retour sur le site avec les cookies déjà posés (cas bloqué avant
    l'exclusion des cookies PostHog).
 
+### Script de test du WAF
+
+[`test-waf-preprod.sh`](test-waf-preprod.sh) envoie à la préprod des requêtes
+normales et des attaques, puis compare chaque réponse à celle attendue (200 de
+l'app, 403 du WAF, etc.). Il se lance à l'étape 6 du jour J, depuis un poste
+sans VPN :
+
+```bash
+bash infra/waf/test-waf-preprod.sh
+```
+
+- **Logs du routeur** : la colonne APP compte les requêtes reçues par l'app,
+  d'après les logs du routeur Scalingo. D'où les deux sous-étapes de l'étape 6 :
+  activer « Public router logs » sur l'app `nosgestesclimat-site-preprod`
+  (interface Scalingo) juste avant, les désactiver juste après.
+- **Test `origine`** : il attend le 403 du firewall Scalingo, donc il échoue
+  tant que l'étape 5 (verrouillage) n'est pas faite.
+- **Prérequis** : CLI `scalingo` connectée, curl 7.83 ou plus, WSL avec un curl
+  HTTP/2 (pour la rafale de 120 requêtes qui teste la limite de 100 requêtes/s
+  par IP).
+
 ### Jour J, sur la VM nginx de la préprod, avec l'équipe NGC
 
 Toutes les actions sur la VM ont lieu ce jour-là, en root.
 
-1. **Vérifier l'IP de sortie du nginx** : `curl -s https://ngc-preprod.incubateur.ademe.dev/__waf/ip`
-   doit afficher `51.158.108.252`, l'IP de l'option Traefik.
-2. **Conf de la branche, toujours vers Scalingo** : dans `/etc/nginx/deploy.env`,
+1. **Conf de la branche, toujours vers Scalingo** : dans `/etc/nginx/deploy.env`,
    `TEMPLATE_REF=feat/waf-preprod` (`UPSTREAM` inchangé), puis
    `systemctl start nginx-config-pull.service` et lire
    `journalctl -u nginx-config-pull.service -n 20 --no-pager` : attendu
    `OK: config deployed and nginx reloaded`. Vérifier le site, les images du
    CMS et PostHog. La VM suit alors la branche : un commit sur `main` ne peut
    plus écraser la conf.
-3. **Bascule vers le WAF** :
-   - créer `/etc/nginx/waf-edge.conf` (droits 0600) avec la valeur de
+2. **Bascule vers le WAF** :
+   - créer `/etc/nginx/waf-edge.conf`, qui n'existe pas encore (le cloud-init
+     de `main` ne l'écrit pas). Il contient exactement ces deux lignes :
+
+     ```nginx
+     proxy_set_header X-Ademe-Edge "VALEUR_DE_EDGE_SECRET_NGC_PREPROD";
+     proxy_set_header CF-Connecting-IP $remote_addr;
+     ```
+
+     `VALEUR_DE_EDGE_SECRET_NGC_PREPROD` est remplacé par la valeur de
      `EDGE_SECRET_NGC_PREPROD` (Coolify, équipe SecOps, Shared Variables, Team
-     wide), sans la laisser dans l'historique du shell ;
+     wide), guillemets gardés. `$remote_addr` s'écrit tel quel : nginx y met
+     l'IP du visiteur. Pour ne pas laisser le secret dans l'historique du
+     shell :
+
+     ```bash
+     read -rs S   # coller le secret puis Entrée : rien ne s'affiche
+     ( umask 077; printf 'proxy_set_header X-Ademe-Edge "%s";\nproxy_set_header CF-Connecting-IP $remote_addr;\n' "$S" > /etc/nginx/waf-edge.conf ); unset S
+     ```
+
+     `ls -l /etc/nginx/waf-edge.conf` doit afficher `-rw-------` (droits 0600,
+     root seul) ;
    - dans `/etc/nginx/deploy.env`, `UPSTREAM=ngc-preprod.incubateur.ademe.dev` ;
    - `rm /var/lib/nginx-config/last-sha` (le commit n'a pas changé : sans cela,
      la conf n'est pas regénérée), puis relancer le service et lire le journal
-     comme au point 2.
-4. **Vérifier** que `https://preprod.nosgestesclimat.fr/__waf/ip` affiche l'IP
+     comme au point 1.
+3. **Vérifier** que `https://preprod.nosgestesclimat.fr/__waf/ip` affiche l'IP
    de la personne qui teste (preuve que le secret est reconnu).
-5. **Tests fonctionnels** (liste préparée avant le jour J).
-6. En cas de problème : retour arrière (section 6).
+4. **Tests fonctionnels** (liste préparée avant le jour J).
+5. **Verrouillage de l'origine**, seulement si les tests sont bons. Pas avant :
+   jusqu'à la bascule, le nginx appelle Scalingo en direct et serait bloqué.
+   - Avec NGC : `"firewall_rules": []` de `apps/site/scalingo.json`
+     doit être sur `main`, sinon chaque review app créée ensuite sera fermée
+     aux devs (section 2) ;
+   - Scalingo, app `nosgestesclimat-site-preprod`, bloc « Firewall rules » :
+     IP Range `78.232.54.148/32`, Label `waf-1`, Save. Aucune autre règle ;
+   - Coolify, équipe SecOps, Shared Variables, Team wide : créer
+     `LOCK_NGC_PREPROD`, valeur non vide ;
+   - attendre 2 minutes (délai annoncé par Scalingo), puis vérifier :
+     - `curl -s -o /dev/null -w '%{http_code}\n' https://nosgestesclimat-site-preprod.osc-fr1.scalingo.io/`
+       rend `403` (page « Access denied - Scalingo ») ;
+     - `https://preprod.nosgestesclimat.fr/` marche toujours : refaire les
+       tests fonctionnels 1 et 3.
+6. **Script de test du WAF**, après le verrouillage (son test `origine` attend
+   le 403 de Scalingo), depuis un poste sans VPN :
+   - Scalingo, app `nosgestesclimat-site-preprod` : **activer** « Public router
+     logs » ;
+   - lancer `bash infra/waf/test-waf-preprod.sh` : la dernière ligne doit
+     annoncer `0 test(s) en échec ou non concluant(s)` ;
+   - Scalingo, même app : **désactiver** « Public router logs ».
+7. En cas de problème : retour arrière (section 6).
 
 ### Plus tard
 
-- [ ] Tests de charge.
 - [ ] Exclusions dans `waf/coraza/after.conf` selon les blocages constatés.
 - [ ] Merger `feat/waf-preprod` dans `main`, puis retirer `branch:` de
       l'entrée d'inventaire et relancer `provision`.
-- [ ] Verrouillage de l'origine Scalingo (non décidé).
 - [ ] Prod.

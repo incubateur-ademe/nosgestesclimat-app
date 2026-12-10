@@ -5,7 +5,7 @@ derrière le WAF mutualisé de l'incubateur ADEME : l'infrastructure visée, les
 réglages propres à la prod et toutes les étapes, de la préparation à la
 bascule.
 
-- Il suit la mise en service de la préprod, décrite dans [`README.md`](README.md),
+- Il suit la mise en service de la préprod, décrite dans [`preprod.md`](preprod.md),
   dont il reprend le montage. Seules les différences sont détaillées ici.
 - Le dimensionnement vient des tests de charge de
   [`tests-de-charge.md`](tests-de-charge.md).
@@ -127,7 +127,7 @@ Scalingo. Rien à défaire côté Scalingo ni côté WAF.
 ### Prérequis
 
 - [ ] Préprod derrière le WAF et validée (jour J de la préprod, voir
-      [`README.md`](README.md)).
+      [`preprod.md`](preprod.md)).
 - [ ] Host interne de la prod confirmé (`waf.nosgestesclimat.fr` pressenti).
 - [ ] Branche `feat/waf-preprod` mergée dans `main` par un dev de l'équipe NGC.
 - [ ] Décision sur le passage de waf-1 à 4 vCPU.
@@ -212,4 +212,4 @@ Toutes les actions sur la VM ont lieu ce jour-là, en root.
 - [ ] `GOMEMLIMIT` dans waf-base (voir [`tests-de-charge.md`](tests-de-charge.md)).
 - [ ] Verrouillage de l'origine Scalingo (non décidé).
 - [ ] Prérequis de la surveillance waf-ops avant l'ajout de `prod` à
-      `WAF_OPS_STAGES` (section 5 de [`README.md`](README.md)).
+      `WAF_OPS_STAGES` (section 5 de [`preprod.md`](preprod.md)).
