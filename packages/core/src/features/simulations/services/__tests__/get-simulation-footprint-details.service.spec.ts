@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { prisma } from '../../../../prisma/client.ts'
 import { emptyDatabase } from '../../../../test-utils/empty-database.ts'
 import { createTestLogger } from '../../../../test-utils/logger.ts'
+import type { FindImpactCo2Values } from '../../../impact-co2/client.ts'
 import { userFactory } from '../../../users/factories/user.factory.ts'
 import { simulationFactory } from '../../factories/simulation.factory.ts'
 import { findFootprintSources } from '../../repository/footprint-sources.repository.ts'
@@ -15,6 +16,7 @@ import { createGetSimulationFootprintDetails } from '../get-simulation-footprint
 const logger = createTestLogger()
 const getSimulationFootprintDetails = createGetSimulationFootprintDetails({
   logger,
+  findImpactCo2Values: vi.fn<FindImpactCo2Values>(),
 })
 
 const createUserSimulation = async () => {
