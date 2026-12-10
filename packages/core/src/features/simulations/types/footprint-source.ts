@@ -43,6 +43,8 @@ export interface FootprintSource {
 export interface FootprintSourceImpact {
   /** « L'impact de la voiture sur le climat » */
   title: string
+  /** Where the emissions come from, in markdown: a leading emoji is a list item's bullet */
+  text: string
 }
 
 export interface FootprintSourceSolutions {
@@ -91,6 +93,8 @@ export interface FootprintSourceRow {
 export interface FootprintSourceImpactRow {
   title: string
   titleEn: string
+  text: string
+  textEn: string
 }
 
 export interface FootprintSourceSolutionsRow {

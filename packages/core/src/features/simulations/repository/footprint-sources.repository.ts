@@ -28,10 +28,11 @@ export const findFootprintSources = async (
 }
 
 const localiseImpact = (
-  { title, titleEn }: FootprintSourceImpactRow,
+  { title, titleEn, text, textEn }: FootprintSourceImpactRow,
   isEn: boolean
 ): FootprintSourceImpact => ({
   title: isEn ? titleEn : title,
+  text: isEn ? textEn : text,
 })
 
 const localiseSolutions = (

@@ -78,8 +78,8 @@ export default function Markdown({
                 return <input type={type} {...props} />
               },
             },
+            ...components,
           },
-          ...components,
         }}>
         {children}
       </MarkdownToJsx>

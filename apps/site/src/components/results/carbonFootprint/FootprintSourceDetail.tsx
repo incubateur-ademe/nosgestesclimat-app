@@ -1,11 +1,11 @@
 'use client'
 
-import Markdown from '@/design-system/utils/Markdown'
 import { useClientTranslation } from '@/hooks/useClientTranslation'
 import { captureUniqueSessionActionEvent } from '@/utils/analytics/trackUniqueEvent'
 import type { PersonalizedAction } from '@nosgestesclimat/core/features/actions/types/action'
 import type { FootprintSources } from '@nosgestesclimat/core/features/simulations/types/footprint-source'
 import { useEffect, useId, useState, type ReactNode } from 'react'
+import FootprintSourceMarkdown from './FootprintSourceMarkdown'
 
 export type FootprintSourceEntry = FootprintSources['sources'][number]
 
@@ -34,6 +34,7 @@ function ImpactColumn({ entry: { source } }: Props) {
   return (
     <div className="flex flex-col gap-4">
       <h3 className="text-lg leading-tight font-bold">{source.impact.title}</h3>
+      <FootprintSourceMarkdown>{source.impact.text}</FootprintSourceMarkdown>
     </div>
   )
 }
@@ -52,6 +53,7 @@ function SolutionsColumn({
   const { t } = useClientTranslation()
 
   const [areAllActionsShown, setAreAllActionsShown] = useState(false)
+  const titleId = useId()
   const listId = useId()
 
   const hiddenCount = actions.length - DEFAULT_ACTIONS_COUNT
@@ -61,16 +63,19 @@ function SolutionsColumn({
 
   return (
     <div className="flex flex-col gap-4">
-      <h3 className="text-lg leading-tight font-bold">
+      <h3 id={titleId} className="text-lg leading-tight font-bold">
         {source.solutions.title}
       </h3>
 
       {introText && (
-        <Markdown omitMarginTopOnFirstElement>{introText}</Markdown>
+        <FootprintSourceMarkdown>{introText}</FootprintSourceMarkdown>
       )}
 
       {shownActions.length > 0 && (
-        <ul id={listId} className="flex flex-col gap-3">
+        <ul
+          id={listId}
+          aria-labelledby={titleId}
+          className="flex flex-col gap-3">
           {shownActions.map((action) => (
             <li key={action.id}>
               <ActionDisplayedTracker action={action} />

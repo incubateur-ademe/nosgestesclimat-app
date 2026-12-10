@@ -4,6 +4,7 @@ import { emptyDatabase } from '../../../../test-utils/empty-database.ts'
 import { createTestLogger } from '../../../../test-utils/logger.ts'
 import { actionAssessmentFactory } from '../../../actions/factories/action-assessment.factory.ts'
 import { actionFactory } from '../../../actions/factories/action.factory.ts'
+import type { FindImpactCo2Values } from '../../../impact-co2/client.ts'
 import { userFactory } from '../../../users/factories/user.factory.ts'
 import { simulationFactory } from '../../factories/simulation.factory.ts'
 import { findFootprintSources } from '../../repository/footprint-sources.repository.ts'
@@ -17,6 +18,7 @@ import { createGetSimulationFootprintDetails } from '../get-simulation-footprint
 const logger = createTestLogger()
 const getSimulationFootprintDetails = createGetSimulationFootprintDetails({
   logger,
+  findImpactCo2Values: vi.fn<FindImpactCo2Values>(),
 })
 
 const createUserSimulation = async () => {
@@ -308,29 +310,41 @@ describe('getSimulationFootprintDetails', () => {
     {
       locale: 'fr' as const,
       car: {
-        impact: { title: "L'impact de la voiture sur le climat" },
+        impact: {
+          title: "L'impact de la voiture sur le climat",
+          text: "Les émissions de la voiture viennent de deux sources :\n\n- ⛽ L'**énergie** utilisée à chaque kilomètre, qui dépend du poids du véhicule et du type de moteur\n- 🏭 La **construction du véhicule**, amortie sur sa durée de vie\n\nL'empreinte de construction d'une petite voiture électrique est **très vite compensée à l'usage**, comparé à une voiture thermique.",
+        },
         solutions: expect.objectContaining({
           title: 'Des solutions pour vous',
         }),
       },
       societalServices: {
-        impact: { title: "L'impact des services sociétaux sur le climat" },
+        impact: {
+          title: "L'impact des services sociétaux sur le climat",
+          text: "La collectivité repose sur un certain nombre de **services publics** (santé, éducation, défense, etc.) qui utilisent des bâtiments, des véhicules et de l'énergie, sources d'émissions de gaz à effet de serre.\n\nLe chiffre de 1,4 tonne correspond à ces émissions **divisées par le nombre de Français** !",
+        },
         solutions: expect.objectContaining({ title: 'Comment agir' }),
       },
     },
     {
       locale: 'en' as const,
       car: {
-        impact: { title: 'The climate impact of cars' },
+        impact: {
+          title: 'The climate impact of cars',
+          text: "Car emissions come from two sources:\n\n- ⛽ The **energy** used for every kilometre, which depends on the vehicle's weight and engine type\n- 🏭 **Building the vehicle**, spread over its lifetime\n\nThe construction footprint of a small electric car is **quickly offset through use**, compared with a petrol or diesel car.",
+        },
         solutions: expect.objectContaining({ title: 'Solutions for you' }),
       },
       societalServices: {
-        impact: { title: 'The climate impact of societal services' },
+        impact: {
+          title: 'The climate impact of societal services',
+          text: 'Society relies on a number of **public services** (health, education, defence, etc.) that use buildings, vehicles and energy, which emit greenhouse gases.\n\nThe figure of 1.4 tonnes is these emissions **divided by the number of French people**!',
+        },
         solutions: expect.objectContaining({ title: 'How to act' }),
       },
     },
   ])(
-    'resolves the sources impact and solutions titles in $locale',
+    'resolves the sources impact title and text, and solutions title, in $locale',
     async ({ locale, car, societalServices }) => {
       const { user, simulation } = await createUserSimulation()
       await evaluateSimulationWith(

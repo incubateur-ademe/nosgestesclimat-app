@@ -9,7 +9,7 @@ const source = (title: string, average: number): FootprintSource => ({
   locale: 'fr',
   display: 'always',
   average,
-  impact: { title: `L'impact de ${title}` },
+  impact: { title: `L'impact de ${title}`, text: '' },
   solutions: {
     title: 'Des solutions pour vous',
     intro: { targeted: '', everyone: '', none: '' },

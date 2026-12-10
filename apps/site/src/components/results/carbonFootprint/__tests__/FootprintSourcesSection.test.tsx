@@ -38,7 +38,10 @@ const source = (
   locale: 'fr',
   display: 'always',
   average,
-  impact: { title: `L'impact ${title.toLowerCase()} sur le climat` },
+  impact: {
+    title: `L'impact ${title.toLowerCase()} sur le climat`,
+    text: `Les émissions ${title.toLowerCase()} viennent :\n\n- ⛽ de l'**énergie**`,
+  },
   solutions: {
     title: solutionsTitle,
     intro: { targeted: '', everyone: '', none: '' },
@@ -110,8 +113,11 @@ const renderSection = () =>
 const header = (name: RegExp) => screen.getByRole('button', { name })
 const panel = (name: RegExp) => screen.queryByRole('region', { name })
 
+const actionsList = (panelElement: HTMLElement) =>
+  within(panelElement).queryByRole('list', { name: /solutions|agir/ })
+
 const shownActions = (panelElement: HTMLElement) =>
-  within(within(panelElement).getByRole('list'))
+  within(actionsList(panelElement)!)
     .getAllByRole('link')
     .map((link) => link.textContent)
 
@@ -161,6 +167,18 @@ describe('FootprintSourcesSection', () => {
         difference_from_average_kg: 308,
         trigger: 'auto',
       })
+    )
+  })
+
+  it('shows the impact text of an opened source', () => {
+    renderSection()
+
+    const carPanel = panel(/Voiture/)!
+    expect(
+      within(carPanel).getByText('Les émissions voiture viennent :')
+    ).toBeInTheDocument()
+    expect(within(carPanel).getAllByRole('listitem')[0]).toHaveTextContent(
+      "de l'énergie"
     )
   })
 
@@ -331,7 +349,7 @@ describe('FootprintSourcesSection', () => {
       expect(
         within(servicesPanel).getByText('Par le biais d’actions collectives')
       ).toBeInTheDocument()
-      expect(within(servicesPanel).queryByRole('list')).not.toBeInTheDocument()
+      expect(actionsList(servicesPanel)).not.toBeInTheDocument()
     })
 
     it('renders nothing for an empty intro text', async () => {
@@ -339,9 +357,8 @@ describe('FootprintSourcesSection', () => {
 
       await userEvent.click(header(/Avion/))
 
-      expect(
-        within(panel(/Avion/)!).queryByTestId('markdown')
-      ).not.toBeInTheDocument()
+      // The impact text only
+      expect(within(panel(/Avion/)!).getAllByTestId('markdown')).toHaveLength(1)
     })
   })
 })
