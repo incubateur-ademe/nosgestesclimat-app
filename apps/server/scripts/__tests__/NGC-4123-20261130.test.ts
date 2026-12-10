@@ -19,14 +19,20 @@ const MIGRATIONS_DIR = path.join(
 )
 const STATUS_MIGRATION = '20261130120000_add_simulation_status'
 const INDEX_MIGRATION = '20261130130000_add_simulation_status_index'
+// The backfill runs before the progression column is dropped, so the suite
+// replays the schema as it stands at that point.
+const DROP_PROGRESSION_MIGRATION = '20261201130000_drop_simulation_progression'
 
 const readMigration = async (name: string): Promise<string> => {
   const sql = await readFile(
     path.join(MIGRATIONS_DIR, name, 'migration.sql'),
     'utf8'
   )
-  // PGlite holds a single connection and cannot build an index concurrently.
-  return sql.replaceAll('CREATE INDEX CONCURRENTLY', 'CREATE INDEX')
+  // PGlite holds a single connection and cannot build or drop an index
+  // concurrently.
+  return sql
+    .replaceAll('CREATE INDEX CONCURRENTLY', 'CREATE INDEX')
+    .replaceAll('DROP INDEX CONCURRENTLY', 'DROP INDEX')
 }
 
 const runMigrations = async (
@@ -120,7 +126,7 @@ describe('backfillSimulationStatus', () => {
   const client = clientOf(pg)
 
   beforeAll(async () => {
-    await runMigrations(pg, () => true)
+    await runMigrations(pg, (name) => name < DROP_PROGRESSION_MIGRATION)
   })
 
   beforeEach(async () => {

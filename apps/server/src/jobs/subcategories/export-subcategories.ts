@@ -359,7 +359,7 @@ const subcategories = allSubcategories.filter(
 const header = [
   'simulationId',
   'date',
-  'progression',
+  'status',
   'bilan',
   'bilanCoherent',
   ...subcategories.map(csvEscape),
@@ -410,7 +410,7 @@ const computeRow = async (
     line: [
       csvEscape(simulation.id),
       csvEscape(simulation.createdAt),
-      csvEscape(simulation.progression),
+      csvEscape(simulation.status),
       csvEscape(formatNumber(total)),
       String(subcategoriesTotal === total),
       ...cells,

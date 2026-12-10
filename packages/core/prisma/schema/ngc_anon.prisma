@@ -2,6 +2,8 @@ view AnonSimulation {
   id              String                 @unique @db.Uuid
   date            DateTime
   progression     Float                  @db.Real
+  /// Direct lifecycle information; `progression` stays for existing consumers.
+  status          SimulationStatus
   model           String
   computedResults Json
   actionChoices   Json
