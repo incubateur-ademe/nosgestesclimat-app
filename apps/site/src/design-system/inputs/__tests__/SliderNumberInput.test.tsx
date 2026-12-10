@@ -329,4 +329,75 @@ describe('SliderNumberInput', () => {
     expect(input).toHaveValue('120')
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
+
+  it('pins the slider at max and prefixes the max label above max', () => {
+    render(
+      <SliderNumberInput
+        {...baseProps}
+        {...editorProps}
+        inputMax={999}
+        value={400}
+      />
+    )
+
+    const slider = screen.getByRole('slider')
+
+    expect(slider).toHaveAttribute('aria-valuenow', '300')
+    expect(slider).toHaveAttribute('aria-valuemax', '300')
+    expect(slider).toHaveAttribute(
+      'aria-valuetext',
+      '400 m², environ un 3 pièces (2 chambres)'
+    )
+    expect(screen.getByText('+300 m²')).toBeInTheDocument()
+  })
+
+  it('does not prefix the max label when the value is exactly max', () => {
+    render(<SliderNumberInput {...baseProps} {...editorProps} value={300} />)
+
+    expect(screen.getByText('300 m²')).toBeInTheDocument()
+    expect(screen.queryByText('+300 m²')).not.toBeInTheDocument()
+  })
+
+  it('accepts a text value up to inputMax', async () => {
+    const user = userEvent.setup()
+    const onValueCommit = vi.fn()
+    render(
+      <SliderNumberInput
+        {...baseProps}
+        inputTestId="logement . surface"
+        inputMax={999}
+        onValueCommit={onValueCommit}
+      />
+    )
+
+    const input = screen.getByRole('textbox')
+    await user.clear(input)
+    await user.type(input, '999')
+    await user.keyboard('{Enter}')
+
+    expect(onValueCommit).toHaveBeenCalledWith(999)
+  })
+
+  it('rejects a text value above inputMax', async () => {
+    const user = userEvent.setup()
+    const onValueCommit = vi.fn()
+    render(
+      <SliderNumberInput
+        {...baseProps}
+        inputTestId="logement . surface"
+        inputMax={999}
+        onValueCommit={onValueCommit}
+      />
+    )
+
+    const input = screen.getByRole('textbox')
+    await user.clear(input)
+    await user.type(input, '1000')
+    await user.keyboard('{Enter}')
+
+    expect(onValueCommit).not.toHaveBeenCalled()
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'Saisissez un nombre entier entre 0 et 999 m².'
+    )
+  })
 })

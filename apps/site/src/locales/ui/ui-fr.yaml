@@ -638,7 +638,7 @@ entries:
   simulator.customQuestions.housingSurface.hint.fiveRooms: Plus de 5 pièces (4 chambres)
   simulator.customQuestions.housingSurface.minLabel: 0 m²
   simulator.customQuestions.housingSurface.maxLabel: 300 m²
-  simulator.customQuestions.housingSurface.inputError: Saisissez un nombre entier entre {{min}} et {{max}} m².
+  simulator.customQuestions.housingSurface.inputError: Saisir un nombre entier entre {{min}} et {{max}} m²
   simulator.customQuestions.textile.open: Je détaille ma garde-robe
   'Pour plus de précision:': 'Pour plus de précision:'
   simulator.customQuestions.voiture.passengers: passager(s)

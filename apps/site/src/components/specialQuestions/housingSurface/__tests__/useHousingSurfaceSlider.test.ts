@@ -62,4 +62,16 @@ describe('useHousingSurfaceSlider', () => {
 
     expect(result.current.value).toBeNull()
   })
+
+  it('keeps a value above the slider maximum and exposes the input maximum', () => {
+    mockRule({ situationValue: 450, value: 450 })
+
+    const { result } = renderHook(() =>
+      useHousingSurfaceSlider('logement . surface')
+    )
+
+    expect(result.current.value).toBe(450)
+    expect(result.current.max).toBe(300)
+    expect(result.current.inputMax).toBe(999)
+  })
 })

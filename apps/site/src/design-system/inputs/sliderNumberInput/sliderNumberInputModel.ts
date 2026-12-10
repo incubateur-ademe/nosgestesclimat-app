@@ -10,7 +10,10 @@ export interface SliderNumberInputProps {
   onValueChange: (value: number | null) => void
   onValueCommit: (value: number) => void
   min: number
+  /** Maximum value of the slider. */
   max: number
+  /** Maximum value accepted by the text input. Defaults to `max`. */
+  inputMax?: number
   step?: number
   unit?: string
   hint?: string
@@ -53,7 +56,7 @@ export function buildSliderNumberInputModel(
     display: buildDisplay(displayedValue),
     editor: buildEditor(props),
     slider: buildSlider(props, displayedValue),
-    bounds: buildBounds(props),
+    bounds: buildBounds(props, displayedValue),
   }
 }
 
@@ -71,7 +74,8 @@ function buildEditor(
   return {
     inputTestId: props.inputTestId ?? `${props.id}-input`,
     errorMessage:
-      props.inputError ?? formatDefaultError(props.min, props.max, props.unit),
+      props.inputError ??
+      formatDefaultError(props.min, props.inputMax ?? props.max, props.unit),
   }
 }
 
@@ -80,7 +84,7 @@ function buildSlider(
   displayedValue: number
 ): SliderNumberInputModel['slider'] {
   return {
-    value: [props.value ?? props.min],
+    value: [Math.min(props.value ?? props.min, props.max)],
     onValueChange: (values) => props.onValueChange(values[0]),
     onValueCommit: (values) => props.onValueCommit(values[0]),
     thumbProps: {
@@ -97,24 +101,33 @@ function buildSlider(
 }
 
 function buildBounds(
-  props: SliderNumberInputProps
+  props: SliderNumberInputProps,
+  displayedValue: number
 ): SliderNumberInputModel['bounds'] {
+  const maxLabel = formatBoundLabel({
+    label: props.maxLabel,
+    bound: props.max,
+    unit: props.unit,
+  })
+
   return {
     minLabel: formatBoundLabel({
       label: props.minLabel,
       bound: props.min,
       unit: props.unit,
     }),
-    maxLabel: formatBoundLabel({
-      label: props.maxLabel,
-      bound: props.max,
-      unit: props.unit,
-    }),
+    maxLabel: displayedValue > props.max ? `+${maxLabel}` : maxLabel,
   }
 }
 
-function formatDefaultError(min: number, max: number, unit?: string): string {
-  const bounds = unit ? `${min} et ${max} ${unit}` : `${min} et ${max}`
+function formatDefaultError(
+  min: number,
+  inputMax: number,
+  unit?: string
+): string {
+  const bounds = unit
+    ? `${min} et ${inputMax} ${unit}`
+    : `${min} et ${inputMax}`
   return `Saisissez un nombre entier entre ${bounds}.`
 }
 

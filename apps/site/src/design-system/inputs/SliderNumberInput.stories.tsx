@@ -20,12 +20,13 @@ const meta: Meta<typeof SliderNumberInput> = {
     onValueCommit: () => {},
     min: 0,
     max: 300,
+    inputMax: 999,
     unit: 'm²',
     hint: 'environ un 3 pièces (2 chambres)',
     minLabel: '0 m²',
     maxLabel: '300 m²',
     inputTestId: 'logement . surface',
-    inputError: 'Saisissez un nombre entier entre 0 et 300 m².',
+    inputError: 'Saisissez un nombre entier entre 0 et 999 m².',
   },
 }
 

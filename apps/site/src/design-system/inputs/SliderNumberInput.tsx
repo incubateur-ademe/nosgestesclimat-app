@@ -16,6 +16,7 @@ export default function SliderNumberInput(props: SliderNumberInputProps) {
     instructionLabel,
     min,
     max,
+    inputMax,
     step = DEFAULT_STEP,
     unit,
     hint,
@@ -33,7 +34,7 @@ export default function SliderNumberInput(props: SliderNumberInputProps) {
   } = useSliderNumberInputEditor({
     value: props.value,
     min,
-    max,
+    inputMax: inputMax ?? max,
     errorMessage: model.editor.errorMessage,
     onValueCommit: props.onValueCommit,
   })

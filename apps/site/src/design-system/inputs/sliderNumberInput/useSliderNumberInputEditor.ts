@@ -12,7 +12,7 @@ import { parseDraftValue } from './sliderNumberInputModel'
 interface Options {
   value: number | null
   min: number
-  max: number
+  inputMax: number
   errorMessage: string
   onValueCommit: (value: number) => void
 }
@@ -20,7 +20,7 @@ interface Options {
 export function useSliderNumberInputEditor({
   value,
   min,
-  max,
+  inputMax,
   errorMessage,
   onValueCommit,
 }: Options) {
@@ -50,7 +50,7 @@ export function useSliderNumberInputEditor({
   const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     if (event.key === 'Enter') {
       event.preventDefault()
-      if (parseDraftValue(draft, min, max) === null) {
+      if (parseDraftValue(draft, min, inputMax) === null) {
         setError(errorMessage)
         return
       }
@@ -65,7 +65,7 @@ export function useSliderNumberInputEditor({
   const commitOnBlur = () => {
     isFocusedRef.current = false
 
-    const nextValue = parseDraftValue(draft, min, max)
+    const nextValue = parseDraftValue(draft, min, inputMax)
 
     if (nextValue === null) {
       setError(errorMessage)

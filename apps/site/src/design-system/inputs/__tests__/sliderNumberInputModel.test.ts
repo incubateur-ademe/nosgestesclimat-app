@@ -1,5 +1,6 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import {
+  buildSliderNumberInputModel,
   formatBoundLabel,
   formatValue,
   formatValueText,
@@ -66,5 +67,64 @@ describe('formatValueText', () => {
 
   it('omits the hint when absent', () => {
     expect(formatValueText({ value: 87, unit: 'm²' })).toBe('87 m²')
+  })
+})
+
+const modelProps = {
+  id: 'housing-surface-slider',
+  instructionLabel: 'Choisissez une surface',
+  value: 87,
+  onValueChange: vi.fn(),
+  onValueCommit: vi.fn(),
+  min: 0,
+  max: 300,
+  inputMax: 999,
+  unit: 'm²',
+  hint: 'un 3 pièces',
+}
+
+describe('buildSliderNumberInputModel', () => {
+  it('clamps the slider value to max and keeps the real value in aria-valuetext', () => {
+    const model = buildSliderNumberInputModel({ ...modelProps, value: 400 })
+
+    expect(model.slider.value).toEqual([300])
+    expect(model.slider.thumbProps['aria-valuetext']).toBe(
+      '400 m², un 3 pièces'
+    )
+  })
+
+  it('prefixes the max label with + only above max', () => {
+    expect(
+      buildSliderNumberInputModel({ ...modelProps, value: 400 }).bounds.maxLabel
+    ).toBe('+300 m²')
+    expect(
+      buildSliderNumberInputModel({ ...modelProps, value: 300 }).bounds.maxLabel
+    ).toBe('300 m²')
+  })
+
+  it('keeps the slider on min when the value is null', () => {
+    const model = buildSliderNumberInputModel({ ...modelProps, value: null })
+
+    expect(model.slider.value).toEqual([0])
+    expect(model.bounds.maxLabel).toBe('300 m²')
+  })
+
+  it('uses inputMax for the default error message', () => {
+    const withInputMax = buildSliderNumberInputModel({
+      ...modelProps,
+      value: 400,
+    })
+    const withoutInputMax = buildSliderNumberInputModel({
+      ...modelProps,
+      value: 400,
+      inputMax: undefined,
+    })
+
+    expect(withInputMax.editor.errorMessage).toBe(
+      'Saisissez un nombre entier entre 0 et 999 m².'
+    )
+    expect(withoutInputMax.editor.errorMessage).toBe(
+      'Saisissez un nombre entier entre 0 et 300 m².'
+    )
   })
 })
