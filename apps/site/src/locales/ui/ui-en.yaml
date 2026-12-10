@@ -1376,8 +1376,6 @@ entries:
   nos-relais.title.lock: Ils relaient <2>Nos Gestes Climat</2>
   Landing page thématique - Nos Gestes Climat: Thematic landing page - Nos Gestes Climat
   Découvrez des conseils pratiques pour réduire votre empreinte écologique.: Discover practical tips for reducing your ecological footprint.
-  simulator.assistanceSwitch.ariaLabel: Select input mode, {{currentUnit}} selected
-  simulator.assistanceSwitch.ariaLabel.lock: Sélectionner le mode de saisie, {{currentUnit}} sélectionné
   cookies.management.required.detail.title: See details of cookies
   cookies.management.required.detail.title.lock: Voir le détail des cookies
   cookies.management.required.detail.description3: Local backup of simulation data

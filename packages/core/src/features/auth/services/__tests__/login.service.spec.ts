@@ -155,7 +155,10 @@ describe('login', () => {
 
   describe('Given an existing verified account', () => {
     it('signs the user in, keeps the existing account own id and refreshes the contact without sending a welcome email', async () => {
-      const verifiedUser = await userFactory.verified().create()
+      const verifiedUser = await userFactory
+        .verified()
+        .params({ name: null })
+        .create()
       const verificationCode = await verificationCodeFactory.create({
         email: verifiedUser.email,
       })
@@ -185,6 +188,39 @@ describe('login', () => {
       // and only a sign-up syncs legacy users.
       expect(vi.mocked(syncUserData)).not.toHaveBeenCalled()
       expect(vi.mocked(reconcileSimulationsAfterLogin)).not.toHaveBeenCalled()
+    })
+
+    it('refreshes the contact with the latest completed simulation', async () => {
+      const verifiedUser = await userFactory
+        .verified()
+        .params({ name: null })
+        .create()
+      const computedResults = computedResultsFactory.valid().build()
+      const simulation = await simulationFactory
+        .params({ userId: verifiedUser.id, computedResults })
+        .completed()
+        .create()
+      const verificationCode = await verificationCodeFactory.create({
+        email: verifiedUser.email,
+      })
+
+      const result = await login({
+        email: verifiedUser.email,
+        code: verificationCode.code,
+        locale: 'fr',
+        intent: 'create-account',
+      })
+      await flushBackgroundTasks()
+
+      expect.assert(result.success)
+      expect(addOrUpdateContact).toHaveBeenCalledWith({
+        email: verifiedUser.email,
+        attributes: {
+          USER_ID: verifiedUser.id,
+          LAST_SIMULATION_DATE: simulation.date.toISOString(),
+          ...mapComputedResultsToContactAttributes(computedResults, 'fr'),
+        },
+      })
     })
 
     it('sends no email on a save-simulation sign-in', async () => {
@@ -536,7 +572,9 @@ describe('login', () => {
 
       it('schedules the welcome email and the contact update', async () => {
         const verificationCode = await verificationCodeFactory.create()
-        const unverifiedUser = await userFactory.create()
+        const unverifiedUser = await userFactory
+          .params({ name: 'Bob' })
+          .create()
 
         const result = await login({
           email: verificationCode.email,
@@ -559,13 +597,16 @@ describe('login', () => {
           email: verificationCode.email,
           attributes: {
             USER_ID: unverifiedUser.id,
+            PRENOM: 'Bob',
           },
         })
       })
 
       it('sends the simulation completed email on a save-simulation sign-up with a completed simulation', async () => {
         const verificationCode = await verificationCodeFactory.create()
-        const unverifiedUser = await userFactory.create()
+        const unverifiedUser = await userFactory
+          .params({ name: 'Bob' })
+          .create()
         const computedResults = computedResultsFactory.valid().build()
         const simulation = await simulationFactory
           .params({ userId: unverifiedUser.id, computedResults })
@@ -591,6 +632,15 @@ describe('login', () => {
               `${origin}/fin?sid=${simulation.id}`
             ),
             DASHBOARD_URL: `${origin}/mon-espace`,
+            ...mapComputedResultsToContactAttributes(computedResults, 'fr'),
+          },
+        })
+        expect(addOrUpdateContact).toHaveBeenCalledWith({
+          email: verificationCode.email,
+          attributes: {
+            USER_ID: unverifiedUser.id,
+            PRENOM: 'Bob',
+            LAST_SIMULATION_DATE: simulation.date.toISOString(),
             ...mapComputedResultsToContactAttributes(computedResults, 'fr'),
           },
         })
