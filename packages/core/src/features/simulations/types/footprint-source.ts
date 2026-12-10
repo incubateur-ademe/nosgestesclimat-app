@@ -154,10 +154,9 @@ export interface FootprintSourceLinkedAction {
   /** The action's publicodes rule `meta.id`, stored as the action's `ruleId` */
   actionRuleId: string
   /**
-   * Whether the action's applicability depends on the participant's answers
-   * about this source's domain (owning a car, heating with gas…). A condition
-   * on the profile alone (minor, employed, parent of pupils) does not make it
-   * targeted. Kept in sync with the model by hand.
+   * Whether the action's applicability varies between people, meaning its
+   * rule has no hard-coded `applicable si: oui` / `non`. Kept in sync with
+   * the model by hand.
    * Display-only: it picks the intro text, never which actions are shown.
    */
   targeted: boolean

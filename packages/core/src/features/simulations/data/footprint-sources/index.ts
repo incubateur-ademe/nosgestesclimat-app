@@ -5,12 +5,11 @@ import type { FootprintSourceRow } from '../../types/footprint-source.ts'
  * which actions are about which source: kept in sync with the model by hand.
  * - A new action created in Notion shows on the results page only once it is
  *   linked to its sources here.
- * - An action is `targeted` when its applicability depends on the
- *   participant's answers about the source's domain (owning a car, heating
- *   with gas…). A condition on the profile alone (minor, employed, parent of
- *   pupils) does not make it targeted: the content sheet counts those actions
- *   as being for everyone. Each boolean is updated by hand when its action's
- *   applicability rule changes in the model.
+ * - An action is `targeted` when its applicability varies between people,
+ *   meaning its rule has no hard-coded `applicable si: oui` / `non`, as in
+ *   the "Action ciblée" column of the Notion matching table (NGC-4155).
+ *   Each boolean is updated by hand when its action's applicability rule
+ *   changes in the model: this is a workaround.
  */
 export const footprintSources: FootprintSourceRow[] = [
   {
@@ -107,7 +106,7 @@ export const footprintSources: FootprintSourceRow[] = [
         },
         {
           actionRuleId: '285f6bfa-2836-4f50-93ba-a75a30466110',
-          targeted: false,
+          targeted: true,
         },
         {
           actionRuleId: '7b39a171-9db7-4f16-bfdd-9ee12c53006e',
@@ -119,7 +118,7 @@ export const footprintSources: FootprintSourceRow[] = [
         },
         {
           actionRuleId: '83942267-f887-4c99-9e4e-9a0fefeb31d0',
-          targeted: false,
+          targeted: true,
         },
       ],
     },
@@ -185,7 +184,7 @@ export const footprintSources: FootprintSourceRow[] = [
           targeted: true,
         },
         {
-          // Not in the model yet: `targeted` from the content sheet
+          // Not in the model yet: `targeted` from the Notion matching table
           actionRuleId: 'c0932b7e-5950-483c-aea8-2838ec7d2aa1',
           targeted: true,
         },
@@ -438,13 +437,13 @@ export const footprintSources: FootprintSourceRow[] = [
       },
       linkedActions: [
         {
-          // Not in the model yet: `targeted` from the content sheet
+          // Not in the model yet: `targeted` from the Notion matching table
           actionRuleId: 'c5a909d7-14c8-4754-82dd-4d43bcc1c53a',
-          targeted: false,
+          targeted: true,
         },
         {
           actionRuleId: '0a337de3-ca74-4d7d-bb67-0938887fb6e9',
-          targeted: false,
+          targeted: true,
         },
         {
           actionRuleId: 'afa26f9d-71bf-4280-a26a-75e4e86fe829',
@@ -464,10 +463,10 @@ export const footprintSources: FootprintSourceRow[] = [
         },
         {
           actionRuleId: 'cf49172e-9f9f-417e-be9d-ac5a29af34f3',
-          targeted: false,
+          targeted: true,
         },
         {
-          // Not in the model yet: `targeted` from the content sheet
+          // Not in the model yet: `targeted` from the Notion matching table
           actionRuleId: '3733e071-06c4-4198-98af-f6f63c4d21a0',
           targeted: true,
         },
@@ -541,13 +540,13 @@ export const footprintSources: FootprintSourceRow[] = [
       },
       linkedActions: [
         {
-          // Not in the model yet: `targeted` from the content sheet
+          // Not in the model yet: `targeted` from the Notion matching table
           actionRuleId: 'c5a909d7-14c8-4754-82dd-4d43bcc1c53a',
-          targeted: false,
+          targeted: true,
         },
         {
           actionRuleId: '0a337de3-ca74-4d7d-bb67-0938887fb6e9',
-          targeted: false,
+          targeted: true,
         },
         {
           actionRuleId: 'afa26f9d-71bf-4280-a26a-75e4e86fe829',
@@ -571,7 +570,7 @@ export const footprintSources: FootprintSourceRow[] = [
         },
         {
           actionRuleId: 'cf49172e-9f9f-417e-be9d-ac5a29af34f3',
-          targeted: false,
+          targeted: true,
         },
       ],
     },
@@ -672,13 +671,13 @@ export const footprintSources: FootprintSourceRow[] = [
       },
       linkedActions: [
         {
-          // Not in the model yet: `targeted` from the content sheet
+          // Not in the model yet: `targeted` from the Notion matching table
           actionRuleId: 'c5a909d7-14c8-4754-82dd-4d43bcc1c53a',
-          targeted: false,
+          targeted: true,
         },
         {
           actionRuleId: '0a337de3-ca74-4d7d-bb67-0938887fb6e9',
-          targeted: false,
+          targeted: true,
         },
         {
           actionRuleId: 'afa26f9d-71bf-4280-a26a-75e4e86fe829',
@@ -702,7 +701,7 @@ export const footprintSources: FootprintSourceRow[] = [
         },
         {
           actionRuleId: 'cf49172e-9f9f-417e-be9d-ac5a29af34f3',
-          targeted: false,
+          targeted: true,
         },
       ],
     },
@@ -864,7 +863,7 @@ export const footprintSources: FootprintSourceRow[] = [
         },
         {
           actionRuleId: '14fec429-b563-4fb7-89c3-5e030b9d57c2',
-          targeted: false,
+          targeted: true,
         },
         {
           actionRuleId: '15ce7f04-1898-4b38-b73e-e4411cc227d5',
@@ -959,7 +958,7 @@ export const footprintSources: FootprintSourceRow[] = [
         },
         {
           actionRuleId: '14fec429-b563-4fb7-89c3-5e030b9d57c2',
-          targeted: false,
+          targeted: true,
         },
         {
           actionRuleId: '15ce7f04-1898-4b38-b73e-e4411cc227d5',
