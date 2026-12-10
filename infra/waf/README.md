@@ -152,7 +152,6 @@ l'app tourne sur waf-1.
       `Next-Action`.
 - [x] Host interne de la prod confirmé : `waf.nosgestesclimat.fr`
       (10/12/2026).
-- [ ] Branche `feat/waf-preprod` mergée dans `main` par un dev de l'équipe NGC.
 - [x] Verrouillage de l'origine de la prod décidé : à la fin, au jour J, après
       le merge (étape 5 du jour J).
 - [x] Script de test de la prod écrit ([`test-waf-prod.sh`](test-waf-prod.sh),
@@ -191,11 +190,7 @@ l'app tourne sur waf-1.
 8.  [x] **Dépôt NGC** : bloc `prod` de `infra/nginx/generate-cloud-init.sh`
         mis à jour sur `feat/waf-prod` (10/12/2026) : `UPSTREAM` vers
         `waf.nosgestesclimat.fr`, `WAF_EDGE_SECRET` obligatoire.
-9.  [ ] **Liste des tests** du jour J validée par NGC.
-10. [ ] **Verrouillage de l'origine** : vérifier dans Scalingo que l'app
-        `nosgestesclimat-site` (région `osc-secnum-fr1`) a bien le bloc
-        « Firewall rules » (Settings, Public Routing).
-11. [x] **Script de test** : le host interne retenu est bien
+9.  [x] **Script de test** : le host interne retenu est bien
         `waf.nosgestesclimat.fr`, la valeur par défaut de `HOTE_DIRECT` dans
         `test-waf-prod.sh` (10/12/2026).
 
