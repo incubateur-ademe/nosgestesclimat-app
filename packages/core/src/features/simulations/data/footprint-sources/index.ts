@@ -413,9 +413,8 @@ export const footprintSources: FootprintSourceRow[] = [
           },
           {
             impactCo2Slug: 'repasvegetarien',
-            unit: { one: 'repas', other: 'repas' },
+            unit: { one: 'repas végétarien', other: 'repas végétariens' },
             unitEn: { one: 'vegetarian meal', other: 'vegetarian meals' },
-            subLabel: 'végétariens',
           },
         ],
       },
@@ -647,9 +646,8 @@ export const footprintSources: FootprintSourceRow[] = [
           },
           {
             impactCo2Slug: 'repasvegetalien',
-            unit: { one: 'repas', other: 'repas' },
+            unit: { one: 'repas végétalien', other: 'repas végétaliens' },
             unitEn: { one: 'vegan meal', other: 'vegan meals' },
-            subLabel: 'végétaliens',
           },
         ],
       },
@@ -1280,9 +1278,8 @@ export const footprintSources: FootprintSourceRow[] = [
         equivalents: [
           {
             impactCo2Slug: 'canapeconvertible',
-            unit: { one: 'canapé', other: 'canapés' },
+            unit: { one: 'canapé convertible', other: 'canapés convertibles' },
             unitEn: { one: 'sofa bed', other: 'sofa beds' },
-            subLabel: 'convertibles',
           },
           {
             impactCo2Slug: 'streamingvideo',
