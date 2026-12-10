@@ -1,16 +1,42 @@
 import type { ISOSupportedLanguage } from '../../geo/types/language.ts'
 import { footprintSources } from '../data/footprint-sources/index.ts'
-import type { FootprintSource } from '../types/footprint-source.ts'
+import type {
+  FootprintSource,
+  FootprintSourceImpact,
+  FootprintSourceImpactRow,
+  FootprintSourceSolutions,
+  FootprintSourceSolutionsRow,
+} from '../types/footprint-source.ts'
 
 // kept async so the catalogue can move to the database without changing callers
 export const findFootprintSources = async (
   locale: ISOSupportedLanguage = 'fr'
   // eslint-disable-next-line @typescript-eslint/require-await
 ): Promise<FootprintSource[]> => {
-  return footprintSources.map(({ titleEn, noteEn, ...source }) => ({
-    ...source,
-    title: locale === 'en' ? titleEn : source.title,
-    note: locale === 'en' ? noteEn : source.note,
-    locale,
-  }))
+  const isEn = locale === 'en'
+
+  return footprintSources.map(
+    ({ titleEn, noteEn, impact, solutions, ...source }) => ({
+      ...source,
+      title: isEn ? titleEn : source.title,
+      note: isEn ? noteEn : source.note,
+      impact: localiseImpact(impact, isEn),
+      solutions: localiseSolutions(solutions, isEn),
+      locale,
+    })
+  )
 }
+
+const localiseImpact = (
+  { title, titleEn }: FootprintSourceImpactRow,
+  isEn: boolean
+): FootprintSourceImpact => ({
+  title: isEn ? titleEn : title,
+})
+
+const localiseSolutions = (
+  { title, titleEn }: FootprintSourceSolutionsRow,
+  isEn: boolean
+): FootprintSourceSolutions => ({
+  title: isEn ? titleEn : title,
+})

@@ -180,6 +180,41 @@ base.describe(
 
       await expect(rows).toHaveCount(3)
     })
+
+    test('should open the first footprint source on load, then another one on click', async ({
+      page,
+    }) => {
+      const section = page.getByRole('region', {
+        name: /D.où vient votre empreinte/,
+      })
+
+      const carHeader = section.getByRole('button', { name: /Voiture/ })
+      const carPanel = section.getByRole('region', { name: /Voiture/ })
+      await expect(carHeader).toHaveAttribute('aria-expanded', 'true')
+      await expect(
+        carPanel.getByRole('heading', {
+          name: "L'impact de la voiture sur le climat",
+        })
+      ).toBeVisible()
+      await expect(
+        carPanel.getByRole('heading', { name: 'Des solutions pour vous' })
+      ).toBeVisible()
+
+      const planeHeader = section.getByRole('button', { name: /Avion/ })
+      const planePanel = section.getByRole('region', { name: /Avion/ })
+      await expect(planeHeader).toHaveAttribute('aria-expanded', 'false')
+      await expect(planePanel).toBeHidden()
+
+      await planeHeader.click()
+
+      await expect(planeHeader).toHaveAttribute('aria-expanded', 'true')
+      await expect(
+        planePanel.getByRole('heading', {
+          name: "L'impact de l'avion sur le climat",
+        })
+      ).toBeVisible()
+      await expect(carPanel).toBeVisible()
+    })
   }
 )
 

@@ -9,6 +9,8 @@ const source = (title: string, average: number): FootprintSource => ({
   locale: 'fr',
   display: 'always',
   average,
+  impact: { title: `L'impact de ${title}` },
+  solutions: { title: 'Des solutions pour vous' },
 })
 
 describe('getFootprintSourceRows', () => {

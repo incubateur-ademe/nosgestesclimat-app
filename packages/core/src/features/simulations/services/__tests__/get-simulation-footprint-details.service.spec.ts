@@ -303,4 +303,58 @@ describe('getSimulationFootprintDetails', () => {
       },
     ])
   })
+
+  it.each([
+    {
+      locale: 'fr' as const,
+      car: {
+        impact: { title: "L'impact de la voiture sur le climat" },
+        solutions: { title: 'Des solutions pour vous' },
+      },
+      societalServices: {
+        impact: { title: "L'impact des services sociétaux sur le climat" },
+        solutions: { title: 'Comment agir' },
+      },
+    },
+    {
+      locale: 'en' as const,
+      car: {
+        impact: { title: 'The climate impact of cars' },
+        solutions: { title: 'Solutions for you' },
+      },
+      societalServices: {
+        impact: { title: 'The climate impact of societal services' },
+        solutions: { title: 'How to act' },
+      },
+    },
+  ])(
+    'resolves the sources impact and solutions titles in $locale',
+    async ({ locale, car, societalServices }) => {
+      const { user, simulation } = await createUserSimulation()
+      await evaluateSimulationWith(
+        simulation,
+        footprintModel({
+          carbone: {
+            bilan: 3000,
+            'services sociétaux': 1400,
+            'transport . voiture': 1000,
+          },
+        })
+      )
+
+      const footprintSources = await getSimulationFootprintDetails({
+        simulationId: simulation.id,
+        userId: user.id,
+        locale,
+      })
+
+      expect(footprintSources?.sources).toEqual([
+        {
+          source: expect.objectContaining(societalServices),
+          value: 1400,
+        },
+        { source: expect.objectContaining(car), value: 1000 },
+      ])
+    }
+  )
 })

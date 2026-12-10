@@ -33,6 +33,20 @@ export interface FootprintSource {
   display: FootprintSourceDisplay
   /** Participants' average, in kg CO2e */
   average: number
+  /** Content of the source's left column, about its impact on the climate */
+  impact: FootprintSourceImpact
+  /** Content of the source's right column, about what to do about it */
+  solutions: FootprintSourceSolutions
+}
+
+export interface FootprintSourceImpact {
+  /** « L'impact de la voiture sur le climat » */
+  title: string
+}
+
+export interface FootprintSourceSolutions {
+  /** « Des solutions pour vous », or « Comment agir » for public services */
+  title: string
 }
 
 /** Persisted footprint source row, carrying every locale's title as its own column */
@@ -47,6 +61,18 @@ export interface FootprintSourceRow {
   display: FootprintSourceDisplay
   /** Participants' average, in kg CO2e */
   average: number
+  impact: FootprintSourceImpactRow
+  solutions: FootprintSourceSolutionsRow
+}
+
+export interface FootprintSourceImpactRow {
+  title: string
+  titleEn: string
+}
+
+export interface FootprintSourceSolutionsRow {
+  title: string
+  titleEn: string
 }
 
 /** A simulation's detailed footprint sources */
