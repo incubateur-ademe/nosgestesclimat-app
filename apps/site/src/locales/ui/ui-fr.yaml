@@ -1035,7 +1035,6 @@ entries:
   nos-relais.title: Ils relaient <2>Nos Gestes Climat</2>
   Découvrez des conseils pratiques pour réduire votre empreinte écologique.: Découvrez des conseils pratiques pour réduire votre empreinte écologique.
   Landing page thématique - Nos Gestes Climat: Landing page thématique - Nos Gestes Climat
-  simulator.assistanceSwitch.ariaLabel: Sélectionner le mode de saisie, {{currentUnit}} sélectionné
   common.carbonFootprint: Empreinte carbone
   common.waterFootprint: Empreinte eau
   eau.resultats.isItALot.text1: En règle générale, les valeurs d'empreinte eau varient entre <2>3 000 et 9 000 litres</2> par jour. Contrairement au carbone, il n'existe pas d'objectif chiffré pour l'empreinte eau.
