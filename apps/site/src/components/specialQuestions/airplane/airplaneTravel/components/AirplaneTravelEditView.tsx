@@ -8,13 +8,13 @@ import { useId, type ChangeEvent } from 'react'
 
 import type { AirportOption } from '@/design-system/inputs/airportComboBox/useAirportComboBox'
 
-import { MIN_AIRPLANE_TRAVEL_COUNT } from './airplaneTravelHelpers'
+import { MIN_AIRPLANE_TRAVEL_COUNT } from '../helpers/airplaneTravelHelpers'
 import type {
   AirplaneTravelData,
   AirplaneTravelLabels,
   AirplaneTravelMode,
   AirplaneTravelType,
-} from './types'
+} from '../types'
 
 interface AirplaneTravelEditViewProps {
   travel: AirplaneTravelData

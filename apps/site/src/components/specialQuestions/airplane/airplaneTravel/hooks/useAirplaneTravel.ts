@@ -9,13 +9,13 @@ import {
   getAirplaneTravelViewMode,
   getTripTypeLabelKey,
   isAirplaneTravelComplete,
-} from './airplaneTravelHelpers'
+} from '../helpers/airplaneTravelHelpers'
 import type {
   AirplaneTravelData,
   AirplaneTravelLabels,
   AirplaneTravelMode,
   AirplaneTravelType,
-} from './types'
+} from '../types'
 import { useAirplaneTravelCount } from './useAirplaneTravelCount'
 
 interface UseAirplaneTravelOptions {

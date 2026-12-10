@@ -3,10 +3,10 @@
 import { cn } from 'cn'
 import { createElement, useId } from 'react'
 
-import AirplaneTravelEditView from './airplaneTravel/AirplaneTravelEditView'
-import AirplaneTravelMinifiedView from './airplaneTravel/AirplaneTravelMinifiedView'
+import AirplaneTravelEditView from './airplaneTravel/components/AirplaneTravelEditView'
+import AirplaneTravelMinifiedView from './airplaneTravel/components/AirplaneTravelMinifiedView'
+import { useAirplaneTravel } from './airplaneTravel/hooks/useAirplaneTravel'
 import type { AirplaneTravelProps } from './airplaneTravel/types'
-import { useAirplaneTravel } from './airplaneTravel/useAirplaneTravel'
 
 const HEADING_TAGS = {
   2: 'h2',

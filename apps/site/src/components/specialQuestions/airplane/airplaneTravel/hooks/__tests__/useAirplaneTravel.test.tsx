@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest'
 
 import type { AirportOption } from '@/design-system/inputs/airportComboBox/useAirportComboBox'
 
-import type { AirplaneTravelData, AirplaneTravelMode } from '../types'
+import type { AirplaneTravelData, AirplaneTravelMode } from '../../types'
 import { useAirplaneTravel } from '../useAirplaneTravel'
 
 vi.mock('@/hooks/useClientTranslation', () => ({

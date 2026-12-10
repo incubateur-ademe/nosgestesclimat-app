@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import type { AirportOption } from '@/design-system/inputs/airportComboBox/useAirportComboBox'
 
+import type { AirplaneTravelData, CompleteAirplaneTravel } from '../../types'
 import {
   DEFAULT_AIRPLANE_TRAVEL_COUNT,
   DEFAULT_AIRPLANE_TRAVEL_TYPE,
@@ -13,7 +14,6 @@ import {
   isAirplaneTravelComplete,
   normalizeAirplaneTravelCount,
 } from '../airplaneTravelHelpers'
-import type { AirplaneTravelData, CompleteAirplaneTravel } from '../types'
 
 const CDG: AirportOption = {
   iata: 'CDG',

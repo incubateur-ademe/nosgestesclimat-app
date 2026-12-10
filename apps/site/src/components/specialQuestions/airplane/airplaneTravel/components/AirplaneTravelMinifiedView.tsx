@@ -3,7 +3,7 @@
 import Button from '@/design-system/buttons/Button'
 import { Plane } from 'lucide-react'
 
-import type { AirplaneTravelLabels, AirplaneTravelRoute } from './types'
+import type { AirplaneTravelLabels, AirplaneTravelRoute } from '../types'
 
 interface AirplaneTravelMinifiedViewProps {
   route: AirplaneTravelRoute
