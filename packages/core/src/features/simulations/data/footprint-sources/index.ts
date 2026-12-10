@@ -5,10 +5,12 @@ import type { FootprintSourceRow } from '../../types/footprint-source.ts'
  * which actions are about which source: kept in sync with the model by hand.
  * - A new action created in Notion shows on the results page only once it is
  *   linked to its sources here.
- * - Each `targeted` boolean mirrors the applicability rule of its action in the
- *   model, and must be updated when that rule changes. A condition on the
- *   profile alone (minor, working, parent of pupils) does not make an action
- *   targeted: the content sheet counts those actions as being for everyone.
+ * - An action is `targeted` when its applicability depends on the
+ *   participant's answers about the source's domain (owning a car, heating
+ *   with gas…). A condition on the profile alone (minor, employed, parent of
+ *   pupils) does not make it targeted: the content sheet counts those actions
+ *   as being for everyone. Each boolean is updated by hand when its action's
+ *   applicability rule changes in the model.
  */
 export const footprintSources: FootprintSourceRow[] = [
   {
