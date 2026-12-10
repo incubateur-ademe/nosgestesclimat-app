@@ -140,9 +140,10 @@ runcmd:
     NGC_REF="__TEMPLATE_REF__" \
       /usr/local/bin/install-otelcol.sh "__OTELCOL_VERSION__"
 
-  # ── En-têtes d'edge du WAF (VM placée devant le WAF uniquement) ────────
-  # Inclus par nginx.conf.tpl s'il existe. Secret vide (instance qui va
-  # directement à Scalingo) : aucun fichier, nginx n'envoie rien de plus.
+  # ── En-têtes d'edge du WAF (préprod et prod, toutes deux devant lui) ───
+  # Inclus par nginx.conf.tpl s'il existe. Garde-fou : un secret vide
+  # n'écrit aucun fichier, nginx n'envoie alors rien de plus
+  # (generate-cloud-init.sh l'exige pour les deux instances).
   - |
     set -euo pipefail
     secret="__WAF_EDGE_SECRET__"

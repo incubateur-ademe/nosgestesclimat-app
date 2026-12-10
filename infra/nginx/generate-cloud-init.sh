@@ -21,29 +21,31 @@ preprod)
   UPSTREAM="ngc-preprod.incubateur.ademe.dev"
   ENVIRONMENT="preprod"
   TEMPLATE_REF="main"
-  # Secret partagé avec le WAF (en-tête `X-Ademe-Edge`), transmis à part par
-  # ops : jamais dans git.
-  WAF_EDGE_SECRET=${WAF_EDGE_SECRET:?WAF_EDGE_SECRET env var required (WAF edge shared secret, sent separately by ops)}
-  if ! [[ $WAF_EDGE_SECRET =~ ^[A-Za-z0-9_-]{32,}$ ]]; then
-    echo "❌ Error: WAF_EDGE_SECRET must be at least 32 characters among A-Z a-z 0-9 _ -" >&2
-    exit 1
-  fi
   ;;
 prod)
   DOMAIN="nosgestesclimat.fr"
-  UPSTREAM="nosgestesclimat-site.osc-secnum-fr1.scalingo.io"
+  # WAF de l'incubateur, qui relaie vers
+  # nosgestesclimat-site.osc-secnum-fr1.scalingo.io.
+  UPSTREAM="waf.nosgestesclimat.fr"
   # `prod` names the instance, `production` is the environment value shared
   # with `APP_ENV` and PostHog's Environment facet.
   ENVIRONMENT="production"
   TEMPLATE_REF="main"
-  # La prod va directement à Scalingo, sans WAF : pas de secret d'edge.
-  WAF_EDGE_SECRET=""
   ;;
 *)
   echo "Usage: ./generate-cloud-init.sh preprod|prod"
   exit 1
   ;;
 esac
+
+# Secret partagé avec le WAF (en-tête `X-Ademe-Edge`), propre à chaque instance
+# (EDGE_SECRET_NGC_PREPROD ou EDGE_SECRET_NGC_PROD dans Coolify), transmis à
+# part par ops : jamais dans git.
+WAF_EDGE_SECRET=${WAF_EDGE_SECRET:?WAF_EDGE_SECRET env var required (WAF edge shared secret, sent separately by ops)}
+if ! [[ $WAF_EDGE_SECRET =~ ^[A-Za-z0-9_-]{32,}$ ]]; then
+  echo "❌ Error: WAF_EDGE_SECRET must be at least 32 characters among A-Z a-z 0-9 _ -" >&2
+  exit 1
+fi
 
 OUTPUT_FILE="cloud-init.$ENV.yaml"
 

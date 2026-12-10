@@ -11,12 +11,13 @@ bascule.
   [`tests-de-charge.md`](tests-de-charge.md).
 - Aucun secret n'est écrit ici, ni ailleurs dans le dépôt.
 
-> **Host interne de la prod : `waf.nosgestesclimat.fr`** (pressenti, à
-> confirmer). Le nom public `nosgestesclimat.fr` reste sur le nginx : le WAF a
-> besoin d'un autre nom, qui pointe vers waf-1 et que seul le nginx appelle (la
-> préprod utilise `ngc-preprod.incubateur.ademe.dev`). Il se crée dans la zone
-> DNS de `nosgestesclimat.fr`, qui n'a pas d'enregistrement CAA : Let's Encrypt
-> peut y délivrer le certificat (vérifié le 08/12/2026).
+> **Host interne de la prod : `waf.nosgestesclimat.fr`** (enregistrement A
+> vers waf-1 créé le 10/12/2026). Le nom public `nosgestesclimat.fr` reste sur
+> le nginx : le WAF a besoin d'un autre nom, qui pointe vers waf-1 et que seul
+> le nginx appelle (la préprod utilise `ngc-preprod.incubateur.ademe.dev`). La
+> zone DNS de `nosgestesclimat.fr` est gérée par le service DNS du ministère
+> (`a.ns.developpement-durable.gouv.fr`) ; sans enregistrement CAA, Let's
+> Encrypt y a délivré le certificat.
 
 ## 1. Le chemin d'une requête
 
@@ -52,12 +53,12 @@ upstream`, option Traefik). Les différences :
 | Variables d'équipe Coolify | `UPSTREAM_NGC_PREPROD`, `EDGE_SECRET_NGC_PREPROD` | `UPSTREAM_NGC_PROD`, `EDGE_SECRET_NGC_PROD` |
 | Host interne | `ngc-preprod.incubateur.ademe.dev` | `waf.nosgestesclimat.fr` |
 | Origine | `https://nosgestesclimat-site-preprod.osc-fr1.scalingo.io` | `https://nosgestesclimat-site.osc-secnum-fr1.scalingo.io` |
-| Branche du dossier `waf/` | `feat/waf-preprod` | `main`, après le merge par l'équipe NGC |
+| Branche du dossier `waf/` | `feat/waf-preprod` | `feat/waf-prod` pendant la préparation, puis `main` après le merge par l'équipe NGC |
 | IP du nginx (option Traefik) | 51.158.108.252 | 51.15.219.230 |
 | Mémoire du conteneur WAF | 512 Mio (défaut) | **1 Go** |
 | Mise à jour de la conf du nginx | pull de la branche suivie, sans condition | pull de `main`, seulement quand les checks GitHub du commit sont verts |
 | Image de base (`WAF_BASE` de waf-1) | waf-base v2.2.0 | la même : v2.2.0 ou plus, requise par les règles `Next-Action` |
-| Verrouillage de l'origine | en place depuis le 10/12/2026 | à décider (section 7) |
+| Verrouillage de l'origine | en place depuis le 10/12/2026 | à la fin, au jour J (étape 5) |
 | Script de test du WAF | version préprod | [`test-waf-prod.sh`](test-waf-prod.sh) (section 7) |
 
 ## 3. Dimensionnement
@@ -67,12 +68,9 @@ D'après [`tests-de-charge.md`](tests-de-charge.md) :
 - **Cible** : un pic de 12 000 req/min, soit 200 req/s au WAF, et 400 req/s avec
   une marge de 2 (pic NGC du 08/12/2026).
 - **Capacité de waf-1 en 2 vCPU** : de l'ordre de 450 à 700 req/s, toutes apps
-  confondues. La cible passe, avec peu de marge.
+  confondues.
 - **Mémoire** : 1 Go pour `waf-ngc-prod-1` (`resources.memory` de l'inventaire).
   Les autres apps restent à 512 Mio.
-- **Recommandé** : passer waf-1 à 4 vCPU (STANDARD3-X4C-16G, 1 Gbit/s) pour
-  retrouver de la marge. Décision ops ; le changement coupe toutes les apps de
-  waf-1 quelques minutes.
 
 ## 4. Les réglages, par endroit
 
@@ -86,8 +84,8 @@ D'après [`tests-de-charge.md`](tests-de-charge.md) :
 | VM nginx de prod, `/etc/nginx/deploy.env` | `UPSTREAM` | `waf.nosgestesclimat.fr` |
 | VM nginx de prod, `/etc/nginx/waf-edge.conf` (0600) | deux en-têtes | `X-Ademe-Edge` (secret) et `CF-Connecting-IP $remote_addr` |
 | Dépôt NGC, `infra/nginx/generate-cloud-init.sh` | bloc `prod` | `UPSTREAM` vers le WAF et `WAF_EDGE_SECRET` obligatoire, comme la préprod |
-| App Scalingo `nosgestesclimat-site`, « Firewall rules » | seulement si le verrouillage est décidé | `78.232.54.148/32`, libellé `waf-1` ; sinon rien |
-| Coolify, équipe SecOps, Shared Variables, Team wide | `LOCK_NGC_PROD`, seulement si le verrouillage est décidé | valeur non vide |
+| App Scalingo `nosgestesclimat-site`, « Firewall rules » | une seule règle, posée au jour J | `78.232.54.148/32`, libellé `waf-1` |
+| Coolify, équipe SecOps, Shared Variables, Team wide | `LOCK_NGC_PROD`, créée au jour J avec la règle | valeur non vide |
 
 Entrée de l'inventaire waf-base :
 
@@ -95,6 +93,7 @@ Entrée de l'inventaire waf-base :
 ngc-prod:
   repo: incubateur-ademe/nosgestesclimat-app
   platform: scalingo
+  branch: feat/waf-prod
   hosts: [waf.nosgestesclimat.fr]
   host_header: upstream
   edge: proxy
@@ -103,7 +102,10 @@ ngc-prod:
   live: true
 ```
 
-Pas de ligne `branch` (défaut `main`) ni `stage` (l'app tourne sur waf-1).
+`branch: feat/waf-prod` le temps de la préparation
+([waf-base#45](https://github.com/incubateur-ademe/waf-base/pull/45)) ;
+retirée au passage sur `main` (étape 7). Pas de ligne `stage` :
+l'app tourne sur waf-1.
 
 ## 5. Points d'attention
 
@@ -115,7 +117,8 @@ Pas de ligne `branch` (défaut `main`) ni `stage` (l'app tourne sur waf-1).
   est derrière le WAF ; le déploiement de la prod attend ces E2E. Un blocage du
   WAF sur un E2E bloque donc le déploiement de la prod.
 - **Une VM nginx de prod recréée** par `generate-cloud-init.sh` irait
-  directement à Scalingo tant que le bloc `prod` n'est pas mis à jour.
+  directement à Scalingo tant que `feat/waf-prod`, où le bloc `prod` pointe
+  vers le WAF, n'est pas mergée dans `main`.
 - **Les Server Actions** : les règles `Next-Action` de `waf/coraza/before.conf`
   arrivent en prod avec le merge. Elles demandent waf-base v2.2.0 ou plus sur
   waf-1 ; avec une version plus ancienne, le build de `waf-ngc-prod-1` est
@@ -147,53 +150,54 @@ Pas de ligne `branch` (défaut `main`) ni `stage` (l'app tourne sur waf-1).
 - [x] Préprod derrière le WAF et validée (jour J de la préprod le 10/12/2026).
 - [x] waf-1 en waf-base v2.2.0 (10/12/2026), requise par les règles
       `Next-Action`.
-- [ ] Host interne de la prod confirmé (`waf.nosgestesclimat.fr` pressenti).
+- [x] Host interne de la prod confirmé : `waf.nosgestesclimat.fr`
+      (10/12/2026).
 - [ ] Branche `feat/waf-preprod` mergée dans `main` par un dev de l'équipe NGC.
-- [ ] Décision sur le passage de waf-1 à 4 vCPU.
-- [ ] Décision sur le verrouillage de l'origine de la prod (fait en préprod).
+- [x] Verrouillage de l'origine de la prod décidé : à la fin, au jour J, après
+      le merge (étape 5 du jour J).
 - [x] Script de test de la prod écrit ([`test-waf-prod.sh`](test-waf-prod.sh),
       10/12/2026) : il envoie des attaques et une rafale de 120 requêtes à la
       vraie prod.
 
 ### Avant le jour J
 
-1. [ ] **DNS** (zone de `nosgestesclimat.fr`) : créer l'enregistrement A
-       `waf.nosgestesclimat.fr` → 78.232.54.148, sans AAAA.
-2. [ ] **Coolify** (équipe SecOps, Shared Variables, Team wide) : créer
-       `UPSTREAM_NGC_PROD` (voir section 4).
-3. [ ] **Inventaire waf-base**, par une PR sur `incubateur-ademe/waf-base` :
-       - ajouter l'entrée `ngc-prod` (section 4) ;
-       - retirer la ligne `branch: feat/waf-preprod` de `ngc-preprod`, la
-         branche étant mergée.
-4. [ ] **`wafgen provision`** (plan, puis `--apply`), même commande que pour la
-       préprod avec `--app ngc-prod`, puis `--app ngc-preprod` pour la branche.
-       Jeton d'API Coolify (Keys & Tokens, API Tokens : `read`, `write`,
-       `read:sensitive`) créé pour l'occasion. Le plan de `ngc-prod` doit
-       annoncer la seule app `waf-ngc-prod-1`, avec `limits_memory = 1g` et le
-       domaine en `https://`.
-5. [ ] **Premier déploiement** de `waf-ngc-prod-1` dans Coolify (Projects, waf,
-       production) ; vérifier le certificat de `https://waf.nosgestesclimat.fr`,
-       `/__waf/healthz`, la page d'accueil servie à travers le WAF et le blocage
-       d'une attaque simple (403).
-6. [ ] **Supprimer le jeton d'API** Coolify.
-7. [ ] **Option Traefik** (Coolify, Servers, waf-1, Proxy) : ajouter
-       `,51.15.219.230/32` à la liste de `forwardedheaders.trustedips`, puis
-       Restart Proxy. Coupure d'environ 7 s de toutes les apps de waf-1 :
-       choisir le moment.
-8. [ ] **waf-1 à 4 vCPU**, si décidé : console Scaleway, Instances, waf-1,
-       arrêt, changement de type, redémarrage. Coupure de toutes les apps de
-       waf-1 : à planifier.
-9. [ ] **VM nginx de préprod** : remettre `TEMPLATE_REF=main` dans
-       `/etc/nginx/deploy.env`, la branche étant mergée.
-10. [ ] **Dépôt NGC** : mettre à jour le bloc `prod` de
-        `infra/nginx/generate-cloud-init.sh` (PR par l'équipe NGC).
-11. [ ] **Liste des tests** du jour J validée par les devs NGC.
-12. [ ] **Si le verrouillage est décidé** : vérifier dans Scalingo que l'app
+1. [x] **DNS** (zone de `nosgestesclimat.fr`) : enregistrement A
+       `waf.nosgestesclimat.fr` → 78.232.54.148, sans AAAA, créé par l'ops de
+       la zone (10/12/2026).
+2. [x] **Coolify** (équipe SecOps, Shared Variables, Team wide) :
+       `UPSTREAM_NGC_PROD` créée (10/12/2026, voir section 4).
+3. [x] **Inventaire waf-base** : entrée `ngc-prod` sur `feat/waf-prod`
+       (section 4), [waf-base#45](https://github.com/incubateur-ademe/waf-base/pull/45)
+       mergée (10/12/2026).
+4. [x] **`wafgen provision`** (plan, puis `--apply`), même commande que pour la
+       préprod avec `--app ngc-prod` (10/12/2026) : app `waf-ngc-prod-1`
+       (branche `feat/waf-prod`, `limits_memory = 1g`, domaine en `https://`)
+       et secret `EDGE_SECRET_NGC_PROD` créés.
+5. [x] **Premier déploiement** de `waf-ngc-prod-1` dans Coolify (Projects, waf,
+       production), le 10/12/2026 : certificat Let's Encrypt valide pour
+       `https://waf.nosgestesclimat.fr`, `/__waf/healthz` à 200, page
+       d'accueil servie à travers le WAF, attaque simple bloquée (403),
+       Server Actions de formulaire acceptées.
+6. [x] **Option Traefik** (Coolify, Servers, waf-1, Proxy) :
+       `--entrypoints.https.forwardedheaders.trustedips=51.158.108.252/32,51.15.219.230/32`,
+       proxy redémarré (10/12/2026) ; les Server Actions de la préprod passent
+       toujours.
+7. [ ] **Après le merge NGC** (`feat/waf-preprod` et `feat/waf-prod` dans
+       `main`) :
+       - inventaire waf-base : retirer la ligne `branch:` de `ngc-preprod` et
+         de `ngc-prod`, puis `wafgen provision` pour les deux ;
+       - VM nginx de préprod : remettre `TEMPLATE_REF=main` dans
+         `/etc/nginx/deploy.env`.
+8.  [x] **Dépôt NGC** : bloc `prod` de `infra/nginx/generate-cloud-init.sh`
+        mis à jour sur `feat/waf-prod` (10/12/2026) : `UPSTREAM` vers
+        `waf.nosgestesclimat.fr`, `WAF_EDGE_SECRET` obligatoire.
+9.  [ ] **Liste des tests** du jour J validée par NGC.
+10. [ ] **Verrouillage de l'origine** : vérifier dans Scalingo que l'app
         `nosgestesclimat-site` (région `osc-secnum-fr1`) a bien le bloc
         « Firewall rules » (Settings, Public Routing).
-13. [ ] **Script de test** : si le host interne retenu n'est pas
-        `waf.nosgestesclimat.fr`, mettre à jour `HOTE_DIRECT` dans
-        `test-waf-prod.sh`.
+11. [x] **Script de test** : le host interne retenu est bien
+        `waf.nosgestesclimat.fr`, la valeur par défaut de `HOTE_DIRECT` dans
+        `test-waf-prod.sh` (10/12/2026).
 
 ### Jour J, sur la VM nginx de prod, avec l'équipe NGC
 
@@ -230,8 +234,7 @@ Toutes les actions sur la VM ont lieu ce jour-là, en root.
 3. **Vérifier** que `https://nosgestesclimat.fr/__waf/ip` affiche l'IP de la
    personne qui teste.
 4. **Tests fonctionnels**, avec des comptes et adresses de test.
-5. **Verrouillage de l'origine**, si décidé, et seulement si les tests sont
-   bons :
+5. **Verrouillage de l'origine**, seulement si les tests sont bons :
    - Scalingo, app `nosgestesclimat-site`, bloc « Firewall rules » : IP Range
      `78.232.54.148/32`, Label `waf-1`, Save. Aucune autre règle ;
    - attendre 2 minutes (délai annoncé par Scalingo), puis vérifier :
@@ -244,9 +247,8 @@ Toutes les actions sur la VM ont lieu ce jour-là, en root.
 6. **Script de test du WAF**, depuis un poste sans VPN (section « Script de
    test du WAF ») :
    - Scalingo, app `nosgestesclimat-site` : **activer** « Public router logs » ;
-   - lancer `bash infra/waf/test-waf-prod.sh`, ou
-     `VERROU=oui bash infra/waf/test-waf-prod.sh` si l'origine a été
-     verrouillée à l'étape 5 : la dernière ligne doit annoncer
+   - lancer `VERROU=oui bash infra/waf/test-waf-prod.sh` (origine verrouillée
+     à l'étape 5) : la dernière ligne doit annoncer
      `0 test(s) en échec ou non concluant(s)` ;
    - Scalingo, même app : **désactiver** « Public router logs ».
 7. **Surveiller** pendant l'heure qui suit : mémoire de `waf-ngc-prod-1`
@@ -290,8 +292,8 @@ VERROU=oui bash infra/waf/test-waf-prod.sh   # origine verrouillée
 - **Formulaires** : `form_avec` (Server Action de formulaire, champ
   `1_$ACTION_1:0`) doit arriver à l'app ; `form_sans`, le même envoi sans
   `Next-Action`, doit être bloqué par le WAF.
-- **Host interne** : `HOTE_DIRECT` vaut `waf.nosgestesclimat.fr` par défaut
-  (pressenti) ; une autre valeur se passe en variable d'environnement.
+- **Host interne** : `HOTE_DIRECT` vaut `waf.nosgestesclimat.fr` par défaut ;
+  une autre valeur se passe en variable d'environnement.
 - **Prérequis** : CLI `scalingo` connectée, curl 7.83 ou plus, WSL avec un curl
   HTTP/2 (pour la rafale de 120 requêtes qui teste la limite de 100 requêtes/s
   par IP).
