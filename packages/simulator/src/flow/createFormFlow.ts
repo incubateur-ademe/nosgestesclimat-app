@@ -1,5 +1,5 @@
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
-import type { TestCategory } from '../model/categories.ts'
+import { toTestCategory, type TestCategory } from '../model/categories.ts'
 import { getNamespace } from '../model/getNamespace.ts'
 import type { Simulator } from '../simulator/createSimulator.ts'
 import type { QuestionModel } from '../simulator/questions/getQuestions.ts'
@@ -11,10 +11,9 @@ import {
 import {
   getNextStep,
   getPrevStep,
-  getStepPosition,
+  getProgression,
   resolveStep,
   type Step,
-  type StepPosition,
 } from './step.ts'
 
 export interface FormFlowOptions {
@@ -44,9 +43,9 @@ export function createFormFlow({
         persistedForgotten: readonly DottedName[]
         step: Step
         currentQuestion: DottedName | null
-        currentCategory: DottedName | null
+        currentCategory: TestCategory | null
         questions: FlowQuestions
-        position: StepPosition
+        progression: number
         prevStep: Step | null
         nextStep: Step
       }
@@ -65,13 +64,13 @@ export function createFormFlow({
 
     const step = resolveStep(baseQuestions, currentRequested, { isDebug })
     const currentQuestion = step.kind === 'question' ? step.question : null
-    const currentCategory = getNamespace(currentQuestion) ?? null
+    const currentCategory = toTestCategory(getNamespace(currentQuestion))
     const questions = applyForgottenQuestions(
       baseQuestions,
       currentQuestion,
       persistedForgotten
     )
-    const position = getStepPosition(
+    const progression = getProgression(
       questions.relevantQuestions,
       currentQuestion
     )
@@ -86,7 +85,7 @@ export function createFormFlow({
       currentQuestion,
       currentCategory,
       questions,
-      position,
+      progression,
       prevStep,
       nextStep,
     }
@@ -195,14 +194,11 @@ export function createFormFlow({
     get currentQuestion(): DottedName | null {
       return getSnapshot().currentQuestion
     },
-    get currentCategory(): DottedName | null {
+    get currentCategory(): TestCategory | null {
       return getSnapshot().currentCategory
     },
-    get currentIndex(): number {
-      return getSnapshot().position.currentIndex
-    },
-    get totalQuestions(): number {
-      return getSnapshot().position.totalQuestions
+    get progression(): number {
+      return getSnapshot().progression
     },
     get hasPrev(): boolean {
       return getSnapshot().prevStep !== null

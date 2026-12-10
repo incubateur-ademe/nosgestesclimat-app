@@ -60,9 +60,13 @@ describe('getQuestion', () => {
   it('returns undefined kind for an unknown rule and notQuestion for a non-question rule', () => {
     const unknown = answerDrafts.getQuestion('nope' as DottedName)
     expect(unknown.kind).toBeUndefined()
+    expect(unknown.category).toBeNull()
     expect(unknown.outOfBoundsQuestions).toEqual([])
 
-    expect(answerDrafts.getQuestion('bilan').kind).toBe('notQuestion')
+    const bilan = answerDrafts.getQuestion('bilan')
+    expect(bilan.kind).toBe('notQuestion')
+    expect(bilan.category).toBeNull()
+    expect(answerDrafts.getQuestion(SURFACE).category).toBe('logement')
   })
 
   it('stages a number edit with a 300ms delay when scheduled, and commits it on commitDraft', () => {
