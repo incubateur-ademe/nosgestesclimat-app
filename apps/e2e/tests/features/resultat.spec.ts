@@ -153,7 +153,8 @@ base.describe(
         page.getByRole('heading', { name: 'Répartition de votre empreinte' })
       ).toBeHidden()
 
-      const rows = section.getByRole('listitem')
+      // The rows only: the source open on load lists its impact points too
+      const rows = section.locator('#footprint-sources-list > li')
       await expect(rows).toHaveCount(3)
       await expect(rows.nth(0)).toContainText('1er poste')
       await expect(rows.nth(0)).toContainText(SEEDED_FOOTPRINT_SOURCES[0])
@@ -195,6 +196,16 @@ base.describe(
         carPanel.getByRole('heading', {
           name: "L'impact de la voiture sur le climat",
         })
+      ).toBeVisible()
+      await expect(
+        carPanel.getByText(
+          'Les émissions de la voiture viennent de deux sources'
+        )
+      ).toBeVisible()
+      await expect(
+        carPanel
+          .getByRole('listitem')
+          .filter({ hasText: 'La construction du véhicule' })
       ).toBeVisible()
       await expect(
         carPanel.getByRole('heading', { name: 'Des solutions pour vous' })

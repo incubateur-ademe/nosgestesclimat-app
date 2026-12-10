@@ -223,7 +223,8 @@ test.describe('Simulation result detail', () => {
     })
     await expect(section).toBeVisible()
 
-    const rows = section.getByRole('listitem')
+    // The rows only: the source open on load lists its impact points too
+    const rows = section.locator('#footprint-sources-list > li')
     await expect(rows).toHaveCount(3)
     await expect(rows.nth(0)).toContainText('1er poste')
     await expect(rows.nth(0)).toContainText(SEEDED_FOOTPRINT_SOURCES[0])
