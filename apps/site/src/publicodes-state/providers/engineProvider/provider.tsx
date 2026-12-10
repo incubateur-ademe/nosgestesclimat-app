@@ -19,7 +19,7 @@ import {
   type SimulationState,
   type Simulator,
 } from '@nosgestesclimat/simulator'
-import { type PropsWithChildren, useCallback, useMemo, useState } from 'react'
+import { useCallback, useMemo, useState, type PropsWithChildren } from 'react'
 import { AnswerDraftsContext, SimulatorContext } from './context'
 
 const logger = _logger.child({ scope: 'site.engine.simulator' })
@@ -41,6 +41,7 @@ export default function EngineProvider({
   const { setSimulation } = useUser()
   const situation = initialSituation ?? simulation?.situation ?? EMPTY_SITUATION
   const foldedSteps = simulation?.foldedSteps ?? EMPTY_FOLDED_STEPS
+  const status = simulation?.status ?? 'not_started'
   const [drafts, setDrafts] = useState<AnswerDraftMap>({})
 
   const model = useMemo(
@@ -55,11 +56,13 @@ export default function EngineProvider({
         const next = updater({
           situation: prev.situation,
           foldedSteps: prev.foldedSteps,
+          status: prev.status,
         })
         return {
           ...prev,
           situation: next.situation,
           foldedSteps: next.foldedSteps,
+          status: next.status,
         }
       })
     },
@@ -71,10 +74,10 @@ export default function EngineProvider({
       model &&
       createSimulator({
         model,
-        state: { situation, foldedSteps },
+        state: { situation, foldedSteps, status },
         setState,
       }),
-    [model, situation, foldedSteps, setState]
+    [model, situation, foldedSteps, status, setState]
   )
 
   const answerDrafts = useMemo<AnswerDrafts | undefined>(

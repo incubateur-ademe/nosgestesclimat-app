@@ -51,6 +51,14 @@ export {
   getQuestionKind,
   type QuestionKind,
 } from './simulator/rule/getQuestionKind.ts'
+export {
+  COMPLETED_SIMULATION_STATUSES,
+  SIMULATION_STATUSES,
+  isCompletedSimulationStatus,
+  isSimulationCompleted,
+  type CompletedSimulationStatus,
+  type SimulationStatus,
+} from './simulator/status.ts'
 export type {
   Engine,
   Entries,
