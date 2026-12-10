@@ -47,7 +47,7 @@ function Probe() {
   const answerCarKm = () =>
     answerQuestion(CAR_KM_QUESTION, { kind: 'number', value: 60_000 })
   const { value: carConsumption } = useRule(CAR_CONSUMPTION_QUESTION)
-  const { situation, foldedSteps } = useCurrentSimulation()
+  const { situation, foldedSteps, status } = useCurrentSimulation()
 
   return (
     <>
@@ -55,6 +55,7 @@ function Probe() {
       <span data-testid="car-consumption">{String(carConsumption)}</span>
       <span data-testid="situation">{JSON.stringify(situation)}</span>
       <span data-testid="folded-steps">{JSON.stringify(foldedSteps)}</span>
+      <span data-testid="status">{status}</span>
       <button
         onClick={() => {
           // Both writes come from the same render, as when an answer lands
@@ -146,6 +147,9 @@ describe('EngineProvider', { timeout: 30_000 }, () => {
       [CAR_KM_QUESTION]: 60_000,
     })
     expect(savedFoldedSteps()).toEqual([CAR_USER_QUESTION, CAR_KM_QUESTION])
+    expect(screen.getByTestId('status').textContent).toBe(
+      'answering_major_questions'
+    )
   })
 
   it('should keep a debounced numeric draft when folding or answering another question before the timer fires', () => {
@@ -322,7 +326,9 @@ describe('EngineProvider', { timeout: 30_000 }, () => {
       const simulator = useSimulator()
       renderCount()
       seenSimulators.add(simulator)
-      return <span data-testid="bilan">{simulator.getNumericValue('bilan')}</span>
+      return (
+        <span data-testid="bilan">{simulator.getNumericValue('bilan')}</span>
+      )
     }
 
     function DraftInput() {

@@ -20,10 +20,16 @@ import {
   type QuestionModel,
 } from './questions/getQuestions.ts'
 import { getRuleProjection } from './rule/getRuleProjection.ts'
+import {
+  deriveSimulationStatus,
+  isCompletedSimulationStatus,
+  type SimulationStatus,
+} from './status.ts'
 
 export interface SimulationState {
   situation: Situation
   foldedSteps: DottedName[]
+  status: SimulationStatus
 }
 
 export interface SimulatorOptions {
@@ -41,6 +47,7 @@ export function createSimulator({
   let state: SimulationState = {
     situation: initialState?.situation ?? {},
     foldedSteps: initialState?.foldedSteps ?? [],
+    status: initialState?.status ?? 'not_started',
   }
   let cachedQuestions:
     | {
@@ -50,18 +57,54 @@ export function createSimulator({
       }
     | undefined
 
+  const computeQuestionsFor = (
+    situation: Situation,
+    foldedSteps: DottedName[]
+  ): QuestionModel => {
+    if (
+      cachedQuestions &&
+      cachedQuestions.situation === situation &&
+      cachedQuestions.foldedSteps === foldedSteps
+    ) {
+      return cachedQuestions.result
+    }
+    model.setSituation(situation)
+    const result = computeQuestions({
+      root: model.root,
+      evaluate: model.evaluate,
+      categories: orderedTestCategoriesWithProfile,
+      subcategories: model.subcategories,
+      foldedSteps,
+      everyQuestions: model.everyQuestions,
+      everyMosaicChildrenWithParent: model.everyMosaicChildrenWithParent,
+    })
+    cachedQuestions = {
+      situation,
+      foldedSteps,
+      result,
+    }
+    return result
+  }
+
   const updateState = (updater: (prev: SimulationState) => SimulationState) => {
     state = updater(state)
     externalSetState?.(updater)
   }
 
   const apply = (update: SimulationUpdate) => {
-    updateState((prev) => ({
-      situation: update.situation ?? prev.situation,
-      foldedSteps: update.foldedSteps
+    updateState((prev) => {
+      const situation = update.situation ?? prev.situation
+      const foldedSteps = update.foldedSteps
         ? update.foldedSteps(prev.foldedSteps)
-        : prev.foldedSteps,
-    }))
+        : prev.foldedSteps
+      const status = isCompletedSimulationStatus(prev.status)
+        ? prev.status
+        : deriveSimulationStatus(
+            prev.status,
+            computeQuestionsFor(situation, foldedSteps)
+          )
+      return { situation, foldedSteps, status }
+    })
   }
 
   const getRule = <T extends PublicodesValue = PublicodesValue>(
@@ -78,31 +121,8 @@ export function createSimulator({
     })
   }
 
-  const getQuestions = (): QuestionModel => {
-    if (
-      cachedQuestions &&
-      cachedQuestions.situation === state.situation &&
-      cachedQuestions.foldedSteps === state.foldedSteps
-    ) {
-      return cachedQuestions.result
-    }
-    model.setSituation(state.situation)
-    const result = computeQuestions({
-      root: model.root,
-      evaluate: model.evaluate,
-      categories: orderedTestCategoriesWithProfile,
-      subcategories: model.subcategories,
-      foldedSteps: state.foldedSteps,
-      everyQuestions: model.everyQuestions,
-      everyMosaicChildrenWithParent: model.everyMosaicChildrenWithParent,
-    })
-    cachedQuestions = {
-      situation: state.situation,
-      foldedSteps: state.foldedSteps,
-      result,
-    }
-    return result
-  }
+  const getQuestions = (): QuestionModel =>
+    computeQuestionsFor(state.situation, state.foldedSteps)
 
   return {
     get situation(): Situation {
@@ -110,6 +130,11 @@ export function createSimulator({
     },
     get foldedSteps(): DottedName[] {
       return state.foldedSteps
+    },
+    get status(): SimulationStatus {
+      return isCompletedSimulationStatus(state.status)
+        ? state.status
+        : deriveSimulationStatus(state.status, getQuestions())
     },
     getRule,
     getQuestions,

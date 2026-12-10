@@ -13,12 +13,12 @@ export function useCompleteSimulation() {
     isPending,
     completeSimulation() {
       startTransition(async () => {
-        const { id, model, status } = currentSimulation
-        // Live getters include drafts or folds committed by goNext() in the same tick.
+        const { id, model } = currentSimulation
+        // Live getters include drafts, folds, and status committed by goNext() in the same tick.
         await completeSimulationAction({
           id,
           model,
-          status,
+          status: simulator.status,
           situation:
             simulator.situation as CompleteSimulationPayload['situation'],
           foldedSteps: simulator.foldedSteps,

@@ -2,11 +2,7 @@
 
 import { useDebug } from '@/hooks/useDebug'
 import { useIsClient } from '@/hooks/useIsClient'
-import {
-  useOptionalSimulation,
-  useOptionalSimulator,
-  useUser,
-} from '@/publicodes-state'
+import { useOptionalSimulator } from '@/publicodes-state'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import {
   createFormFlow,
@@ -24,7 +20,6 @@ import {
   useState,
 } from 'react'
 import { FormFlowContext } from './context'
-import useSimulationStatus from './hooks/useSimulationStatus'
 
 function decodeQuestionParam(param: string | null): DottedName | null {
   if (!param) return null
@@ -51,8 +46,6 @@ function ActiveFormFlowProvider({
   simulator,
   children,
 }: PropsWithChildren<{ simulator: Simulator }>) {
-  const simulation = useOptionalSimulation()
-  const { updateCurrentSimulation } = useUser()
   const isClient = useIsClient()
   const isDebug = useDebug()
   const searchParams = useSearchParams()
@@ -112,13 +105,6 @@ function ActiveFormFlowProvider({
       cancelled = true
     }
   }, [isClient, currentQuestion, urlQuestion, optimisticQuestion])
-
-  useSimulationStatus({
-    remainingQuestions: flow.remainingQuestions,
-    relevantQuestions: flow.relevantQuestions,
-    updateCurrentSimulation,
-    currentStoredStatus: simulation?.status,
-  })
 
   return (
     <FormFlowContext.Provider value={flow}>{children}</FormFlowContext.Provider>
