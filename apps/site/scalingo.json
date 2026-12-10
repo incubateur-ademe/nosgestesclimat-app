@@ -15,6 +15,10 @@
     }
   },
   "env": {
+    "IS_REVIEW_APP": {
+      "value": "true",
+      "description": "Build Storybook and expose it at /storybook. Evaluated when the review app is created."
+    },
     "NEXT_PUBLIC_SITE_URL": {
       "generator": "url"
     },

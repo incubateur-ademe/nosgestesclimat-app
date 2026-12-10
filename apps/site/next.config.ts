@@ -61,6 +61,13 @@ const nextConfig = withMDX({
   // rewrite, that request gets a 404 and the optimizer returns 400.
   async rewrites() {
     return [
+      // Storybook is built into `public/storybook` for review apps. The
+      // manager page references its assets relatively; the `<base>` tag is
+      // injected at build time.
+      {
+        source: '/storybook',
+        destination: '/storybook/index.html',
+      },
       {
         source: '/_static/cms/:path*',
         destination:
