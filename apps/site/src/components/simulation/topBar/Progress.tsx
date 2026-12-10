@@ -9,12 +9,9 @@ import { cn } from 'cn'
 export default function Progress() {
   const flow = useOptionalFormFlow()
   const currentCategory = flow?.currentCategory ?? null
-  const advancement =
-    flow && flow.currentIndex >= 0 && flow.totalQuestions > 0
-      ? flow.currentIndex / flow.totalQuestions
-      : 0
+  const progression = flow?.progression ?? 0
 
-  const percentage = Math.round(advancement * 100)
+  const percentage = Math.round(progression * 100)
 
   // Both the advancement and the category come from the engine, which only
   // exists on the client: rendered on the server the bar would keep its default
@@ -49,7 +46,7 @@ export default function Progress() {
           'absolute right-0 bottom-0 left-0 h-1 origin-left transition-transform',
           getBackgroundDarkColor(currentCategory)
         )}
-        style={{ transform: `scaleX(${advancement})` }}
+        style={{ transform: `scaleX(${progression})` }}
         aria-hidden="true"
       />
     </div>

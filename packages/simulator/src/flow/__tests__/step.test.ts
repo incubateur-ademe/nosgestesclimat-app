@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import {
   getNextStep,
   getPrevStep,
-  getStepPosition,
+  getProgression,
   resolveStep,
   type Step,
 } from '../step.ts'
@@ -189,22 +189,15 @@ describe('getPrevStep', () => {
   })
 })
 
-describe('getStepPosition', () => {
-  it('returns the 0-based index and total question count', () => {
-    expect(getStepPosition(q('a', 'b', 'c'), one('b'))).toEqual({
-      currentIndex: 1,
-      totalQuestions: 3,
-    })
+describe('getProgression', () => {
+  it('returns the ratio of current index over total questions', () => {
+    expect(getProgression(q('a', 'b', 'c'), one('a'))).toBe(0)
+    expect(getProgression(q('a', 'b', 'c'), one('b'))).toBeCloseTo(1 / 3)
   })
 
-  it('returns -1 when currentQuestion is null or absent', () => {
-    expect(getStepPosition(q('a', 'b'), null)).toEqual({
-      currentIndex: -1,
-      totalQuestions: 2,
-    })
-    expect(getStepPosition(q('a', 'b'), one('z'))).toEqual({
-      currentIndex: -1,
-      totalQuestions: 2,
-    })
+  it('returns 0 when the list is empty or currentQuestion is null or absent', () => {
+    expect(getProgression([], one('a'))).toBe(0)
+    expect(getProgression(q('a', 'b'), null)).toBe(0)
+    expect(getProgression(q('a', 'b'), one('z'))).toBe(0)
   })
 })

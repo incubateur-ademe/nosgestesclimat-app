@@ -1,4 +1,5 @@
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
+import { toTestCategory, type TestCategory } from '../model/categories.ts'
 import type { Answer, MosaicKind } from '../simulator/answers/answer.ts'
 import type { Simulator } from '../simulator/createSimulator.ts'
 import { getOutOfBoundsQuestions } from '../simulator/rule/bounds.ts'
@@ -34,9 +35,10 @@ export type MosaicChildView<K extends MosaicKind = MosaicKind> = {
   [P in K]: { kind: P; dottedName: DottedName } & MosaicChildShapes[P]
 }[K]
 
-type RuleInfo = Omit<RuleProjection, 'kind' | 'answer'>
+type RuleInfo = Omit<RuleProjection, 'kind' | 'answer' | 'category'>
 
 interface CommonQuestion extends RuleInfo {
+  category: TestCategory | null
   clearAnswer: () => void
 }
 
@@ -112,7 +114,7 @@ export function getQuestionView({
           }),
         }
       : baseProjection
-  const { kind, answer, ...ruleInfo } = projection
+  const { kind, answer, category, ...ruleInfo } = projection
   const { mosaicChildren } = ruleInfo
   const commitDelay = getCommitDelay(kind)
 
@@ -130,7 +132,11 @@ export function getQuestionView({
     actions.clear()
   }
 
-  const common: CommonQuestion = { ...ruleInfo, clearAnswer }
+  const common: CommonQuestion = {
+    ...ruleInfo,
+    category: toTestCategory(category),
+    clearAnswer,
+  }
 
   if (!answer) {
     return {

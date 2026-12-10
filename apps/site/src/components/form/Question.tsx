@@ -17,7 +17,6 @@ import { useUpdatePageTitle } from '@/hooks/simulation/useUpdatePageTitle'
 import { useLocale } from '@/hooks/useLocale'
 import { useFormFlow, useQuestion } from '@/publicodes-state'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
-import type { TestCategory } from '@nosgestesclimat/simulator'
 import { cn } from 'cn'
 import { AnimatePresence } from 'framer-motion'
 import { useRef, useState } from 'react'
@@ -44,16 +43,15 @@ export default function Question({
 
   const { questionsByCategories } = useFormFlow()
 
-  const currentCategoryQuestions =
-    question.category in questionsByCategories
-      ? questionsByCategories[question.category as TestCategory]
-      : []
+  const currentCategoryQuestions = question.category
+    ? questionsByCategories[question.category]
+    : []
 
   const refCurrentCategoryQuestions = useRef(currentCategoryQuestions)
 
   // Set dynamically the page title
   useUpdatePageTitle({
-    category: question.category,
+    category: question.category ?? '',
     countCategoryQuestions: currentCategoryQuestions.length,
     currentQuestionIndex:
       refCurrentCategoryQuestions.current.indexOf(dottedName) + 1,

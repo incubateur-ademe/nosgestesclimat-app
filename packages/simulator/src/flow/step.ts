@@ -3,11 +3,6 @@ import type { QuestionModel } from '../simulator/questions/getQuestions.ts'
 
 export type Step = { kind: 'question'; question: DottedName } | { kind: 'end' }
 
-export interface StepPosition {
-  currentIndex: number
-  totalQuestions: number
-}
-
 export interface ResolveStepOptions {
   isDebug?: boolean
 }
@@ -77,15 +72,11 @@ export function getPrevStep(
   return { kind: 'question', question: relevantQuestions[currentIndex - 1] }
 }
 
-export function getStepPosition(
+export function getProgression(
   relevantQuestions: readonly DottedName[],
   currentQuestion: DottedName | null
-): StepPosition {
-  const currentIndex = currentQuestion
-    ? relevantQuestions.indexOf(currentQuestion)
-    : -1
-  return {
-    currentIndex,
-    totalQuestions: relevantQuestions.length,
-  }
+): number {
+  if (!currentQuestion || relevantQuestions.length === 0) return 0
+  const currentIndex = relevantQuestions.indexOf(currentQuestion)
+  return currentIndex >= 0 ? currentIndex / relevantQuestions.length : 0
 }
