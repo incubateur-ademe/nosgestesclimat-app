@@ -10,7 +10,7 @@ import {
 } from '@/constants/tracking/trackers'
 import {
   useCurrentSimulation,
-  useFormState,
+  useFormFlow,
   useSimulator,
 } from '@/publicodes-state'
 import { trackEvent } from '@/utils/analytics/trackEvent'
@@ -31,7 +31,7 @@ export function useTrackSimulator() {
   const currentSimulation = useCurrentSimulation()
   const simulationId = currentSimulation.id
 
-  const { relevantAnsweredQuestions, remainingQuestions } = useFormState()
+  const { foldedQuestions, remainingQuestions } = useFormFlow()
 
   const { status, foldedSteps, situation } = currentSimulation
 
@@ -72,15 +72,14 @@ export function useTrackSimulator() {
 
       trackEvent(
         captureSimulationStarted({
-          question:
-            relevantAnsweredQuestions[relevantAnsweredQuestions.length - 1],
+          question: foldedQuestions[foldedQuestions.length - 1],
         })
       )
 
       markAsEventTracked(FIRST_QUESTION_ANSWERED, simulationId)
     }
   }, [
-    relevantAnsweredQuestions,
+    foldedQuestions,
     status,
     foldedSteps,
     simulationId,

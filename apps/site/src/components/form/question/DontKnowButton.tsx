@@ -6,14 +6,12 @@ import Button from '@/design-system/buttons/Button'
 import { getSimulationMode } from '@/helpers/server/model/simulations'
 import { useClientTranslation } from '@/hooks/useClientTranslation'
 import {
-  useFormState,
+  useFormFlow,
   useOptionalSimulation,
   useRule,
-  useSimulator,
 } from '@/publicodes-state'
 import { trackEvent } from '@/utils/analytics/trackEvent'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
-import { useCallback } from 'react'
 
 interface Props {
   question: DottedName
@@ -21,18 +19,13 @@ interface Props {
 
 export default function DontKnowButton({ question }: Props) {
   const { t } = useClientTranslation()
-  const { gotoNextQuestion } = useFormState()
-  const { foldQuestions } = useSimulator()
+  const { skip } = useFormFlow()
   const maybeSimulation = useOptionalSimulation()
 
   const simulationMode = getSimulationMode(maybeSimulation)
   const isSchoolMode = simulationMode === 'scolaire'
 
   const { isMissing, value } = useRule(question)
-
-  const handleFoldWithDefaultValue = useCallback(() => {
-    foldQuestions([question])
-  }, [foldQuestions, question])
 
   const handleClick = () => {
     trackEvent(
@@ -45,10 +38,7 @@ export default function DontKnowButton({ question }: Props) {
       })
     )
 
-    // Fold the step with the default value (skip behavior)
-    handleFoldWithDefaultValue()
-
-    gotoNextQuestion()
+    skip()
   }
 
   return (

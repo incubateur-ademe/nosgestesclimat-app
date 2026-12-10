@@ -1,5 +1,5 @@
 export { default as EngineProvider } from './providers/engineProvider/provider'
-export { default as FormProvider } from './providers/formProvider/provider'
+export { default as FormFlowProvider } from './providers/formProvider/provider'
 export { default as UserProvider } from './providers/userProvider/provider'
 
 export { default as useAnswerDrafts } from './hooks/useAnswerDrafts/useAnswerDrafts'
@@ -9,7 +9,10 @@ export {
   default as useCurrentSimulation,
   useOptionalSimulation,
 } from './hooks/useCurrentSimulation/useCurrentSimulation'
-export { default as useFormState } from './hooks/useFormState/useFormState'
+export {
+  default as useFormFlow,
+  useOptionalFormFlow,
+} from './hooks/useFormFlow/useFormFlow'
 export { default as useQuestion } from './hooks/useQuestion/useQuestion'
 export { default as useRule } from './hooks/useRule/useRule'
 export {

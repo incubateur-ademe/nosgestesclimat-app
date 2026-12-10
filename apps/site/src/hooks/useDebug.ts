@@ -7,18 +7,15 @@ export const useDebug = () => {
   const searchParams = useSearchParams()
 
   const isClient = useIsClient()
+  const debugInQueryParams = Boolean(searchParams.get('debug'))
 
   useEffect(() => {
-    const debugInQueryParams = searchParams.get('debug') ? true : false
-
     if (debugInQueryParams && isClient) {
       safeSessionStorage.setItem('debug', 'true')
     }
-  }, [searchParams, isClient])
+  }, [debugInQueryParams, isClient])
 
   if (!isClient) return false
 
-  const isDebug = safeSessionStorage.getItem('debug') ? true : false
-
-  return isDebug
+  return debugInQueryParams || Boolean(safeSessionStorage.getItem('debug'))
 }

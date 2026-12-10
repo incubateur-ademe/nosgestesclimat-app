@@ -5,7 +5,6 @@ import { isSimulationCompleted } from '@nosgestesclimat/core/features/simulation
 import { useEffect, useMemo } from 'react'
 
 interface Props {
-  categories: DottedName[]
   remainingQuestions: DottedName[]
   relevantQuestions: DottedName[]
   updateCurrentSimulation: (simulation: UpdateCurrentSimulationProps) => void
