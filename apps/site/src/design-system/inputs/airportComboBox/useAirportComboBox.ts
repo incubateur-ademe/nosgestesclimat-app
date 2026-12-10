@@ -1,6 +1,7 @@
 'use client'
 
 import type * as AirportData from 'airport-data-js/lite'
+import type { Dispatch, RefObject, SetStateAction } from 'react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 
 import {
@@ -9,6 +10,8 @@ import {
   toAirportOption,
   type AirportOption,
 } from './airportHelpers'
+
+type AirportDataModule = typeof AirportData
 
 type Status = 'loading' | 'ready' | 'error'
 
@@ -23,27 +26,149 @@ export function useAirportComboBox({
   onChange,
   limit = 10,
 }: UseAirportComboBoxOptions = {}) {
-  const [status, setStatus] = useState<Status>('loading')
-  const [reloadCount, setReloadCount] = useState(0)
   const [selectedAirport, setSelectedAirport] = useState<AirportOption | null>(
     defaultValue
   )
   const [inputValue, setInputValue] = useState(() =>
     defaultValue ? getAirportLabel(defaultValue) : ''
   )
-  const [results, setResults] = useState<AirportOption[]>([])
-  const [isSearching, setIsSearching] = useState(false)
   const [open, setOpen] = useState(false)
 
-  const importPromiseRef = useRef<Promise<typeof AirportData> | null>(null)
-  const moduleRef = useRef<typeof AirportData | null>(null)
   const selectedAirportRef = useRef<AirportOption | null>(defaultValue)
-  const contextRequestIdRef = useRef(0)
-  const resultsCacheRef = useRef(new Map<string, AirportOption[]>())
   const openRef = useRef(false)
   const inputValueRef = useRef(
     defaultValue ? getAirportLabel(defaultValue) : ''
   )
+  const resultsCacheRef = useRef(new Map<string, AirportOption[]>())
+  const contextRequestIdRef = useRef(0)
+
+  const handleLoadError = useCallback(() => {
+    openRef.current = false
+    setOpen(false)
+  }, [])
+
+  const { status, moduleRef, reload } = useAirportDataModule(handleLoadError)
+
+  const { results, setResults, isSearching, setIsSearching } = useAirportSearch(
+    {
+      inputValue,
+      limit,
+      moduleRef,
+      selectedAirport,
+      status,
+    }
+  )
+
+  useAirportCityFallback({
+    contextRequestIdRef,
+    inputValueRef,
+    moduleRef,
+    open,
+    openRef,
+    resultsCacheRef,
+    selectedAirportRef,
+    setResults,
+    status,
+  })
+
+  const restoreSelectedLabel = useCallback(() => {
+    const label = selectedAirportRef.current
+      ? getAirportLabel(selectedAirportRef.current)
+      : ''
+    inputValueRef.current = label
+    setInputValue(label)
+  }, [])
+
+  const handleValueChange = useCallback(
+    (airport: AirportOption | null) => {
+      if (!airport) return
+
+      const snapshot = results.some((result) => result.iata === airport.iata)
+        ? results
+        : [airport]
+
+      resultsCacheRef.current.set(airport.iata, snapshot)
+      setResults(snapshot)
+      selectedAirportRef.current = airport
+      setSelectedAirport(airport)
+      restoreSelectedLabel()
+      setIsSearching(false)
+      onChange?.(airport)
+    },
+    [onChange, results, restoreSelectedLabel, setResults, setIsSearching]
+  )
+
+  const handleInputValueChange = useCallback(
+    (nextValue: string) => {
+      inputValueRef.current = nextValue
+      setInputValue(nextValue)
+
+      const searchQuery = getSearchQuery(nextValue, selectedAirportRef.current)
+
+      if (!searchQuery) {
+        setResults([])
+        setIsSearching(false)
+        return
+      }
+
+      setIsSearching(true)
+    },
+    [setResults, setIsSearching]
+  )
+
+  const handleOpenChange = useCallback(
+    (nextOpen: boolean) => {
+      openRef.current = nextOpen
+      setOpen(nextOpen)
+
+      if (!nextOpen) {
+        restoreSelectedLabel()
+        setIsSearching(false)
+        return
+      }
+
+      const selected = selectedAirportRef.current
+
+      if (!selected) {
+        setResults([])
+        return
+      }
+
+      setResults(resultsCacheRef.current.get(selected.iata) ?? [selected])
+    },
+    [restoreSelectedLabel, setResults, setIsSearching]
+  )
+
+  const retry = useCallback(() => {
+    contextRequestIdRef.current += 1
+    setResults([])
+    setIsSearching(false)
+    reload()
+  }, [reload, setResults, setIsSearching])
+
+  return {
+    status,
+    isBusy: status === 'loading' || isSearching,
+    canSearch: getSearchQuery(inputValue, selectedAirport) !== '',
+    inputValue,
+    results,
+    selectedAirport,
+    open,
+    handleOpenChange,
+    handleInputValueChange,
+    handleValueChange,
+    handleInputBlur: restoreSelectedLabel,
+    retry,
+  }
+}
+
+/** Loads the airport dataset lazily and reports its availability. */
+function useAirportDataModule(onError: () => void) {
+  const [status, setStatus] = useState<Status>('loading')
+  const [reloadCount, setReloadCount] = useState(0)
+
+  const importPromiseRef = useRef<Promise<AirportDataModule> | null>(null)
+  const moduleRef = useRef<AirportDataModule | null>(null)
 
   useEffect(() => {
     let cancelled = false
@@ -60,15 +185,41 @@ export function useAirportComboBox({
         if (cancelled) return
         importPromiseRef.current = null
         moduleRef.current = null
-        openRef.current = false
         setStatus('error')
-        setOpen(false)
+        onError()
       })
 
     return () => {
       cancelled = true
     }
-  }, [reloadCount])
+  }, [onError, reloadCount])
+
+  const reload = useCallback(() => {
+    importPromiseRef.current = null
+    moduleRef.current = null
+    setStatus('loading')
+    setReloadCount((count) => count + 1)
+  }, [])
+
+  return { status, moduleRef, reload }
+}
+
+/** Searches the dataset for the current input and exposes the result list. */
+function useAirportSearch({
+  inputValue,
+  limit,
+  moduleRef,
+  selectedAirport,
+  status,
+}: {
+  inputValue: string
+  limit: number
+  moduleRef: RefObject<AirportDataModule | null>
+  selectedAirport: AirportOption | null
+  status: Status
+}) {
+  const [results, setResults] = useState<AirportOption[]>([])
+  const [isSearching, setIsSearching] = useState(false)
 
   useEffect(() => {
     const airportData = moduleRef.current
@@ -95,14 +246,39 @@ export function useAirportComboBox({
     return () => {
       cancelled = true
     }
-  }, [inputValue, limit, selectedAirport, status])
+  }, [inputValue, limit, moduleRef, selectedAirport, status])
 
+  return { results, setResults, isSearching, setIsSearching }
+}
+
+/** Loads the selected airport's city airports when the list opens uncached. */
+function useAirportCityFallback({
+  contextRequestIdRef,
+  inputValueRef,
+  moduleRef,
+  open,
+  openRef,
+  resultsCacheRef,
+  selectedAirportRef,
+  setResults,
+  status,
+}: {
+  contextRequestIdRef: RefObject<number>
+  inputValueRef: RefObject<string>
+  moduleRef: RefObject<AirportDataModule | null>
+  open: boolean
+  openRef: RefObject<boolean>
+  resultsCacheRef: RefObject<Map<string, AirportOption[]>>
+  selectedAirportRef: RefObject<AirportOption | null>
+  setResults: Dispatch<SetStateAction<AirportOption[]>>
+  status: Status
+}) {
   const isEditingInput = useCallback(() => {
     const selected = selectedAirportRef.current
     if (inputValueRef.current === '') return false
 
     return inputValueRef.current !== (selected ? getAirportLabel(selected) : '')
-  }, [])
+  }, [inputValueRef, selectedAirportRef])
 
   const loadCityContext = useCallback(
     async (airport: AirportOption) => {
@@ -148,7 +324,15 @@ export function useAirportComboBox({
         resultsCacheRef.current.set(airport.iata, [airport])
       }
     },
-    [isEditingInput]
+    [
+      contextRequestIdRef,
+      isEditingInput,
+      moduleRef,
+      openRef,
+      resultsCacheRef,
+      selectedAirportRef,
+      setResults,
+    ]
   )
 
   useEffect(() => {
@@ -159,95 +343,5 @@ export function useAirportComboBox({
     if (resultsCacheRef.current.has(selected.iata)) return
 
     void loadCityContext(selected)
-  }, [loadCityContext, open, status])
-
-  const restoreSelectedLabel = useCallback(() => {
-    const label = selectedAirportRef.current
-      ? getAirportLabel(selectedAirportRef.current)
-      : ''
-    inputValueRef.current = label
-    setInputValue(label)
-  }, [])
-
-  const handleValueChange = useCallback(
-    (airport: AirportOption | null) => {
-      if (!airport) return
-
-      const snapshot = results.some((result) => result.iata === airport.iata)
-        ? results
-        : [airport]
-
-      resultsCacheRef.current.set(airport.iata, snapshot)
-      setResults(snapshot)
-      selectedAirportRef.current = airport
-      setSelectedAirport(airport)
-      restoreSelectedLabel()
-      setIsSearching(false)
-      onChange?.(airport)
-    },
-    [onChange, results, restoreSelectedLabel]
-  )
-
-  const handleInputValueChange = useCallback((nextValue: string) => {
-    inputValueRef.current = nextValue
-    setInputValue(nextValue)
-
-    const searchQuery = getSearchQuery(nextValue, selectedAirportRef.current)
-
-    if (!searchQuery) {
-      setResults([])
-      setIsSearching(false)
-      return
-    }
-
-    setIsSearching(true)
-  }, [])
-
-  const handleOpenChange = useCallback(
-    (nextOpen: boolean) => {
-      openRef.current = nextOpen
-      setOpen(nextOpen)
-
-      if (!nextOpen) {
-        restoreSelectedLabel()
-        setIsSearching(false)
-        return
-      }
-
-      const selected = selectedAirportRef.current
-
-      if (!selected) {
-        setResults([])
-        return
-      }
-
-      setResults(resultsCacheRef.current.get(selected.iata) ?? [selected])
-    },
-    [restoreSelectedLabel]
-  )
-
-  const retry = useCallback(() => {
-    importPromiseRef.current = null
-    moduleRef.current = null
-    contextRequestIdRef.current += 1
-    setStatus('loading')
-    setResults([])
-    setIsSearching(false)
-    setReloadCount((count) => count + 1)
-  }, [])
-
-  return {
-    status,
-    isBusy: status === 'loading' || isSearching,
-    canSearch: getSearchQuery(inputValue, selectedAirport) !== '',
-    inputValue,
-    results,
-    selectedAirport,
-    open,
-    handleOpenChange,
-    handleInputValueChange,
-    handleValueChange,
-    handleInputBlur: restoreSelectedLabel,
-    retry,
-  }
+  }, [loadCityContext, open, resultsCacheRef, selectedAirportRef, status])
 }
