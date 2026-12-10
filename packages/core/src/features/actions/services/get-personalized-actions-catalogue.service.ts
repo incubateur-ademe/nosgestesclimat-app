@@ -2,6 +2,7 @@ import type { ISOSupportedLanguage } from '../../geo/types/language.ts'
 import { findLastFinishedSimulationByUserId } from '../../simulation-computation/repositories/simulation-computations.repository.ts'
 import type { SimulationComputationStatus } from '../../simulation-computation/types/computation.ts'
 import { buildActionPlan } from '../helpers/action-plan.ts'
+import { toApplicableActionsByImpact } from '../helpers/applicable-actions.ts'
 import { findAllVisiblePersonalizedActions } from '../repositories/actions.repository.ts'
 import type { ActionPlan, PersonalizedAction } from '../types/action.ts'
 
@@ -40,13 +41,7 @@ export const getPersonalizedActionsCatalogue = async (
   // Simulation with completed assessment -> only applicable actions, sorted by impact
   const actions =
     lastFinished?.computationStatus === 'completed'
-      ? personalizedActions
-          .filter((action) => action.assessment?.applicable)
-          .sort(
-            (a, b) =>
-              (b.assessment?.impact ?? -Infinity) -
-              (a.assessment?.impact ?? -Infinity)
-          )
+      ? toApplicableActionsByImpact(personalizedActions)
       : personalizedActions
 
   const committedActions = actions.filter(

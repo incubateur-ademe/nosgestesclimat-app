@@ -1,4 +1,7 @@
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
+import { toApplicableActionsByImpact } from '../../actions/helpers/applicable-actions.ts'
+import { findAllVisiblePersonalizedActions } from '../../actions/repositories/actions.repository.ts'
+import type { PersonalizedAction } from '../../actions/types/action.ts'
 import type { ISOSupportedLanguage } from '../../geo/types/language.ts'
 import type { Logger } from '../../logger/index.ts'
 import type { RuleEvaluation } from '../../models/types/rule-evaluation.ts'
@@ -33,13 +36,24 @@ export function createGetSimulationFootprintDetails(
     locale: ISOSupportedLanguage
   }): Promise<FootprintSources | null> {
     const catalogue = await findFootprintSources(locale)
-    const evaluations = await findCarbonRuleEvaluationsByUserSimulation({
-      simulationId,
-      userId,
-      names: [...catalogue.map(({ ruleName }) => ruleName), TOTAL_RULE],
-    })
+    // Assessments are committed before rule evaluations: a simulation with
+    // evaluations has all its assessments.
+    const [evaluations, actions] = await Promise.all([
+      findCarbonRuleEvaluationsByUserSimulation({
+        simulationId,
+        userId,
+        names: [...catalogue.map(({ ruleName }) => ruleName), TOTAL_RULE],
+      }),
+      findAllVisiblePersonalizedActions({
+        simulationId,
+        userId,
+        locale,
+        fallbackToDefaultLocale: true,
+      }),
+    ])
 
     return toFootprintSources(catalogue, evaluations, {
+      applicableActions: toApplicableActionsByImpact(actions),
       logger: deps.logger.child({
         scope: 'core.service.getSimulationFootprintDetails',
         simulationId,
@@ -57,7 +71,10 @@ export function createGetSimulationFootprintDetails(
 const toFootprintSources = (
   catalogue: FootprintSource[],
   evaluations: RuleEvaluation[],
-  { logger }: { logger: Logger }
+  {
+    applicableActions,
+    logger,
+  }: { applicableActions: PersonalizedAction[]; logger: Logger }
 ): FootprintSources | null => {
   const valueByRuleName = new Map(
     evaluations.map((evaluation) => [evaluation.name, valueOf(evaluation)])
@@ -80,7 +97,9 @@ const toFootprintSources = (
 
   const sources = catalogue.flatMap((source) => {
     const value = valueByRuleName.get(source.ruleName)
-    return value === undefined ? [] : [{ source, value }]
+    return value === undefined
+      ? []
+      : [{ source, value, ...toSolutions(source, applicableActions) }]
   })
   if (sources.length === 0) return null
 
@@ -90,14 +109,35 @@ const toFootprintSources = (
   }
 }
 
+/**
+ * The source's linked actions among the applicable ones, in their order, and
+ * the intro text they call for.
+ */
+const toSolutions = (
+  { solutions: { intro, linkedActions } }: FootprintSource,
+  applicableActions: PersonalizedAction[]
+): { actions: PersonalizedAction[]; introText: string } => {
+  const isTargetedByRuleId = new Map(
+    linkedActions.map(({ actionRuleId, targeted }) => [actionRuleId, targeted])
+  )
+  const actions = applicableActions.filter(({ ruleId }) =>
+    isTargetedByRuleId.has(ruleId)
+  )
+
+  const introText = actions.some(({ ruleId }) => isTargetedByRuleId.get(ruleId))
+    ? intro.targeted
+    : actions.length > 0
+      ? intro.everyone
+      : intro.none
+
+  return { actions, introText }
+}
+
 /** `always` sources are listed even at 0, `positive` ones only above 0. */
 const isDisplayed = ({
   source,
   value,
-}: {
-  source: FootprintSource
-  value: number
-}): boolean => {
+}: FootprintSources['sources'][number]): boolean => {
   switch (source.display) {
     case 'always':
       return true
