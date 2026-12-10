@@ -206,7 +206,7 @@ describe('getLatestSimulationResult', () => {
       })
     const simulation = await simulationFactory
       .withModelRegion('FR')
-      .completed()
+      .withStatus('full_result_seen')
       .withCompletedComputation()
       .params({ userId: user.id, computedResults: column })
       .create()
@@ -236,7 +236,7 @@ describe('getLatestSimulationResult', () => {
     const user = await userFactory.create()
     const simulation = await simulationFactory
       .withModelRegion('FR')
-      .completed()
+      .withStatus('full_result_seen')
       .withFailedComputation()
       .withValidComputedResults()
       .params({ userId: user.id })
@@ -269,7 +269,7 @@ describe('getLatestSimulationResult', () => {
       })
     const simulation = await simulationFactory
       .withModelRegion('FR')
-      .completed()
+      .withStatus('full_result_seen')
       .withCompletedComputation()
       .params({ userId: user.id, computedResults: stored })
       .create()
@@ -299,13 +299,13 @@ describe('getLatestSimulationResult', () => {
     const user = await userFactory.create()
     await simulationFactory
       .withModelRegion('FR')
-      .completed()
+      .withStatus('full_result_seen')
       .withValidComputedResults()
       .params({ userId: user.id, date: new Date('2024-01-01') })
       .create()
     const latest = await simulationFactory
       .withModelRegion('FR')
-      .completed()
+      .withStatus('full_result_seen')
       .withValidComputedResults()
       .params({ userId: user.id, date: new Date('2024-02-01') })
       .create()
@@ -326,13 +326,13 @@ describe('getLatestSimulationResult', () => {
     const user = await userFactory.create()
     await simulationFactory
       .withModelRegion('FR')
-      .completed()
+      .withStatus('full_result_seen')
       .withValidComputedResults()
       .params({ userId: user.id, date: new Date('2024-01-01') })
       .create()
     const latest = await simulationFactory
       .withModelRegion('FR')
-      .completed()
+      .withStatus('full_result_seen')
       .withValidComputedResults()
       .params({ userId: user.id, date: new Date('2024-02-01') })
       .create()
@@ -357,7 +357,7 @@ describe('getLatestSimulationResult', () => {
         .build({ carbone: { bilan } })
     const previous = await simulationFactory
       .withModelRegion('FR')
-      .completed()
+      .withStatus('full_result_seen')
       .withCompletedComputation()
       .params({
         userId: user.id,
@@ -367,7 +367,7 @@ describe('getLatestSimulationResult', () => {
       .create()
     const latest = await simulationFactory
       .withModelRegion('FR')
-      .completed()
+      .withStatus('full_result_seen')
       .withCompletedComputation()
       .params({
         userId: user.id,

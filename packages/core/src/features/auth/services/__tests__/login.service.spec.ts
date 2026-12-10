@@ -198,7 +198,7 @@ describe('login', () => {
       const computedResults = computedResultsFactory.valid().build()
       const simulation = await simulationFactory
         .params({ userId: verifiedUser.id, computedResults })
-        .completed()
+        .withStatus('full_result_seen')
         .create()
       const verificationCode = await verificationCodeFactory.create({
         email: verifiedUser.email,
