@@ -14,12 +14,13 @@ import type { Locale } from '@/i18nConfig'
 import { trackEvent } from '@/utils/analytics/trackEvent'
 import type { FootprintSources } from '@nosgestesclimat/core/features/simulations/types/footprint-source'
 import { cn } from 'cn'
-import { useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { useRef, useState, type CSSProperties } from 'react'
 import FootprintSourceAccordionItem, {
   type FootprintSourceToggleTrigger,
 } from './FootprintSourceAccordionItem'
-import FootprintSourceDetail from './FootprintSourceDetail'
+import FootprintSourceDetail, { type ActionCards } from './FootprintSourceDetail'
 import {
+  footprintShareOf,
   getFootprintSourceRows,
   type FootprintSourceAmount,
 } from './footprintSources'
@@ -33,7 +34,7 @@ const LIST_ID = 'footprint-sources-list'
 interface Props {
   footprintSources: FootprintSources
   /** Each shown action's card, rendered on the server, by action id */
-  actionCards: Record<string, ReactNode>
+  actionCards: ActionCards
   locale: Locale
 }
 
@@ -86,13 +87,12 @@ export default function FootprintSourcesSection({
     if (!isOpen) return
 
     const { source, value } = footprintSources.sources[index]
-    const { total } = footprintSources
+    const share = footprintShareOf(value, footprintSources.total)
     trackEvent(
       captureFootprintSourceOpened({
         footprintSource: source.id,
         rank: index + 1,
-        footprintSharePercent:
-          total > 0 ? Math.round((value / total) * 1000) / 10 : 0,
+        footprintSharePercent: Math.round(share * 1000) / 10,
         differenceFromAverageKg: Math.round(value - source.average),
         trigger,
       })

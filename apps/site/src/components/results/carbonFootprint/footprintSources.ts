@@ -65,10 +65,15 @@ export function getFootprintSourceRows({
     title: source.title,
     note: source.note,
     isSameForEveryone: source.isSameForEveryone,
-    share: formatShare(total > 0 ? value / total : 0, locale),
+    share: formatShare(footprintShareOf(value, total), locale),
     value: toAmount(amounts[index].value),
     average: toAmount(amounts[index].average),
   }))
+}
+
+/** The source's share of the total footprint, between 0 and 1 */
+export function footprintShareOf(value: number, total: number): number {
+  return total > 0 ? value / total : 0
 }
 
 /** « 2,3 t », the `formatFootprint` call `ImpactTag` makes on action cards */

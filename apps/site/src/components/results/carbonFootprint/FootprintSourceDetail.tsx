@@ -12,20 +12,21 @@ import FootprintSourceMarkdown from './FootprintSourceMarkdown'
 
 export type FootprintSourceEntry = FootprintSources['sources'][number]
 
+/** Each action's card, rendered on the server, by action id */
+export type ActionCards = Record<string, ReactNode>
+
 interface Props {
   entry: FootprintSourceEntry
   locale: Locale
+  actionCards: ActionCards
 }
-
-/** Each action's card, rendered on the server, by action id */
-type ActionCards = Record<string, ReactNode>
 
 /** An opened footprint source: two columns on desktop, stacked on mobile */
 export default function FootprintSourceDetail({
   entry,
   locale,
   actionCards,
-}: Props & { actionCards: ActionCards }) {
+}: Props) {
   return (
     <div className="grid gap-8 md:grid-cols-2 md:gap-10">
       <ImpactColumn entry={entry} locale={locale} />
@@ -38,7 +39,13 @@ export default function FootprintSourceDetail({
  * Why the source weighs what it weighs. On mobile, the text sits behind « Voir
  * plus » when an equivalence already makes the point.
  */
-function ImpactColumn({ entry: { source, equivalence }, locale }: Props) {
+function ImpactColumn({
+  entry: { source, equivalence },
+  locale,
+}: {
+  entry: FootprintSourceEntry
+  locale: Locale
+}) {
   const { t } = useClientTranslation()
 
   const [isTextShown, setIsTextShown] = useState(false)
@@ -88,7 +95,10 @@ const DEFAULT_ACTIONS_COUNT = 2
 function SolutionsColumn({
   entry: { source, actions, introText },
   actionCards,
-}: Pick<Props, 'entry'> & { actionCards: ActionCards }) {
+}: {
+  entry: FootprintSourceEntry
+  actionCards: ActionCards
+}) {
   const { t } = useClientTranslation()
 
   const [areAllActionsShown, setAreAllActionsShown] = useState(false)

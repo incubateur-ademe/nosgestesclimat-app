@@ -1,3 +1,4 @@
+import type { FootprintSourceToggleTrigger } from '@/components/results/carbonFootprint/FootprintSourceAccordionItem'
 import type { Locale } from '@/i18nConfig'
 import type { CookieState } from '@/services/tracking/cookieStateStore'
 import type { AuthenticationMode } from '@/types/authentication'
@@ -244,7 +245,7 @@ export const captureFootprintSourceOpened = ({
   footprintSharePercent: number
   differenceFromAverageKg: number
   /** `auto` for the source opened on load */
-  trigger: 'auto' | 'click'
+  trigger: FootprintSourceToggleTrigger
 }) => ({
   eventName: 'results footprint source opened',
   properties: {
