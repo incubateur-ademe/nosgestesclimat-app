@@ -82,9 +82,12 @@ Réglages de NGC :
 - **Débit** : 100 requêtes/s par IP de visiteur (`waf/waf.yaml`).
 - **Sévérité** : niveau de paranoïa 1, seuil d'anomalie 5
   (`waf/coraza/config.conf`), les valeurs par défaut écrites explicitement.
-- **Server Actions de Next.js** : leur corps part en `text/plain`, que les
-  règles refusent par défaut ; `waf/coraza/before.conf` l'autorise pour ces
-  seules requêtes (en-tête `Next-Action`).
+- **Server Actions de Next.js** (en-tête `Next-Action`), dans
+  `waf/coraza/before.conf` :
+  - appelées en JavaScript, leur corps part en `text/plain`, que les règles
+    refusent par défaut : autorisé pour ces seules requêtes ;
+  - envoyées par un formulaire, leurs champs `1_$ACTION_1:0` déclenchent la
+    règle 922130 par leur « : » : elle est retirée pour ces seules requêtes.
 - **Exclusions** (`waf/coraza/after.conf`) : les cookies PostHog
   (`ph_phc_…`) ne sont pas inspectés. Leur JSON contient `$initial_person_info`,
   où la règle 942290 voit l'opérateur MongoDB `$in` et bloque tout visiteur qui
@@ -94,7 +97,7 @@ Réglages de NGC :
   (1 Mio) : aucun réglage à faire.
 
 L'image de l'app est construite par Coolify depuis le dossier [`waf/`](../../waf/)
-du dépôt, sur la branche `feat/waf-preprod`, à partir de l'image waf-base v2.1.0.
+du dépôt, sur la branche `feat/waf-preprod`, à partir de l'image waf-base v2.2.0.
 
 **Dimensionnement, pour la future prod** (détail dans
 [`tests-de-charge.md`](tests-de-charge.md)) : cible retenue, un pic de
@@ -234,7 +237,8 @@ pour que la surveillance reste au vert :
       TLS, en-têtes d'edge) ; cloud-init et `generate-cloud-init.sh` ; section
       WAF du README nginx.
 - [x] Choix arrêtés : VM waf-1, entrée `ngc-preprod`, `edge: proxy`,
-      `host_header: upstream`, mode blocage, waf-base v2.1.0.
+      `host_header: upstream`, mode blocage, waf-base v2.2.0 (depuis le
+      10/12/2026).
 - [x] Accès de la GitHub App de Coolify au dépôt NGC vérifié.
 - [x] Variable d'équipe `UPSTREAM_NGC_PREPROD` créée dans Coolify (08/12/2026).
 - [x] Entrée `ngc-preprod` ajoutée à l'inventaire de waf-base, avec `live: true`
