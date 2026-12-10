@@ -61,7 +61,7 @@ function ControlledAirplaneTravel({
 }
 
 const meta: Meta<typeof ControlledAirplaneTravel> = {
-  title: 'Special Questions/Avion/AirplaneTravel',
+  title: 'Special Questions/Airplane/AirplaneTravel',
   component: ControlledAirplaneTravel,
   parameters: {
     layout: 'centered',

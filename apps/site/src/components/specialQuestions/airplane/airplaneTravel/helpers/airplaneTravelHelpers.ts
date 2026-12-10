@@ -6,7 +6,7 @@ import type {
   AirplaneTravelRoute,
   AirplaneTravelType,
   CompleteAirplaneTravel,
-} from './types'
+} from '../types'
 
 export const DEFAULT_AIRPLANE_TRAVEL_TYPE: AirplaneTravelType = 'roundTrip'
 

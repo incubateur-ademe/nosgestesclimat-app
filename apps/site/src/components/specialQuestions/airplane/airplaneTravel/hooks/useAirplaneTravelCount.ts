@@ -5,7 +5,7 @@ import { useState, type ChangeEvent } from 'react'
 import {
   MIN_AIRPLANE_TRAVEL_COUNT,
   normalizeAirplaneTravelCount,
-} from './airplaneTravelHelpers'
+} from '../helpers/airplaneTravelHelpers'
 
 interface UseAirplaneTravelCountOptions {
   count: number
