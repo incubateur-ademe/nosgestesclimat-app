@@ -60,16 +60,14 @@ export default function FootprintSourcesSection({
   )
 
   // Tonnes are spelled out for screen readers
-  const spokenAmount = ({ label, amountInKg, unit }: FootprintSourceAmount) => {
-    if (unit === 'kg') return label
-
-    const { formattedValue, unit: spokenUnit } = formatFootprint(amountInKg, {
+  const spokenAmount = ({ amountInKg }: FootprintSourceAmount) => {
+    const { formattedValue, unit } = formatFootprint(amountInKg, {
       locale,
       t,
       metric: 'carbone',
       unit: 't',
     })
-    return `${formattedValue} ${spokenUnit}`
+    return `${formattedValue} ${unit}`
   }
 
   const totalCount = footprintSources.sources.length

@@ -1,18 +1,15 @@
+import { formatFootprint } from '@/helpers/formatters/formatFootprint'
 import type { Locale } from '@/i18nConfig'
 import type { FootprintSources } from '@nosgestesclimat/core/features/simulations/types/footprint-source'
-
-// From 995 kg a value reads « 1,0 t », below it reads « xxx kg »
-const TONNES_THRESHOLD_KG = 995
 
 // Under 0.5 %, a share would round to « 0 % »
 const MIN_DISPLAYED_SHARE = 0.005
 
 export interface FootprintSourceAmount {
-  /** « 2,3 t » or « 450 kg » */
+  /** « 2,3 t », like the amounts on action cards */
   label: string
   /** The displayed value, back in kg */
   amountInKg: number
-  unit: 't' | 'kg'
   /** Bar length, in percent of the largest displayed value */
   percent: number
 }
@@ -48,27 +45,25 @@ export function getFootprintSourceRows({
   const visibleSources = sources.slice(0, visibleCount)
 
   const amounts = visibleSources.map(({ source, value }) => ({
-    value: roundAmount(value),
-    average: roundAmount(source.average),
+    value: toDisplayedKg(value),
+    average: toDisplayedKg(source.average),
   }))
 
   const scaleMaxKg = Math.max(
     0,
-    ...amounts.flatMap(({ value, average }) => [
-      value.amountInKg,
-      average.amountInKg,
-    ])
+    ...amounts.flatMap(({ value, average }) => [value, average])
   )
 
-  const toAmount = ({ amountInKg, unit, amount }: RoundedAmount) => {
-    const formattedAmount = amount.toLocaleString(locale, {
-      minimumFractionDigits: unit === 't' ? 1 : 0,
-      maximumFractionDigits: unit === 't' ? 1 : 0,
+  const toAmount = (amountInKg: number): FootprintSourceAmount => {
+    const { formattedValue, unit } = formatFootprint(amountInKg, {
+      locale,
+      metric: 'carbone',
+      unit: 't',
+      shouldUseAbbreviation: true,
     })
     return {
-      label: `${formattedAmount} ${unit}`,
+      label: `${formattedValue} ${unit}`,
       amountInKg,
-      unit,
       percent: scaleMaxKg > 0 ? (amountInKg / scaleMaxKg) * 100 : 0,
     }
   }
@@ -95,26 +90,11 @@ function formatShare(ratio: number, locale: Locale): string {
   return format(ratio)
 }
 
-interface RoundedAmount {
-  /** The displayed value, back in kg */
-  amountInKg: number
-  unit: 't' | 'kg'
-  /** The displayed number, in `unit` */
-  amount: number
-}
-
-function roundAmount(kg: number): RoundedAmount {
-  const roundedKg = Math.round(kg)
-
-  if (roundedKg >= TONNES_THRESHOLD_KG) {
-    // From the raw value, so that 1 049.6 kg reads « 1,0 t »
-    const tenthsOfTonne = Math.round(kg / 100)
-    return {
-      amountInKg: tenthsOfTonne * 100,
-      unit: 't',
-      amount: tenthsOfTonne / 10,
-    }
-  }
-
-  return { amountInKg: roundedKg, unit: 'kg', amount: roundedKg }
+/**
+ * The value as `formatFootprint` displays it, in tonnes with one decimal, back
+ * in kg. The label is formatted from it, so that two values reading the same
+ * share it, and so their bar length.
+ */
+function toDisplayedKg(kg: number): number {
+  return Math.round(kg / 100) * 100
 }
