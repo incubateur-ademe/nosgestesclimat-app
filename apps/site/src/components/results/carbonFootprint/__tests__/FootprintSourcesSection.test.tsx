@@ -45,7 +45,6 @@ const source = (
   solutions: {
     title: solutionsTitle,
     intro: { targeted: '', everyone: '', none: '' },
-    linkedActions: [],
   },
 })
 

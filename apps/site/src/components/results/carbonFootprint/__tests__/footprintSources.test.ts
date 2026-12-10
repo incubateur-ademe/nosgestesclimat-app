@@ -13,7 +13,6 @@ const source = (title: string, average: number): FootprintSource => ({
   solutions: {
     title: 'Des solutions pour vous',
     intro: { targeted: '', everyone: '', none: '' },
-    linkedActions: [],
   },
 })
 

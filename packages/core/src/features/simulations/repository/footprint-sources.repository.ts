@@ -1,14 +1,14 @@
 import type { ISOSupportedLanguage } from '../../geo/types/language.ts'
 import { footprintSources } from '../data/footprint-sources/index.ts'
 import type {
-  FootprintSource,
+  FootprintSourceDefinition,
   FootprintSourceEquivalenceDefinition,
   FootprintSourceEquivalenceRow,
   FootprintSourceEquivalentDefinition,
   FootprintSourceEquivalentRow,
-  FootprintSourceImpact,
+  FootprintSourceImpactDefinition,
   FootprintSourceImpactRow,
-  FootprintSourceSolutions,
+  FootprintSourceSolutionsDefinition,
   FootprintSourceSolutionsRow,
 } from '../types/footprint-source.ts'
 
@@ -16,7 +16,7 @@ import type {
 export const findFootprintSources = async (
   locale: ISOSupportedLanguage = 'fr'
   // eslint-disable-next-line @typescript-eslint/require-await
-): Promise<FootprintSource[]> => {
+): Promise<FootprintSourceDefinition[]> => {
   const isEn = locale === 'en'
 
   return footprintSources.map(
@@ -34,7 +34,7 @@ export const findFootprintSources = async (
 const localiseImpact = (
   { title, titleEn, text, textEn, equivalence }: FootprintSourceImpactRow,
   isEn: boolean
-): FootprintSourceImpact => ({
+): FootprintSourceImpactDefinition => ({
   title: isEn ? titleEn : title,
   text: isEn ? textEn : text,
   ...(equivalence && {
@@ -72,7 +72,7 @@ const localiseEquivalent = (
 const localiseSolutions = (
   { title, titleEn, intro, linkedActions }: FootprintSourceSolutionsRow,
   isEn: boolean
-): FootprintSourceSolutions => ({
+): FootprintSourceSolutionsDefinition => ({
   title: isEn ? titleEn : title,
   intro: {
     targeted: isEn ? intro.targetedEn : intro.targeted,

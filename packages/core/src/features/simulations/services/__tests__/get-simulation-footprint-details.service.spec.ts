@@ -327,7 +327,6 @@ describe('getSimulationFootprintDetails', () => {
         impact: {
           title: "L'impact de la voiture sur le climat",
           text: "Les émissions de la voiture viennent de deux sources :\n\n- ⛽ L'**énergie** utilisée à chaque kilomètre, qui dépend du poids du véhicule et du type de moteur\n- 🏭 La **construction du véhicule**, amortie sur sa durée de vie\n\nL'empreinte de construction d'une petite voiture électrique est **très vite compensée à l'usage**, comparé à une voiture thermique.",
-          equivalence: expect.anything(),
         },
         solutions: expect.objectContaining({
           title: 'Des solutions pour vous',
@@ -347,7 +346,6 @@ describe('getSimulationFootprintDetails', () => {
         impact: {
           title: 'The climate impact of cars',
           text: "Car emissions come from two sources:\n\n- ⛽ The **energy** used for every kilometre, which depends on the vehicle's weight and engine type\n- 🏭 **Building the vehicle**, spread over its lifetime\n\nThe construction footprint of a small electric car is **quickly offset through use**, compared with a petrol or diesel car.",
-          equivalence: expect.anything(),
         },
         solutions: expect.objectContaining({ title: 'Solutions for you' }),
       },
@@ -392,6 +390,41 @@ describe('getSimulationFootprintDetails', () => {
       ])
     }
   )
+
+  it('sends the source without what it is valued with: no equivalence definition nor linked actions', async () => {
+    const { user, simulation } = await createUserSimulation()
+    await evaluateSimulationWith(
+      simulation,
+      footprintModel({ carbone: { bilan: 1000, 'transport . voiture': 1000 } })
+    )
+
+    const footprintSources = await getSimulationFootprintDetails({
+      simulationId: simulation.id,
+      userId: user.id,
+      locale: 'fr',
+    })
+
+    expect(footprintSources?.sources[0].source).toEqual({
+      id: '9b28c822-dd23-484f-a66d-0101fc5cf361',
+      ruleName: 'transport . voiture',
+      title: 'Voiture',
+      locale: 'fr',
+      display: 'always',
+      average: 1292,
+      impact: {
+        title: "L'impact de la voiture sur le climat",
+        text: expect.any(String),
+      },
+      solutions: {
+        title: 'Des solutions pour vous',
+        intro: {
+          targeted: expect.any(String),
+          everyone: expect.any(String),
+          none: expect.any(String),
+        },
+      },
+    })
+  })
 
   describe('solutions', () => {
     // Rule ids linked to the car in the catalogue

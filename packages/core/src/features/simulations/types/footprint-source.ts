@@ -9,6 +9,10 @@ import type { ImpactCo2Slug } from '../../impact-co2/data/slugs.ts'
  */
 export type FootprintSourceDisplay = 'always' | 'positive'
 
+/**
+ * A footprint source as the results page shows it, localised. The service
+ * computes the rest next to it, from its {@link FootprintSourceDefinition}.
+ */
 export interface FootprintSource {
   id: string
   /**
@@ -46,8 +50,38 @@ export interface FootprintSourceImpact {
   title: string
   /** Where the emissions come from, in markdown: a leading emoji is a list item's bullet */
   text: string
+}
+
+export interface FootprintSourceSolutions {
+  /** « Des solutions pour vous », or « Comment agir » for public services */
+  title: string
+  /** Markdown shown above the actions, chosen by the actions shown. Any can be empty. */
+  intro: {
+    /** At least one targeted action is shown */
+    targeted: string
+    /** Only actions that apply to everyone are shown */
+    everyone: string
+    /** No action is shown */
+    none: string
+  }
+}
+
+/**
+ * A localised catalogue entry: the source, plus what the service values it
+ * with. Never sent to the site.
+ */
+export interface FootprintSourceDefinition extends FootprintSource {
+  impact: FootprintSourceImpactDefinition
+  solutions: FootprintSourceSolutionsDefinition
+}
+
+export interface FootprintSourceImpactDefinition extends FootprintSourceImpact {
   /** Absent when no comparison is meaningful (air conditioning, waste…) */
   equivalence?: FootprintSourceEquivalenceDefinition
+}
+
+export interface FootprintSourceSolutionsDefinition extends FootprintSourceSolutions {
+  linkedActions: FootprintSourceLinkedAction[]
 }
 
 /**
@@ -89,31 +123,30 @@ export interface FootprintSourceEquivalentUnit {
 
 /** An equivalence valued with Impact CO₂: the site only formats it */
 export interface FootprintSourceEquivalence {
-  reference: FootprintSourceEquivalenceReferenceDefinition & {
-    /** `quantity` × its Impact CO₂ value, in kg CO2e */
-    footprintInKg: number
-  }
+  reference: FootprintSourceEquivalenceReference
   equivalents: [FootprintSourceEquivalent, FootprintSourceEquivalent]
 }
 
-export type FootprintSourceEquivalent = FootprintSourceEquivalentDefinition & {
-  /** How many units weigh the reference's footprint, unrounded */
-  count: number
+export interface FootprintSourceEquivalenceReference {
+  impactCo2Slug: ImpactCo2Slug
+  /** In the slug's Impact CO₂ unit (km, meal, m² over a year…) */
+  quantity: number
+  /** The quantity in words, « 1 000 km » */
+  label: string
+  /** « en voiture thermique, seul » */
+  subLabel?: string
+  /** `quantity` × its Impact CO₂ value, in kg CO2e */
+  footprintInKg: number
 }
 
-export interface FootprintSourceSolutions {
-  /** « Des solutions pour vous », or « Comment agir » for public services */
-  title: string
-  /** Markdown shown above the actions, chosen by the actions shown. Any can be empty. */
-  intro: {
-    /** At least one targeted action is shown */
-    targeted: string
-    /** Only actions that apply to everyone are shown */
-    everyone: string
-    /** No action is shown */
-    none: string
-  }
-  linkedActions: FootprintSourceLinkedAction[]
+export interface FootprintSourceEquivalent {
+  impactCo2Slug: ImpactCo2Slug
+  /** Written after the count: « 1,5 repas », « 32 allers-retours » */
+  unit: FootprintSourceEquivalentUnit
+  /** « en voiture électrique, seul » */
+  subLabel?: string
+  /** How many units weigh the reference's footprint, unrounded */
+  count: number
 }
 
 /** An action about the source, shown when it applies to the participant */
@@ -121,8 +154,10 @@ export interface FootprintSourceLinkedAction {
   /** The action's publicodes rule `meta.id`, stored as the action's `ruleId` */
   actionRuleId: string
   /**
-   * Whether the action applies only to some people, depending on their
-   * situation: its rule has no hard-coded `applicable si: oui` / `non`.
+   * Whether the action's applicability depends on the participant's answers
+   * about this source's domain (owning a car, heating with gas…). A condition
+   * on the profile alone (minor, employed, parent of pupils) does not make it
+   * targeted. Kept in sync with the model by hand.
    * Display-only: it picks the intro text, never which actions are shown.
    */
   targeted: boolean

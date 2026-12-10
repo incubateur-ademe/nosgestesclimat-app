@@ -71,7 +71,6 @@ const footprintSourcesWith = (
         solutions: {
           title: 'Des solutions pour vous',
           intro: { targeted: '', everyone: '', none: '' },
-          linkedActions: [],
         },
       },
       value: 1600,
