@@ -1,7 +1,7 @@
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import type { PersonalizedAction } from '../../actions/types/action.ts'
 import type { ISOSupportedLanguage } from '../../geo/types/language.ts'
-import type { ImpactCo2Slug } from '../../impact-co2/client.ts'
+import type { ImpactCo2Slug } from '../../impact-co2/data/slugs.ts'
 
 /**
  * `always`: listed even at 0 (a big lever that does not apply to the user).

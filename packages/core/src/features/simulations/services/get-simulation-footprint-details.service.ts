@@ -5,9 +5,9 @@ import type { PersonalizedAction } from '../../actions/types/action.ts'
 import type { ISOSupportedLanguage } from '../../geo/types/language.ts'
 import type {
   FindImpactCo2Values,
-  ImpactCo2Slug,
   ImpactCo2Values,
 } from '../../impact-co2/client.ts'
+import type { ImpactCo2Slug } from '../../impact-co2/data/slugs.ts'
 import type { Logger } from '../../logger/index.ts'
 import type { RuleEvaluation } from '../../models/types/rule-evaluation.ts'
 import { findFootprintSources } from '../repository/footprint-sources.repository.ts'

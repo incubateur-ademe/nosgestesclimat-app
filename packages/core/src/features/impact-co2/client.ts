@@ -1,53 +1,18 @@
 import * as v from 'valibot'
 import { failure, success, type Result } from '../../lib/result.ts'
+import {
+  THEMATIQUE_BY_SLUG,
+  type ImpactCo2Slug,
+  type ImpactCo2Thematique,
+} from './data/slugs.ts'
 import { ImpactCo2RequestFailedError } from './errors.ts'
 
 const API_URL = 'https://impactco2.fr/api/v1'
-const REQUEST_TIMEOUT_MS = 5_000
-
 /**
- * The Impact CO₂ thematique holding each slug the footprint source catalogue
- * uses: the API serves values per thematique only.
+ * Per thematique request. They run in parallel, so a slow API delays a results
+ * render by this much at most.
  */
-const THEMATIQUE_BY_SLUG = {
-  // transport
-  voiturethermique: 'transport',
-  voitureelectrique: 'transport',
-  scooter: 'transport',
-  veloelectrique: 'transport',
-  metro: 'transport',
-  tgv: 'transport',
-  // caspratiques
-  'tgv-paris-marseille': 'caspratiques',
-  'tgv-paris-berlin': 'caspratiques',
-  'avion-pny': 'caspratiques',
-  maisonneuve: 'caspratiques',
-  francais: 'caspratiques',
-  'terre-voiture': 'caspratiques',
-  hotel: 'caspratiques',
-  camping: 'caspratiques',
-  // alimentation
-  repasavecduboeuf: 'alimentation',
-  repasavecdupoulet: 'alimentation',
-  repasvegetarien: 'alimentation',
-  repasvegetalien: 'alimentation',
-  saumon: 'alimentation',
-  sardines: 'alimentation',
-  tofu: 'alimentation',
-  // others
-  cafe: 'boisson',
-  chauffagegaz: 'chauffage',
-  pompeachaleur: 'chauffage',
-  chauffageelectrique: 'chauffage',
-  jeans: 'habillement',
-  tshirtencoton: 'habillement',
-  canapeconvertible: 'mobilier',
-  smartphone: 'numerique',
-  television: 'numerique',
-  streamingvideo: 'usagenumerique',
-} as const
-
-export type ImpactCo2Slug = keyof typeof THEMATIQUE_BY_SLUG
+const REQUEST_TIMEOUT_MS = 2_500
 
 /** kg CO₂e per unit (km, meal, item…) of each slug. */
 export type ImpactCo2Values = Map<ImpactCo2Slug, number>
@@ -66,7 +31,7 @@ const ThematiqueResponseSchema = v.object({
 
 /**
  * Calls `GET /thematiques/ecv/{thematique}` once per thematique holding one of
- * `slugs`, and fails as soon as one of them does. Without an `apiKey`, the API
+ * `slugs`, in parallel, and fails if one of them does. Without an `apiKey`, the API
  * still answers, with a warning that anonymous access may be cut.
  */
 export async function fetchImpactCo2Values(
@@ -95,10 +60,8 @@ export async function fetchImpactCo2Values(
   )
 }
 
-type Thematique = (typeof THEMATIQUE_BY_SLUG)[ImpactCo2Slug]
-
 async function fetchThematique(
-  thematique: Thematique,
+  thematique: ImpactCo2Thematique,
   { apiKey }: { apiKey?: string }
 ): Promise<
   Result<

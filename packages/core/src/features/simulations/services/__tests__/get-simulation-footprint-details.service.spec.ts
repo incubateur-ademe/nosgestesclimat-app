@@ -5,10 +5,8 @@ import { emptyDatabase } from '../../../../test-utils/empty-database.ts'
 import { createTestLogger } from '../../../../test-utils/logger.ts'
 import { actionAssessmentFactory } from '../../../actions/factories/action-assessment.factory.ts'
 import { actionFactory } from '../../../actions/factories/action.factory.ts'
-import type {
-  FindImpactCo2Values,
-  ImpactCo2Slug,
-} from '../../../impact-co2/client.ts'
+import type { FindImpactCo2Values } from '../../../impact-co2/client.ts'
+import type { ImpactCo2Slug } from '../../../impact-co2/data/slugs.ts'
 import { ImpactCo2RequestFailedError } from '../../../impact-co2/errors.ts'
 import { userFactory } from '../../../users/factories/user.factory.ts'
 import { simulationFactory } from '../../factories/simulation.factory.ts'
