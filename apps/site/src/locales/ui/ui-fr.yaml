@@ -1092,6 +1092,10 @@ entries:
   results.footprintSources.button.collapse: Masquer les autres postes
   results.footprintSources.detail.show: Voir le détail
   results.footprintSources.detail.hide: Masquer
+  results.footprintSources.solutions.showActions_one: Voir {{count}} autre(s) action(s)
+  results.footprintSources.solutions.showActions_many: Voir {{count}} autre(s) action(s)
+  results.footprintSources.solutions.showActions_other: Voir {{count}} autre(s) action(s)
+  results.footprintSources.solutions.hideActions: Masquer
   carbonResults.tendency.decrease: <0>En baisse depuis</0><1>votre dernier résultat</1>
   carbonResults.tendency.increase: <0>En hausse depuis</0><1>votre dernier résultat</1>
   mon-espace.resultsDetail.breadcrumb.waterFootprint: Empreinte eau

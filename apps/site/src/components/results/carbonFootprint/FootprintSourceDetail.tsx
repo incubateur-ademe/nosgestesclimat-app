@@ -1,6 +1,11 @@
 'use client'
 
+import Markdown from '@/design-system/utils/Markdown'
+import { useClientTranslation } from '@/hooks/useClientTranslation'
+import { captureUniqueSessionActionEvent } from '@/utils/analytics/trackUniqueEvent'
+import type { PersonalizedAction } from '@nosgestesclimat/core/features/actions/types/action'
 import type { FootprintSources } from '@nosgestesclimat/core/features/simulations/types/footprint-source'
+import { useEffect, useId, useState, type ReactNode } from 'react'
 
 export type FootprintSourceEntry = FootprintSources['sources'][number]
 
@@ -8,12 +13,18 @@ interface Props {
   entry: FootprintSourceEntry
 }
 
+/** Each action's card, rendered on the server, by action id */
+type ActionCards = Record<string, ReactNode>
+
 /** An opened footprint source: two columns on desktop, stacked on mobile */
-export default function FootprintSourceDetail({ entry }: Props) {
+export default function FootprintSourceDetail({
+  entry,
+  actionCards,
+}: Props & { actionCards: ActionCards }) {
   return (
     <div className="grid gap-8 md:grid-cols-2 md:gap-10">
       <ImpactColumn entry={entry} />
-      <SolutionsColumn entry={entry} />
+      <SolutionsColumn entry={entry} actionCards={actionCards} />
     </div>
   )
 }
@@ -27,13 +38,87 @@ function ImpactColumn({ entry: { source } }: Props) {
   )
 }
 
-/** What the participant can do about it */
-function SolutionsColumn({ entry: { source } }: Props) {
+const DEFAULT_ACTIONS_COUNT = 2
+
+/**
+ * What the participant can do about it: the first actions, then the others on
+ * demand. Mounted only while the source is open, so reopening shows the first
+ * ones again.
+ */
+function SolutionsColumn({
+  entry: { source, actions, introText },
+  actionCards,
+}: Props & { actionCards: ActionCards }) {
+  const { t } = useClientTranslation()
+
+  const [areAllActionsShown, setAreAllActionsShown] = useState(false)
+  const listId = useId()
+
+  const hiddenCount = actions.length - DEFAULT_ACTIONS_COUNT
+  const shownActions = areAllActionsShown
+    ? actions
+    : actions.slice(0, DEFAULT_ACTIONS_COUNT)
+
   return (
     <div className="flex flex-col gap-4">
       <h3 className="text-lg leading-tight font-bold">
         {source.solutions.title}
       </h3>
+
+      {introText && (
+        <Markdown omitMarginTopOnFirstElement>{introText}</Markdown>
+      )}
+
+      {shownActions.length > 0 && (
+        <ul id={listId} className="flex flex-col gap-3">
+          {shownActions.map((action) => (
+            <li key={action.id}>
+              <ActionDisplayedTracker action={action} />
+              {actionCards[action.id]}
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {hiddenCount > 0 && (
+        <button
+          type="button"
+          aria-controls={listId}
+          aria-expanded={areAllActionsShown}
+          onClick={() => setAreAllActionsShown(!areAllActionsShown)}
+          className="text-primary-700 focus-visible:ring-primary-700 self-start rounded-full text-sm font-bold underline focus:outline-hidden focus-visible:ring-2">
+          {areAllActionsShown
+            ? t('results.footprintSources.solutions.hideActions', 'Masquer')
+            : t(
+                'results.footprintSources.solutions.showActions',
+                'Voir {{count}} autre(s) action(s)',
+                { count: hiddenCount }
+              )}
+        </button>
+      )}
     </div>
   )
+}
+
+/**
+ * Sends `action displayed` once the card is rendered, without waiting for the
+ * action pages experiments, which don't run on the results page.
+ */
+function ActionDisplayedTracker({ action }: { action: PersonalizedAction }) {
+  const {
+    trackingId,
+    theme: { trackingId: themeTrackingId },
+  } = action
+  const impact = action.assessment?.impact
+
+  useEffect(() => {
+    captureUniqueSessionActionEvent({
+      eventName: 'action displayed',
+      actionTrackingId: trackingId,
+      actionThemeTrackingId: themeTrackingId,
+      co2PotentialInKg: impact,
+    })
+  }, [trackingId, themeTrackingId, impact])
+
+  return null
 }

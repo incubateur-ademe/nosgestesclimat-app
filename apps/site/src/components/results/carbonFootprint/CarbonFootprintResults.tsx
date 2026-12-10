@@ -2,8 +2,8 @@ import HideInIframe from '@/components/layout/HideInIframe'
 import type { GroupDisplayInfo } from '@/helpers/server/model/utils/getGroupDisplayInfo'
 import type { Locale } from '@/i18nConfig'
 import type { ComputedResults } from '@/publicodes-state/types'
-import type { FootprintSources } from '@nosgestesclimat/core/features/simulations/types/footprint-source'
 import type { Tendency } from '@nosgestesclimat/core/features/simulations/services/get-simulation-result.service'
+import type { FootprintSources } from '@nosgestesclimat/core/features/simulations/types/footprint-source'
 import Trans from '../../translation/trans/TransServer'
 import ActionsBlock from '../ActionsBlock'
 import FootprintDetail from '../FootprintDetail'
@@ -11,6 +11,7 @@ import GroupThankYouBlock from '../GroupThankYouBlock'
 import Objective from '../objective/Objective'
 import SaveResultsBlock from '../SaveResultsBlock'
 import CarbonFootprintHero from './CarbonFootprintHero'
+import FootprintSourceActionCard from './FootprintSourceActionCard'
 import FootprintSourcesSection from './FootprintSourcesSection'
 
 interface Props {
@@ -44,6 +45,7 @@ export default function CarbonFootprintResults({
       {footprintSources ? (
         <FootprintSourcesSection
           footprintSources={footprintSources}
+          actionCards={getActionCards(footprintSources)}
           locale={locale}
         />
       ) : (
@@ -75,3 +77,17 @@ export default function CarbonFootprintResults({
     </>
   )
 }
+
+/**
+ * The cards of the actions shown in any source, by action id: rendered here,
+ * on the server, as the impact tag and the action link need to be.
+ */
+const getActionCards = ({ sources }: FootprintSources) =>
+  Object.fromEntries(
+    sources
+      .flatMap(({ actions }) => actions)
+      .map((action) => [
+        action.id,
+        <FootprintSourceActionCard key={action.id} action={action} />,
+      ])
+  )
