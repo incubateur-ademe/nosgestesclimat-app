@@ -220,6 +220,34 @@ describe('assessActions', () => {
     expect(await findActionAssessments()).toHaveLength(0)
   })
 
+  it('skips draft actions', async () => {
+    const [publishedAction] = await Promise.all([
+      actionFactory.params({ ruleId: APPLICABLE_RULE_ID }).published().create(),
+      actionFactory.params({ ruleId: NOT_APPLICABLE_RULE_ID }).draft().create(),
+    ])
+
+    await assess()
+
+    expect(await findActionAssessments()).toEqual([
+      expect.objectContaining({ actionId: publishedAction.id }),
+    ])
+  })
+
+  // Assessed once per simulation: a scheduled action skipped now would never
+  // show for this simulation once published.
+  it('assesses scheduled actions', async () => {
+    const action = await actionFactory
+      .params({ ruleId: APPLICABLE_RULE_ID })
+      .scheduled()
+      .create()
+
+    await assess()
+
+    expect(await findActionAssessments()).toEqual([
+      expect.objectContaining({ actionId: action.id, applicable: true }),
+    ])
+  })
+
   it('skips actions whose rule evaluation throws', async () => {
     await actionFactory
       .params({ ruleId: APPLICABLE_RULE_ID })

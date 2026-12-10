@@ -51,13 +51,17 @@ export const findAllActions = async (
     })
 }
 
+/**
+ * Published and scheduled actions, drafts excluded: a draft may carry a rule
+ * id the model no longer has.
+ */
 export const findActionRuleIds = async ({
   session = prisma,
 }: { session?: Transaction } = {}): Promise<
   { id: string; ruleId: string }[]
 > => {
   return session.action.findMany({
-    where: { deletedAt: null },
+    where: { deletedAt: null, publishedAt: { not: null } },
     select: { id: true, ruleId: true },
   })
 }
