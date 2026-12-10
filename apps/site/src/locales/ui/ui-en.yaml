@@ -1484,6 +1484,10 @@ entries:
   results.footprintSources.button.counter.lock: ({{visible}}/{{total}})
   results.footprintSources.button.collapse: Hide the other sources
   results.footprintSources.button.collapse.lock: Masquer les autres postes
+  results.footprintSources.detail.show: See details
+  results.footprintSources.detail.show.lock: Voir le détail
+  results.footprintSources.detail.hide: Hide
+  results.footprintSources.detail.hide.lock: Masquer
   common.housing: Housing
   common.housing.lock: Logement
   common.alimentation: Food
