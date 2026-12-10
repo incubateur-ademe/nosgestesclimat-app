@@ -8,6 +8,7 @@ interface PosthogProps {
   label?: string
   answer?: NodeValue | string
   timeSpentOnQuestion?: number
+  simulationId?: string
   timeSpentOnSimulation?: number
   bilanCarbone?: number
   bilanEau?: number
@@ -99,6 +100,7 @@ export const captureSimulationCompleted = ({
   bilanCarbone,
   bilanEau,
   timeSpentOnSimulation,
+  simulationId,
   age,
   location,
 }: PosthogProps) => {
@@ -107,6 +109,7 @@ export const captureSimulationCompleted = ({
     properties: {
       bilanCarbone,
       bilanEau,
+      simulationId,
       timeSpentOnSimulation,
       age,
       location,
