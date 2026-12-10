@@ -33,7 +33,10 @@ const source = (
   locale: 'fr',
   display: 'always',
   average,
-  impact: { title: `L'impact ${title.toLowerCase()} sur le climat` },
+  impact: {
+    title: `L'impact ${title.toLowerCase()} sur le climat`,
+    text: `Les émissions ${title.toLowerCase()} viennent :\n\n- ⛽ de l'**énergie**`,
+  },
   solutions: { title: solutionsTitle },
 })
 
@@ -105,6 +108,18 @@ describe('FootprintSourcesSection', () => {
         difference_from_average_kg: 308,
         trigger: 'auto',
       })
+    )
+  })
+
+  it('shows the impact text of an opened source', () => {
+    renderSection()
+
+    const carPanel = panel(/Voiture/)!
+    expect(
+      within(carPanel).getByText('Les émissions voiture viennent :')
+    ).toBeInTheDocument()
+    expect(within(carPanel).getByRole('listitem')).toHaveTextContent(
+      "de l'énergie"
     )
   })
 

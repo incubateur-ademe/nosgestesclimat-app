@@ -1,6 +1,7 @@
 'use client'
 
 import type { FootprintSources } from '@nosgestesclimat/core/features/simulations/types/footprint-source'
+import FootprintSourceMarkdown from './FootprintSourceMarkdown'
 
 export type FootprintSourceEntry = FootprintSources['sources'][number]
 
@@ -23,6 +24,7 @@ function ImpactColumn({ entry: { source } }: Props) {
   return (
     <div className="flex flex-col gap-4">
       <h3 className="text-lg leading-tight font-bold">{source.impact.title}</h3>
+      <FootprintSourceMarkdown>{source.impact.text}</FootprintSourceMarkdown>
     </div>
   )
 }
