@@ -481,23 +481,6 @@ const unsubscribeContactFromList = async ({
   }
 }
 
-export const addOrUpdateContactAfterLogin = ({
-  userId,
-  email,
-}: {
-  userId: string
-  email: string
-}) => {
-  const attributes = {
-    [Attributes.USER_ID]: userId,
-  }
-
-  return addOrUpdateContact({
-    email,
-    attributes,
-  })
-}
-
 export const removeFromNewsletters = async ({
   email,
   listIds = [],
