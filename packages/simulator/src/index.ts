@@ -10,6 +10,16 @@ export type {
   MosaicChildView,
   QuestionView,
 } from './drafts/getQuestionView.ts'
+export {
+  createFormFlow,
+  type FormFlow,
+  type FormFlowOptions,
+} from './flow/createFormFlow.ts'
+export {
+  getFormNavigation,
+  type FormNavigation,
+} from './flow/getFormNavigation.ts'
+export type { Step } from './flow/step.ts'
 export type { Logger } from './logger.ts'
 export {
   orderedCategories,
