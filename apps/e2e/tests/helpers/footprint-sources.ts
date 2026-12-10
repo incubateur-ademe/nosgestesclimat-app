@@ -65,6 +65,7 @@ export async function seedEvaluatedSimulation(userId: string) {
 export const SEEDED_CAR_ACTION = {
   ruleId: '14f89d9a-36b4-4047-8b92-0f829a544512',
   title: 'Économiser du carburant grâce à l’écoconduite',
+  targeted: true,
 } as const
 
 /**

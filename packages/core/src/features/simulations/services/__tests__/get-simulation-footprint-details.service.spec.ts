@@ -433,8 +433,9 @@ describe('getSimulationFootprintDetails', () => {
     const MOTORWAY_SPEED = '598fbb1e-0137-42c0-8e19-903df10f39db' // targeted
     const HOLIDAY_CARPOOLING = '102027d7-0229-48cb-9f2a-3d836d6665ff' // targeted
     const SHORT_TRIPS = '9ec9c596-7675-470d-a306-1e63d5293aed' // targeted
-    // Linked to the car and the plane, applies to everyone
+    // Linked to the car and the plane, applies to everyone: not targeted
     const LOW_CARBON_HOLIDAYS = '7b39a171-9db7-4f16-bfdd-9ee12c53006e'
+    const NOT_TARGETED_RULE_IDS = new Set([LOW_CARBON_HOLIDAYS])
 
     const evaluateCarAndPlane = async () => {
       const { user, simulation } = await createUserSimulation()
@@ -458,7 +459,10 @@ describe('getSimulationFootprintDetails', () => {
         factory: typeof actionAssessmentFactory
       ) => typeof actionAssessmentFactory
     ) => {
-      const action = await actionFactory.published().params({ ruleId }).create()
+      const action = await actionFactory
+        .published()
+        .params({ ruleId, targeted: !NOT_TARGETED_RULE_IDS.has(ruleId) })
+        .create()
       await assessment(actionAssessmentFactory)
         .params({ simulationId, actionId: action.id })
         .create()
@@ -585,6 +589,30 @@ describe('getSimulationFootprintDetails', () => {
         ).toBe(introText)
       }
     )
+
+    it('counts an action not known to be targeted as one for everyone', async () => {
+      const { user, simulation } = await evaluateCarAndPlane()
+      const action = await actionFactory
+        .published()
+        .params({ ruleId: ECO_DRIVING, targeted: undefined })
+        .create()
+      await actionAssessmentFactory
+        .applicable()
+        .params({ simulationId: simulation.id, actionId: action.id })
+        .create()
+
+      const footprintSources = await getSimulationFootprintDetails({
+        simulationId: simulation.id,
+        userId: user.id,
+        locale: 'fr',
+      })
+
+      expect(
+        sourceByRuleName(footprintSources, 'transport . voiture')?.introText
+      ).toBe(
+        'Vous semblez avoir un usage modéré de la voiture, bravo ! Et si vous proposiez à vos proches, vos voisins et vos collègues de passer également à une mobilité moins carbonée ?'
+      )
+    })
 
     it('chooses the intro text in the requested locale', async () => {
       const { user, simulation } = await evaluateCarAndPlane()

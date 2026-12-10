@@ -1,15 +1,10 @@
 import type { FootprintSourceRow } from '../../types/footprint-source.ts'
 
 /**
- * `solutions.linkedActions` is a workaround until the model or Notion tells
- * which actions are about which source: kept in sync with the model by hand.
- * - A new action created in Notion shows on the results page only once it is
- *   linked to its sources here.
- * - An action is `targeted` when its applicability varies between people,
- *   meaning its rule has no hard-coded `applicable si: oui` / `non`, as in
- *   the "Action ciblée" column of the Notion matching table (NGC-4155).
- *   Each boolean is updated by hand when its action's applicability rule
- *   changes in the model: this is a workaround.
+ * `solutions.linkedActionRuleIds` is a workaround until the model or Notion
+ * tells which actions are about which source: kept in sync with the model by
+ * hand. A new action created in Notion shows on the results page only once it
+ * is linked to its sources here.
  */
 export const footprintSources: FootprintSourceRow[] = [
   {
@@ -67,59 +62,20 @@ export const footprintSources: FootprintSourceRow[] = [
         none: "Nous n'avons pas encore de contenus spécifiques à vous proposer.",
         noneEn: "We don't have specific content to suggest to you yet.",
       },
-      linkedActions: [
-        {
-          actionRuleId: '14f89d9a-36b4-4047-8b92-0f829a544512',
-          targeted: true,
-        },
-        {
-          actionRuleId: '4ff71cbb-c342-4e2f-a153-400598678858',
-          targeted: true,
-        },
-        {
-          actionRuleId: '598fbb1e-0137-42c0-8e19-903df10f39db',
-          targeted: true,
-        },
-        {
-          actionRuleId: '102027d7-0229-48cb-9f2a-3d836d6665ff',
-          targeted: true,
-        },
-        {
-          actionRuleId: '9ec9c596-7675-470d-a306-1e63d5293aed',
-          targeted: true,
-        },
-        {
-          actionRuleId: '88f48ec8-6127-45e8-8732-2678e9aac8f0',
-          targeted: true,
-        },
-        {
-          actionRuleId: '1fe0115d-d4fd-4bab-b04b-7bf36a47073d',
-          targeted: true,
-        },
-        {
-          actionRuleId: '11973409-c85d-4d0c-95ea-2eb365ea5f4b',
-          targeted: true,
-        },
-        {
-          actionRuleId: '0a161fc2-5c25-453e-93de-db38c8cbf3d9',
-          targeted: true,
-        },
-        {
-          actionRuleId: '285f6bfa-2836-4f50-93ba-a75a30466110',
-          targeted: true,
-        },
-        {
-          actionRuleId: '7b39a171-9db7-4f16-bfdd-9ee12c53006e',
-          targeted: false,
-        },
-        {
-          actionRuleId: 'f17d3734-d32e-4d93-b757-e00eed03a41a',
-          targeted: false,
-        },
-        {
-          actionRuleId: '83942267-f887-4c99-9e4e-9a0fefeb31d0',
-          targeted: true,
-        },
+      linkedActionRuleIds: [
+        '14f89d9a-36b4-4047-8b92-0f829a544512',
+        '4ff71cbb-c342-4e2f-a153-400598678858',
+        '598fbb1e-0137-42c0-8e19-903df10f39db',
+        '102027d7-0229-48cb-9f2a-3d836d6665ff',
+        '9ec9c596-7675-470d-a306-1e63d5293aed',
+        '88f48ec8-6127-45e8-8732-2678e9aac8f0',
+        '1fe0115d-d4fd-4bab-b04b-7bf36a47073d',
+        '11973409-c85d-4d0c-95ea-2eb365ea5f4b',
+        '0a161fc2-5c25-453e-93de-db38c8cbf3d9',
+        '285f6bfa-2836-4f50-93ba-a75a30466110',
+        '7b39a171-9db7-4f16-bfdd-9ee12c53006e',
+        'f17d3734-d32e-4d93-b757-e00eed03a41a',
+        '83942267-f887-4c99-9e4e-9a0fefeb31d0',
       ],
     },
   },
@@ -178,31 +134,13 @@ export const footprintSources: FootprintSourceRow[] = [
         none: "Nous n'avons pas encore de contenus spécifiques à vous proposer.",
         noneEn: "We don't have specific content to suggest to you yet.",
       },
-      linkedActions: [
-        {
-          actionRuleId: '0a161fc2-5c25-453e-93de-db38c8cbf3d9',
-          targeted: true,
-        },
-        {
-          actionRuleId: '7b39a171-9db7-4f16-bfdd-9ee12c53006e',
-          targeted: false,
-        },
-        {
-          actionRuleId: 'f17d3734-d32e-4d93-b757-e00eed03a41a',
-          targeted: false,
-        },
-        {
-          actionRuleId: '3122683a-e542-4d91-9ea8-fc221ffe2783',
-          targeted: true,
-        },
-        {
-          actionRuleId: '63ef8805-04fa-48ae-afa7-765070c5d913',
-          targeted: true,
-        },
-        {
-          actionRuleId: 'b7c151e0-1614-4a8c-a8d2-a7f83a3731a9',
-          targeted: true,
-        },
+      linkedActionRuleIds: [
+        '0a161fc2-5c25-453e-93de-db38c8cbf3d9',
+        '7b39a171-9db7-4f16-bfdd-9ee12c53006e',
+        'f17d3734-d32e-4d93-b757-e00eed03a41a',
+        '3122683a-e542-4d91-9ea8-fc221ffe2783',
+        '63ef8805-04fa-48ae-afa7-765070c5d913',
+        'b7c151e0-1614-4a8c-a8d2-a7f83a3731a9',
       ],
     },
   },
@@ -257,7 +195,7 @@ export const footprintSources: FootprintSourceRow[] = [
         none: "Nous n'avons pas encore de contenus spécifiques à vous proposer.",
         noneEn: "We don't have specific content to suggest to you yet.",
       },
-      linkedActions: [],
+      linkedActionRuleIds: [],
     },
   },
   {
@@ -309,7 +247,7 @@ export const footprintSources: FootprintSourceRow[] = [
         none: "Nous n'avons pas encore de contenus spécifiques à vous proposer.",
         noneEn: "We don't have specific content to suggest to you yet.",
       },
-      linkedActions: [],
+      linkedActionRuleIds: [],
     },
   },
   {
@@ -368,12 +306,7 @@ export const footprintSources: FootprintSourceRow[] = [
         noneEn:
           'A change of scenery does you a world of good. Find out about the practices of the places where you plan to stay.',
       },
-      linkedActions: [
-        {
-          actionRuleId: '82613c47-967c-4962-a741-3da34ec2fd94',
-          targeted: true,
-        },
-      ],
+      linkedActionRuleIds: ['82613c47-967c-4962-a741-3da34ec2fd94'],
     },
   },
   {
@@ -429,43 +362,16 @@ export const footprintSources: FootprintSourceRow[] = [
         none: "Nous n'avons pas encore de contenus spécifiques à vous proposer.",
         noneEn: "We don't have specific content to suggest to you yet.",
       },
-      linkedActions: [
-        {
-          actionRuleId: '0a337de3-ca74-4d7d-bb67-0938887fb6e9',
-          targeted: true,
-        },
-        {
-          actionRuleId: 'afa26f9d-71bf-4280-a26a-75e4e86fe829',
-          targeted: true,
-        },
-        {
-          actionRuleId: '4ced090b-b551-4e95-880d-696de229f6c3',
-          targeted: false,
-        },
-        {
-          actionRuleId: 'a125877c-7d6b-4290-ba4f-cce5d2bd94e8',
-          targeted: false,
-        },
-        {
-          actionRuleId: '594a61c3-97b3-4fb0-9d04-a44f044d5bcc',
-          targeted: true,
-        },
-        {
-          actionRuleId: 'cf49172e-9f9f-417e-be9d-ac5a29af34f3',
-          targeted: true,
-        },
-        {
-          actionRuleId: '62ad3f76-e4d1-4fcc-acdf-0c69a89b03f3',
-          targeted: true,
-        },
-        {
-          actionRuleId: 'ef60db60-7d8d-46f0-96b9-9a0101120dac',
-          targeted: true,
-        },
-        {
-          actionRuleId: '3c63dd61-46c0-4c0a-8b08-c8a972b155a2',
-          targeted: true,
-        },
+      linkedActionRuleIds: [
+        '0a337de3-ca74-4d7d-bb67-0938887fb6e9',
+        'afa26f9d-71bf-4280-a26a-75e4e86fe829',
+        '4ced090b-b551-4e95-880d-696de229f6c3',
+        'a125877c-7d6b-4290-ba4f-cce5d2bd94e8',
+        '594a61c3-97b3-4fb0-9d04-a44f044d5bcc',
+        'cf49172e-9f9f-417e-be9d-ac5a29af34f3',
+        '62ad3f76-e4d1-4fcc-acdf-0c69a89b03f3',
+        'ef60db60-7d8d-46f0-96b9-9a0101120dac',
+        '3c63dd61-46c0-4c0a-8b08-c8a972b155a2',
       ],
     },
   },
@@ -522,35 +428,14 @@ export const footprintSources: FootprintSourceRow[] = [
         none: "Nous n'avons pas encore de contenus spécifiques à vous proposer.",
         noneEn: "We don't have specific content to suggest to you yet.",
       },
-      linkedActions: [
-        {
-          actionRuleId: '0a337de3-ca74-4d7d-bb67-0938887fb6e9',
-          targeted: true,
-        },
-        {
-          actionRuleId: 'afa26f9d-71bf-4280-a26a-75e4e86fe829',
-          targeted: true,
-        },
-        {
-          actionRuleId: '4ced090b-b551-4e95-880d-696de229f6c3',
-          targeted: false,
-        },
-        {
-          actionRuleId: 'a125877c-7d6b-4290-ba4f-cce5d2bd94e8',
-          targeted: false,
-        },
-        {
-          actionRuleId: '594a61c3-97b3-4fb0-9d04-a44f044d5bcc',
-          targeted: true,
-        },
-        {
-          actionRuleId: '248146c7-9d4b-4fad-bfef-05dda313e3c8',
-          targeted: true,
-        },
-        {
-          actionRuleId: 'cf49172e-9f9f-417e-be9d-ac5a29af34f3',
-          targeted: true,
-        },
+      linkedActionRuleIds: [
+        '0a337de3-ca74-4d7d-bb67-0938887fb6e9',
+        'afa26f9d-71bf-4280-a26a-75e4e86fe829',
+        '4ced090b-b551-4e95-880d-696de229f6c3',
+        'a125877c-7d6b-4290-ba4f-cce5d2bd94e8',
+        '594a61c3-97b3-4fb0-9d04-a44f044d5bcc',
+        '248146c7-9d4b-4fad-bfef-05dda313e3c8',
+        'cf49172e-9f9f-417e-be9d-ac5a29af34f3',
       ],
     },
   },
@@ -579,19 +464,10 @@ export const footprintSources: FootprintSourceRow[] = [
         none: "Nous n'avons pas encore de contenus spécifiques à vous proposer.",
         noneEn: "We don't have specific content to suggest to you yet.",
       },
-      linkedActions: [
-        {
-          actionRuleId: 'afa26f9d-71bf-4280-a26a-75e4e86fe829',
-          targeted: true,
-        },
-        {
-          actionRuleId: 'd53531cc-b965-4129-b337-1122f0c0f7db',
-          targeted: true,
-        },
-        {
-          actionRuleId: '4ced090b-b551-4e95-880d-696de229f6c3',
-          targeted: false,
-        },
+      linkedActionRuleIds: [
+        'afa26f9d-71bf-4280-a26a-75e4e86fe829',
+        'd53531cc-b965-4129-b337-1122f0c0f7db',
+        '4ced090b-b551-4e95-880d-696de229f6c3',
       ],
     },
   },
@@ -647,35 +523,14 @@ export const footprintSources: FootprintSourceRow[] = [
         none: "Nous n'avons pas encore de contenus spécifiques à vous proposer.",
         noneEn: "We don't have specific content to suggest to you yet.",
       },
-      linkedActions: [
-        {
-          actionRuleId: '0a337de3-ca74-4d7d-bb67-0938887fb6e9',
-          targeted: true,
-        },
-        {
-          actionRuleId: 'afa26f9d-71bf-4280-a26a-75e4e86fe829',
-          targeted: true,
-        },
-        {
-          actionRuleId: '4ced090b-b551-4e95-880d-696de229f6c3',
-          targeted: false,
-        },
-        {
-          actionRuleId: 'a125877c-7d6b-4290-ba4f-cce5d2bd94e8',
-          targeted: false,
-        },
-        {
-          actionRuleId: '594a61c3-97b3-4fb0-9d04-a44f044d5bcc',
-          targeted: true,
-        },
-        {
-          actionRuleId: '413f99ad-f198-4f6b-acd8-53f644b9d11e',
-          targeted: true,
-        },
-        {
-          actionRuleId: 'cf49172e-9f9f-417e-be9d-ac5a29af34f3',
-          targeted: true,
-        },
+      linkedActionRuleIds: [
+        '0a337de3-ca74-4d7d-bb67-0938887fb6e9',
+        'afa26f9d-71bf-4280-a26a-75e4e86fe829',
+        '4ced090b-b551-4e95-880d-696de229f6c3',
+        'a125877c-7d6b-4290-ba4f-cce5d2bd94e8',
+        '594a61c3-97b3-4fb0-9d04-a44f044d5bcc',
+        '413f99ad-f198-4f6b-acd8-53f644b9d11e',
+        'cf49172e-9f9f-417e-be9d-ac5a29af34f3',
       ],
     },
   },
@@ -730,15 +585,9 @@ export const footprintSources: FootprintSourceRow[] = [
         none: "Nous n'avons pas encore de contenus spécifiques à vous proposer.",
         noneEn: "We don't have specific content to suggest to you yet.",
       },
-      linkedActions: [
-        {
-          actionRuleId: '1d8c7bd0-abad-4890-ba4b-77276e1e61e4',
-          targeted: true,
-        },
-        {
-          actionRuleId: '4425f8fb-a40c-41ed-9f38-294d71d598ab',
-          targeted: true,
-        },
+      linkedActionRuleIds: [
+        '1d8c7bd0-abad-4890-ba4b-77276e1e61e4',
+        '4425f8fb-a40c-41ed-9f38-294d71d598ab',
       ],
     },
   },
@@ -797,51 +646,18 @@ export const footprintSources: FootprintSourceRow[] = [
         none: "Nous n'avons pas encore de contenus spécifiques à vous proposer.",
         noneEn: "We don't have specific content to suggest to you yet.",
       },
-      linkedActions: [
-        {
-          actionRuleId: 'cb8deb1d-5019-495d-9e7e-bcd5cffb80ee',
-          targeted: true,
-        },
-        {
-          actionRuleId: '529b9ec8-c5f2-461e-9bb8-d763cdbc2a99',
-          targeted: true,
-        },
-        {
-          actionRuleId: '1ca8754b-ba9e-470f-b932-db5e5f4dd7c4',
-          targeted: true,
-        },
-        {
-          actionRuleId: '9181c3b4-8994-4259-b8d2-6c0313eb29f8',
-          targeted: true,
-        },
-        {
-          actionRuleId: '01d5a5e6-9ae1-432a-b4d0-7c1b80dc851d',
-          targeted: true,
-        },
-        {
-          actionRuleId: 'c748c8fe-aafe-4b32-9bb3-3f7f2903ffd6',
-          targeted: true,
-        },
-        {
-          actionRuleId: '17c3a837-c924-491a-a20e-f6d5086d4857',
-          targeted: true,
-        },
-        {
-          actionRuleId: '1844d1c4-a91d-43d9-94b5-45559c6e88b2',
-          targeted: true,
-        },
-        {
-          actionRuleId: 'abaf07c3-59c8-408c-bbd6-755ec90ec10a',
-          targeted: true,
-        },
-        {
-          actionRuleId: '14fec429-b563-4fb7-89c3-5e030b9d57c2',
-          targeted: true,
-        },
-        {
-          actionRuleId: '15ce7f04-1898-4b38-b73e-e4411cc227d5',
-          targeted: false,
-        },
+      linkedActionRuleIds: [
+        'cb8deb1d-5019-495d-9e7e-bcd5cffb80ee',
+        '529b9ec8-c5f2-461e-9bb8-d763cdbc2a99',
+        '1ca8754b-ba9e-470f-b932-db5e5f4dd7c4',
+        '9181c3b4-8994-4259-b8d2-6c0313eb29f8',
+        '01d5a5e6-9ae1-432a-b4d0-7c1b80dc851d',
+        'c748c8fe-aafe-4b32-9bb3-3f7f2903ffd6',
+        '17c3a837-c924-491a-a20e-f6d5086d4857',
+        '1844d1c4-a91d-43d9-94b5-45559c6e88b2',
+        'abaf07c3-59c8-408c-bbd6-755ec90ec10a',
+        '14fec429-b563-4fb7-89c3-5e030b9d57c2',
+        '15ce7f04-1898-4b38-b73e-e4411cc227d5',
       ],
     },
   },
@@ -900,43 +716,16 @@ export const footprintSources: FootprintSourceRow[] = [
         none: "Nous n'avons pas encore de contenus spécifiques à vous proposer.",
         noneEn: "We don't have specific content to suggest to you yet.",
       },
-      linkedActions: [
-        {
-          actionRuleId: '1ca8754b-ba9e-470f-b932-db5e5f4dd7c4',
-          targeted: true,
-        },
-        {
-          actionRuleId: '9181c3b4-8994-4259-b8d2-6c0313eb29f8',
-          targeted: true,
-        },
-        {
-          actionRuleId: '01d5a5e6-9ae1-432a-b4d0-7c1b80dc851d',
-          targeted: true,
-        },
-        {
-          actionRuleId: 'c748c8fe-aafe-4b32-9bb3-3f7f2903ffd6',
-          targeted: true,
-        },
-        {
-          actionRuleId: '17c3a837-c924-491a-a20e-f6d5086d4857',
-          targeted: true,
-        },
-        {
-          actionRuleId: '1844d1c4-a91d-43d9-94b5-45559c6e88b2',
-          targeted: true,
-        },
-        {
-          actionRuleId: 'abaf07c3-59c8-408c-bbd6-755ec90ec10a',
-          targeted: true,
-        },
-        {
-          actionRuleId: '14fec429-b563-4fb7-89c3-5e030b9d57c2',
-          targeted: true,
-        },
-        {
-          actionRuleId: '15ce7f04-1898-4b38-b73e-e4411cc227d5',
-          targeted: false,
-        },
+      linkedActionRuleIds: [
+        '1ca8754b-ba9e-470f-b932-db5e5f4dd7c4',
+        '9181c3b4-8994-4259-b8d2-6c0313eb29f8',
+        '01d5a5e6-9ae1-432a-b4d0-7c1b80dc851d',
+        'c748c8fe-aafe-4b32-9bb3-3f7f2903ffd6',
+        '17c3a837-c924-491a-a20e-f6d5086d4857',
+        '1844d1c4-a91d-43d9-94b5-45559c6e88b2',
+        'abaf07c3-59c8-408c-bbd6-755ec90ec10a',
+        '14fec429-b563-4fb7-89c3-5e030b9d57c2',
+        '15ce7f04-1898-4b38-b73e-e4411cc227d5',
       ],
     },
   },
@@ -965,12 +754,7 @@ export const footprintSources: FootprintSourceRow[] = [
         none: "Nous n'avons pas encore de contenus spécifiques à vous proposer.",
         noneEn: "We don't have specific content to suggest to you yet.",
       },
-      linkedActions: [
-        {
-          actionRuleId: '7d32634e-1f91-4e7b-9ed4-ff50482e4230',
-          targeted: true,
-        },
-      ],
+      linkedActionRuleIds: ['7d32634e-1f91-4e7b-9ed4-ff50482e4230'],
     },
   },
   {
@@ -1026,7 +810,7 @@ export const footprintSources: FootprintSourceRow[] = [
         noneEn:
           "There isn't much you can do about the construction footprint of a building that already exists. But if you plan to build in the future, you can limit its carbon footprint through your choice of **size, materials and building techniques**!",
       },
-      linkedActions: [],
+      linkedActionRuleIds: [],
     },
   },
   {
@@ -1055,7 +839,7 @@ export const footprintSources: FootprintSourceRow[] = [
         noneEn:
           'Consider durable, local materials to limit the footprint of your renovation work!',
       },
-      linkedActions: [],
+      linkedActionRuleIds: [],
     },
   },
   {
@@ -1084,7 +868,7 @@ export const footprintSources: FootprintSourceRow[] = [
         noneEn:
           "The most impactful way to limit a second home's footprint is to **optimise its heating**, by choosing a lower-carbon system and cutting its use through everyday habits or insulation work.",
       },
-      linkedActions: [],
+      linkedActionRuleIds: [],
     },
   },
   {
@@ -1139,15 +923,9 @@ export const footprintSources: FootprintSourceRow[] = [
         none: "Nous n'avons pas encore de contenus spécifiques à vous proposer.",
         noneEn: "We don't have specific content to suggest to you yet.",
       },
-      linkedActions: [
-        {
-          actionRuleId: '1ba06fce-2f9c-4840-93fe-cf44bf4b0850',
-          targeted: false,
-        },
-        {
-          actionRuleId: '6eb1d3fe-785c-4dfc-99b9-438d4aa24e99',
-          targeted: true,
-        },
+      linkedActionRuleIds: [
+        '1ba06fce-2f9c-4840-93fe-cf44bf4b0850',
+        '6eb1d3fe-785c-4dfc-99b9-438d4aa24e99',
       ],
     },
   },
@@ -1206,23 +984,11 @@ export const footprintSources: FootprintSourceRow[] = [
         none: "Nous n'avons pas encore de contenus spécifiques à vous proposer.",
         noneEn: "We don't have specific content to suggest to you yet.",
       },
-      linkedActions: [
-        {
-          actionRuleId: '1ba06fce-2f9c-4840-93fe-cf44bf4b0850',
-          targeted: false,
-        },
-        {
-          actionRuleId: '6eb1d3fe-785c-4dfc-99b9-438d4aa24e99',
-          targeted: true,
-        },
-        {
-          actionRuleId: '7ec479b9-3905-4ea6-b06f-f78e6baaf70a',
-          targeted: true,
-        },
-        {
-          actionRuleId: 'de2b3785-bd6f-44c4-a219-635ec3bd6542',
-          targeted: true,
-        },
+      linkedActionRuleIds: [
+        '1ba06fce-2f9c-4840-93fe-cf44bf4b0850',
+        '6eb1d3fe-785c-4dfc-99b9-438d4aa24e99',
+        '7ec479b9-3905-4ea6-b06f-f78e6baaf70a',
+        'de2b3785-bd6f-44c4-a219-635ec3bd6542',
       ],
     },
   },
@@ -1277,23 +1043,11 @@ export const footprintSources: FootprintSourceRow[] = [
         none: "Nous n'avons pas encore de contenus spécifiques à vous proposer.",
         noneEn: "We don't have specific content to suggest to you yet.",
       },
-      linkedActions: [
-        {
-          actionRuleId: '75257893-6e72-49dd-a090-d046456db5af',
-          targeted: true,
-        },
-        {
-          actionRuleId: '1ba06fce-2f9c-4840-93fe-cf44bf4b0850',
-          targeted: false,
-        },
-        {
-          actionRuleId: '6eb1d3fe-785c-4dfc-99b9-438d4aa24e99',
-          targeted: true,
-        },
-        {
-          actionRuleId: '7ec479b9-3905-4ea6-b06f-f78e6baaf70a',
-          targeted: true,
-        },
+      linkedActionRuleIds: [
+        '75257893-6e72-49dd-a090-d046456db5af',
+        '1ba06fce-2f9c-4840-93fe-cf44bf4b0850',
+        '6eb1d3fe-785c-4dfc-99b9-438d4aa24e99',
+        '7ec479b9-3905-4ea6-b06f-f78e6baaf70a',
       ],
     },
   },
@@ -1327,19 +1081,10 @@ export const footprintSources: FootprintSourceRow[] = [
         none: "Nous n'avons pas encore de contenus spécifiques à vous proposer.",
         noneEn: "We don't have specific content to suggest to you yet.",
       },
-      linkedActions: [
-        {
-          actionRuleId: 'f521de66-58e2-4c6c-8db8-ae7b0ed2af8e',
-          targeted: false,
-        },
-        {
-          actionRuleId: '96b830f1-e3fa-4b5e-b133-678dc3e20e79',
-          targeted: false,
-        },
-        {
-          actionRuleId: '2b95b4ed-47f5-486f-a859-a7219571e081',
-          targeted: false,
-        },
+      linkedActionRuleIds: [
+        'f521de66-58e2-4c6c-8db8-ae7b0ed2af8e',
+        '96b830f1-e3fa-4b5e-b133-678dc3e20e79',
+        '2b95b4ed-47f5-486f-a859-a7219571e081',
       ],
     },
   },

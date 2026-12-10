@@ -20,6 +20,7 @@ interface DbActionIdentity {
   id: string
   trackingId: string
   ruleId: string
+  targeted: boolean | null
   publishedAt: Date | null
   deletedAt: Date | null
 }
@@ -50,6 +51,7 @@ export const mapAction = (
     emoji: theme.emoji,
   },
   ruleId: dbAction.ruleId,
+  targeted: dbAction.targeted ?? undefined,
   media: translation.media
     ? (translation.media as unknown as Action['media'])
     : undefined,
@@ -67,6 +69,7 @@ export const mapNewActionToPrisma = (
   trackingId: action.trackingId,
   ruleId: action.ruleId,
   themeId: action.themeId,
+  targeted: action.targeted,
   publishedAt: action.publishedAt,
   deletedAt: action.deletedAt,
   translations: mapActionTranslationsToPrismaCreate(action.translations),
@@ -79,6 +82,7 @@ export const mapUpdatedActionToPrisma = (
   trackingId: data.trackingId,
   ruleId: data.ruleId,
   themeId: data.themeId,
+  targeted: data.targeted,
   publishedAt: data.publishedAt,
   deletedAt: data.deletedAt,
   translations: mapActionTranslationsToPrismaUpdate(id, data.translations),

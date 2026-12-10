@@ -21,6 +21,11 @@ export interface Action {
   theme: Pick<Theme, 'id' | 'key' | 'slug' | 'trackingId' | 'title' | 'emoji'>
   /** Publicodes rule. Using an id is more stable than the rule name */
   ruleId: string
+  /**
+   * Whether the action's applicability varies between people, meaning its
+   * rule has no hard-coded `applicable si: oui` / `non`.
+   */
+  targeted?: boolean
   /** Visual content that illustrates the action such as ImpactCO2 widgets */
   media?: ActionMedia
   /**
@@ -56,6 +61,7 @@ export interface NewAction {
   trackingId: string
   ruleId: string
   themeId: string
+  targeted?: boolean | null
   publishedAt?: Date | null
   deletedAt?: Date | null
   /**

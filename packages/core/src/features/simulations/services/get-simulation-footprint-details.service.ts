@@ -164,17 +164,15 @@ const toFootprintSource = ({
  * the intro text they call for.
  */
 const toSolutions = (
-  { solutions: { intro, linkedActions } }: FootprintSourceDefinition,
+  { solutions: { intro, linkedActionRuleIds } }: FootprintSourceDefinition,
   applicableActions: PersonalizedAction[]
 ): { actions: PersonalizedAction[]; introText: string } => {
-  const isTargetedByRuleId = new Map(
-    linkedActions.map(({ actionRuleId, targeted }) => [actionRuleId, targeted])
-  )
+  const linkedRuleIds = new Set(linkedActionRuleIds)
   const actions = applicableActions.filter(({ ruleId }) =>
-    isTargetedByRuleId.has(ruleId)
+    linkedRuleIds.has(ruleId)
   )
 
-  const introText = actions.some(({ ruleId }) => isTargetedByRuleId.get(ruleId))
+  const introText = actions.some(({ targeted }) => targeted)
     ? intro.targeted
     : actions.length > 0
       ? intro.everyone

@@ -70,7 +70,7 @@ const localiseEquivalent = (
 })
 
 const localiseSolutions = (
-  { title, titleEn, intro, linkedActions }: FootprintSourceSolutionsRow,
+  { title, titleEn, intro, linkedActionRuleIds }: FootprintSourceSolutionsRow,
   isEn: boolean
 ): FootprintSourceSolutionsDefinition => ({
   title: isEn ? titleEn : title,
@@ -79,5 +79,5 @@ const localiseSolutions = (
     everyone: isEn ? intro.everyoneEn : intro.everyone,
     none: isEn ? intro.noneEn : intro.none,
   },
-  linkedActions,
+  linkedActionRuleIds,
 })

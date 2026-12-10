@@ -107,6 +107,27 @@ describe('NotionActionRowSchema', () => {
     })
   })
 
+  describe('targeted field', () => {
+    it.each([true, false])('should accept %s', (targeted) => {
+      const row = generateValidRow({ targeted })
+      const result = v.safeParse(NotionActionRowSchema, row)
+      expect.assert(result.success)
+      expect(result.output.targeted).toBe(targeted)
+    })
+
+    it('should accept a missing targeted column', () => {
+      const result = v.safeParse(NotionActionRowSchema, generateValidRow())
+      expect.assert(result.success)
+      expect(result.output.targeted).toBeUndefined()
+    })
+
+    it('should fail if targeted is not a boolean', () => {
+      const row = generateValidRow({ targeted: 'oui' as unknown as boolean })
+      const result = v.safeParse(NotionActionRowSchema, row)
+      expect(result.success).toBe(false)
+    })
+  })
+
   describe('published_at field', () => {
     it('should parse valid date string to Date object', () => {
       const row = generateValidRow({ published_at: '2024-01-15T10:30:00.000Z' })

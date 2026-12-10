@@ -57,7 +57,7 @@ export interface FootprintSourceSolutions {
   title: string
   /** Markdown shown above the actions, chosen by the actions shown. Any can be empty. */
   intro: {
-    /** At least one targeted action is shown */
+    /** At least one targeted action (see `Action.targeted`) is shown */
     targeted: string
     /** Only actions that apply to everyone are shown */
     everyone: string
@@ -81,7 +81,8 @@ export interface FootprintSourceImpactDefinition extends FootprintSourceImpact {
 }
 
 export interface FootprintSourceSolutionsDefinition extends FootprintSourceSolutions {
-  linkedActions: FootprintSourceLinkedAction[]
+  /** The `ruleId` of the actions about the source, shown when they apply to the participant */
+  linkedActionRuleIds: string[]
 }
 
 /**
@@ -149,19 +150,6 @@ export interface FootprintSourceEquivalent {
   count: number
 }
 
-/** An action about the source, shown when it applies to the participant */
-export interface FootprintSourceLinkedAction {
-  /** The action's publicodes rule `meta.id`, stored as the action's `ruleId` */
-  actionRuleId: string
-  /**
-   * Whether the action's applicability varies between people, meaning its
-   * rule has no hard-coded `applicable si: oui` / `non`. Kept in sync with
-   * the model by hand.
-   * Display-only: it picks the intro text, never which actions are shown.
-   */
-  targeted: boolean
-}
-
 /** Persisted footprint source row, carrying every locale's title as its own column */
 export interface FootprintSourceRow {
   id: string
@@ -217,7 +205,7 @@ export interface FootprintSourceSolutionsRow {
     none: string
     noneEn: string
   }
-  linkedActions: FootprintSourceLinkedAction[]
+  linkedActionRuleIds: string[]
 }
 
 /** A simulation's detailed footprint sources */
