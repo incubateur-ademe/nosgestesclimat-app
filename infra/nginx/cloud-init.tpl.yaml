@@ -110,6 +110,22 @@ runcmd:
     grep -qs ngx_otel_module /etc/nginx/nginx.conf || \
       sed -i '1i load_module modules/ngx_otel_module.so;' /etc/nginx/nginx.conf
 
+  # ── Descripteurs des workers ────────────────────────────────────────────
+  # `worker_rlimit_nofile` ne s'écrit qu'en contexte principal : il ne peut pas
+  # vivre dans `nginx.conf.tpl`, inclus dans `http`, donc le pull ne le porte
+  # pas. Sans lui, les workers héritent des 1 024 descripteurs de systemd et
+  # nginx échoue sur `socket() failed (24: Too many open files)` bien avant ses
+  # `worker_connections` — il cesse alors d'accepter les connexions.
+  - |
+    set -euo pipefail
+    conf=/etc/nginx/nginx.conf
+    grep -q '^worker_rlimit_nofile' "$conf" || \
+      sed -i '1i worker_rlimit_nofile 65535;' "$conf"
+    grep -q '^worker_rlimit_nofile 65535;' "$conf"
+    sed -i -E 's/worker_connections[[:space:]]+[0-9]+;/worker_connections 16384;/' "$conf"
+    grep -q 'worker_connections 16384;' "$conf" || \
+      echo "ATTENTION: worker_connections non ajusté dans $conf" >&2
+
   # ── OpenTelemetry Collector (nginx → PostHog Logs) ──────────────────────
   # install-otelcol.sh est idempotent : cloud-init l'utilise au first boot,
   # et on peut relancer le même script en SSH pour (ré)installer/upgrader.
