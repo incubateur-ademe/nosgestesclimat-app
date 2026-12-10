@@ -1088,6 +1088,8 @@ entries:
   results.footprintSources.row.sameForEveryoneLabel: '{{title}} : {{share}} de votre empreinte. Moyenne : {{value}}, identique pour tous les citoyens.'
   results.footprintSources.button.expand: Voir plus de postes composant mon empreinte carbone
   results.footprintSources.button.expandShort: Voir plus de postes
+  results.footprintSources.impact.showMore: Voir plus
+  results.footprintSources.impact.showLess: Voir moins
   results.footprintSources.button.counter: ({{visible}}/{{total}})
   results.footprintSources.button.collapse: Masquer les autres postes
   results.footprintSources.detail.show: Voir le détail

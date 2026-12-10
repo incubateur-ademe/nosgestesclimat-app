@@ -38,7 +38,11 @@ export function getFootprintSourceRows({
   locale,
   visibleCount,
 }: {
-  footprintSources: FootprintSources
+  /** Only the values matter here, not the opened source's content */
+  footprintSources: {
+    total: number
+    sources: Pick<FootprintSources['sources'][number], 'source' | 'value'>[]
+  }
   locale: Locale
   visibleCount: number
 }): FootprintSourceDisplayRow[] {
@@ -54,19 +58,11 @@ export function getFootprintSourceRows({
     ...amounts.flatMap(({ value, average }) => [value, average])
   )
 
-  const toAmount = (amountInKg: number): FootprintSourceAmount => {
-    const { formattedValue, unit } = formatFootprint(amountInKg, {
-      locale,
-      metric: 'carbone',
-      unit: 't',
-      shouldUseAbbreviation: true,
-    })
-    return {
-      label: `${formattedValue} ${unit}`,
-      amountInKg,
-      percent: scaleMaxKg > 0 ? (amountInKg / scaleMaxKg) * 100 : 0,
-    }
-  }
+  const toAmount = (amountInKg: number): FootprintSourceAmount => ({
+    label: formatCarbonInTonnes(amountInKg, locale),
+    amountInKg,
+    percent: scaleMaxKg > 0 ? (amountInKg / scaleMaxKg) * 100 : 0,
+  })
 
   return visibleSources.map(({ source, value }, index) => ({
     id: source.id,
@@ -77,6 +73,17 @@ export function getFootprintSourceRows({
     value: toAmount(amounts[index].value),
     average: toAmount(amounts[index].average),
   }))
+}
+
+/** « 2,3 t », the `formatFootprint` call `ImpactTag` makes on action cards */
+export function formatCarbonInTonnes(kg: number, locale: Locale): string {
+  const { formattedValue, unit } = formatFootprint(kg, {
+    locale,
+    metric: 'carbone',
+    unit: 't',
+    shouldUseAbbreviation: true,
+  })
+  return `${formattedValue} ${unit}`
 }
 
 function formatShare(ratio: number, locale: Locale): string {

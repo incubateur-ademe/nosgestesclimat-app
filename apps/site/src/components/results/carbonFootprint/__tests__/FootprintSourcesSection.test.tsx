@@ -43,14 +43,15 @@ const source = (
 const footprintSources: FootprintSources = {
   total: 4000,
   sources: [
-    { source: source('car', 'Voiture', 1292), value: 1600 },
+    { source: source('car', 'Voiture', 1292), value: 1600, equivalence: null },
     {
       source: source('services', 'Services sociétaux', 1406, {
         solutionsTitle: 'Comment agir',
       }),
       value: 1000,
+      equivalence: null,
     },
-    { source: source('plane', 'Avion', 933), value: 600 },
+    { source: source('plane', 'Avion', 933), value: 600, equivalence: null },
   ],
 }
 

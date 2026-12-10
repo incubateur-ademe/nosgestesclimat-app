@@ -1480,6 +1480,10 @@ entries:
   results.footprintSources.button.expand.lock: Voir plus de postes composant mon empreinte carbone
   results.footprintSources.button.expandShort: See more sources
   results.footprintSources.button.expandShort.lock: Voir plus de postes
+  results.footprintSources.impact.showMore: See more
+  results.footprintSources.impact.showMore.lock: Voir plus
+  results.footprintSources.impact.showLess: See less
+  results.footprintSources.impact.showLess.lock: Voir moins
   results.footprintSources.button.counter: ({{visible}}/{{total}})
   results.footprintSources.button.counter.lock: ({{visible}}/{{total}})
   results.footprintSources.button.collapse: Hide the other sources

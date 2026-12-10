@@ -237,6 +237,7 @@ export default function FootprintSourcesSection({
                 }>
                 <FootprintSourceDetail
                   entry={footprintSources.sources[index]}
+                  locale={locale}
                 />
               </FootprintSourceAccordionItem>
             </li>
