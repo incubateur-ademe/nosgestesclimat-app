@@ -92,16 +92,59 @@ describe('getSimulationFootprintDetails', () => {
       locale: 'fr',
     })
 
+    const none =
+      "Nous n'avons pas encore de contenus spécifiques à vous proposer."
     expect(footprintSources).toEqual({
       total: 5000,
       sources: [
-        expect.objectContaining({
-          source: expect.objectContaining({
+        {
+          source: {
+            id: '9b28c822-dd23-484f-a66d-0101fc5cf361',
             ruleName: 'transport . voiture',
             title: 'Voiture',
-          }),
+            locale: 'fr',
+            display: 'always',
+            average: 1292,
+            impact: {
+              title: "L'impact de la voiture sur le climat",
+              text: expect.any(String),
+            },
+            solutions: {
+              title: 'Des solutions pour vous',
+              intro: {
+                targeted: expect.any(String),
+                everyone: expect.any(String),
+                none,
+              },
+            },
+          },
           value: 1200,
-        }),
+          actions: [],
+          introText: none,
+          equivalence: {
+            reference: {
+              impactCo2Slug: 'voiturethermique',
+              quantity: 1000,
+              unit: { one: 'km', other: 'km' },
+              subLabel: 'en voiture thermique, seul',
+              footprintInKg: 1000,
+            },
+            equivalents: [
+              {
+                impactCo2Slug: 'voitureelectrique',
+                quantity: 1000,
+                unit: { one: 'km', other: 'km' },
+                subLabel: 'en voiture électrique, seul',
+              },
+              {
+                impactCo2Slug: 'tgv-paris-marseille',
+                quantity: 1000,
+                unit: { one: 'aller-retour', other: 'allers-retours' },
+                subLabel: 'Paris–Marseille en TGV',
+              },
+            ],
+          },
+        },
       ],
     })
   })
@@ -396,41 +439,6 @@ describe('getSimulationFootprintDetails', () => {
       ])
     }
   )
-
-  it('sends the source without what it is valued with: no equivalence definition nor linked actions', async () => {
-    const { user, simulation } = await createUserSimulation()
-    await evaluateSimulationWith(
-      simulation,
-      footprintModel({ carbone: { bilan: 1000, 'transport . voiture': 1000 } })
-    )
-
-    const footprintSources = await getSimulationFootprintDetails({
-      simulationId: simulation.id,
-      userId: user.id,
-      locale: 'fr',
-    })
-
-    expect(footprintSources?.sources[0].source).toEqual({
-      id: '9b28c822-dd23-484f-a66d-0101fc5cf361',
-      ruleName: 'transport . voiture',
-      title: 'Voiture',
-      locale: 'fr',
-      display: 'always',
-      average: 1292,
-      impact: {
-        title: "L'impact de la voiture sur le climat",
-        text: expect.any(String),
-      },
-      solutions: {
-        title: 'Des solutions pour vous',
-        intro: {
-          targeted: expect.any(String),
-          everyone: expect.any(String),
-          none: expect.any(String),
-        },
-      },
-    })
-  })
 
   describe('solutions', () => {
     // Rule ids linked to the car in the catalogue
