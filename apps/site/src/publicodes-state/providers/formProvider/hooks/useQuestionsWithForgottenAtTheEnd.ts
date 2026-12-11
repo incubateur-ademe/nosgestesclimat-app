@@ -1,5 +1,5 @@
-import getQuestionsWithForgottenAtTheEnd from '@/publicodes-state/helpers/getQuestionsWithForgottenAtTheEnd'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
+import { getQuestionsWithForgottenAtTheEnd } from '@nosgestesclimat/simulator'
 import { useEffect, useMemo, useState } from 'react'
 
 interface Props {

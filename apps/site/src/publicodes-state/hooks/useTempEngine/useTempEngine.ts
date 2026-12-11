@@ -5,6 +5,7 @@ import type {
 } from '@incubateur-ademe/nosgestesclimat'
 
 import { useEngine } from '@/publicodes-state'
+import { getExtendedFoldedSteps } from '@nosgestesclimat/simulator'
 import type { EvaluatedNode } from 'publicodes'
 import {
   EMPTY_FOLDED_STEPS,
@@ -34,12 +35,10 @@ export default function useTempEngine(): {
     }
   }
 
-  const extendedFoldedSteps = foldedSteps
-    .map((foldedStep) => {
-      const questionsOfMosaic = everyMosaicChildrenWithParent[foldedStep] || []
-      return questionsOfMosaic.length > 0 ? questionsOfMosaic : foldedStep
-    })
-    .flat()
+  const extendedFoldedSteps = getExtendedFoldedSteps({
+    foldedSteps,
+    everyMosaicChildrenWithParent,
+  })
 
   return {
     getSpecialRuleObject,
