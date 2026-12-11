@@ -78,8 +78,11 @@ export interface ActionAssessmentsBackfillResult {
   dry: boolean
   /** Assessments to copy (dry) or evaluations written (apply). */
   matched: number
-  /** Assessments of an action not linked to its Rule row, left out. */
-  skipped: number
+  /**
+   * All assessments of an action not linked to its Rule row, counted before
+   * the run: they are never copied.
+   */
+  unlinked: number
 }
 
 /**
@@ -100,16 +103,16 @@ export const backfillActionAssessments = async ({
 } = {}): Promise<ActionAssessmentsBackfillResult> => {
   const limit = positiveBatchSize(batchSize)
 
-  const [unlinked] = await client.$queryRawUnsafe<{ count: number }[]>(
+  const [unlinkedRow] = await client.$queryRawUnsafe<{ count: number }[]>(
     UNLINKED_ASSESSMENTS_COUNT_SQL
   )
-  const skipped = unlinked?.count ?? 0
+  const unlinked = unlinkedRow?.count ?? 0
 
   if (dry) {
     const rows = await client.$queryRawUnsafe<{ count: number }[]>(
       `SELECT count(*)::int AS count FROM (${PENDING_ASSESSMENTS_SQL}) "pending"`
     )
-    return { dry, matched: rows[0]?.count ?? 0, skipped }
+    return { dry, matched: rows[0]?.count ?? 0, unlinked }
   }
 
   let total = 0
@@ -120,7 +123,7 @@ export const backfillActionAssessments = async ({
     const batch = await client.$queryRawUnsafe<{ id: string }[]>(
       `${PENDING_ASSESSMENTS_SQL} ${after} ORDER BY "assessment"."id" LIMIT ${limit}`
     )
-    if (batch.length === 0) return { dry, matched: total, skipped }
+    if (batch.length === 0) return { dry, matched: total, unlinked }
     cursor = batch[batch.length - 1].id
     const affected = await client.$executeRawUnsafe(
       copyAssessmentsSql(batch.map(({ id }) => id))
@@ -176,8 +179,8 @@ export const readBackfillOptions = (
 
 /**
  * The process entry point: a dry run reports the assessments to copy, an
- * apply copies them. Both report the assessments skipped because their action
- * isn't linked to its Rule row. A failed run exits with 1.
+ * apply copies them. Both report the assessments of actions not linked to
+ * their Rule row, which are never copied. A failed run exits with 1.
  */
 const run = async () => {
   try {
