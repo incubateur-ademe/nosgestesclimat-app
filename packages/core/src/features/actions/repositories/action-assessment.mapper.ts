@@ -1,10 +1,13 @@
 import type { Prisma } from '../../../prisma/generated/client.ts'
 import type { ActionAssessmentModel } from '../../../prisma/generated/models/ActionAssessment.ts'
-import type { ActionAssessment, NewActionAssessment } from '../types/action.ts'
+import type {
+  NewActionAssessment,
+  StoredActionAssessment,
+} from '../types/action.ts'
 
 export const mapActionAssessment = (
   db: ActionAssessmentModel
-): ActionAssessment => {
+): StoredActionAssessment => {
   const base = {
     id: db.id,
     simulationId: db.simulationId,
