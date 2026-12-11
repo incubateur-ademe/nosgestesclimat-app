@@ -22,7 +22,8 @@ vi.mock('@/services/auth/get-user-session', () => ({
 vi.mock(
   '@nosgestesclimat/core/features/simulations/services/get-latest-simulation-result.service',
   () => ({
-    getLatestSimulationResult: serviceMock.getLatestSimulationResultService,
+    createGetLatestSimulationResult: () =>
+      serviceMock.getLatestSimulationResultService,
   })
 )
 
@@ -65,7 +66,6 @@ describe('getLatestSimulationResult', () => {
       withTendency: false,
       locale: 'fr',
       userId,
-      logger: serverLoggerMock,
     })
   })
 
@@ -99,7 +99,6 @@ describe('getLatestSimulationResult', () => {
       withTendency: false,
       locale: 'fr',
       userId,
-      logger: serverLoggerMock,
     })
   })
 
@@ -133,7 +132,6 @@ describe('getLatestSimulationResult', () => {
       withTendency: true,
       locale: 'fr',
       userId,
-      logger: serverLoggerMock,
     })
   })
 

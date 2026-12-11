@@ -8,9 +8,12 @@ import type {
   VerifiedUser,
 } from '@nosgestesclimat/core/features/users/types/user'
 import {
+  SEEDED_CAR_ACTION,
   SEEDED_FOOTPRINT_SOURCES,
+  seedApplicableCarAction,
   seedEvaluatedSimulation,
 } from '../helpers/footprint-sources'
+import { gotoRetryOnAbort } from '../helpers/navigation'
 import { signIn } from '../helpers/session'
 import { test as base, expect } from '../local/fixtures'
 import { NGCTest } from '../page-objects/ngc-test'
@@ -125,7 +128,8 @@ base.describe(
     /**
      * An anonymous (unverified) user with one completed simulation whose rule
      * evaluations are stored (helpers/footprint-sources): six footprint
-     * sources, Voiture first. Auto fixture for the same reason as above: the
+     * sources, Voiture first, with an action that applies to the car. Auto
+     * fixture for the same reason as above: the
      * seeding must run before the file-level beforeEach navigates to /fin.
      */
     const test = base.extend<{
@@ -135,6 +139,7 @@ base.describe(
         async ({ context }, use) => {
           const user = await userFactory.create()
           const simulation = await seedEvaluatedSimulation(user.id)
+          await seedApplicableCarAction(simulation.id)
           await signIn(context, { id: user.id })
           await use({ user, simulation })
         },
@@ -153,32 +158,89 @@ base.describe(
         page.getByRole('heading', { name: 'Répartition de votre empreinte' })
       ).toBeHidden()
 
-      const rows = section.getByRole('listitem')
-      await expect(rows).toHaveCount(3)
-      await expect(rows.nth(0)).toContainText('1er poste')
-      await expect(rows.nth(0)).toContainText(SEEDED_FOOTPRINT_SOURCES[0])
-      await expect(rows.nth(1)).toContainText('2e poste')
-      await expect(rows.nth(1)).toContainText(SEEDED_FOOTPRINT_SOURCES[1])
-      await expect(rows.nth(2)).toContainText('3e poste')
-      await expect(rows.nth(2)).toContainText(SEEDED_FOOTPRINT_SOURCES[2])
-
+      const row = (rank: number) =>
+        section.getByTestId(`footprint-source-row-${rank}`)
       const total = SEEDED_FOOTPRINT_SOURCES.length
+
+      await expect(row(1)).toContainText('1er poste')
+      await expect(row(1)).toContainText(SEEDED_FOOTPRINT_SOURCES[0])
+      await expect(row(2)).toContainText('2e poste')
+      await expect(row(2)).toContainText(SEEDED_FOOTPRINT_SOURCES[1])
+      // Services sociétaux is the same for everyone: it has no rank badge, so
+      // the third rank goes to the next source, shown once the list is expanded
+      await expect(row(3)).toContainText(SEEDED_FOOTPRINT_SOURCES[2])
+      await expect(row(3)).not.toContainText('poste')
+      await expect(row(4)).toBeHidden()
+
       await section
         .getByRole('button', {
           name: new RegExp(`Voir plus de postes.*\\(3/${total}\\)`),
         })
         .click()
 
-      await expect(rows).toHaveCount(total)
       for (const [index, title] of SEEDED_FOOTPRINT_SOURCES.entries()) {
-        await expect(rows.nth(index)).toContainText(title)
+        await expect(row(index + 1)).toContainText(title)
       }
+      await expect(row(4)).toContainText('3e poste')
+      await expect(row(total + 1)).toBeHidden()
 
       await section
         .getByRole('button', { name: 'Masquer les autres postes' })
         .click()
 
-      await expect(rows).toHaveCount(3)
+      await expect(row(3)).toBeVisible()
+      await expect(row(4)).toBeHidden()
+    })
+
+    test('should open the first footprint source on load, then another one on click', async ({
+      page,
+    }) => {
+      const section = page.getByRole('region', {
+        name: /D.où vient votre empreinte/,
+      })
+
+      const carHeader = section.getByRole('button', { name: /Voiture/ })
+      const carPanel = section.getByRole('region', { name: /Voiture/ })
+      await expect(carHeader).toHaveAttribute('aria-expanded', 'true')
+      await expect(
+        carPanel.getByRole('heading', {
+          name: "L'impact de la voiture sur le climat",
+        })
+      ).toBeVisible()
+      await expect(
+        carPanel.getByText(
+          'Les émissions de la voiture viennent de deux sources'
+        )
+      ).toBeVisible()
+      await expect(
+        carPanel
+          .getByRole('listitem')
+          .filter({ hasText: 'La construction du véhicule' })
+      ).toBeVisible()
+      await expect(
+        carPanel.getByRole('heading', { name: 'Des solutions pour vous' })
+      ).toBeVisible()
+      await expect(
+        carPanel.getByText(/Se passer de la voiture dès que possible/)
+      ).toBeVisible()
+      await expect(
+        carPanel.getByRole('link', { name: SEEDED_CAR_ACTION.title })
+      ).toBeVisible()
+
+      const planeHeader = section.getByRole('button', { name: /Avion/ })
+      const planePanel = section.getByRole('region', { name: /Avion/ })
+      await expect(planeHeader).toHaveAttribute('aria-expanded', 'false')
+      await expect(planePanel).toBeHidden()
+
+      await planeHeader.click()
+
+      await expect(planeHeader).toHaveAttribute('aria-expanded', 'true')
+      await expect(
+        planePanel.getByRole('heading', {
+          name: "L'impact de l'avion sur le climat",
+        })
+      ).toBeVisible()
+      await expect(carPanel).toBeVisible()
     })
   }
 )
@@ -230,7 +292,7 @@ base.describe(
       await expect(page).toHaveURL(/\/fin/)
 
       // 2. Restart and do a second simulation with different answers
-      await page.goto('/')
+      await gotoRetryOnAbort(page, '/')
 
       await page.getByTestId('restart-link').first().click()
       const differentSituation: Situation = {

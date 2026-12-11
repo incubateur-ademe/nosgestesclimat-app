@@ -1,12 +1,10 @@
 'use server'
 
-import { getSimulationResult as getSimulationResultService } from '@nosgestesclimat/core/features/simulations/services/get-simulation-result.service'
-
 import type { SimulationResult } from '@/helpers/server/model/simulationResult'
 import type { Locale } from '@/i18nConfig'
-import logger from '@/logger/logger.server'
 import { getUserSession } from '@/services/auth/get-user-session'
 import { notFound } from 'next/navigation'
+import { getSimulationResultService } from './simulation-result.services'
 import { toSimulationDto } from './simulation.dto'
 
 export const getSimulationResult = async (
@@ -20,7 +18,6 @@ export const getSimulationResult = async (
     id,
     userId: session.id,
     locale,
-    logger,
   })
 
   if (!result) notFound()

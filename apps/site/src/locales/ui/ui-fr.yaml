@@ -1088,8 +1088,18 @@ entries:
   results.footprintSources.row.sameForEveryoneLabel: '{{title}} : {{share}} de votre empreinte. Moyenne : {{value}}, identique pour tous les citoyens.'
   results.footprintSources.button.expand: Voir plus de postes composant mon empreinte carbone
   results.footprintSources.button.expandShort: Voir plus de postes
+  results.footprintSources.impact.showMore: Voir plus
+  results.footprintSources.impact.showLess: Voir moins
+  results.footprintSources.equivalence.footprint: '{{footprint}} CO₂e'
+  results.footprintSources.action.collective: Action collective
   results.footprintSources.button.counter: ({{visible}}/{{total}})
   results.footprintSources.button.collapse: Masquer les autres postes
+  results.footprintSources.detail.show: Voir le détail
+  results.footprintSources.detail.hide: Masquer
+  results.footprintSources.solutions.showActions_one: Voir {{count}} autre(s) action(s)
+  results.footprintSources.solutions.showActions_many: Voir {{count}} autre(s) action(s)
+  results.footprintSources.solutions.showActions_other: Voir {{count}} autre(s) action(s)
+  results.footprintSources.solutions.hideActions: Masquer
   carbonResults.tendency.decrease: <0>En baisse depuis</0><1>votre dernier résultat</1>
   carbonResults.tendency.increase: <0>En hausse depuis</0><1>votre dernier résultat</1>
   mon-espace.resultsDetail.breadcrumb.waterFootprint: Empreinte eau

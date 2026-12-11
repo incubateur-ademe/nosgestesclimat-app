@@ -1,7 +1,18 @@
+import type { Rule } from 'publicodes'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { success } from '../../../../lib/result.ts'
+import { transaction } from '../../../../lib/transaction.ts'
 import { prisma } from '../../../../prisma/client.ts'
 import { emptyDatabase } from '../../../../test-utils/empty-database.ts'
 import { createTestLogger } from '../../../../test-utils/logger.ts'
+import { actionFactory } from '../../../actions/factories/action.factory.ts'
+import { createAssessActions } from '../../../actions/services/assess-actions.service.ts'
+import type { ImpactCo2Slug } from '../../../impact-co2/data/slugs.ts'
+import { ImpactCo2RequestFailedError } from '../../../impact-co2/errors.ts'
+import {
+  createTestEngine,
+  METRIC_RULE,
+} from '../../../simulation-computation/factories/engine.factory.ts'
 import { userFactory } from '../../../users/factories/user.factory.ts'
 import { simulationFactory } from '../../factories/simulation.factory.ts'
 import { findFootprintSources } from '../../repository/footprint-sources.repository.ts'
@@ -10,9 +21,30 @@ import {
   footprintModel,
 } from '../../test-utils/rule-evaluations.ts'
 import type { FootprintSources } from '../../types/footprint-source.ts'
-import { getSimulationFootprintDetails } from '../get-simulation-footprint-details.service.ts'
+import {
+  createGetSimulationFootprintDetails,
+  type FetchManyEcv,
+} from '../get-simulation-footprint-details.service.ts'
 
 const logger = createTestLogger()
+const fetchManyEcv = vi.fn<FetchManyEcv>()
+const getSimulationFootprintDetails = createGetSimulationFootprintDetails({
+  logger,
+  fetchManyEcv,
+})
+
+/** Impact CO₂ answering `values`, and 1 kg CO₂e for any other slug */
+const impactCo2Answers = (values: Partial<Record<ImpactCo2Slug, number>>) => {
+  fetchManyEcv.mockImplementation((slugs) =>
+    Promise.resolve(
+      success(
+        Object.fromEntries(
+          slugs.map((slug) => [slug, values[slug] ?? 1])
+        ) as Partial<Record<ImpactCo2Slug, number>>
+      )
+    )
+  )
+}
 
 const createUserSimulation = async () => {
   const user = await userFactory.create()
@@ -29,6 +61,7 @@ const valuesByRuleName = (footprintSources: FootprintSources | null) =>
 describe('getSimulationFootprintDetails', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    impactCo2Answers({})
   })
 
   afterEach(async () => {
@@ -42,7 +75,6 @@ describe('getSimulationFootprintDetails', () => {
       simulationId: simulation.id,
       userId: user.id,
       locale: 'fr',
-      logger,
     })
 
     expect(footprintSources).toBeNull()
@@ -64,18 +96,61 @@ describe('getSimulationFootprintDetails', () => {
       simulationId: simulation.id,
       userId: user.id,
       locale: 'fr',
-      logger,
     })
 
+    const none =
+      "Nous n'avons pas encore de contenus spécifiques à vous proposer."
     expect(footprintSources).toEqual({
       total: 5000,
       sources: [
         {
-          source: expect.objectContaining({
+          source: {
+            id: '9b28c822-dd23-484f-a66d-0101fc5cf361',
+            trackingId: 'voiture',
             ruleName: 'transport . voiture',
             title: 'Voiture',
-          }),
+            locale: 'fr',
+            display: 'always',
+            average: 1292,
+            impact: {
+              title: "L'impact de la voiture sur le climat",
+              text: expect.any(String),
+            },
+            solutions: {
+              title: 'Des solutions pour vous',
+              intro: {
+                targeted: expect.any(String),
+                everyone: expect.any(String),
+                none,
+              },
+            },
+          },
           value: 1200,
+          actions: [],
+          introText: none,
+          equivalence: {
+            reference: {
+              impactCo2Slug: 'voiturethermique',
+              quantity: 1000,
+              unit: { one: 'km', other: 'km' },
+              subLabel: 'en voiture thermique, seul',
+              footprintInKg: 1000,
+            },
+            equivalents: [
+              {
+                impactCo2Slug: 'voitureelectrique',
+                quantity: 1000,
+                unit: { one: 'km', other: 'km' },
+                subLabel: 'en voiture électrique, seul',
+              },
+              {
+                impactCo2Slug: 'tgv-paris-marseille',
+                quantity: 1000,
+                unit: { one: 'aller-retour', other: 'allers-retours' },
+                subLabel: 'Paris–Marseille en TGV',
+              },
+            ],
+          },
         },
       ],
     })
@@ -92,7 +167,6 @@ describe('getSimulationFootprintDetails', () => {
       simulationId: simulation.id,
       userId: user.id,
       locale: 'fr',
-      logger,
     })
 
     expect(footprintSources).toBeNull()
@@ -109,7 +183,6 @@ describe('getSimulationFootprintDetails', () => {
       simulationId: simulation.id,
       userId: user.id,
       locale: 'fr',
-      logger,
     })
 
     expect(footprintSources).toBeNull()
@@ -129,7 +202,6 @@ describe('getSimulationFootprintDetails', () => {
       simulationId: simulation.id,
       userId: otherUser.id,
       locale: 'fr',
-      logger,
     })
 
     expect(footprintSources).toBeNull()
@@ -154,7 +226,6 @@ describe('getSimulationFootprintDetails', () => {
       simulationId: simulation.id,
       userId: user.id,
       locale: 'fr',
-      logger,
     })
 
     expect(valuesByRuleName(footprintSources)).toEqual([
@@ -176,7 +247,6 @@ describe('getSimulationFootprintDetails', () => {
       simulationId: simulation.id,
       userId: user.id,
       locale: 'fr',
-      logger,
     })
 
     expect(valuesByRuleName(footprintSources)).toEqual([
@@ -196,7 +266,6 @@ describe('getSimulationFootprintDetails', () => {
       simulationId: simulation.id,
       userId: user.id,
       locale: 'fr',
-      logger,
     })
 
     const catalogue = await findFootprintSources('fr')
@@ -238,7 +307,6 @@ describe('getSimulationFootprintDetails', () => {
       simulationId: simulation.id,
       userId: user.id,
       locale: 'fr',
-      logger,
     })
 
     expect(valuesByRuleName(footprintSources)).toEqual([
@@ -267,7 +335,6 @@ describe('getSimulationFootprintDetails', () => {
       simulationId: simulation.id,
       userId: user.id,
       locale: 'fr',
-      logger,
     })
 
     expect(valuesByRuleName(footprintSources)).toEqual([
@@ -294,11 +361,10 @@ describe('getSimulationFootprintDetails', () => {
       simulationId: simulation.id,
       userId: user.id,
       locale: 'en',
-      logger,
     })
 
     expect(footprintSources?.sources).toEqual([
-      {
+      expect.objectContaining({
         source: expect.objectContaining({
           ruleName: 'page de fin . consommation . autres achats et loisirs',
           title: 'Shopping and leisure',
@@ -306,7 +372,512 @@ describe('getSimulationFootprintDetails', () => {
           locale: 'en',
         }),
         value: 1000,
-      },
+      }),
     ])
+  })
+
+  it.each([
+    {
+      locale: 'fr' as const,
+      car: {
+        impact: {
+          title: "L'impact de la voiture sur le climat",
+          text: "Les émissions de la voiture viennent de deux sources :\n\n- ⛽ L'**énergie** utilisée à chaque kilomètre, qui dépend du poids du véhicule et du type de moteur\n- 🏭 La **construction du véhicule**, amortie sur sa durée de vie\n\nL'empreinte de construction d'une petite voiture électrique est **très vite compensée à l'usage**, comparé à une voiture thermique.",
+        },
+        solutions: expect.objectContaining({
+          title: 'Des solutions pour vous',
+        }),
+      },
+      societalServices: {
+        impact: {
+          title: "L'impact des services sociétaux sur le climat",
+          text: "La collectivité repose sur un certain nombre de **services publics** (santé, éducation, défense, etc.) qui utilisent des bâtiments, des véhicules et de l'énergie, sources d'émissions de gaz à effet de serre.\n\nLe chiffre de 1,4 tonne correspond à ces émissions **divisées par le nombre de Français** !",
+        },
+        solutions: expect.objectContaining({ title: 'Comment agir' }),
+      },
+    },
+    {
+      locale: 'en' as const,
+      car: {
+        impact: {
+          title: 'The climate impact of cars',
+          text: "Car emissions come from two sources:\n\n- ⛽ The **energy** used for every kilometre, which depends on the vehicle's weight and engine type\n- 🏭 **Building the vehicle**, spread over its lifetime\n\nThe construction footprint of a small electric car is **quickly offset through use**, compared with a petrol or diesel car.",
+        },
+        solutions: expect.objectContaining({ title: 'Solutions for you' }),
+      },
+      societalServices: {
+        impact: {
+          title: 'The climate impact of societal services',
+          text: 'Society relies on a number of **public services** (health, education, defence, etc.) that use buildings, vehicles and energy, which emit greenhouse gases.\n\nThe figure of 1.4 tonnes is these emissions **divided by the number of French people**!',
+        },
+        solutions: expect.objectContaining({ title: 'How to act' }),
+      },
+    },
+  ])(
+    'resolves the sources impact title and text, and solutions title, in $locale',
+    async ({ locale, car, societalServices }) => {
+      const { user, simulation } = await createUserSimulation()
+      await evaluateSimulationWith(
+        simulation,
+        footprintModel({
+          carbone: {
+            bilan: 3000,
+            'services sociétaux': 1400,
+            'transport . voiture': 1000,
+          },
+        })
+      )
+
+      const footprintSources = await getSimulationFootprintDetails({
+        simulationId: simulation.id,
+        userId: user.id,
+        locale,
+      })
+
+      expect(footprintSources?.sources).toEqual([
+        expect.objectContaining({
+          source: expect.objectContaining(societalServices),
+          value: 1400,
+        }),
+        expect.objectContaining({
+          source: expect.objectContaining(car),
+          value: 1000,
+        }),
+      ])
+    }
+  )
+
+  describe('solutions', () => {
+    // Rule ids linked to the car in the catalogue
+    const ECO_DRIVING = '14f89d9a-36b4-4047-8b92-0f829a544512' // targeted
+    const DAILY_CARPOOLING = '4ff71cbb-c342-4e2f-a153-400598678858' // targeted
+    const MOTORWAY_SPEED = '598fbb1e-0137-42c0-8e19-903df10f39db' // targeted
+    const HOLIDAY_CARPOOLING = '102027d7-0229-48cb-9f2a-3d836d6665ff' // targeted
+    const SHORT_TRIPS = '9ec9c596-7675-470d-a306-1e63d5293aed' // targeted
+    // Linked to the car and the plane, applies to everyone: not targeted
+    const LOW_CARBON_HOLIDAYS = '7b39a171-9db7-4f16-bfdd-9ee12c53006e'
+    const NOT_TARGETED_RULE_IDS = new Set([LOW_CARBON_HOLIDAYS])
+
+    const evaluateCarAndPlane = async () => {
+      const { user, simulation } = await createUserSimulation()
+      await evaluateSimulationWith(
+        simulation,
+        footprintModel({
+          carbone: {
+            bilan: 3000,
+            'transport . voiture': 2000,
+            'transport . avion': 1000,
+          },
+        })
+      )
+      return { user, simulation }
+    }
+
+    type ActionRule = Omit<Rule, 'nom'>
+
+    /** An action rule valued `impact`: 0 is assessed as applicable without impact */
+    const applicable = (impact = 0): ActionRule => ({
+      valeur: impact,
+      unité: 'kgCO2e',
+    })
+    const inapplicable: ActionRule = {
+      'non applicable si': 'oui',
+      valeur: 1,
+      unité: 'kgCO2e',
+    }
+    const unknownApplicability: ActionRule = {
+      question: 'Combien ?',
+      unité: 'kgCO2e',
+    }
+
+    /** Assesses the actions as the computation does, against a model holding each rule id's action rule */
+    const assessActionsWith = async (
+      simulationId: string,
+      rules: Record<string, ActionRule>
+    ) => {
+      const engine = createTestEngine({
+        ...METRIC_RULE,
+        ...Object.fromEntries(
+          Object.entries(rules).map(([ruleId, rule], index) => [
+            `action ${index}`,
+            { ...rule, meta: { id: ruleId } },
+          ])
+        ),
+      })
+      // Its own logger: the spec's spies only see the service under test.
+      const assessActions = createAssessActions({ logger: createTestLogger() })
+      const assessed = await transaction((session) =>
+        assessActions(engine, simulationId, { session })
+      )
+      if (!assessed.success) {
+        throw assessed.error
+      }
+    }
+
+    /** Publishes an action per rule id, then assesses them all */
+    const createAssessedActions = async (
+      simulationId: string,
+      rules: Record<string, ActionRule>
+    ) => {
+      await Promise.all(
+        Object.keys(rules).map((ruleId) =>
+          actionFactory
+            .published()
+            .params({ ruleId, targeted: !NOT_TARGETED_RULE_IDS.has(ruleId) })
+            .create()
+        )
+      )
+      await assessActionsWith(simulationId, rules)
+    }
+
+    const sourceByRuleName = (
+      footprintSources: FootprintSources | null,
+      ruleName: string
+    ) =>
+      footprintSources?.sources.find(
+        ({ source }) => source.ruleName === ruleName
+      )
+
+    const actionRuleIds = (
+      footprintSources: FootprintSources | null,
+      ruleName: string
+    ) =>
+      sourceByRuleName(footprintSources, ruleName)?.actions.map(
+        ({ ruleId }) => ruleId
+      )
+
+    it('returns the applicable linked actions, the most impactful first and those without a numeric impact last', async () => {
+      const { user, simulation } = await evaluateCarAndPlane()
+      await createAssessedActions(simulation.id, {
+        [ECO_DRIVING]: applicable(100),
+        [MOTORWAY_SPEED]: applicable(),
+        [DAILY_CARPOOLING]: applicable(500),
+        [HOLIDAY_CARPOOLING]: inapplicable,
+        [SHORT_TRIPS]: unknownApplicability,
+        // Applicable, but linked to no footprint source
+        '00000000-0000-4000-8000-000000000000': applicable(1000),
+      })
+
+      const footprintSources = await getSimulationFootprintDetails({
+        simulationId: simulation.id,
+        userId: user.id,
+        locale: 'fr',
+      })
+
+      expect(actionRuleIds(footprintSources, 'transport . voiture')).toEqual([
+        DAILY_CARPOOLING,
+        ECO_DRIVING,
+        MOTORWAY_SPEED,
+      ])
+      expect(actionRuleIds(footprintSources, 'transport . avion')).toEqual([])
+    })
+
+    it('shows an action linked to several sources in each of them', async () => {
+      const { user, simulation } = await evaluateCarAndPlane()
+      await createAssessedActions(simulation.id, {
+        [LOW_CARBON_HOLIDAYS]: applicable(200),
+      })
+
+      const footprintSources = await getSimulationFootprintDetails({
+        simulationId: simulation.id,
+        userId: user.id,
+        locale: 'fr',
+      })
+
+      expect(actionRuleIds(footprintSources, 'transport . voiture')).toEqual([
+        LOW_CARBON_HOLIDAYS,
+      ])
+      expect(actionRuleIds(footprintSources, 'transport . avion')).toEqual([
+        LOW_CARBON_HOLIDAYS,
+      ])
+    })
+
+    it.each([
+      {
+        situation: 'a targeted action is shown',
+        ruleIds: [ECO_DRIVING, LOW_CARBON_HOLIDAYS],
+        introText:
+          "Se passer de la voiture dès que possible, c'est bon pour **le climat, la santé et le porte-monnaie** !",
+      },
+      {
+        situation: 'only actions for everyone are shown',
+        ruleIds: [LOW_CARBON_HOLIDAYS],
+        introText:
+          'Vous semblez avoir un usage modéré de la voiture, bravo ! Et si vous proposiez à vos proches, vos voisins et vos collègues de passer également à une mobilité moins carbonée ?',
+      },
+      {
+        situation: 'no action is shown',
+        ruleIds: [],
+        introText:
+          "Nous n'avons pas encore de contenus spécifiques à vous proposer.",
+      },
+    ])(
+      'chooses the intro text when $situation',
+      async ({ ruleIds, introText }) => {
+        const { user, simulation } = await evaluateCarAndPlane()
+        await createAssessedActions(simulation.id, {
+          ...Object.fromEntries(
+            ruleIds.map((ruleId) => [ruleId, applicable(100)])
+          ),
+          // A targeted action that does not apply does not count
+          [SHORT_TRIPS]: inapplicable,
+        })
+
+        const footprintSources = await getSimulationFootprintDetails({
+          simulationId: simulation.id,
+          userId: user.id,
+          locale: 'fr',
+        })
+
+        expect(
+          sourceByRuleName(footprintSources, 'transport . voiture')?.introText
+        ).toBe(introText)
+      }
+    )
+
+    it('counts an action not known to be targeted as one for everyone', async () => {
+      const { user, simulation } = await evaluateCarAndPlane()
+      await actionFactory
+        .published()
+        .params({ ruleId: ECO_DRIVING, targeted: undefined })
+        .create()
+      await assessActionsWith(simulation.id, { [ECO_DRIVING]: applicable(100) })
+
+      const footprintSources = await getSimulationFootprintDetails({
+        simulationId: simulation.id,
+        userId: user.id,
+        locale: 'fr',
+      })
+
+      expect(
+        sourceByRuleName(footprintSources, 'transport . voiture')?.introText
+      ).toBe(
+        'Vous semblez avoir un usage modéré de la voiture, bravo ! Et si vous proposiez à vos proches, vos voisins et vos collègues de passer également à une mobilité moins carbonée ?'
+      )
+    })
+
+    it('chooses the intro text in the requested locale', async () => {
+      const { user, simulation } = await evaluateCarAndPlane()
+
+      const footprintSources = await getSimulationFootprintDetails({
+        simulationId: simulation.id,
+        userId: user.id,
+        locale: 'en',
+      })
+
+      expect(
+        sourceByRuleName(footprintSources, 'transport . voiture')?.introText
+      ).toBe("We don't have specific content to suggest to you yet.")
+    })
+  })
+
+  describe('equivalence', () => {
+    it('computes the reference footprint and the equivalent quantities from Impact CO₂ values', async () => {
+      const { user, simulation } = await createUserSimulation()
+      await evaluateSimulationWith(
+        simulation,
+        footprintModel({
+          carbone: { bilan: 1000, 'transport . voiture': 1000 },
+        })
+      )
+      impactCo2Answers({
+        voiturethermique: 0.2,
+        voitureelectrique: 0.1,
+        'tgv-paris-marseille': 4,
+      })
+
+      const footprintSources = await getSimulationFootprintDetails({
+        simulationId: simulation.id,
+        userId: user.id,
+        locale: 'fr',
+      })
+
+      expect(footprintSources?.sources[0].equivalence).toEqual({
+        reference: {
+          impactCo2Slug: 'voiturethermique',
+          quantity: 1000,
+          unit: { one: 'km', other: 'km' },
+          subLabel: 'en voiture thermique, seul',
+          footprintInKg: 200,
+        },
+        equivalents: [
+          {
+            impactCo2Slug: 'voitureelectrique',
+            quantity: 2000,
+            unit: { one: 'km', other: 'km' },
+            subLabel: 'en voiture électrique, seul',
+          },
+          {
+            impactCo2Slug: 'tgv-paris-marseille',
+            quantity: 50,
+            unit: { one: 'aller-retour', other: 'allers-retours' },
+            subLabel: 'Paris–Marseille en TGV',
+          },
+        ],
+      })
+    })
+    it('values the reference quantity and shows its quantity display, when the unit has its own scale', async () => {
+      const { user, simulation } = await createUserSimulation()
+      await evaluateSimulationWith(
+        simulation,
+        footprintModel({
+          carbone: {
+            bilan: 1000,
+            'page de fin . alimentation . boisson': 1000,
+          },
+        })
+      )
+      impactCo2Answers({
+        cafe: 0.5,
+        repasavecduboeuf: 5,
+        voiturethermique: 0.2,
+      })
+
+      const footprintSources = await getSimulationFootprintDetails({
+        simulationId: simulation.id,
+        userId: user.id,
+        locale: 'fr',
+      })
+
+      expect(footprintSources?.sources[0].equivalence?.reference).toEqual({
+        impactCo2Slug: 'cafe',
+        quantity: 365,
+        quantityDisplay: 1,
+        unit: { one: 'café par jour', other: 'cafés par jour' },
+        subLabel: 'pendant un an',
+        footprintInKg: 182.5,
+      })
+    })
+
+    it('resolves the equivalence units and sub-labels in the requested locale', async () => {
+      const { user, simulation } = await createUserSimulation()
+      await evaluateSimulationWith(
+        simulation,
+        footprintModel({ carbone: { bilan: 1000, 'transport . avion': 1000 } })
+      )
+
+      const footprintSources = await getSimulationFootprintDetails({
+        simulationId: simulation.id,
+        userId: user.id,
+        locale: 'en',
+      })
+
+      expect(footprintSources?.sources[0].equivalence).toEqual({
+        reference: expect.objectContaining({
+          unit: { one: 'return trip', other: 'return trips' },
+          subLabel: 'Paris–New York by plane',
+        }),
+        equivalents: [
+          expect.objectContaining({
+            unit: { one: 'km', other: 'km' },
+            subLabel: 'in a petrol or diesel car, alone',
+          }),
+          expect.objectContaining({
+            unit: { one: 'return trip', other: 'return trips' },
+            subLabel: 'Paris–Berlin by high-speed train',
+          }),
+        ],
+      })
+    })
+
+    it('has no equivalence for a source without one, such as public services', async () => {
+      const { user, simulation } = await createUserSimulation()
+      await evaluateSimulationWith(
+        simulation,
+        footprintModel({ carbone: { bilan: 1400, 'services sociétaux': 1400 } })
+      )
+
+      const footprintSources = await getSimulationFootprintDetails({
+        simulationId: simulation.id,
+        userId: user.id,
+        locale: 'fr',
+      })
+
+      expect(footprintSources?.sources[0].equivalence).toBeNull()
+      expect(logger.error).not.toHaveBeenCalledWith(
+        expect.anything(),
+        expect.objectContaining({ impactCo2Slug: expect.anything() })
+      )
+    })
+
+    it('has no equivalence, and logs the error, when Impact CO₂ fails', async () => {
+      const { user, simulation } = await createUserSimulation()
+      await evaluateSimulationWith(
+        simulation,
+        footprintModel({
+          carbone: {
+            bilan: 2000,
+            'transport . voiture': 1000,
+            'transport . avion': 1000,
+          },
+        })
+      )
+      const error = new ImpactCo2RequestFailedError({
+        message: 'Impact CO₂ request failed with status 503',
+        status: 503,
+      })
+      fetchManyEcv.mockResolvedValue({ success: false, error })
+
+      const footprintSources = await getSimulationFootprintDetails({
+        simulationId: simulation.id,
+        userId: user.id,
+        locale: 'fr',
+      })
+
+      expect(footprintSources?.sources).toEqual([
+        expect.objectContaining({ value: 1000, equivalence: null }),
+        expect.objectContaining({ value: 1000, equivalence: null }),
+      ])
+      // Once, not once per source
+      expect(
+        vi.mocked(logger.error).mock.calls.filter(([err]) => err === error)
+      ).toHaveLength(1)
+    })
+
+    it('has no equivalence, and logs an error, when Impact CO₂ lacks one of its slugs', async () => {
+      const { user, simulation } = await createUserSimulation()
+      await evaluateSimulationWith(
+        simulation,
+        footprintModel({
+          carbone: {
+            bilan: 2000,
+            'transport . voiture': 1200,
+            'transport . avion': 800,
+          },
+        })
+      )
+      fetchManyEcv.mockImplementation((slugs) =>
+        Promise.resolve(
+          success(
+            Object.fromEntries(
+              slugs
+                .filter((slug) => slug !== 'tgv-paris-marseille')
+                .map((slug) => [slug, 1])
+            ) as Partial<Record<ImpactCo2Slug, number>>
+          )
+        )
+      )
+
+      const footprintSources = await getSimulationFootprintDetails({
+        simulationId: simulation.id,
+        userId: user.id,
+        locale: 'fr',
+      })
+
+      expect(footprintSources?.sources).toEqual([
+        expect.objectContaining({
+          source: expect.objectContaining({ title: 'Voiture' }),
+          equivalence: null,
+        }),
+        expect.objectContaining({
+          source: expect.objectContaining({ title: 'Avion' }),
+          equivalence: expect.anything(),
+        }),
+      ])
+      expect(logger.error).toHaveBeenCalledWith(expect.any(Error), {
+        footprintSourceId: footprintSources?.sources[0].source.id,
+        impactCo2Slug: 'tgv-paris-marseille',
+      })
+    })
   })
 })

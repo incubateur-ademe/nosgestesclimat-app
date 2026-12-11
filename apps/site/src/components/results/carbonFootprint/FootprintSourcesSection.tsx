@@ -4,6 +4,7 @@ import DownArrow from '@/components/icons/DownArrow'
 import {
   captureClickFootprintSourcesCollapseButton,
   captureClickFootprintSourcesExpandButton,
+  captureFootprintSourceOpened,
 } from '@/constants/tracking/trackers'
 import Button from '@/design-system/buttons/Button'
 import Title from '@/design-system/layout/Title'
@@ -14,7 +15,14 @@ import { trackEvent } from '@/utils/analytics/trackEvent'
 import type { FootprintSources } from '@nosgestesclimat/core/features/simulations/types/footprint-source'
 import { cn } from 'cn'
 import { useRef, useState, type CSSProperties } from 'react'
+import FootprintSourceAccordionItem, {
+  type FootprintSourceToggleTrigger,
+} from './FootprintSourceAccordionItem'
+import FootprintSourceDetail, {
+  type ActionCards,
+} from './FootprintSourceDetail'
 import {
+  footprintShareOf,
   getFootprintSourceRows,
   type FootprintSourceAmount,
 } from './footprintSources'
@@ -27,11 +35,14 @@ const LIST_ID = 'footprint-sources-list'
 
 interface Props {
   footprintSources: FootprintSources
+  /** Each shown action's card, rendered on the server, by action id */
+  actionCards: ActionCards
   locale: Locale
 }
 
 export default function FootprintSourcesSection({
   footprintSources,
+  actionCards,
   locale,
 }: Props) {
   const { t } = useClientTranslation()
@@ -60,16 +71,34 @@ export default function FootprintSourcesSection({
   )
 
   // Tonnes are spelled out for screen readers
-  const spokenAmount = ({ label, amountInKg, unit }: FootprintSourceAmount) => {
-    if (unit === 'kg') return label
-
-    const { formattedValue, unit: spokenUnit } = formatFootprint(amountInKg, {
+  const spokenAmount = ({ amountInKg }: FootprintSourceAmount) => {
+    const { formattedValue, unit } = formatFootprint(amountInKg, {
       locale,
       t,
       metric: 'carbone',
       unit: 't',
     })
-    return `${formattedValue} ${spokenUnit}`
+    return `${formattedValue} ${unit}`
+  }
+
+  const trackOpening = (
+    index: number,
+    isOpen: boolean,
+    trigger: FootprintSourceToggleTrigger
+  ) => {
+    if (!isOpen) return
+
+    const { source, value } = footprintSources.sources[index]
+    const share = footprintShareOf(value, footprintSources.total)
+    trackEvent(
+      captureFootprintSourceOpened({
+        footprintSource: source.trackingId,
+        rank: index + 1,
+        footprintSharePercent: Math.round(share * 1000) / 10,
+        differenceFromAverageKg: Math.round(value - source.average),
+        trigger,
+      })
+    )
   }
 
   const totalCount = footprintSources.sources.length
@@ -101,14 +130,20 @@ export default function FootprintSourcesSection({
         tag="h2"
         size="md"
         id={SECTION_TITLE_ID}
-        className="mb-10 scroll-mt-24 leading-tight font-bold">
+        className="mb-8 scroll-mt-24 leading-tight font-bold md:mb-10">
         {t('results.footprintSources.title', 'D’où vient votre empreinte ?')}
       </Title>
 
-      <ul id={LIST_ID} className="flex flex-col gap-4 md:gap-6">
+      <ul id={LIST_ID} className="flex flex-col gap-4 pt-2 md:gap-6">
         {rows.map((row, index) => {
-          const rankLabel = rankLabels[index] as string | undefined
           const { note, isSameForEveryone } = row
+          // The badge ranks the sources the participant acts on: one that is
+          // the same for everyone is skipped
+          const rankLabel = isSameForEveryone
+            ? undefined
+            : (rankLabels[
+                rows.slice(0, index).filter((r) => !r.isSameForEveryone).length
+              ] as string | undefined)
           const spokenTitle = note
             ? `${row.title} (${note.toLocaleLowerCase(locale)})`
             : row.title
@@ -116,90 +151,106 @@ export default function FootprintSourcesSection({
           return (
             <li
               key={row.id}
+              data-testid={`footprint-source-row-${index + 1}`}
               ref={(element) => {
                 rowRefs.current[index] = element
               }}
               tabIndex={-1}
               className={cn(
-                'relative rounded-xl border p-4 outline-none md:p-6',
+                'relative rounded-xl border-2 p-4 outline-none motion-safe:transition-colors md:p-6',
                 isSameForEveryone
                   ? 'border-slate-200 bg-slate-100'
-                  : 'border-primary-100 bg-heroLightBackground',
+                  : 'border-primary-100 bg-heroLightBackground not-has-[[aria-expanded=true]]:hover:border-primary-200 has-[[aria-expanded=true]]:border-primary-700',
                 'focus-visible:ring-primary-700 focus-visible:ring-2',
                 rankLabel && 'pt-6'
               )}>
-              <span className="sr-only">
-                {rankLabel && `${rankLabel}. `}
-                {isSameForEveryone
-                  ? t(
-                      'results.footprintSources.row.sameForEveryoneLabel',
-                      '{{title}} : {{share}} de votre empreinte. Moyenne : {{value}}, identique pour tous les citoyens.',
-                      {
-                        title: spokenTitle,
-                        share: row.share,
-                        value: spokenAmount(row.value),
-                      }
-                    )
-                  : t(
-                      'results.footprintSources.row.label',
-                      '{{title}} : {{share}} de votre empreinte. Vous : {{value}}. Moyenne : {{average}}.',
-                      {
-                        title: spokenTitle,
-                        share: row.share,
-                        value: spokenAmount(row.value),
-                        average: spokenAmount(row.average),
-                      }
-                    )}
-              </span>
+              <FootprintSourceAccordionItem
+                defaultOpen={index === 0}
+                onToggle={(isOpen, trigger) =>
+                  trackOpening(index, isOpen, trigger)
+                }
+                summary={
+                  <>
+                    <span className="sr-only">
+                      {rankLabel && `${rankLabel}. `}
+                      {isSameForEveryone
+                        ? t(
+                            'results.footprintSources.row.sameForEveryoneLabel',
+                            '{{title}} : {{share}} de votre empreinte. Moyenne : {{value}}, identique pour tous les citoyens.',
+                            {
+                              title: spokenTitle,
+                              share: row.share,
+                              value: spokenAmount(row.value),
+                            }
+                          )
+                        : t(
+                            'results.footprintSources.row.label',
+                            '{{title}} : {{share}} de votre empreinte. Vous : {{value}}. Moyenne : {{average}}.',
+                            {
+                              title: spokenTitle,
+                              share: row.share,
+                              value: spokenAmount(row.value),
+                              average: spokenAmount(row.average),
+                            }
+                          )}
+                    </span>
 
-              <div
-                aria-hidden="true"
-                className="flex flex-col gap-2 md:grid md:grid-cols-[--spacing(47.5)_minmax(0,1fr)] md:items-start md:gap-6">
-                {rankLabel && (
-                  <div className="bg-primary-700 absolute top-0 left-4.5 z-1 -translate-y-1/2 rounded-full px-3 py-1.25 text-sm leading-none font-bold whitespace-nowrap text-white">
-                    {rankLabel}
-                  </div>
-                )}
+                    <span aria-hidden="true" className="contents">
+                      {rankLabel && (
+                        <span className="bg-primary-700 absolute top-0 left-4.5 z-1 -translate-y-1/2 rounded-full px-3 py-1 text-sm leading-4! font-bold whitespace-nowrap text-white">
+                          {rankLabel}
+                        </span>
+                      )}
 
-                <div className="flex flex-col gap-1 pt-0.5">
-                  <div className="text-base leading-tight font-bold">
-                    {row.title}
-                  </div>
-                  {note && (
-                    <div className="text-primary-900 text-sm leading-tight">
-                      {note}
-                    </div>
-                  )}
-                  <div className="text-primary-700 text-xl leading-none font-extrabold tabular-nums md:mt-0.5">
-                    {row.share}
-                  </div>
-                </div>
-
-                <div className="grid gap-2 md:max-w-120 md:gap-2.5">
-                  <SourceBar
-                    name={isSameForEveryone ? averageLabel : youLabel}
-                    amount={row.value}
-                    barClassName={
-                      isSameForEveryone ? 'bg-slate-300' : 'bg-primary-700'
-                    }
-                    valueClassName="text-base font-bold"
-                  />
-                  {isSameForEveryone ? (
-                    <div className="grid grid-cols-[--spacing(16)_minmax(0,1fr)] gap-2 md:grid-cols-[--spacing(18)_minmax(0,1fr)] md:gap-2.5">
-                      <span className="text-primary-950 col-span-2 w-fit rounded-full bg-slate-200 px-2.5 py-0.75 text-xs font-bold md:col-span-1 md:col-start-2 md:whitespace-nowrap">
-                        {sameForEveryoneLabel}
+                      <span className="flex flex-col gap-1 pt-0.5">
+                        <span className="text-base leading-tight font-bold">
+                          {row.title}
+                        </span>
+                        {note && (
+                          <span className="text-primary-900 text-sm leading-tight font-medium">
+                            {note}
+                          </span>
+                        )}
+                        <span className="text-primary-700 text-xl leading-none! font-extrabold tabular-nums md:mt-0.5 md:text-2xl">
+                          {row.share}
+                        </span>
                       </span>
-                    </div>
-                  ) : (
-                    <SourceBar
-                      name={averageLabel}
-                      amount={row.average}
-                      barClassName="bg-primary-100 inset-ring inset-ring-primary-500"
-                      valueClassName="text-primary-900 text-sm"
-                    />
-                  )}
-                </div>
-              </div>
+
+                      <span className="grid gap-2 max-md:col-span-2 md:max-w-120 md:gap-2.5">
+                        <SourceBar
+                          name={isSameForEveryone ? averageLabel : youLabel}
+                          amount={row.value}
+                          barClassName={
+                            isSameForEveryone
+                              ? 'bg-slate-300'
+                              : 'bg-primary-700'
+                          }
+                          valueClassName="text-base font-bold"
+                        />
+                        {isSameForEveryone ? (
+                          <span className="grid grid-cols-[--spacing(16)_minmax(0,1fr)] gap-2 md:grid-cols-[--spacing(18)_minmax(0,1fr)] md:gap-2.5">
+                            <span className="text-primary-950 col-span-2 w-fit rounded-full bg-slate-200 px-2.5 py-0.75 text-xs font-bold md:col-span-1 md:col-start-2 md:whitespace-nowrap">
+                              {sameForEveryoneLabel}
+                            </span>
+                          </span>
+                        ) : (
+                          <SourceBar
+                            name={averageLabel}
+                            amount={row.average}
+                            barClassName="bg-primary-100 inset-ring inset-ring-primary-500"
+                            valueClassName="text-primary-900 text-sm"
+                          />
+                        )}
+                      </span>
+                    </span>
+                  </>
+                }>
+                <FootprintSourceDetail
+                  entry={footprintSources.sources[index]}
+                  locale={locale}
+                  actionCards={actionCards}
+                />
+              </FootprintSourceAccordionItem>
             </li>
           )
         })}
@@ -209,7 +260,7 @@ export default function FootprintSourcesSection({
         <div className="mt-6 flex justify-center">
           <Button
             variant="outlined"
-            size="sm"
+            size="md"
             className="gap-2"
             aria-controls={LIST_ID}
             onClick={handleClick}>
@@ -272,24 +323,24 @@ function SourceBar({
   valueClassName: string
 }) {
   return (
-    <div className="grid grid-cols-[--spacing(16)_minmax(0,1fr)] items-center gap-2 md:grid-cols-[--spacing(18)_minmax(0,1fr)] md:gap-2.5">
-      <div className="text-primary-900 text-sm leading-tight">{name}</div>
-      <div className="flex min-w-0 items-center gap-2 md:gap-2.5">
+    <span className="grid grid-cols-[--spacing(16)_minmax(0,1fr)] items-center gap-2 md:grid-cols-[--spacing(18)_minmax(0,1fr)] md:gap-2.5">
+      <span className="text-primary-900 text-sm leading-none">{name}</span>
+      <span className="flex min-w-0 items-center gap-2 md:gap-2.5">
         <span
           className={cn(
-            'block h-2.5 w-[calc(var(--bar-width)*0.5)] min-w-1 shrink-0 rounded-xs md:h-3.5 md:w-[calc(var(--bar-width)*0.72)]',
+            'block h-2.5 w-[calc(var(--bar-width)*0.5)] min-w-3 shrink-0 rounded-xs md:h-3.5 md:w-[calc(var(--bar-width)*0.72)]',
             barClassName
           )}
           style={{ '--bar-width': `${amount.percent}%` } as CSSProperties}
         />
-        <div
+        <span
           className={cn(
             'leading-tight whitespace-nowrap tabular-nums',
             valueClassName
           )}>
           {amount.label}
-        </div>
-      </div>
-    </div>
+        </span>
+      </span>
+    </span>
   )
 }

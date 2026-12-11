@@ -11,7 +11,8 @@ import {
   evaluateSimulationWith,
   footprintModel,
 } from '../../test-utils/rule-evaluations.ts'
-import { getLatestSimulationResult } from '../get-latest-simulation-result.service.ts'
+import { createGetLatestSimulationResult } from '../get-latest-simulation-result.service.ts'
+import type { FetchManyEcv } from '../get-simulation-footprint-details.service.ts'
 
 vi.mock('../../helpers/migrate-simulation.ts', () => ({
   migrateSimulationIfNeeded: vi.fn((simulation) => simulation),
@@ -22,11 +23,15 @@ const footprintDetailsMock = vi.hoisted(() => ({
 }))
 
 vi.mock('../get-simulation-footprint-details.service.ts', () => ({
-  getSimulationFootprintDetails:
+  createGetSimulationFootprintDetails: () =>
     footprintDetailsMock.getSimulationFootprintDetails,
 }))
 
 const logger = createTestLogger()
+const getLatestSimulationResult = createGetLatestSimulationResult({
+  logger,
+  fetchManyEcv: vi.fn<FetchManyEcv>(),
+})
 
 describe('getLatestSimulationResult', () => {
   beforeEach(() => {
@@ -45,7 +50,6 @@ describe('getLatestSimulationResult', () => {
       userId: user.id,
       withTendency: false,
       locale: 'fr',
-      logger,
     })
 
     expect(result).toBeNull()
@@ -64,7 +68,6 @@ describe('getLatestSimulationResult', () => {
       userId: user.id,
       withTendency: false,
       locale: 'fr',
-      logger,
     })
 
     expect(result).toBeNull()
@@ -91,7 +94,6 @@ describe('getLatestSimulationResult', () => {
       userId: user.id,
       withTendency: false,
       locale: 'fr',
-      logger,
     })
 
     expect(result).toEqual(
@@ -124,7 +126,6 @@ describe('getLatestSimulationResult', () => {
       userId: user.id,
       withTendency: false,
       locale: 'fr',
-      logger,
     })
 
     expect(result?.tendency).toBeNull()
@@ -163,7 +164,6 @@ describe('getLatestSimulationResult', () => {
       userId: user.id,
       withTendency: true,
       locale: 'fr',
-      logger,
     })
 
     expect(result).toEqual(expect.objectContaining({ tendency: 'increase' }))
@@ -202,7 +202,6 @@ describe('getLatestSimulationResult', () => {
       userId: user.id,
       withTendency: true,
       locale: 'fr',
-      logger,
     })
 
     expect(result).toEqual(expect.objectContaining({ tendency: 'decrease' }))
@@ -240,7 +239,6 @@ describe('getLatestSimulationResult', () => {
       userId: user.id,
       withTendency: false,
       locale: 'fr',
-      logger,
     })
 
     expect(result?.simulation.computedResults).toEqual(column)
@@ -263,7 +261,6 @@ describe('getLatestSimulationResult', () => {
       userId: user.id,
       withTendency: false,
       locale: 'fr',
-      logger,
     })
 
     expect(result?.simulation.computedResults).toEqual(
@@ -305,7 +302,6 @@ describe('getLatestSimulationResult', () => {
       userId: user.id,
       withTendency: false,
       locale: 'fr',
-      logger,
     })
 
     expect(result?.simulation.computedResults).toEqual(stored)
@@ -333,7 +329,6 @@ describe('getLatestSimulationResult', () => {
       userId: user.id,
       withTendency: true,
       locale: 'fr',
-      logger,
     })
 
     expect(result?.simulation.id).toBe(latest.id)
@@ -361,7 +356,6 @@ describe('getLatestSimulationResult', () => {
       userId: user.id,
       withTendency: false,
       locale: 'fr',
-      logger,
     })
 
     expect(result?.simulation.id).toBe(latest.id)
@@ -410,7 +404,6 @@ describe('getLatestSimulationResult', () => {
       userId: user.id,
       withTendency: true,
       locale: 'fr',
-      logger,
     })
 
     expect(result?.simulation.computedResults.carbone.bilan).toBe(1200)
@@ -432,7 +425,6 @@ describe('getLatestSimulationResult', () => {
       userId: user.id,
       withTendency: true,
       locale: 'fr',
-      logger,
     })
 
     expect(result).toEqual(
@@ -458,7 +450,6 @@ describe('getLatestSimulationResult', () => {
       userId: user.id,
       withTendency: false,
       locale: 'fr',
-      logger,
     })
 
     expect(result).toBeNull()
@@ -494,7 +485,6 @@ describe('getLatestSimulationResult', () => {
       userId: user.id,
       withTendency: true,
       locale: 'fr',
-      logger,
     })
 
     expect(result).toEqual(expect.objectContaining({ tendency: null }))
@@ -518,7 +508,6 @@ describe('getLatestSimulationResult', () => {
       userId: user.id,
       withTendency: false,
       locale: 'fr',
-      logger,
     })
 
     expect(result?.group).toEqual({
@@ -544,7 +533,6 @@ describe('getLatestSimulationResult', () => {
       userId: user.id,
       withTendency: false,
       locale: 'fr',
-      logger,
     })
 
     expect(result?.group).toEqual({
@@ -575,7 +563,6 @@ describe('getLatestSimulationResult', () => {
       userId: user.id,
       withTendency: false,
       locale: 'en',
-      logger,
     })
 
     expect(
@@ -584,7 +571,6 @@ describe('getLatestSimulationResult', () => {
       simulationId: simulation.id,
       userId: user.id,
       locale: 'en',
-      logger,
     })
   })
 
@@ -603,7 +589,6 @@ describe('getLatestSimulationResult', () => {
       userId: user.id,
       withTendency: false,
       locale: 'fr',
-      logger,
     })
 
     expect(migrateSimulationIfNeeded).toHaveBeenCalledTimes(1)

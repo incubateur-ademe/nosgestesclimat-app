@@ -2,7 +2,11 @@ import type { ISOSupportedLanguage } from '../../geo/types/language.ts'
 import { findLastFinishedSimulationByUserId } from '../../simulation-computation/repositories/simulation-computations.repository.ts'
 import type { SimulationComputationStatus } from '../../simulation-computation/types/computation.ts'
 import { buildActionPlan } from '../helpers/action-plan.ts'
-import { findAllVisiblePersonalizedActions } from '../repositories/actions.repository.ts'
+import { byImpactDesc } from '../helpers/by-impact-desc.ts'
+import {
+  findAllVisiblePersonalizedActions,
+  findVisibleApplicablePersonalizedActions,
+} from '../repositories/actions.repository.ts'
 import type { ActionPlan, PersonalizedAction } from '../types/action.ts'
 
 /**
@@ -27,12 +31,6 @@ export const getPersonalizedActionsCatalogue = async (
   // completed computation from an older simulation filters actions assessed
   // for another one, emptying the catalogue.
   const lastFinished = await findLastFinishedSimulationByUserId(userId)
-  const personalizedActions = await findAllVisiblePersonalizedActions({
-    simulationId: lastFinished?.simulationId,
-    userId,
-    locale,
-    fallbackToDefaultLocale: true,
-  })
 
   // No finished simulation -> all actions without assessments
   // Simulation whose model was never computed -> all actions without assessments
@@ -40,14 +38,20 @@ export const getPersonalizedActionsCatalogue = async (
   // Simulation with completed assessment -> only applicable actions, sorted by impact
   const actions =
     lastFinished?.computationStatus === 'completed'
-      ? personalizedActions
-          .filter((action) => action.assessment?.applicable)
-          .sort(
-            (a, b) =>
-              (b.assessment?.impact ?? -Infinity) -
-              (a.assessment?.impact ?? -Infinity)
-          )
-      : personalizedActions
+      ? (
+          await findVisibleApplicablePersonalizedActions({
+            simulationId: lastFinished.simulationId,
+            userId,
+            locale,
+            fallbackToDefaultLocale: true,
+          })
+        ).sort(byImpactDesc)
+      : await findAllVisiblePersonalizedActions({
+          simulationId: lastFinished?.simulationId,
+          userId,
+          locale,
+          fallbackToDefaultLocale: true,
+        })
 
   const committedActions = actions.filter(
     (action) => action.choice?.type === 'committed'

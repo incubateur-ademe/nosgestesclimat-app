@@ -1,3 +1,5 @@
+import { actionAssessmentFactory } from '@nosgestesclimat/core/features/actions/factories/action-assessment.factory'
+import { actionFactory } from '@nosgestesclimat/core/features/actions/factories/action.factory'
 import { computedResultsFactory } from '@nosgestesclimat/core/features/simulations/factories/computed-results.factory'
 import { simulationFactory } from '@nosgestesclimat/core/features/simulations/factories/simulation.factory'
 import {
@@ -57,4 +59,27 @@ export async function seedEvaluatedSimulation(userId: string) {
   )
 
   return simulation
+}
+
+/** An action linked to the car footprint source, targeted */
+export const SEEDED_CAR_ACTION = {
+  ruleId: '14f89d9a-36b4-4047-8b92-0f829a544512',
+  title: 'Économiser du carburant grâce à l’écoconduite',
+  targeted: true,
+} as const
+
+/**
+ * Seeds SEEDED_CAR_ACTION, published and applicable to the simulation: the
+ * car footprint source shows it among its solutions.
+ */
+export async function seedApplicableCarAction(simulationId: string) {
+  const action = await actionFactory
+    .published()
+    .create({ ...SEEDED_CAR_ACTION, media: undefined })
+
+  await actionAssessmentFactory
+    .applicable({ impact: 150 })
+    .create({ simulationId, actionId: action.id })
+
+  return action
 }
