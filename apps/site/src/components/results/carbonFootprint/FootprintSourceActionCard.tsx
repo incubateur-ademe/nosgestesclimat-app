@@ -19,10 +19,16 @@ import { ArrowRight } from 'lucide-react'
  */
 export default async function FootprintSourceActionCard({
   action,
+  isSameForEveryone,
 }: {
   action: PersonalizedAction
+  /** The source's emissions are everyone's: an action without impact is a collective one */
+  isSameForEveryone?: boolean
 }) {
   const href = await getActionHref({ action })
+
+  const impact = action.assessment?.impact
+  const isCollective = isSameForEveryone && impact === undefined
 
   return (
     <Link
@@ -36,7 +42,19 @@ export default async function FootprintSourceActionCard({
       </span>
 
       <span className="flex min-h-7 flex-wrap items-center justify-between gap-2.5 max-md:pr-10">
-        <ImpactTag impact={action.assessment?.impact} />
+        {isCollective ? (
+          <ImpactTag
+            variant="tinted"
+            className="bg-servicessocietaux-50 text-servicessocietaux-800"
+            label={
+              <Trans i18nKey="results.footprintSources.action.collective">
+                Action collective
+              </Trans>
+            }
+          />
+        ) : (
+          <ImpactTag variant="tinted" impact={impact} />
+        )}
 
         <span
           className={cn(

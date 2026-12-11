@@ -84,10 +84,14 @@ export default function CarbonFootprintResults({
  */
 const getActionCards = ({ sources }: FootprintSources) =>
   Object.fromEntries(
-    sources
-      .flatMap(({ actions }) => actions)
-      .map((action) => [
+    sources.flatMap(({ source, actions }) =>
+      actions.map((action) => [
         action.id,
-        <FootprintSourceActionCard key={action.id} action={action} />,
+        <FootprintSourceActionCard
+          key={action.id}
+          action={action}
+          isSameForEveryone={source.isSameForEveryone}
+        />,
       ])
+    )
   )
