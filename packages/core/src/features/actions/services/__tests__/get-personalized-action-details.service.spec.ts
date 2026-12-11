@@ -134,8 +134,9 @@ describe('getPersonalizedActionDetails', () => {
         .params({ userId: user.id })
         .create()
 
-      const assessment = await actionAssessmentFactory
+      await actionAssessmentFactory
         .params({ simulationId: simulation.id, actionId: action.id })
+        .applicable({ impact: 500 })
         .create()
 
       const result = await getPersonalizedActionDetails(
@@ -147,7 +148,7 @@ describe('getPersonalizedActionDetails', () => {
       expect(result).toEqual({
         action: {
           ...action,
-          assessment,
+          assessment: { applicable: true, impact: 500 },
           choice: null,
         },
         otherThemeActions: [],
@@ -172,7 +173,7 @@ describe('getPersonalizedActionDetails', () => {
           .create(),
       ])
 
-      const [, newerAssessment] = await Promise.all([
+      await Promise.all([
         actionAssessmentFactory
           .params({
             simulationId: older.id,
@@ -198,7 +199,10 @@ describe('getPersonalizedActionDetails', () => {
       )
 
       expect.assert(result)
-      expect(result.action.assessment?.id).toBe(newerAssessment.id)
+      expect(result.action.assessment).toEqual({
+        applicable: true,
+        impact: 300,
+      })
     })
 
     it('returns a PersonalizedAction when published but pending deletion', async () => {
@@ -209,7 +213,7 @@ describe('getPersonalizedActionDetails', () => {
         .params({ userId: user.id })
         .create()
 
-      const assessment = await actionAssessmentFactory
+      await actionAssessmentFactory
         .params({ simulationId: simulation.id, actionId: action.id })
         .applicable({ impact: 500 })
         .create()
@@ -221,7 +225,10 @@ describe('getPersonalizedActionDetails', () => {
       )
 
       expect.assert(result)
-      expect(result.action.assessment?.id).toBe(assessment.id)
+      expect(result.action.assessment).toEqual({
+        applicable: true,
+        impact: 500,
+      })
     })
   })
 
@@ -314,7 +321,7 @@ describe('getPersonalizedActionDetails', () => {
         .withStatus('full_result_seen')
         .params({ userId: user.id })
         .create()
-      const assessment = await actionAssessmentFactory
+      await actionAssessmentFactory
         .params({ simulationId: simulation.id, actionId: action.id })
         .applicable({ impact: 500 })
         .create()
@@ -336,8 +343,11 @@ describe('getPersonalizedActionDetails', () => {
           media,
           metadata,
           language: 'en',
-          assessment,
         },
+      })
+      expect(result?.action.assessment).toEqual({
+        applicable: true,
+        impact: 500,
       })
     })
   })
@@ -509,8 +519,16 @@ describe('getPersonalizedActionDetails', () => {
       )
 
       expect.assert(result)
-      expect(result.otherThemeActions.map(({ id }) => id)).toEqual([
-        unknownApplicability.id,
+      expect(
+        result.otherThemeActions.map(({ id, assessment }) => ({
+          id,
+          assessment,
+        }))
+      ).toEqual([
+        {
+          id: unknownApplicability.id,
+          assessment: { applicable: undefined, impact: undefined },
+        },
       ])
     })
 

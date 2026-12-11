@@ -101,24 +101,10 @@ export const mapPersonalizedAction = ({
 const mapAssessment = (
   dbAssessment: Prisma.ActionAssessmentModel
 ): ActionAssessment => {
-  const base = {
-    id: dbAssessment.id,
-    simulationId: dbAssessment.simulationId,
-    actionId: dbAssessment.actionId,
-    createdAt: dbAssessment.createdAt,
-  }
   if (dbAssessment.applicable === true) {
-    return {
-      ...base,
-      applicable: true,
-      impact: dbAssessment.impact ?? undefined,
-    }
+    return { applicable: true, impact: dbAssessment.impact ?? undefined }
   }
-  return {
-    ...base,
-    applicable: dbAssessment.applicable ?? undefined,
-    impact: undefined,
-  }
+  return { applicable: dbAssessment.applicable ?? undefined, impact: undefined }
 }
 
 const mapActionChoice = (
