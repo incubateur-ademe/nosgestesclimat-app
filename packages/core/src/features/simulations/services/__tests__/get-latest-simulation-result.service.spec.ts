@@ -12,7 +12,7 @@ import {
   footprintModel,
 } from '../../test-utils/rule-evaluations.ts'
 import { createGetLatestSimulationResult } from '../get-latest-simulation-result.service.ts'
-import type { FindImpactCo2Values } from '../get-simulation-footprint-details.service.ts'
+import type { FetchManyEcv } from '../get-simulation-footprint-details.service.ts'
 
 vi.mock('../../helpers/migrate-simulation.ts', () => ({
   migrateSimulationIfNeeded: vi.fn((simulation) => simulation),
@@ -30,7 +30,7 @@ vi.mock('../get-simulation-footprint-details.service.ts', () => ({
 const logger = createTestLogger()
 const getLatestSimulationResult = createGetLatestSimulationResult({
   logger,
-  findImpactCo2Values: vi.fn<FindImpactCo2Values>(),
+  fetchManyEcv: vi.fn<FetchManyEcv>(),
 })
 
 describe('getLatestSimulationResult', () => {

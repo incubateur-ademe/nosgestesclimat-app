@@ -26,7 +26,7 @@ const TOTAL_RULE = 'bilan' satisfies DottedName
  * Reads the ecv (kg CO₂e per unit) of each requested slug, keyed by slug.
  * The site injects a cached reader: Impact CO₂ values change rarely.
  */
-export type FindImpactCo2Values = (
+export type FetchManyEcv = (
   slugs: readonly ImpactCo2Slug[]
 ) => Promise<
   Result<Partial<Record<ImpactCo2Slug, number>>, ImpactCo2RequestFailedError>
@@ -34,7 +34,7 @@ export type FindImpactCo2Values = (
 
 export interface GetSimulationFootprintDetailsDeps {
   logger: Logger
-  findImpactCo2Values: FindImpactCo2Values
+  fetchManyEcv: FetchManyEcv
 }
 
 export type GetSimulationFootprintDetails = ReturnType<
@@ -61,14 +61,17 @@ export function createGetSimulationFootprintDetails(
     userId: string
     locale: ISOSupportedLanguage
   }): Promise<FootprintSources | null> {
-    const catalogue = await findFootprintSources(locale)
+    const sourceDefinitions = await findFootprintSources(locale)
     // Assessments are committed before rule evaluations: a simulation with
     // evaluations has all its assessments.
     const [evaluations, actions] = await Promise.all([
       findCarbonRuleEvaluationsByUserSimulation({
         simulationId,
         userId,
-        names: [...catalogue.map(({ ruleName }) => ruleName), TOTAL_RULE],
+        names: [
+          ...sourceDefinitions.map(({ ruleName }) => ruleName),
+          TOTAL_RULE,
+        ],
       }),
       findAllVisiblePersonalizedActions({
         simulationId,
@@ -87,52 +90,48 @@ export function createGetSimulationFootprintDetails(
       evaluations.map((evaluation) => [evaluation.name, valueOf(evaluation)])
     )
     if (evaluations.length > 0) {
-      logMissingEvaluations(catalogue, valueByRuleName, { logger })
+      for (const { ruleName } of sourceDefinitions) {
+        if (!valueByRuleName.has(ruleName)) {
+          logger.error(
+            new Error(
+              `No rule evaluation for the footprint source rule ${ruleName}`
+            ),
+            { ruleName }
+          )
+        }
+      }
     }
 
     const total = valueByRuleName.get(TOTAL_RULE)
-    const hasSourceEvaluation = catalogue.some(({ ruleName }) =>
+    const hasSourceEvaluation = sourceDefinitions.some(({ ruleName }) =>
       valueByRuleName.has(ruleName)
     )
     if (total === undefined || !hasSourceEvaluation) return null
 
-    const impactCo2Values = await findCatalogueImpactCo2Values(catalogue, {
-      findImpactCo2Values: deps.findImpactCo2Values,
-      logger,
-    })
     const applicableActions = toApplicableActionsByImpact(actions)
 
-    const sources = catalogue.flatMap((definition) => {
-      const value = valueByRuleName.get(definition.ruleName)
-      if (value === undefined || !isDisplayed(definition, value)) return []
-      return [
-        {
-          source: toFootprintSource(definition),
-          value,
-          ...toSolutions(definition, applicableActions),
-          equivalence: toEquivalence(definition, impactCo2Values, { logger }),
-        },
-      ]
-    })
+    // Every slug of the source definitions, whichever sources are shown, so that every
+    // simulation shares the cached read.
+    const ecvResult = await deps.fetchManyEcv(getEcvSlugs(sourceDefinitions))
+    if (!ecvResult.success) logger.error(ecvResult.error)
+    const ecvBySlug = ecvResult.success ? ecvResult.data : null
 
-    return { total, sources: sources.sort((a, b) => b.value - a.value) }
-  }
-}
+    const sources = sourceDefinitions
+      .flatMap((definition) => {
+        const value = valueByRuleName.get(definition.ruleName)
+        if (value === undefined || !isDisplayed(definition, value)) return []
+        return [
+          {
+            source: toFootprintSource(definition),
+            value,
+            ...toSolutions(definition, applicableActions),
+            equivalence: toEquivalence(definition, ecvBySlug, { logger }),
+          },
+        ]
+      })
+      .sort((a, b) => b.value - a.value)
 
-const logMissingEvaluations = (
-  catalogue: FootprintSourceDefinition[],
-  valueByRuleName: Map<string, number>,
-  { logger }: { logger: Logger }
-) => {
-  for (const { ruleName } of catalogue) {
-    if (!valueByRuleName.has(ruleName)) {
-      logger.error(
-        new Error(
-          `No rule evaluation for the footprint source rule ${ruleName}`
-        ),
-        { ruleName }
-      )
-    }
+    return { total, sources }
   }
 }
 
@@ -156,6 +155,23 @@ const valueOf = (evaluation: RuleEvaluation): number =>
   evaluation.applicable === true && typeof evaluation.value === 'number'
     ? evaluation.value
     : 0
+
+const getEcvSlugs = (sourceDefinitions: FootprintSourceDefinition[]) =>
+  Array.from(
+    new Set(
+      sourceDefinitions.flatMap(({ impact: { equivalence } }) =>
+        equivalence ? slugsOf(equivalence) : []
+      )
+    )
+  )
+
+const slugsOf = ({
+  reference,
+  equivalents,
+}: FootprintSourceEquivalenceDefinition): ImpactCo2Slug[] => [
+  reference.impactCo2Slug,
+  ...equivalents.map(({ impactCo2Slug }) => impactCo2Slug),
+]
 
 /** Leaves out what the source is valued with: the site gets the results. */
 const toFootprintSource = ({
@@ -191,40 +207,6 @@ const toSolutions = (
 }
 
 /**
- * Values every slug of the catalogue in one read, whichever sources are
- * shown, so that every simulation shares the site's cached read. The answer
- * is a slug → kg CO₂e record, leaving out the slugs the API lacks. `null`,
- * and logged, when Impact CO₂ can't be read.
- */
-const findCatalogueImpactCo2Values = async (
-  catalogue: FootprintSourceDefinition[],
-  {
-    findImpactCo2Values,
-    logger,
-  }: { findImpactCo2Values: FindImpactCo2Values; logger: Logger }
-): Promise<Partial<Record<ImpactCo2Slug, number>> | null> => {
-  const slugs = new Set(
-    catalogue.flatMap(({ impact: { equivalence } }) =>
-      equivalence ? slugsOf(equivalence) : []
-    )
-  )
-  const result = await findImpactCo2Values([...slugs])
-  if (!result.success) {
-    logger.error(result.error)
-    return null
-  }
-  return result.data
-}
-
-const slugsOf = ({
-  reference,
-  equivalents,
-}: FootprintSourceEquivalenceDefinition): ImpactCo2Slug[] => [
-  reference.impactCo2Slug,
-  ...equivalents.map(({ impactCo2Slug }) => impactCo2Slug),
-]
-
-/**
  * `null` without a definition or Impact CO₂ values, and when a slug has no
  * usable value: logged, so that the rest of the source still shows.
  */
@@ -248,6 +230,7 @@ const toEquivalence = (
 
   const kgCo2ePerUnit = (slug: ImpactCo2Slug) => impactCo2Values[slug] ?? 0
   const { reference, equivalents } = equivalence
+
   const footprintInKg =
     kgCo2ePerUnit(reference.impactCo2Slug) * reference.quantity
   const [first, second] = equivalents.map((equivalent) => ({

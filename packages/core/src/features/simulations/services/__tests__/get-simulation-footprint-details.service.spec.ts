@@ -17,19 +17,19 @@ import {
 import type { FootprintSources } from '../../types/footprint-source.ts'
 import {
   createGetSimulationFootprintDetails,
-  type FindImpactCo2Values,
+  type FetchManyEcv,
 } from '../get-simulation-footprint-details.service.ts'
 
 const logger = createTestLogger()
-const findImpactCo2Values = vi.fn<FindImpactCo2Values>()
+const fetchManyEcv = vi.fn<FetchManyEcv>()
 const getSimulationFootprintDetails = createGetSimulationFootprintDetails({
   logger,
-  findImpactCo2Values,
+  fetchManyEcv,
 })
 
 /** Impact CO₂ answering `values`, and 1 kg CO₂e for any other slug */
 const impactCo2Answers = (values: Partial<Record<ImpactCo2Slug, number>>) => {
-  findImpactCo2Values.mockImplementation((slugs) =>
+  fetchManyEcv.mockImplementation((slugs) =>
     Promise.resolve(
       success(
         Object.fromEntries(
@@ -730,8 +730,8 @@ describe('getSimulationFootprintDetails', () => {
         locale: 'fr',
       })
 
-      expect(findImpactCo2Values).toHaveBeenCalledOnce()
-      const [slugs] = findImpactCo2Values.mock.calls[0]
+      expect(fetchManyEcv).toHaveBeenCalledOnce()
+      const [slugs] = fetchManyEcv.mock.calls[0]
       // From the car, the plane and the food sources, whichever are shown
       expect(slugs).toEqual(
         expect.arrayContaining([
@@ -780,7 +780,7 @@ describe('getSimulationFootprintDetails', () => {
         message: 'Impact CO₂ request failed with status 503',
         status: 503,
       })
-      findImpactCo2Values.mockResolvedValue({ success: false, error })
+      fetchManyEcv.mockResolvedValue({ success: false, error })
 
       const footprintSources = await getSimulationFootprintDetails({
         simulationId: simulation.id,
@@ -810,7 +810,7 @@ describe('getSimulationFootprintDetails', () => {
           },
         })
       )
-      findImpactCo2Values.mockImplementation((slugs) =>
+      fetchManyEcv.mockImplementation((slugs) =>
         Promise.resolve(
           success(
             Object.fromEntries(

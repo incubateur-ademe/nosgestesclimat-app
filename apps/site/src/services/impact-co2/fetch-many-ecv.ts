@@ -2,7 +2,7 @@ import { env } from '@/env/server'
 import { createFetchManyEcv } from '@nosgestesclimat/core/features/impact-co2/client'
 import type { ImpactCo2Slug } from '@nosgestesclimat/core/features/impact-co2/data/slugs'
 import { ImpactCo2RequestFailedError } from '@nosgestesclimat/core/features/impact-co2/errors'
-import type { FindImpactCo2Values } from '@nosgestesclimat/core/features/simulations/services/get-simulation-footprint-details.service'
+import type { FetchManyEcv } from '@nosgestesclimat/core/features/simulations/services/get-simulation-footprint-details.service'
 import { failure, success } from '@nosgestesclimat/core/lib/result'
 import { cacheLife } from 'next/cache'
 
@@ -23,7 +23,7 @@ type CachedImpactCo2Values =
  * reference the cached body can't call, so the reader can't be built inside
  * it from an argument.
  */
-const fetchManyEcv = createFetchManyEcv({
+const fetchManyEcvFromApi = createFetchManyEcv({
   apiKey: env.IMPACT_CO2_API_KEY,
 })
 
@@ -33,12 +33,12 @@ const fetchManyEcv = createFetchManyEcv({
  * Impact CO₂ is down a results render neither waits for it nor calls it again,
  * and it is read again soon after it is back.
  */
-async function findCachedImpactCo2Values(
+async function fetchManyEcvCached(
   slugs: ImpactCo2Slug[]
 ): Promise<CachedImpactCo2Values> {
   'use cache'
 
-  const result = await fetchManyEcv(slugs)
+  const result = await fetchManyEcvFromApi(slugs)
   if (!result.success) {
     cacheLife('minutes')
     const { message, url, status } = result.error
@@ -54,10 +54,10 @@ async function findCachedImpactCo2Values(
  * injected instead: a function passed into a `'use cache'` scope is an opaque
  * reference the cached body can't call.
  */
-export const findImpactCo2Values: FindImpactCo2Values = async (slugs) => {
+export const fetchManyEcv: FetchManyEcv = async (slugs) => {
   try {
     // Sorted, so the same slugs in another order hit the same cache entry.
-    const result = await findCachedImpactCo2Values([...slugs].sort())
+    const result = await fetchManyEcvCached(slugs.toSorted())
     return result.success
       ? success(result.data)
       : failure(new ImpactCo2RequestFailedError(result.error))

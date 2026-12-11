@@ -7,7 +7,7 @@ import { groupFactory } from '../../../groups/factories/group.factory.ts'
 import { pollFactory } from '../../../polls/factories/poll.factory.ts'
 import { userFactory } from '../../../users/factories/user.factory.ts'
 import { simulationFactory } from '../../factories/simulation.factory.ts'
-import type { FindImpactCo2Values } from '../get-simulation-footprint-details.service.ts'
+import type { FetchManyEcv } from '../get-simulation-footprint-details.service.ts'
 import { createGetSimulationResult } from '../get-simulation-result.service.ts'
 
 vi.mock('../../helpers/migrate-simulation.ts', () => ({
@@ -26,7 +26,7 @@ vi.mock('../get-simulation-footprint-details.service.ts', () => ({
 const logger = createTestLogger()
 const getSimulationResult = createGetSimulationResult({
   logger,
-  findImpactCo2Values: vi.fn<FindImpactCo2Values>(),
+  fetchManyEcv: vi.fn<FetchManyEcv>(),
 })
 
 describe('getSimulationResult', () => {
