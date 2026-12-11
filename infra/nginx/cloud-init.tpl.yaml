@@ -140,6 +140,21 @@ runcmd:
     NGC_REF="__TEMPLATE_REF__" \
       /usr/local/bin/install-otelcol.sh "__OTELCOL_VERSION__"
 
+  # ── En-têtes d'edge du WAF (préprod et prod, toutes deux devant lui) ───
+  # Inclus par nginx.conf.tpl s'il existe. Garde-fou : un secret vide
+  # n'écrit aucun fichier, nginx n'envoie alors rien de plus
+  # (generate-cloud-init.sh l'exige pour les deux instances).
+  - |
+    set -euo pipefail
+    secret="__WAF_EDGE_SECRET__"
+    if [ -n "$secret" ]; then
+      # Sous-shell : cloud-init enchaîne tous les blocs `runcmd` dans un seul
+      # script, le umask ne doit pas s'appliquer à la suite.
+      ( umask 077
+        printf 'proxy_set_header X-Ademe-Edge "%s";\nproxy_set_header CF-Connecting-IP $remote_addr;\n' \
+          "$secret" > /etc/nginx/waf-edge.conf )
+    fi
+
   # ── Pull du pull script + units systemd nginx ───────────────────────────
   - |
     GH_RAW="raw.githubusercontent.com"

@@ -51,13 +51,39 @@ de pull lui-même.
 Sur chaque instance, `/etc/nginx/deploy.env` contient :
 
     DOMAIN=preprod.nosgestesclimat.fr
-    UPSTREAM=nosgestesclimat-site-preprod.osc-fr1.scalingo.io
+    UPSTREAM=ngc-preprod.incubateur.ademe.dev   # le WAF (prod : waf.nosgestesclimat.fr)
     ENVIRONMENT=preprod          # preprod ou production
     REPO=incubateur-ademe/nosgestesclimat-app
     TEMPLATE_REF=main            # main ou chore/nginx-proxy-for-cache ou autre
 
 Créé par cloud-init au first boot. Ne change pas ensuite.
 `TEMPLATE_REF` détermine quelle branche/branch le script de pull surveille.
+
+### WAF de l'incubateur (préprod et prod)
+
+Les deux instances passent par le WAF de l'incubateur (`waf-base` : Traefik +
+Caddy/Coraza, sur la VM waf-1) :
+
+    préprod : Navigateur → nginx (Scaleway) → ngc-preprod.incubateur.ademe.dev → nosgestesclimat-site-preprod.osc-fr1.scalingo.io
+    prod    : Navigateur → nginx (Scaleway) → waf.nosgestesclimat.fr         → nosgestesclimat-site.osc-secnum-fr1.scalingo.io
+
+- `UPSTREAM` vaut le host du WAF : nginx lui envoie le SNI et `Host` à ce nom,
+  et vérifie son certificat.
+- `/etc/nginx/waf-edge.conf` (droits 0600) pose `X-Ademe-Edge` (secret partagé
+  avec le WAF) et `CF-Connecting-IP` (IP du visiteur). Écrit par cloud-init,
+  jamais versionné.
+- Le secret est propre à chaque instance (`EDGE_SECRET_NGC_PREPROD` ou
+  `EDGE_SECRET_NGC_PROD` dans Coolify) et transmis à part par ops :
+
+      POSTHOG_PROJECT_TOKEN=phc_... WAF_EDGE_SECRET=... ./generate-cloud-init.sh preprod   # ou prod
+
+- Sur une instance existante, créer le fichier à la main (0600) avec ces deux
+  lignes, puis `nginx -t && systemctl reload nginx` :
+
+      proxy_set_header X-Ademe-Edge "<secret>";
+      proxy_set_header CF-Connecting-IP $remote_addr;
+
+- Les règles du WAF propres à l'app sont dans `waf/`, à la racine du dépôt.
 
 ### Modifier la conf Nginx
 
@@ -301,10 +327,11 @@ du collecteur et n'atteignent pas PostHog.
 
 ## Créer une instance
 
-Le script requiert désormais la variable d'environnement `POSTHOG_PROJECT_TOKEN`
-(clé de projet PostHog, préfixe `phc_`) pour générer la config du collecteur :
+Le script requiert les variables d'environnement `POSTHOG_PROJECT_TOKEN` (clé
+de projet PostHog, préfixe `phc_`) pour la config du collecteur, et
+`WAF_EDGE_SECRET` (secret d'edge de l'instance, voir « WAF de l'incubateur ») :
 
-    POSTHOG_PROJECT_TOKEN=phc_... ./generate-cloud-init.sh preprod   # ou prod
+    POSTHOG_PROJECT_TOKEN=phc_... WAF_EDGE_SECRET=... ./generate-cloud-init.sh preprod   # ou prod
 
 Puis dans la console Scaleway :
 
