@@ -44,7 +44,7 @@ describe('getLatestSimulationResult', () => {
     vi.mocked(getUserSession).mockResolvedValue(null)
 
     await expect(
-      getLatestSimulationResult({ withTendency: false })
+      getLatestSimulationResult({ withTendency: false, locale: 'fr' })
     ).rejects.toThrow('NEXT_NOT_FOUND')
     expect(serviceMock.getLatestSimulationResultService).not.toHaveBeenCalled()
   })
@@ -59,10 +59,11 @@ describe('getLatestSimulationResult', () => {
     serviceMock.getLatestSimulationResultService.mockResolvedValue(null)
 
     await expect(
-      getLatestSimulationResult({ withTendency: false })
+      getLatestSimulationResult({ withTendency: false, locale: 'fr' })
     ).rejects.toThrow('NEXT_NOT_FOUND')
     expect(serviceMock.getLatestSimulationResultService).toHaveBeenCalledWith({
       withTendency: false,
+      locale: 'fr',
       userId,
       logger: serverLoggerMock,
     })
@@ -81,10 +82,14 @@ describe('getLatestSimulationResult', () => {
       simulation: entity,
       group: null,
       tendency: null,
+      footprintSources: null,
     }
     serviceMock.getLatestSimulationResultService.mockResolvedValue(coreResult)
 
-    const result = await getLatestSimulationResult({ withTendency: false })
+    const result = await getLatestSimulationResult({
+      withTendency: false,
+      locale: 'fr',
+    })
 
     expect(result).not.toBeNull()
     expect(result.group).toBeNull()
@@ -92,6 +97,7 @@ describe('getLatestSimulationResult', () => {
     expect(result.simulation.computedResults).toEqual(entity.computedResults)
     expect(serviceMock.getLatestSimulationResultService).toHaveBeenCalledWith({
       withTendency: false,
+      locale: 'fr',
       userId,
       logger: serverLoggerMock,
     })
@@ -112,15 +118,20 @@ describe('getLatestSimulationResult', () => {
       simulation: entity,
       group: null,
       tendency: 'decrease',
+      footprintSources: null,
     }
     serviceMock.getLatestSimulationResultService.mockResolvedValue(coreResult)
 
-    const result = await getLatestSimulationResult({ withTendency: true })
+    const result = await getLatestSimulationResult({
+      withTendency: true,
+      locale: 'fr',
+    })
 
     expect(result).not.toBeNull()
     expect(result.tendency).toBe('decrease')
     expect(serviceMock.getLatestSimulationResultService).toHaveBeenCalledWith({
       withTendency: true,
+      locale: 'fr',
       userId,
       logger: serverLoggerMock,
     })
@@ -151,10 +162,14 @@ describe('getLatestSimulationResult', () => {
         },
       },
       tendency: null,
+      footprintSources: null,
     }
     serviceMock.getLatestSimulationResultService.mockResolvedValue(coreResult)
 
-    const result = await getLatestSimulationResult({ withTendency: false })
+    const result = await getLatestSimulationResult({
+      withTendency: false,
+      locale: 'fr',
+    })
 
     expect(result).not.toBeNull()
     expect(result.group).toEqual({

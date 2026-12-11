@@ -1,7 +1,10 @@
 #!/usr/bin/env sh
 # Set up freshly created git worktrees: copy the local files listed in
-# .worktreeinclude and .worktreeinclude.local from the main worktree,
-# then run pnpm install.
+# .worktreeinclude from the main worktree, then run pnpm install.
+#
+# Claude Code handles .worktreeinclude natively (and creates its worktrees
+# with git hooks disabled); this hook covers plain `git worktree add` and
+# other harnesses.
 
 # $3 is 1 on branch checkout (worktree add, branch switch), 0 on file checkout
 [ "$3" = "1" ] || exit 0
@@ -14,9 +17,9 @@
 
 main_root=$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")
 
-copy_listed() {
-	list=$1
-	[ -f "$list" ] || return 0
+echo "worktree-setup: setting up worktree $PWD"
+
+if [ -f "$main_root/.worktreeinclude" ]; then
 	while IFS= read -r path || [ -n "$path" ]; do
 		case $path in '' | \#*) continue ;; esac
 		src=$main_root/$path
@@ -26,10 +29,7 @@ copy_listed() {
 		else
 			echo "worktree-setup: $path not found in main worktree, skipped"
 		fi
-	done < "$list"
-}
+	done < "$main_root/.worktreeinclude"
+fi
 
-echo "worktree-setup: setting up worktree $PWD"
-copy_listed "$main_root/.worktreeinclude"
-copy_listed "$main_root/.worktreeinclude.local"
 pnpm install

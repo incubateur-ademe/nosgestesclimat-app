@@ -35,7 +35,10 @@ export default async function SimulationPage({
 }: PageProps<'/[locale]/fin/eau'>) {
   const { locale } = await params
   const user = await getUserSession()
-  const result = await getLatestSimulationResult({ withTendency: false })
+  const result = await getLatestSimulationResult({
+    withTendency: false,
+    locale: locale as Locale,
+  })
   if (!user) {
     notFound()
   }

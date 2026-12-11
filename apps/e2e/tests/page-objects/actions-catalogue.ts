@@ -172,10 +172,11 @@ export class ActionsCatalogue {
 
   /**
    * Its count badge (number of actions in the plan) is aria-hidden: it is
-   * not part of the name, read it with `toContainText`.
+   * not part of the name, read it with `toContainText`. Scoped to the main
+   * content: the footer links to the catalogue under the same name.
    */
   myPlanLink() {
-    return this.page.getByRole('link', {
+    return this.page.getByRole('main').getByRole('link', {
       name: "Mon plan d'action",
       exact: true,
     })

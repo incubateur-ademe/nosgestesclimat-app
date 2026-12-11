@@ -7,6 +7,10 @@ import type {
   UnverifiedUser,
   VerifiedUser,
 } from '@nosgestesclimat/core/features/users/types/user'
+import {
+  SEEDED_FOOTPRINT_SOURCES,
+  seedEvaluatedSimulation,
+} from '../helpers/footprint-sources'
 import { signIn } from '../helpers/session'
 import { test as base, expect } from '../local/fixtures'
 import { NGCTest } from '../page-objects/ngc-test'
@@ -102,7 +106,82 @@ base.describe('Given a user that completed a test without an account', () => {
     await page.waitForTimeout(3500)
     await expect(page.getByTestId('tendency-indicator')).toBeHidden()
   })
+
+  test('should display the footprint breakdown by category, the simulation having no rule evaluations', async ({
+    page,
+  }) => {
+    await expect(
+      page.getByRole('heading', { name: 'Répartition de votre empreinte' })
+    ).toBeVisible()
+    await expect(
+      page.getByRole('heading', { name: /D.où vient votre empreinte/ })
+    ).toBeHidden()
+  })
 })
+
+base.describe(
+  'Given a user whose completed test was evaluated by the server',
+  () => {
+    /**
+     * An anonymous (unverified) user with one completed simulation whose rule
+     * evaluations are stored (helpers/footprint-sources): six footprint
+     * sources, Voiture first. Auto fixture for the same reason as above: the
+     * seeding must run before the file-level beforeEach navigates to /fin.
+     */
+    const test = base.extend<{
+      evaluatedCompletedTest: AnonymousCompletedTest
+    }>({
+      evaluatedCompletedTest: [
+        async ({ context }, use) => {
+          const user = await userFactory.create()
+          const simulation = await seedEvaluatedSimulation(user.id)
+          await signIn(context, { id: user.id })
+          await use({ user, simulation })
+        },
+        { auto: true },
+      ],
+    })
+
+    test('should display the footprint sources, three at first, then all of them', async ({
+      page,
+    }) => {
+      const section = page.getByRole('region', {
+        name: /D.où vient votre empreinte/,
+      })
+      await expect(section).toBeVisible()
+      await expect(
+        page.getByRole('heading', { name: 'Répartition de votre empreinte' })
+      ).toBeHidden()
+
+      const rows = section.getByRole('listitem')
+      await expect(rows).toHaveCount(3)
+      await expect(rows.nth(0)).toContainText('1er poste')
+      await expect(rows.nth(0)).toContainText(SEEDED_FOOTPRINT_SOURCES[0])
+      await expect(rows.nth(1)).toContainText('2e poste')
+      await expect(rows.nth(1)).toContainText(SEEDED_FOOTPRINT_SOURCES[1])
+      await expect(rows.nth(2)).toContainText('3e poste')
+      await expect(rows.nth(2)).toContainText(SEEDED_FOOTPRINT_SOURCES[2])
+
+      const total = SEEDED_FOOTPRINT_SOURCES.length
+      await section
+        .getByRole('button', {
+          name: new RegExp(`Voir plus de postes.*\\(3/${total}\\)`),
+        })
+        .click()
+
+      await expect(rows).toHaveCount(total)
+      for (const [index, title] of SEEDED_FOOTPRINT_SOURCES.entries()) {
+        await expect(rows.nth(index)).toContainText(title)
+      }
+
+      await section
+        .getByRole('button', { name: 'Masquer les autres postes' })
+        .click()
+
+      await expect(rows).toHaveCount(3)
+    })
+  }
+)
 
 base.describe(
   'Given an authenticated user that completed the test twice with different results',

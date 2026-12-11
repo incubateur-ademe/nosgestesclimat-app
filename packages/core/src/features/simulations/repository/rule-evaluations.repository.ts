@@ -31,6 +31,32 @@ export const findPublicRuleEvaluationsBySimulation = async (
 }
 
 /**
+ * The carbon evaluations of the named rules, read only when the simulation
+ * belongs to `userId`.
+ */
+export const findCarbonRuleEvaluationsByUserSimulation = async ({
+  simulationId,
+  userId,
+  names,
+}: {
+  simulationId: string
+  userId: string
+  names: string[]
+}): Promise<RuleEvaluation[]> => {
+  const rows = await prisma.ruleEvaluation.findMany({
+    where: {
+      simulationId,
+      simulation: { userId },
+      rule: { name: { in: names }, appliesToWaterMetric: false },
+    },
+    include: {
+      rule: { select: { name: true, appliesToWaterMetric: true } },
+    },
+  })
+  return rows.map(mapRuleEvaluation)
+}
+
+/**
  * Each evaluation references its metric's rule row; each link the missing
  * variable's row of the reporting metric when stored, else its default row.
  * `rules` is passed already stored: resolving by name here would add a db

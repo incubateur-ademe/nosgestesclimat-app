@@ -1,6 +1,8 @@
+import type { ISOSupportedLanguage } from '../../geo/types/language.ts'
 import type { Logger } from '../../logger/index.ts'
 import { migrateSimulationIfNeeded } from '../helpers/migrate-simulation.ts'
 import { findCompletedSimulations } from '../repository/simulation.repository.ts'
+import { getSimulationFootprintDetails } from './get-simulation-footprint-details.service.ts'
 import {
   findSimulationResultGroup,
   type SimulationResult,
@@ -16,10 +18,12 @@ import { createResolveComputedResults } from './resolve-computed-results.service
 export const getLatestSimulationResult = async ({
   userId,
   withTendency,
+  locale,
   logger,
 }: {
   userId: string
   withTendency: boolean
+  locale: ISOSupportedLanguage
   logger: Logger
 }): Promise<SimulationResult | null> => {
   const resolveComputedResults = createResolveComputedResults({
@@ -41,7 +45,15 @@ export const getLatestSimulationResult = async ({
     })
   )
 
-  const group = await findSimulationResultGroup(simulation)
+  const [group, footprintSources] = await Promise.all([
+    findSimulationResultGroup(simulation),
+    getSimulationFootprintDetails({
+      simulationId: simulation.id,
+      userId,
+      locale,
+      logger,
+    }),
+  ])
 
   const tendency =
     withTendency && previousSimulation
@@ -55,6 +67,7 @@ export const getLatestSimulationResult = async ({
     simulation,
     group,
     tendency,
+    footprintSources,
   }
 }
 

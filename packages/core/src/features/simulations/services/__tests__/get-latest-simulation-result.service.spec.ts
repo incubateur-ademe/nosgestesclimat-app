@@ -17,11 +17,21 @@ vi.mock('../../helpers/migrate-simulation.ts', () => ({
   migrateSimulationIfNeeded: vi.fn((simulation) => simulation),
 }))
 
+const footprintDetailsMock = vi.hoisted(() => ({
+  getSimulationFootprintDetails: vi.fn(),
+}))
+
+vi.mock('../get-simulation-footprint-details.service.ts', () => ({
+  getSimulationFootprintDetails:
+    footprintDetailsMock.getSimulationFootprintDetails,
+}))
+
 const logger = createTestLogger()
 
 describe('getLatestSimulationResult', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    footprintDetailsMock.getSimulationFootprintDetails.mockResolvedValue(null)
   })
 
   afterEach(async () => {
@@ -34,6 +44,7 @@ describe('getLatestSimulationResult', () => {
     const result = await getLatestSimulationResult({
       userId: user.id,
       withTendency: false,
+      locale: 'fr',
       logger,
     })
 
@@ -52,6 +63,7 @@ describe('getLatestSimulationResult', () => {
     const result = await getLatestSimulationResult({
       userId: user.id,
       withTendency: false,
+      locale: 'fr',
       logger,
     })
 
@@ -78,6 +90,7 @@ describe('getLatestSimulationResult', () => {
     const result = await getLatestSimulationResult({
       userId: user.id,
       withTendency: false,
+      locale: 'fr',
       logger,
     })
 
@@ -110,6 +123,7 @@ describe('getLatestSimulationResult', () => {
     const result = await getLatestSimulationResult({
       userId: user.id,
       withTendency: false,
+      locale: 'fr',
       logger,
     })
 
@@ -148,6 +162,7 @@ describe('getLatestSimulationResult', () => {
     const result = await getLatestSimulationResult({
       userId: user.id,
       withTendency: true,
+      locale: 'fr',
       logger,
     })
 
@@ -186,6 +201,7 @@ describe('getLatestSimulationResult', () => {
     const result = await getLatestSimulationResult({
       userId: user.id,
       withTendency: true,
+      locale: 'fr',
       logger,
     })
 
@@ -223,6 +239,7 @@ describe('getLatestSimulationResult', () => {
     const result = await getLatestSimulationResult({
       userId: user.id,
       withTendency: false,
+      locale: 'fr',
       logger,
     })
 
@@ -245,6 +262,7 @@ describe('getLatestSimulationResult', () => {
     const result = await getLatestSimulationResult({
       userId: user.id,
       withTendency: false,
+      locale: 'fr',
       logger,
     })
 
@@ -286,6 +304,7 @@ describe('getLatestSimulationResult', () => {
     const result = await getLatestSimulationResult({
       userId: user.id,
       withTendency: false,
+      locale: 'fr',
       logger,
     })
 
@@ -313,6 +332,7 @@ describe('getLatestSimulationResult', () => {
     const result = await getLatestSimulationResult({
       userId: user.id,
       withTendency: true,
+      locale: 'fr',
       logger,
     })
 
@@ -340,6 +360,7 @@ describe('getLatestSimulationResult', () => {
     const result = await getLatestSimulationResult({
       userId: user.id,
       withTendency: false,
+      locale: 'fr',
       logger,
     })
 
@@ -388,6 +409,7 @@ describe('getLatestSimulationResult', () => {
     const result = await getLatestSimulationResult({
       userId: user.id,
       withTendency: true,
+      locale: 'fr',
       logger,
     })
 
@@ -409,6 +431,7 @@ describe('getLatestSimulationResult', () => {
     const result = await getLatestSimulationResult({
       userId: user.id,
       withTendency: true,
+      locale: 'fr',
       logger,
     })
 
@@ -434,6 +457,7 @@ describe('getLatestSimulationResult', () => {
     const result = await getLatestSimulationResult({
       userId: user.id,
       withTendency: false,
+      locale: 'fr',
       logger,
     })
 
@@ -469,6 +493,7 @@ describe('getLatestSimulationResult', () => {
     const result = await getLatestSimulationResult({
       userId: user.id,
       withTendency: true,
+      locale: 'fr',
       logger,
     })
 
@@ -492,6 +517,7 @@ describe('getLatestSimulationResult', () => {
     const result = await getLatestSimulationResult({
       userId: user.id,
       withTendency: false,
+      locale: 'fr',
       logger,
     })
 
@@ -517,6 +543,7 @@ describe('getLatestSimulationResult', () => {
     const result = await getLatestSimulationResult({
       userId: user.id,
       withTendency: false,
+      locale: 'fr',
       logger,
     })
 
@@ -535,6 +562,32 @@ describe('getLatestSimulationResult', () => {
     })
   })
 
+  it('calls getSimulationFootprintDetails with the latest simulation id, the user id and the locale', async () => {
+    const user = await userFactory.create()
+    const simulation = await simulationFactory
+      .withModelRegion('FR')
+      .completed()
+      .withValidComputedResults()
+      .params({ userId: user.id })
+      .create()
+
+    await getLatestSimulationResult({
+      userId: user.id,
+      withTendency: false,
+      locale: 'en',
+      logger,
+    })
+
+    expect(
+      footprintDetailsMock.getSimulationFootprintDetails
+    ).toHaveBeenCalledWith({
+      simulationId: simulation.id,
+      userId: user.id,
+      locale: 'en',
+      logger,
+    })
+  })
+
   it('delegates migration to migrateSimulationIfNeeded', async () => {
     const { migrateSimulationIfNeeded } =
       await import('../../helpers/migrate-simulation.ts')
@@ -549,6 +602,7 @@ describe('getLatestSimulationResult', () => {
     await getLatestSimulationResult({
       userId: user.id,
       withTendency: false,
+      locale: 'fr',
       logger,
     })
 

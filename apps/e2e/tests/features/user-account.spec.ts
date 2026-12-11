@@ -4,6 +4,10 @@ import type { Simulation } from '@nosgestesclimat/core/features/simulations/type
 import { userFactory } from '@nosgestesclimat/core/features/users/factories/user.factory'
 import type { VerifiedUser } from '@nosgestesclimat/core/features/users/types/user'
 import { START_SIMULATION_PATH, TEST_EMAIL_DOMAIN } from '../constants'
+import {
+  SEEDED_FOOTPRINT_SOURCES,
+  seedEvaluatedSimulation,
+} from '../helpers/footprint-sources'
 import { signIn } from '../helpers/session'
 import { UserMailbox } from '../helpers/user-mailbox'
 import { type Page, test as base, expect } from '../local/fixtures'
@@ -54,6 +58,22 @@ const simulationDeletionTest = signedInTest.extend<{
         .params({ userId: signedInUser.id })
         .withValidComputedResults()
         .create()
+      await use({ user: signedInUser, simulation })
+    },
+    { auto: true },
+  ],
+})
+
+/**
+ * Test type signed in as a verified user owning one completed simulation
+ * whose rule evaluations are stored (helpers/footprint-sources).
+ */
+const evaluatedSimulationTest = signedInTest.extend<{
+  signedInUserWithEvaluatedSimulation: SignedInUserWithSimulation
+}>({
+  signedInUserWithEvaluatedSimulation: [
+    async ({ signedInUser }, use) => {
+      const simulation = await seedEvaluatedSimulation(signedInUser.id)
       await use({ user: signedInUser, simulation })
     },
     { auto: true },
@@ -184,6 +204,36 @@ test.describe('Simulation deletion', () => {
 
     // The deletion goes through a server action (fetch + revalidatePath); on a
     await expect(deleteButtons).toHaveCount(initialCount - 1)
+  })
+})
+
+test.describe('Simulation result detail', () => {
+  // The test runs signed in as a verified user owning one completed
+  // simulation evaluated by the server (seeded through the auto fixture).
+  const test = evaluatedSimulationTest
+
+  test('displays the footprint sources of the simulation', async ({
+    page,
+    signedInUserWithEvaluatedSimulation: { simulation },
+  }) => {
+    await page.goto(`/mon-espace/resultats/${simulation.id}`)
+
+    const section = page.getByRole('region', {
+      name: /D.où vient votre empreinte/,
+    })
+    await expect(section).toBeVisible()
+
+    const rows = section.getByRole('listitem')
+    await expect(rows).toHaveCount(3)
+    await expect(rows.nth(0)).toContainText('1er poste')
+    await expect(rows.nth(0)).toContainText(SEEDED_FOOTPRINT_SOURCES[0])
+    await expect(
+      section.getByRole('button', {
+        name: new RegExp(
+          `Voir plus de postes.*\\(3/${SEEDED_FOOTPRINT_SOURCES.length}\\)`
+        ),
+      })
+    ).toBeVisible()
   })
 })
 

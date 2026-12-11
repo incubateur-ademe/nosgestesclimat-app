@@ -221,6 +221,16 @@ export const captureClickShareSimulationButton = {
   eventName: 'click share simulation button',
 }
 
+// Results
+
+export const captureClickFootprintSourcesExpandButton = {
+  eventName: 'click results footprint sources expand button',
+}
+
+export const captureClickFootprintSourcesCollapseButton = {
+  eventName: 'click results footprint sources collapse button',
+}
+
 // Cookies
 
 export const captureCookieBannerStatus = ({ cookieState }: PosthogProps) => ({
