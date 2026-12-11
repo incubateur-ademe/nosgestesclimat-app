@@ -1,43 +1,46 @@
 // Public API: what is not exported here stays private.
-export type { Answer } from './answer.ts'
-export {
-  orderedCategories,
-  orderedTestCategories,
-  orderedTestCategoriesWithProfile,
-} from './categories.ts'
 export {
   createAnswerDrafts,
   type AnswerDraftMap,
   type AnswerDrafts,
   type AnswerDraftsOptions,
-} from './createAnswerDrafts.ts'
-export {
-  createModel,
-  type ModelOptions,
-  type SimulatorModel,
-} from './createModel.ts'
-export { getNamespace } from './getNamespace.ts'
-export { getQuestionKind, type QuestionKind } from './getQuestionKind.ts'
-export type { QuestionModel } from './getQuestionModel.ts'
-export { getQuestionsWithForgottenAtTheEnd } from './getQuestionsWithForgottenAtTheEnd.ts'
+} from './drafts/createAnswerDrafts.ts'
 export type {
   CommitScheduler,
   MosaicChildView,
   QuestionView,
-} from './getQuestionView.ts'
-export { getSomme } from './getSomme.ts'
-export { getSubcategoriesOfCategory } from './getSubcatsOfCategory.ts'
+} from './drafts/getQuestionView.ts'
 export type { Logger } from './logger.ts'
 export {
-  MUST_SHOW_DESCRIPTION,
-  NUMBER_MOSAIC_WITHOUT_BUTTONS,
-} from './questions.ts'
+  orderedCategories,
+  orderedTestCategories,
+  orderedTestCategoriesWithProfile,
+} from './model/categories.ts'
+export {
+  createModel,
+  type ModelOptions,
+  type SimulatorModel,
+} from './model/createModel.ts'
+export { getNamespace } from './model/getNamespace.ts'
+export { getSomme } from './model/getSomme.ts'
+export { getSubcategoriesOfCategory } from './model/getSubcategoriesOfCategory.ts'
+export type { Answer } from './simulator/answers/answer.ts'
 export {
   createSimulator,
   type SimulationState,
   type Simulator,
   type SimulatorOptions,
-} from './simulator.ts'
+} from './simulator/createSimulator.ts'
+export {
+  MUST_SHOW_DESCRIPTION,
+  NUMBER_MOSAIC_WITHOUT_BUTTONS,
+} from './simulator/questions/constants.ts'
+export type { QuestionModel } from './simulator/questions/getQuestions.ts'
+export { getQuestionsWithForgottenAtTheEnd } from './simulator/questions/getQuestionsWithForgottenAtTheEnd.ts'
+export {
+  getQuestionKind,
+  type QuestionKind,
+} from './simulator/rule/getQuestionKind.ts'
 export type {
   Engine,
   Entries,
