@@ -27,13 +27,17 @@ export interface FootprintSourceImpactRow {
 }
 
 export interface FootprintSourceEquivalenceRow {
-  reference: {
-    impactCo2Slug: ImpactCo2Slug
-    quantity: number
-    label: Translated
-    subLabel?: Translated
-  }
+  reference: FootprintSourceEquivalenceReferenceRow
   equivalents: [FootprintSourceEquivalentRow, FootprintSourceEquivalentRow]
+}
+
+export interface FootprintSourceEquivalenceReferenceRow extends FootprintSourceEquivalentRow {
+  quantity: number
+  /**
+   * Written before the unit when it has its own scale: 1 « café par jour » for
+   * 365 coffees. `quantity` is written otherwise.
+   */
+  quantityDisplay?: number
 }
 
 export interface FootprintSourceEquivalentRow {

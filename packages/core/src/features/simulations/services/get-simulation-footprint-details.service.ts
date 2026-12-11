@@ -235,7 +235,7 @@ const toEquivalence = (
     kgCo2ePerUnit(reference.impactCo2Slug) * reference.quantity
   const [first, second] = equivalents.map((equivalent) => ({
     ...equivalent,
-    count: footprintInKg / kgCo2ePerUnit(equivalent.impactCo2Slug),
+    quantity: footprintInKg / kgCo2ePerUnit(equivalent.impactCo2Slug),
   }))
 
   return {

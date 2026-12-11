@@ -636,7 +636,7 @@ describe('getSimulationFootprintDetails', () => {
   })
 
   describe('equivalence', () => {
-    it('computes the reference footprint and the equivalent counts from Impact CO₂ values', async () => {
+    it('computes the reference footprint and the equivalent quantities from Impact CO₂ values', async () => {
       const { user, simulation } = await createUserSimulation()
       await evaluateSimulationWith(
         simulation,
@@ -660,27 +660,60 @@ describe('getSimulationFootprintDetails', () => {
         reference: {
           impactCo2Slug: 'voiturethermique',
           quantity: 1000,
-          label: '1 000 km',
+          unit: { one: 'km', other: 'km' },
           subLabel: 'en voiture thermique, seul',
           footprintInKg: 200,
         },
         equivalents: [
           {
             impactCo2Slug: 'voitureelectrique',
-            count: 2000,
+            quantity: 2000,
             unit: { one: 'km', other: 'km' },
             subLabel: 'en voiture électrique, seul',
           },
           {
             impactCo2Slug: 'tgv-paris-marseille',
-            count: 50,
+            quantity: 50,
             unit: { one: 'aller-retour', other: 'allers-retours' },
             subLabel: 'Paris–Marseille en TGV',
           },
         ],
       })
     })
-    it('resolves the equivalence labels and units in the requested locale', async () => {
+    it('values the reference quantity and shows its quantity display, when the unit has its own scale', async () => {
+      const { user, simulation } = await createUserSimulation()
+      await evaluateSimulationWith(
+        simulation,
+        footprintModel({
+          carbone: {
+            bilan: 1000,
+            'page de fin . alimentation . boisson': 1000,
+          },
+        })
+      )
+      impactCo2Answers({
+        cafe: 0.5,
+        repasavecduboeuf: 5,
+        voiturethermique: 0.2,
+      })
+
+      const footprintSources = await getSimulationFootprintDetails({
+        simulationId: simulation.id,
+        userId: user.id,
+        locale: 'fr',
+      })
+
+      expect(footprintSources?.sources[0].equivalence?.reference).toEqual({
+        impactCo2Slug: 'cafe',
+        quantity: 365,
+        quantityDisplay: 1,
+        unit: { one: 'café par jour', other: 'cafés par jour' },
+        subLabel: 'pendant un an',
+        footprintInKg: 182.5,
+      })
+    })
+
+    it('resolves the equivalence units and sub-labels in the requested locale', async () => {
       const { user, simulation } = await createUserSimulation()
       await evaluateSimulationWith(
         simulation,
@@ -695,7 +728,7 @@ describe('getSimulationFootprintDetails', () => {
 
       expect(footprintSources?.sources[0].equivalence).toEqual({
         reference: expect.objectContaining({
-          label: '1 return trip',
+          unit: { one: 'return trip', other: 'return trips' },
           subLabel: 'Paris–New York by plane',
         }),
         equivalents: [

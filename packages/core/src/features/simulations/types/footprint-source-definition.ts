@@ -1,7 +1,6 @@
-import type { ImpactCo2Slug } from '../../impact-co2/data/slugs.ts'
 import type {
   FootprintSource,
-  FootprintSourceEquivalentUnit,
+  FootprintSourceEquivalenceItem,
   FootprintSourceImpact,
   FootprintSourceSolutions,
 } from './footprint-source.ts'
@@ -38,20 +37,14 @@ export interface FootprintSourceEquivalenceDefinition {
   ]
 }
 
-export interface FootprintSourceEquivalenceReferenceDefinition {
-  impactCo2Slug: ImpactCo2Slug
+export interface FootprintSourceEquivalenceReferenceDefinition extends FootprintSourceEquivalentDefinition {
   /** In the slug's Impact CO₂ unit (km, meal, m² over a year…) */
   quantity: number
-  /** The quantity in words, « 1 000 km » */
-  label: string
-  /** « en voiture thermique, seul » */
-  subLabel?: string
+  /**
+   * Written before the unit when it has its own scale: 1 « café par jour » for
+   * 365 coffees. `quantity` is written otherwise.
+   */
+  quantityDisplay?: number
 }
 
-export interface FootprintSourceEquivalentDefinition {
-  impactCo2Slug: ImpactCo2Slug
-  /** Written after the count: « 1,5 repas », « 32 allers-retours » */
-  unit: FootprintSourceEquivalentUnit
-  /** « en voiture électrique, seul » */
-  subLabel?: string
-}
+export type FootprintSourceEquivalentDefinition = FootprintSourceEquivalenceItem

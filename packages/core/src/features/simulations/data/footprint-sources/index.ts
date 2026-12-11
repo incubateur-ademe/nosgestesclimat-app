@@ -26,7 +26,10 @@ export const footprintSources: FootprintSourceRow[] = [
         reference: {
           impactCo2Slug: 'voiturethermique',
           quantity: 1000,
-          label: { fr: '1 000 km', en: '1,000 km' },
+          unit: {
+            fr: { one: 'km', other: 'km' },
+            en: { one: 'km', other: 'km' },
+          },
           subLabel: {
             fr: 'en voiture thermique, seul',
             en: 'in a petrol or diesel car, alone',
@@ -110,7 +113,10 @@ export const footprintSources: FootprintSourceRow[] = [
         reference: {
           impactCo2Slug: 'avion-pny',
           quantity: 1,
-          label: { fr: '1 aller-retour', en: '1 return trip' },
+          unit: {
+            fr: { one: 'aller-retour', other: 'allers-retours' },
+            en: { one: 'return trip', other: 'return trips' },
+          },
           subLabel: {
             fr: 'Paris–New York en avion',
             en: 'Paris–New York by plane',
@@ -187,7 +193,10 @@ export const footprintSources: FootprintSourceRow[] = [
         reference: {
           impactCo2Slug: 'scooter',
           quantity: 1000,
-          label: { fr: '1 000 km', en: '1,000 km' },
+          unit: {
+            fr: { one: 'km', other: 'km' },
+            en: { one: 'km', other: 'km' },
+          },
           subLabel: { fr: 'en scooter thermique', en: 'on a petrol scooter' },
         },
         equivalents: [
@@ -242,7 +251,10 @@ export const footprintSources: FootprintSourceRow[] = [
         reference: {
           impactCo2Slug: 'tgv',
           quantity: 1000,
-          label: { fr: '1 000 km', en: '1,000 km' },
+          unit: {
+            fr: { one: 'km', other: 'km' },
+            en: { one: 'km', other: 'km' },
+          },
           subLabel: { fr: 'en TGV', en: 'by high-speed train' },
         },
         equivalents: [
@@ -299,7 +311,11 @@ export const footprintSources: FootprintSourceRow[] = [
         reference: {
           impactCo2Slug: 'hotel',
           quantity: 7,
-          label: { fr: '1 semaine', en: '1 week' },
+          quantityDisplay: 1,
+          unit: {
+            fr: { one: 'semaine', other: 'semaines' },
+            en: { one: 'week', other: 'weeks' },
+          },
           subLabel: { fr: "à l'hôtel", en: 'in a hotel' },
         },
         equivalents: [
@@ -360,7 +376,10 @@ export const footprintSources: FootprintSourceRow[] = [
         reference: {
           impactCo2Slug: 'repasavecduboeuf',
           quantity: 1,
-          label: { fr: '1 repas', en: '1 meal' },
+          unit: {
+            fr: { one: 'repas', other: 'repas' },
+            en: { one: 'meal', other: 'meals' },
+          },
           subLabel: { fr: 'avec du bœuf', en: 'with beef' },
         },
         equivalents: [
@@ -430,7 +449,10 @@ export const footprintSources: FootprintSourceRow[] = [
         reference: {
           impactCo2Slug: 'saumon',
           quantity: 1,
-          label: { fr: '1 kg de saumon', en: '1 kg of salmon' },
+          unit: {
+            fr: { one: 'kg de saumon', other: 'kg de saumon' },
+            en: { one: 'kg of salmon', other: 'kg of salmon' },
+          },
           subLabel: { fr: "ou de truite d'élevage", en: 'or farmed trout' },
         },
         equivalents: [
@@ -529,8 +551,10 @@ export const footprintSources: FootprintSourceRow[] = [
         reference: {
           impactCo2Slug: 'repasvegetarien',
           quantity: 6,
-          label: { fr: '6 repas', en: '6 vegetarian meals' },
-          subLabel: { fr: 'végétariens', en: 'vegetarian' },
+          unit: {
+            fr: { one: 'repas végétarien', other: 'repas végétariens' },
+            en: { one: 'vegetarian meal', other: 'vegetarian meals' },
+          },
         },
         equivalents: [
           {
@@ -597,7 +621,11 @@ export const footprintSources: FootprintSourceRow[] = [
         reference: {
           impactCo2Slug: 'cafe',
           quantity: 365,
-          label: { fr: '1 café par jour', en: '1 coffee a day' },
+          quantityDisplay: 1,
+          unit: {
+            fr: { one: 'café par jour', other: 'cafés par jour' },
+            en: { one: 'coffee a day', other: 'coffees a day' },
+          },
           subLabel: { fr: 'pendant un an', en: 'for a year' },
         },
         equivalents: [
@@ -661,7 +689,10 @@ export const footprintSources: FootprintSourceRow[] = [
         reference: {
           impactCo2Slug: 'chauffagegaz',
           quantity: 1,
-          label: { fr: '1 m² chauffé au gaz', en: '1 m² heated with gas' },
+          unit: {
+            fr: { one: 'm² chauffé au gaz', other: 'm² chauffés au gaz' },
+            en: { one: 'm² heated with gas', other: 'm² heated with gas' },
+          },
           subLabel: { fr: 'pendant 1 an', en: 'for 1 year' },
         },
         equivalents: [
@@ -740,9 +771,16 @@ export const footprintSources: FootprintSourceRow[] = [
         reference: {
           impactCo2Slug: 'chauffageelectrique',
           quantity: 70,
-          label: {
-            fr: '1 an de chauffage électrique',
-            en: '1 year of electric heating',
+          quantityDisplay: 1,
+          unit: {
+            fr: {
+              one: 'an de chauffage électrique',
+              other: 'ans de chauffage électrique',
+            },
+            en: {
+              one: 'year of electric heating',
+              other: 'years of electric heating',
+            },
           },
           subLabel: { fr: 'pour un logement de 70 m²', en: 'for a 70 m² home' },
         },
@@ -846,7 +884,10 @@ export const footprintSources: FootprintSourceRow[] = [
         reference: {
           impactCo2Slug: 'maisonneuve',
           quantity: 1,
-          label: { fr: '1 maison neuve', en: '1 new house' },
+          unit: {
+            fr: { one: 'maison neuve', other: 'maisons neuves' },
+            en: { one: 'new house', other: 'new houses' },
+          },
         },
         equivalents: [
           {
@@ -964,7 +1005,10 @@ export const footprintSources: FootprintSourceRow[] = [
         reference: {
           impactCo2Slug: 'jeans',
           quantity: 1,
-          label: { fr: '1 jean', en: '1 pair of jeans' },
+          unit: {
+            fr: { one: 'jean', other: 'jeans' },
+            en: { one: 'pair of jeans', other: 'pairs of jeans' },
+          },
         },
         equivalents: [
           {
@@ -1030,7 +1074,10 @@ export const footprintSources: FootprintSourceRow[] = [
         reference: {
           impactCo2Slug: 'smartphone',
           quantity: 1,
-          label: { fr: '1 smartphone', en: '1 smartphone' },
+          unit: {
+            fr: { one: 'smartphone', other: 'smartphones' },
+            en: { one: 'smartphone', other: 'smartphones' },
+          },
           subLabel: { fr: 'fabriqué', en: 'manufactured' },
         },
         equivalents: [
@@ -1103,7 +1150,10 @@ export const footprintSources: FootprintSourceRow[] = [
         reference: {
           impactCo2Slug: 'television',
           quantity: 1,
-          label: { fr: '1 télévision', en: '1 television' },
+          unit: {
+            fr: { one: 'télévision', other: 'télévisions' },
+            en: { one: 'television', other: 'televisions' },
+          },
           subLabel: { fr: 'fabriquée', en: 'manufactured' },
         },
         equivalents: [

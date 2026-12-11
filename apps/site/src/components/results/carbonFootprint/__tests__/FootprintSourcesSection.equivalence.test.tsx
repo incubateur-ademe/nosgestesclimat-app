@@ -23,28 +23,28 @@ const t = (
 
 const carEquivalence = ({
   footprintInKg = 200,
-  counts: [firstCount, secondCount] = [2083.4, 31.6],
+  quantities: [firstQuantity, secondQuantity] = [2083.4, 31.6],
 }: {
   footprintInKg?: number
-  counts?: [number, number]
+  quantities?: [number, number]
 } = {}): FootprintSourceEquivalence => ({
   reference: {
     impactCo2Slug: 'voiturethermique',
     quantity: 1000,
-    label: '1 000 km',
+    unit: { one: 'km', other: 'km' },
     subLabel: 'en voiture thermique, seul',
     footprintInKg,
   },
   equivalents: [
     {
       impactCo2Slug: 'voitureelectrique',
-      count: firstCount,
+      quantity: firstQuantity,
       unit: { one: 'km', other: 'km' },
       subLabel: 'en voiture électrique, seul',
     },
     {
       impactCo2Slug: 'tgv-paris-marseille',
-      count: secondCount,
+      quantity: secondQuantity,
       unit: { one: 'aller-retour', other: 'allers-retours' },
       subLabel: 'Paris–Marseille en TGV',
     },
@@ -132,6 +132,24 @@ describe('FootprintSourcesSection equivalence', () => {
     ])
   })
 
+  it('shows the reference with its quantity display, not the quantity valued', () => {
+    const equivalence = carEquivalence()
+    const panel = renderOpenedSource({
+      ...equivalence,
+      reference: {
+        impactCo2Slug: 'cafe',
+        quantity: 365,
+        quantityDisplay: 1,
+        unit: { one: 'café par jour', other: 'cafés par jour' },
+        subLabel: 'pendant un an',
+        footprintInKg: 200,
+      },
+    })
+
+    expect(within(panel).getByText('1 café par jour')).toBeInTheDocument()
+    expect(within(panel).queryByText(/365/)).not.toBeInTheDocument()
+  })
+
   it('formats the reference footprint like the action cards', () => {
     const panel = renderOpenedSource(carEquivalence({ footprintInKg: 1300 }))
 
@@ -139,18 +157,18 @@ describe('FootprintSourcesSection equivalence', () => {
   })
 
   it.each([
-    { count: 1.46, amount: '1,5 aller-retour' },
-    { count: 1, amount: '1 aller-retour' },
-    { count: 9.94, amount: '9,9 allers-retours' },
-    { count: 12.5, amount: '13 allers-retours' },
-    { count: 999.4, amount: '999 allers-retours' },
-    { count: 1049, amount: '1 000 allers-retours' },
-    { count: 23_460, amount: '23 500 allers-retours' },
+    { quantity: 1.46, amount: '1,5 aller-retour' },
+    { quantity: 1, amount: '1 aller-retour' },
+    { quantity: 9.94, amount: '9,9 allers-retours' },
+    { quantity: 12.5, amount: '13 allers-retours' },
+    { quantity: 999.4, amount: '999 allers-retours' },
+    { quantity: 1049, amount: '1 000 allers-retours' },
+    { quantity: 23_460, amount: '23 500 allers-retours' },
   ])(
-    'rounds a count of $count to « $amount » in French',
-    ({ count, amount }) => {
+    'rounds a quantity of $quantity to « $amount » in French',
+    ({ quantity, amount }) => {
       const panel = renderOpenedSource(
-        carEquivalence({ counts: [2000, count] })
+        carEquivalence({ quantities: [2000, quantity] })
       )
 
       expect(within(panel).getByText(amount)).toBeInTheDocument()
@@ -158,13 +176,13 @@ describe('FootprintSourcesSection equivalence', () => {
   )
 
   it.each([
-    { count: 1.5, amount: '1.5 return trips' },
-    { count: 1, amount: '1 return trip' },
-    { count: 2083.4, amount: '2,100 return trips' },
+    { quantity: 1.5, amount: '1.5 return trips' },
+    { quantity: 1, amount: '1 return trip' },
+    { quantity: 2083.4, amount: '2,100 return trips' },
   ])(
-    'writes a count of $count as « $amount » in English',
-    ({ count, amount }) => {
-      const equivalence = carEquivalence({ counts: [2000, count] })
+    'writes a quantity of $quantity as « $amount » in English',
+    ({ quantity, amount }) => {
+      const equivalence = carEquivalence({ quantities: [2000, quantity] })
       equivalence.equivalents[1].unit = {
         one: 'return trip',
         other: 'return trips',

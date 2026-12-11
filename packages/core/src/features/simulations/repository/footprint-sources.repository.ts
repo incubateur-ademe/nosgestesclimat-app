@@ -44,15 +44,15 @@ const localiseImpact = (
 
 const localiseEquivalence = (
   {
-    reference: { label, subLabel, ...reference },
+    reference: { quantity, quantityDisplay, ...reference },
     equivalents: [first, second],
   }: FootprintSourceEquivalenceRow,
   locale: ISOSupportedLanguage
 ): FootprintSourceEquivalenceDefinition => ({
   reference: {
-    ...reference,
-    label: label[locale],
-    subLabel: subLabel?.[locale],
+    ...localiseEquivalent(reference, locale),
+    quantity,
+    quantityDisplay,
   },
   equivalents: [
     localiseEquivalent(first, locale),

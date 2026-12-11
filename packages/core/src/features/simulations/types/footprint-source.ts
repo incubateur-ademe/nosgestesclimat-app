@@ -78,26 +78,31 @@ export interface FootprintSourceEquivalence {
   equivalents: [FootprintSourceEquivalent, FootprintSourceEquivalent]
 }
 
-export interface FootprintSourceEquivalenceReference {
+/** What an amount of an equivalence counts, in which unit */
+export interface FootprintSourceEquivalenceItem {
   impactCo2Slug: ImpactCo2Slug
-  /** In the slug's Impact CO₂ unit (km, meal, m² over a year…) */
-  quantity: number
-  /** The quantity in words, « 1 000 km » */
-  label: string
+  /** Written after the number: « 1 000 km », « 1,5 repas », « 32 allers-retours » */
+  unit: FootprintSourceEquivalentUnit
   /** « en voiture thermique, seul » */
   subLabel?: string
-  /** `quantity` × its Impact CO₂ value, in kg CO2e */
-  footprintInKg: number
 }
 
-export interface FootprintSourceEquivalent {
-  impactCo2Slug: ImpactCo2Slug
-  /** Written after the count: « 1,5 repas », « 32 allers-retours » */
-  unit: FootprintSourceEquivalentUnit
-  /** « en voiture électrique, seul » */
-  subLabel?: string
-  /** How many units weigh the reference's footprint, unrounded */
-  count: number
+export interface FootprintSourceEquivalent extends FootprintSourceEquivalenceItem {
+  /**
+   * In the slug's Impact CO₂ unit (km, meal, m² over a year…). For an
+   * equivalent, how many weigh the reference's footprint, unrounded.
+   */
+  quantity: number
+}
+
+export interface FootprintSourceEquivalenceReference extends FootprintSourceEquivalent {
+  /**
+   * Written before the unit when it has its own scale: 1 « café par jour » for
+   * 365 coffees. `quantity` is written otherwise.
+   */
+  quantityDisplay?: number
+  /** `quantity` × its Impact CO₂ value, in kg CO2e */
+  footprintInKg: number
 }
 
 /** A simulation's detailed footprint sources */

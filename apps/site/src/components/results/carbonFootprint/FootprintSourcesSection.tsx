@@ -18,7 +18,9 @@ import { useRef, useState, type CSSProperties } from 'react'
 import FootprintSourceAccordionItem, {
   type FootprintSourceToggleTrigger,
 } from './FootprintSourceAccordionItem'
-import FootprintSourceDetail, { type ActionCards } from './FootprintSourceDetail'
+import FootprintSourceDetail, {
+  type ActionCards,
+} from './FootprintSourceDetail'
 import {
   footprintShareOf,
   getFootprintSourceRows,
