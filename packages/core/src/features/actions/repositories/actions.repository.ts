@@ -73,6 +73,7 @@ export const findVisibleActions = async (
     fallbackToDefaultLocale = false,
     themeId,
     actionIds,
+    applicableInSimulationId,
   }: {
     orderBy?: { title?: 'asc' | 'desc' }
     /**
@@ -84,6 +85,11 @@ export const findVisibleActions = async (
     themeId?: string
     /** When set, only the actions with these ids are returned. */
     actionIds?: string[]
+    /**
+     * When set, only the actions assessed as applicable for this simulation
+     * are returned.
+     */
+    applicableInSimulationId?: string
   }
 ): Promise<Action[]> => {
   const locales = fallbackToDefaultLocale
@@ -94,6 +100,16 @@ export const findVisibleActions = async (
       ...getVisibleFilter(),
       ...(themeId ? { themeId } : {}),
       ...(actionIds ? { id: { in: actionIds } } : {}),
+      ...(applicableInSimulationId
+        ? {
+            assessments: {
+              some: {
+                simulationId: applicableInSimulationId,
+                applicable: true,
+              },
+            },
+          }
+        : {}),
     },
     include: {
       translations: {
@@ -363,6 +379,33 @@ export const findAllVisiblePersonalizedActions = async ({
   const actions = await findVisibleActions(locale, {
     fallbackToDefaultLocale,
     themeId,
+  })
+
+  return personalizeActions(actions, simulationId, userId)
+}
+
+/**
+ * The actions assessed as applicable for the simulation, with their
+ * assessments and choices.
+ *
+ * Only the applicable actions are loaded: the filter is applied at the
+ * database level.
+ */
+export const findVisibleApplicablePersonalizedActions = async ({
+  simulationId,
+  userId,
+  locale,
+  fallbackToDefaultLocale,
+}: {
+  /** Assessments are read for this simulation. */
+  simulationId: string
+  userId: string | undefined
+  locale: ISOSupportedLanguage
+  fallbackToDefaultLocale?: boolean
+}): Promise<PersonalizedAction[]> => {
+  const actions = await findVisibleActions(locale, {
+    fallbackToDefaultLocale,
+    applicableInSimulationId: simulationId,
   })
 
   return personalizeActions(actions, simulationId, userId)

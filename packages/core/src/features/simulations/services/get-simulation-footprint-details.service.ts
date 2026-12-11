@@ -1,7 +1,7 @@
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import type { Result } from '../../../lib/result.ts'
-import { toApplicableActionsByImpact } from '../../actions/helpers/applicable-actions.ts'
-import { findAllVisiblePersonalizedActions } from '../../actions/repositories/actions.repository.ts'
+import { byImpactDesc } from '../../actions/helpers/by-impact-desc.ts'
+import { findVisibleApplicablePersonalizedActions } from '../../actions/repositories/actions.repository.ts'
 import type { PersonalizedAction } from '../../actions/types/action.ts'
 import type { ISOSupportedLanguage } from '../../geo/types/language.ts'
 import type { ImpactCo2Slug } from '../../impact-co2/data/slugs.ts'
@@ -73,7 +73,7 @@ export function createGetSimulationFootprintDetails(
           TOTAL_RULE,
         ],
       }),
-      findAllVisiblePersonalizedActions({
+      findVisibleApplicablePersonalizedActions({
         simulationId,
         userId,
         locale,
@@ -108,7 +108,7 @@ export function createGetSimulationFootprintDetails(
     )
     if (total === undefined || !hasSourceEvaluation) return null
 
-    const applicableActions = toApplicableActionsByImpact(actions)
+    const applicableActions = actions.toSorted(byImpactDesc)
 
     // Every slug of the source definitions, whichever sources are shown, so that every
     // simulation shares the cached read.
