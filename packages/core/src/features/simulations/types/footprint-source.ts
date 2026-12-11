@@ -66,56 +66,6 @@ export interface FootprintSourceSolutions {
   }
 }
 
-/**
- * A localised catalogue entry: the source, plus what the service values it
- * with. Never sent to the site.
- */
-export interface FootprintSourceDefinition extends FootprintSource {
-  impact: FootprintSourceImpactDefinition
-  solutions: FootprintSourceSolutionsDefinition
-}
-
-export interface FootprintSourceImpactDefinition extends FootprintSourceImpact {
-  /** Absent when no comparison is meaningful (air conditioning, waste…) */
-  equivalence?: FootprintSourceEquivalenceDefinition
-}
-
-export interface FootprintSourceSolutionsDefinition extends FootprintSourceSolutions {
-  /** The `ruleId` of the actions about the source, shown when they apply to the participant */
-  linkedActionRuleIds: string[]
-}
-
-/**
- * A fixed reference amount, « 1 000 km en voiture thermique, seul », set equal
- * to two amounts of other things with the same carbon footprint. Each amount
- * is valued with Impact CO₂.
- */
-export interface FootprintSourceEquivalenceDefinition {
-  reference: FootprintSourceEquivalenceReferenceDefinition
-  equivalents: [
-    FootprintSourceEquivalentDefinition,
-    FootprintSourceEquivalentDefinition,
-  ]
-}
-
-export interface FootprintSourceEquivalenceReferenceDefinition {
-  impactCo2Slug: ImpactCo2Slug
-  /** In the slug's Impact CO₂ unit (km, meal, m² over a year…) */
-  quantity: number
-  /** The quantity in words, « 1 000 km » */
-  label: string
-  /** « en voiture thermique, seul » */
-  subLabel?: string
-}
-
-export interface FootprintSourceEquivalentDefinition {
-  impactCo2Slug: ImpactCo2Slug
-  /** Written after the count: « 1,5 repas », « 32 allers-retours » */
-  unit: FootprintSourceEquivalentUnit
-  /** « en voiture électrique, seul » */
-  subLabel?: string
-}
-
 /** The unit's singular and plural forms, picked with the locale's plural rules */
 export interface FootprintSourceEquivalentUnit {
   one: string
@@ -148,64 +98,6 @@ export interface FootprintSourceEquivalent {
   subLabel?: string
   /** How many units weigh the reference's footprint, unrounded */
   count: number
-}
-
-/** Persisted footprint source row, carrying every locale's title as its own column */
-export interface FootprintSourceRow {
-  id: string
-  ruleName: DottedName
-  title: string
-  titleEn: string
-  note?: string
-  noteEn?: string
-  isSameForEveryone?: boolean
-  display: FootprintSourceDisplay
-  /** Participants' average, in kg CO2e */
-  average: number
-  impact: FootprintSourceImpactRow
-  solutions: FootprintSourceSolutionsRow
-}
-
-export interface FootprintSourceImpactRow {
-  title: string
-  titleEn: string
-  text: string
-  textEn: string
-  equivalence?: FootprintSourceEquivalenceRow
-}
-
-export interface FootprintSourceEquivalenceRow {
-  reference: {
-    impactCo2Slug: ImpactCo2Slug
-    quantity: number
-    label: string
-    labelEn: string
-    subLabel?: string
-    subLabelEn?: string
-  }
-  equivalents: [FootprintSourceEquivalentRow, FootprintSourceEquivalentRow]
-}
-
-export interface FootprintSourceEquivalentRow {
-  impactCo2Slug: ImpactCo2Slug
-  unit: FootprintSourceEquivalentUnit
-  unitEn: FootprintSourceEquivalentUnit
-  subLabel?: string
-  subLabelEn?: string
-}
-
-export interface FootprintSourceSolutionsRow {
-  title: string
-  titleEn: string
-  intro: {
-    targeted: string
-    targetedEn: string
-    everyone: string
-    everyoneEn: string
-    none: string
-    noneEn: string
-  }
-  linkedActionRuleIds: string[]
 }
 
 /** A simulation's detailed footprint sources */

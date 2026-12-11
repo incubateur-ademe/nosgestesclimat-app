@@ -13,10 +13,12 @@ import type { RuleEvaluation } from '../../models/types/rule-evaluation.ts'
 import { findFootprintSources } from '../repository/footprint-sources.repository.ts'
 import { findCarbonRuleEvaluationsByUserSimulation } from '../repository/rule-evaluations.repository.ts'
 import type {
-  FootprintSource,
   FootprintSourceDefinition,
-  FootprintSourceEquivalence,
   FootprintSourceEquivalenceDefinition,
+} from '../types/footprint-source-definition.ts'
+import type {
+  FootprintSource,
+  FootprintSourceEquivalence,
   FootprintSources,
 } from '../types/footprint-source.ts'
 

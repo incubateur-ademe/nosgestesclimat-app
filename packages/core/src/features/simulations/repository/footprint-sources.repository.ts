@@ -3,81 +3,81 @@ import { footprintSources } from '../data/footprint-sources/index.ts'
 import type {
   FootprintSourceDefinition,
   FootprintSourceEquivalenceDefinition,
-  FootprintSourceEquivalenceRow,
   FootprintSourceEquivalentDefinition,
-  FootprintSourceEquivalentRow,
   FootprintSourceImpactDefinition,
-  FootprintSourceImpactRow,
   FootprintSourceSolutionsDefinition,
+} from '../types/footprint-source-definition.ts'
+import type {
+  FootprintSourceEquivalenceRow,
+  FootprintSourceEquivalentRow,
+  FootprintSourceImpactRow,
   FootprintSourceSolutionsRow,
-} from '../types/footprint-source.ts'
+} from '../types/footprint-source-row.ts'
 
 // kept async so the catalogue can move to the database without changing callers
 export const findFootprintSources = async (
   locale: ISOSupportedLanguage = 'fr'
   // eslint-disable-next-line @typescript-eslint/require-await
 ): Promise<FootprintSourceDefinition[]> => {
-  const isEn = locale === 'en'
-
   return footprintSources.map(
-    ({ titleEn, noteEn, impact, solutions, ...source }) => ({
+    ({ title, note, impact, solutions, ...source }) => ({
       ...source,
-      title: isEn ? titleEn : source.title,
-      note: isEn ? noteEn : source.note,
-      impact: localiseImpact(impact, isEn),
-      solutions: localiseSolutions(solutions, isEn),
+      title: title[locale],
+      note: note?.[locale],
+      impact: localiseImpact(impact, locale),
+      solutions: localiseSolutions(solutions, locale),
       locale,
     })
   )
 }
 
 const localiseImpact = (
-  { title, titleEn, text, textEn, equivalence }: FootprintSourceImpactRow,
-  isEn: boolean
+  { title, text, equivalence }: FootprintSourceImpactRow,
+  locale: ISOSupportedLanguage
 ): FootprintSourceImpactDefinition => ({
-  title: isEn ? titleEn : title,
-  text: isEn ? textEn : text,
+  title: title[locale],
+  text: text[locale],
   ...(equivalence && {
-    equivalence: localiseEquivalence(equivalence, isEn),
+    equivalence: localiseEquivalence(equivalence, locale),
   }),
 })
 
 const localiseEquivalence = (
   {
-    reference: { labelEn, subLabelEn, ...reference },
+    reference: { label, subLabel, ...reference },
     equivalents: [first, second],
   }: FootprintSourceEquivalenceRow,
-  isEn: boolean
+  locale: ISOSupportedLanguage
 ): FootprintSourceEquivalenceDefinition => ({
   reference: {
     ...reference,
-    label: isEn ? labelEn : reference.label,
-    subLabel: isEn ? subLabelEn : reference.subLabel,
+    label: label[locale],
+    subLabel: subLabel?.[locale],
   },
   equivalents: [
-    localiseEquivalent(first, isEn),
-    localiseEquivalent(second, isEn),
+    localiseEquivalent(first, locale),
+    localiseEquivalent(second, locale),
   ],
 })
 
 const localiseEquivalent = (
-  { unitEn, subLabelEn, ...equivalent }: FootprintSourceEquivalentRow,
-  isEn: boolean
+  { unit, subLabel, ...equivalent }: FootprintSourceEquivalentRow,
+  locale: ISOSupportedLanguage
 ): FootprintSourceEquivalentDefinition => ({
   ...equivalent,
-  unit: isEn ? unitEn : equivalent.unit,
-  subLabel: isEn ? subLabelEn : equivalent.subLabel,
+  unit: unit[locale],
+  subLabel: subLabel?.[locale],
 })
 
 const localiseSolutions = (
-  { title, titleEn, intro, linkedActionRuleIds }: FootprintSourceSolutionsRow,
-  isEn: boolean
+  { title, intro, linkedActionRuleIds }: FootprintSourceSolutionsRow,
+  locale: ISOSupportedLanguage
 ): FootprintSourceSolutionsDefinition => ({
-  title: isEn ? titleEn : title,
+  title: title[locale],
   intro: {
-    targeted: isEn ? intro.targetedEn : intro.targeted,
-    everyone: isEn ? intro.everyoneEn : intro.everyone,
-    none: isEn ? intro.noneEn : intro.none,
+    targeted: intro.targeted[locale],
+    everyone: intro.everyone[locale],
+    none: intro.none[locale],
   },
   linkedActionRuleIds,
 })
