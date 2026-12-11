@@ -19,7 +19,6 @@ import {
   useQuestion,
   useSimulator,
 } from '@/publicodes-state'
-import { useGotoNextQuestion } from '@/publicodes-state/hooks/useGotoNextQuestion/useGotoNextQuestion'
 import { trackEvent } from '@/utils/analytics/trackEvent'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import { ErrorWithCode } from '@nosgestesclimat/core/lib/errors'
@@ -94,14 +93,13 @@ export default function Navigation({
 
   const {
     gotoPrevQuestion,
+    gotoNextQuestion,
     noPrevQuestion,
     noNextQuestion,
     currentQuestion,
     setCurrentQuestion,
     forgottenQuestions,
   } = useFormState()
-
-  const { goToNextQuestion, isIntercalaireNext } = useGotoNextQuestion()
 
   // Temporary hook to remove after meals Posthog survey is closed
   const { captureMealsSurvey } = useMealsSurvey(question)
@@ -245,10 +243,10 @@ export default function Navigation({
       if (isEmbedded && persistedRemainingQuestions.length > 0) {
         navigateToNextEmbeddedQuestion()
       } else {
-        goToNextQuestion()
+        gotoNextQuestion()
       }
 
-      if (isLastQuestion && !isIntercalaireNext) {
+      if (isLastQuestion) {
         onComplete()
       }
     },
@@ -260,10 +258,9 @@ export default function Navigation({
       handleAnswerQuestion,
       resetNotification,
       isEmbedded,
-      goToNextQuestion,
+      gotoNextQuestion,
       navigateToNextEmbeddedQuestion,
       isLastQuestion,
-      isIntercalaireNext,
       onComplete,
       persistedRemainingQuestions.length,
     ]
@@ -309,7 +306,7 @@ export default function Navigation({
 
   const submitButtonKind = getSubmitButtonKind({
     isPending,
-    isLastQuestion: isLastQuestion && !isIntercalaireNext,
+    isLastQuestion,
   })
 
   const submitButtonTitle = {

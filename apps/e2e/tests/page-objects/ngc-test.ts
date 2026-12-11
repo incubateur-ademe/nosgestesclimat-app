@@ -111,7 +111,7 @@ export class NGCTest {
   }
 
   // Returns the text of the first visible question label, or null when no
-  // question is displayed (navigation in flight, intercalaire pages).
+  // question is displayed (navigation in flight).
   // <Label> is rendered by every question page — including the special
   // questions (voiture, textile, plats), which all render <Question>.
   private async getCurrentQuestionLabel(): Promise<string | null> {
@@ -128,9 +128,8 @@ export class NGCTest {
   }
 
   // Resolves once the app has moved past the question identified by
-  // previousLabel: a different question label is displayed, the end button
-  // became clickable, or — on an intercalaire page, which has no question
-  // label — a clickable skip button is available. Event-driven replacement
+  // previousLabel: a different question label is displayed, or the end button
+  // became clickable. Event-driven replacement
   // for a fixed sleep: waitForFunction polls at the browser's frame rate, so
   // the loop converges as fast as the app renders instead of paying a
   // constant delay per question. Waiting on the question label rather than
@@ -173,10 +172,6 @@ export class NGCTest {
         if (currentLabel !== null && currentLabel !== prev) return true
         // The test is over: the end button is clickable.
         if (isClickable('end-test-button')) return true
-        // Intercalaire page: no question label, the skip button is the only
-        // advancement signal.
-        if (currentLabel === null && isClickable('skip-question-button'))
-          return true
 
         return false
       },
