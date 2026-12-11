@@ -3,7 +3,6 @@ import { prisma } from '../../../../prisma/client.ts'
 import { emptyDatabase } from '../../../../test-utils/empty-database.ts'
 import { createTestLogger } from '../../../../test-utils/logger.ts'
 import { groupFactory } from '../../../groups/factories/group.factory.ts'
-import type { FindImpactCo2Values } from '../../../impact-co2/client.ts'
 import { pollFactory } from '../../../polls/factories/poll.factory.ts'
 import { userFactory } from '../../../users/factories/user.factory.ts'
 import { computedResultsFactory } from '../../factories/computed-results.factory.ts'
@@ -13,6 +12,7 @@ import {
   footprintModel,
 } from '../../test-utils/rule-evaluations.ts'
 import { createGetLatestSimulationResult } from '../get-latest-simulation-result.service.ts'
+import type { FindImpactCo2Values } from '../get-simulation-footprint-details.service.ts'
 
 vi.mock('../../helpers/migrate-simulation.ts', () => ({
   migrateSimulationIfNeeded: vi.fn((simulation) => simulation),

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { createFetchManyCategories } from '../client.ts'
+import { createFetchManyEcv } from '../client.ts'
 import { ImpactCo2RequestFailedError } from '../errors.ts'
 
 const okResponse = (data: { name: string; slug: string; ecv: number }[]) => ({
@@ -10,7 +10,7 @@ const okResponse = (data: { name: string; slug: string; ecv: number }[]) => ({
 const requestedUrls = (fetchMock: ReturnType<typeof vi.fn>) =>
   fetchMock.mock.calls.map(([url]) => String(url))
 
-describe('createFetchManyCategories', () => {
+describe('createFetchManyEcv', () => {
   afterEach(() => {
     vi.unstubAllGlobals()
   })
@@ -19,7 +19,7 @@ describe('createFetchManyCategories', () => {
     const fetchMock = vi.fn().mockResolvedValue(okResponse([]))
     vi.stubGlobal('fetch', fetchMock)
 
-    await createFetchManyCategories()([
+    await createFetchManyEcv()([
       'voiturethermique',
       'tgv',
       'repasavecduboeuf',
@@ -33,7 +33,7 @@ describe('createFetchManyCategories', () => {
     ])
   })
 
-  it('indexes the requested slugs to their ecv, in kg CO₂e per unit', async () => {
+  it('returns the ecv of each requested slug, keyed by slug, in kg CO₂e per unit', async () => {
     vi.stubGlobal(
       'fetch',
       vi.fn((url: string) =>
@@ -56,20 +56,34 @@ describe('createFetchManyCategories', () => {
       )
     )
 
-    const result = await createFetchManyCategories()([
+    const result = await createFetchManyEcv()([
       'voiturethermique',
       'tgv',
       'cafe',
     ])
 
     expect.assert(result.success)
-    expect(result.data).toEqual(
-      new Map([
-        ['voiturethermique', 0.218],
-        ['tgv', 0.00293],
-        ['cafe', 0.39],
-      ])
+    expect(result.data).toEqual({
+      voiturethermique: 0.218,
+      tgv: 0.00293,
+      cafe: 0.39,
+    })
+  })
+
+  it('leaves out a requested slug the API does not answer', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi
+        .fn()
+        .mockResolvedValue(
+          okResponse([{ name: 'TGV', slug: 'tgv', ecv: 0.00293 }])
+        )
     )
+
+    const result = await createFetchManyEcv()(['tgv', 'metro'])
+
+    expect.assert(result.success)
+    expect(result.data).toEqual({ tgv: 0.00293 })
   })
 
   it('returns a failure when a category answers with an error status', async () => {
@@ -84,7 +98,7 @@ describe('createFetchManyCategories', () => {
       )
     )
 
-    const result = await createFetchManyCategories()(['tgv', 'cafe'])
+    const result = await createFetchManyEcv()(['tgv', 'cafe'])
 
     expect.assert(!result.success)
     expect(result.error).toBeInstanceOf(ImpactCo2RequestFailedError)
@@ -98,7 +112,7 @@ describe('createFetchManyCategories', () => {
     const cause = new TypeError('fetch failed')
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(cause))
 
-    const result = await createFetchManyCategories()(['tgv'])
+    const result = await createFetchManyEcv()(['tgv'])
 
     expect.assert(!result.success)
     expect(result.error).toBeInstanceOf(ImpactCo2RequestFailedError)
@@ -114,7 +128,7 @@ describe('createFetchManyCategories', () => {
       })
     )
 
-    const result = await createFetchManyCategories()(['tgv'])
+    const result = await createFetchManyEcv()(['tgv'])
 
     expect.assert(!result.success)
     expect(result.error).toBeInstanceOf(ImpactCo2RequestFailedError)
@@ -124,7 +138,7 @@ describe('createFetchManyCategories', () => {
     const fetchMock = vi.fn().mockResolvedValue(okResponse([]))
     vi.stubGlobal('fetch', fetchMock)
 
-    await createFetchManyCategories({ apiKey: 'secret' })(['tgv'])
+    await createFetchManyEcv({ apiKey: 'secret' })(['tgv'])
 
     expect(new Headers(fetchMock.mock.calls[0]?.[1]?.headers)).toEqual(
       new Headers({ Authorization: 'Bearer secret' })
@@ -135,7 +149,7 @@ describe('createFetchManyCategories', () => {
     const fetchMock = vi.fn().mockResolvedValue(okResponse([]))
     vi.stubGlobal('fetch', fetchMock)
 
-    await createFetchManyCategories()(['tgv'])
+    await createFetchManyEcv()(['tgv'])
 
     expect(
       new Headers(fetchMock.mock.calls[0]?.[1]?.headers).has('Authorization')

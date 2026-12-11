@@ -1,20 +1,17 @@
 import { env } from '@/env/server'
-import {
-  createFetchManyCategories,
-  type FindImpactCo2Values,
-  type ImpactCo2Values,
-} from '@nosgestesclimat/core/features/impact-co2/client'
+import { createFetchManyEcv } from '@nosgestesclimat/core/features/impact-co2/client'
 import type { ImpactCo2Slug } from '@nosgestesclimat/core/features/impact-co2/data/slugs'
 import { ImpactCo2RequestFailedError } from '@nosgestesclimat/core/features/impact-co2/errors'
+import type { FindImpactCo2Values } from '@nosgestesclimat/core/features/simulations/services/get-simulation-footprint-details.service'
 import { failure, success } from '@nosgestesclimat/core/lib/result'
 import { cacheLife } from 'next/cache'
 
 /**
- * A cached value must be serialisable, which an Error is not: the cached body
- * returns the fields to rebuild it with instead.
+ * A cached value must be serialisable: a slug → kg CO₂e record is, an Error
+ * is not, so the cached body returns the fields to rebuild it with instead.
  */
 type CachedImpactCo2Values =
-  | { success: true; data: ImpactCo2Values }
+  | { success: true; data: Partial<Record<ImpactCo2Slug, number>> }
   | {
       success: false
       error: { message: string; url?: string; status?: number }
@@ -26,7 +23,7 @@ type CachedImpactCo2Values =
  * reference the cached body can't call, so the reader can't be built inside
  * it from an argument.
  */
-const fetchManyCategories = createFetchManyCategories({
+const fetchManyEcv = createFetchManyEcv({
   apiKey: env.IMPACT_CO2_API_KEY,
 })
 
@@ -41,7 +38,7 @@ async function findCachedImpactCo2Values(
 ): Promise<CachedImpactCo2Values> {
   'use cache'
 
-  const result = await fetchManyCategories(slugs)
+  const result = await fetchManyEcv(slugs)
   if (!result.success) {
     cacheLife('minutes')
     const { message, url, status } = result.error

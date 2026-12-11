@@ -14,17 +14,6 @@ const API_URL = 'https://impactco2.fr/api/v1'
  */
 const REQUEST_TIMEOUT_MS = 2_500
 
-/** kg CO₂e per unit (km, meal, item…) of each slug. */
-export type ImpactCo2Values = Map<ImpactCo2Slug, number>
-
-/**
- * Reads Impact CO₂ values for slugs. Injected into the services that need
- * them, so the site can cache {@link createFetchManyCategories} around it.
- */
-export type FindImpactCo2Values = (
-  slugs: readonly ImpactCo2Slug[]
-) => Promise<Result<ImpactCo2Values, ImpactCo2RequestFailedError>>
-
 const CategoryResponseSchema = v.object({
   data: v.array(v.object({ slug: v.string(), ecv: v.number() })),
 })
@@ -91,28 +80,32 @@ export const createFetchCategory =
  * Calls `GET /thematiques/ecv/{category}` once per category holding one of
  * `slugs`, in parallel, and fails if one of them does.
  */
-export const createFetchManyCategories = ({ apiKey }: ImpactCo2Deps = {}) => {
+export const createFetchManyEcv = ({ apiKey }: ImpactCo2Deps = {}) => {
   const fetchCategory = createFetchCategory({ apiKey })
-  return async (
-    slugs: readonly ImpactCo2Slug[]
-  ): Promise<Result<ImpactCo2Values, ImpactCo2RequestFailedError>> => {
-    const categories = new Set(slugs.map((slug) => CATEGORY_BY_SLUG[slug]))
+  return async <RequestedSlug extends ImpactCo2Slug>(
+    slugs: readonly RequestedSlug[]
+  ): Promise<
+    Result<Partial<Record<RequestedSlug, number>>, ImpactCo2RequestFailedError>
+  > => {
+    const categories = [...new Set(slugs.map((slug) => CATEGORY_BY_SLUG[slug]))]
     const results = await Promise.all(
-      [...categories].map((category) => fetchCategory(category))
-    )
-
-    const ecvBySlug = new Map<string, number>()
-    for (const result of results) {
-      if (!result.success) return result
-      for (const { slug, ecv } of result.data) ecvBySlug.set(slug, ecv)
-    }
-    return success(
-      new Map(
-        slugs.flatMap((slug) => {
-          const ecv = ecvBySlug.get(slug)
-          return ecv === undefined ? [] : [[slug, ecv] as const]
-        })
+      categories.map(
+        async (category) => [category, await fetchCategory(category)] as const
       )
     )
+
+    const ecvsByCategory = new Map<ImpactCo2Category, CategoryEcvEntries>()
+    for (const [category, result] of results) {
+      if (!result.success) return result
+      ecvsByCategory.set(category, result.data)
+    }
+    const ecvBySlug: Partial<Record<RequestedSlug, number>> = {}
+    for (const slug of slugs) {
+      const ecv = ecvsByCategory
+        .get(CATEGORY_BY_SLUG[slug])
+        ?.find((entry) => entry.slug === slug)?.ecv
+      if (ecv !== undefined) ecvBySlug[slug] = ecv
+    }
+    return success(ecvBySlug)
   }
 }

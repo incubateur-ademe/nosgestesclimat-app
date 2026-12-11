@@ -1,13 +1,11 @@
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
+import type { Result } from '../../../lib/result.ts'
 import { toApplicableActionsByImpact } from '../../actions/helpers/applicable-actions.ts'
 import { findAllVisiblePersonalizedActions } from '../../actions/repositories/actions.repository.ts'
 import type { PersonalizedAction } from '../../actions/types/action.ts'
 import type { ISOSupportedLanguage } from '../../geo/types/language.ts'
-import type {
-  FindImpactCo2Values,
-  ImpactCo2Values,
-} from '../../impact-co2/client.ts'
 import type { ImpactCo2Slug } from '../../impact-co2/data/slugs.ts'
+import type { ImpactCo2RequestFailedError } from '../../impact-co2/errors.ts'
 import type { Logger } from '../../logger/index.ts'
 import type { RuleEvaluation } from '../../models/types/rule-evaluation.ts'
 import { findFootprintSources } from '../repository/footprint-sources.repository.ts'
@@ -24,9 +22,18 @@ import type {
 
 const TOTAL_RULE = 'bilan' satisfies DottedName
 
+/**
+ * Reads the ecv (kg CO₂e per unit) of each requested slug, keyed by slug.
+ * The site injects a cached reader: Impact CO₂ values change rarely.
+ */
+export type FindImpactCo2Values = (
+  slugs: readonly ImpactCo2Slug[]
+) => Promise<
+  Result<Partial<Record<ImpactCo2Slug, number>>, ImpactCo2RequestFailedError>
+>
+
 export interface GetSimulationFootprintDetailsDeps {
   logger: Logger
-  /** The site injects a cached reader: Impact CO₂ values change rarely. */
   findImpactCo2Values: FindImpactCo2Values
 }
 
@@ -185,8 +192,9 @@ const toSolutions = (
 
 /**
  * Values every slug of the catalogue in one read, whichever sources are
- * shown, so that every simulation shares the site's cached read. `null`, and
- * logged, when Impact CO₂ can't be read.
+ * shown, so that every simulation shares the site's cached read. The answer
+ * is a slug → kg CO₂e record, leaving out the slugs the API lacks. `null`,
+ * and logged, when Impact CO₂ can't be read.
  */
 const findCatalogueImpactCo2Values = async (
   catalogue: FootprintSourceDefinition[],
@@ -194,7 +202,7 @@ const findCatalogueImpactCo2Values = async (
     findImpactCo2Values,
     logger,
   }: { findImpactCo2Values: FindImpactCo2Values; logger: Logger }
-): Promise<ImpactCo2Values | null> => {
+): Promise<Partial<Record<ImpactCo2Slug, number>> | null> => {
   const slugs = new Set(
     catalogue.flatMap(({ impact: { equivalence } }) =>
       equivalence ? slugsOf(equivalence) : []
@@ -222,13 +230,13 @@ const slugsOf = ({
  */
 const toEquivalence = (
   { id, impact: { equivalence } }: FootprintSourceDefinition,
-  impactCo2Values: ImpactCo2Values | null,
+  impactCo2Values: Partial<Record<ImpactCo2Slug, number>> | null,
   { logger }: { logger: Logger }
 ): FootprintSourceEquivalence | null => {
   if (!equivalence || !impactCo2Values) return null
 
   const missingSlug = slugsOf(equivalence).find(
-    (slug) => !((impactCo2Values.get(slug) ?? 0) > 0)
+    (slug) => !((impactCo2Values[slug] ?? 0) > 0)
   )
   if (missingSlug) {
     logger.error(
@@ -238,7 +246,7 @@ const toEquivalence = (
     return null
   }
 
-  const kgCo2ePerUnit = (slug: ImpactCo2Slug) => impactCo2Values.get(slug) ?? 0
+  const kgCo2ePerUnit = (slug: ImpactCo2Slug) => impactCo2Values[slug] ?? 0
   const { reference, equivalents } = equivalence
   const footprintInKg =
     kgCo2ePerUnit(reference.impactCo2Slug) * reference.quantity

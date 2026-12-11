@@ -29,7 +29,7 @@ describe('findImpactCo2Values', () => {
 
     expect(result).toEqual({
       success: true,
-      data: new Map([['tgv', 0.00293]]),
+      data: { tgv: 0.00293 },
     })
     expect(cacheLife).toHaveBeenCalledExactlyOnceWith('days')
   })
