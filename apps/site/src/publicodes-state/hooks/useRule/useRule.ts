@@ -10,6 +10,7 @@ import type {
 import {
   getQuestionKind,
   getQuestionsOfMosaic,
+  suggestionAnswer,
 } from '@nosgestesclimat/simulator'
 import { utils } from 'publicodes'
 import { useMemo } from 'react'
@@ -19,13 +20,11 @@ import {
   EMPTY_SITUATION,
   useOptionalSimulation,
 } from '../useCurrentSimulation/useCurrentSimulation'
-import useUser from '../useUser/useUser'
 import useChoices from './hooks/useChoices'
 import useContent from './hooks/useContent'
 import useDisplayValue from './hooks/useDisplayValue'
 import useMissing from './hooks/useMissing'
 import useNotifications from './hooks/useNotifications'
-import useSetValue from './hooks/useSetValue'
 
 /**
  * A hook to get and set every information about a specific rule
@@ -45,14 +44,11 @@ export default function useRule<T extends PublicodesValue = PublicodesValue>(
     parsedRules,
     everyNotifications,
     everyMosaicChildrenWithParent,
-    addToEngineSituation,
-    rawMissingVariables,
   } = useEngine()
 
   const simulation = useOptionalSimulation()
   const situation = simulation?.situation ?? EMPTY_SITUATION
   const foldedSteps = simulation?.foldedSteps ?? EMPTY_FOLDED_STEPS
-  const { updateCurrentSimulation } = useUser()
 
   const evaluation = useMemo(
     () => safeEvaluate<T>(dottedName, metric),
@@ -94,11 +90,25 @@ export default function useRule<T extends PublicodesValue = PublicodesValue>(
     plafond,
     warning,
     isInactive,
-    suggestions,
+    suggestions: rawSuggestions,
   } = useContent({
     dottedName,
     rule,
   })
+
+  const suggestions = useMemo(
+    () =>
+      rawSuggestions.map((suggestion) => ({
+        ...suggestion,
+        answer: suggestionAnswer({
+          question: dottedName,
+          kind,
+          value: suggestion.value,
+          parsedRules,
+        }),
+      })),
+    [rawSuggestions, dottedName, kind, parsedRules]
+  )
 
   const { questionsOfMosaicFromParent, aucunOption } = getQuestionsOfMosaic({
     mosaicNode: rule?.rawNode.mosaique,
@@ -131,18 +141,6 @@ export default function useRule<T extends PublicodesValue = PublicodesValue>(
   const displayValue = useDisplayValue({
     value,
     kind,
-  })
-
-  const { setValue } = useSetValue({
-    dottedName,
-    parsedRules,
-    safeGetRule,
-    safeEvaluate,
-    evaluation,
-    kind,
-    updateCurrentSimulation,
-    addToEngineSituation,
-    rawMissingVariables,
   })
 
   const situationValue =
@@ -199,7 +197,7 @@ export default function useRule<T extends PublicodesValue = PublicodesValue>(
      */
     isInactive,
     /**
-     * A list of suggestions to display as {label: value}
+     * The suggestions to display, with the answer each one gives
      */
     suggestions,
     /**
@@ -246,9 +244,5 @@ export default function useRule<T extends PublicodesValue = PublicodesValue>(
      * True if the question is in the folded steps (answered or not)
      */
     isFolded,
-    /**
-     * Setter for the value of the rule, with the possibility to add a dottedName in the foldedSteps
-     */
-    setValue,
   }
 }

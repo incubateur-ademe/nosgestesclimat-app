@@ -1,12 +1,13 @@
 import {
   EMPTY_SITUATION,
   useOptionalSimulation,
-  useRule,
+  useQuestion,
 } from '@/publicodes-state'
 import type { Situation } from '@/publicodes-state/types'
 import { useDebounce } from '@/utils/debounce'
 import type { NodeValue } from '@incubateur-ademe/nosgestesclimat'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat/types/dottedNames'
+import type { Answer } from '@nosgestesclimat/simulator'
 import { useEffect, useState } from 'react'
 
 function ouiNonToBoolean(value: unknown): unknown {
@@ -35,14 +36,40 @@ export function useMosaicState({
       }
     | undefined
 } {
-  const rule = useRule(question)
+  const { rule, answer: answerQuestion, clear } = useQuestion(question)
 
   const aucunOption = rule.aucunOption
 
   const situation = useOptionalSimulation()?.situation ?? EMPTY_SITUATION
 
-  const setValuesLater = useDebounce(rule.setValue, 800)
-  const setValuesNow = useDebounce(rule.setValue, 0)
+  const kind = rule.kind === 'numberMosaic' ? 'numberMosaic' : 'selectMosaic'
+
+  /** The answer the mosaic's values give, undefined when every value is unset. */
+  const toAnswer = (
+    values: Record<string, NodeValue | undefined>
+  ): Answer | undefined => {
+    if (Object.values(values).every((value) => value === undefined)) {
+      return undefined
+    }
+    return kind === 'selectMosaic'
+      ? {
+          kind,
+          selected: questionsOfMosaic.filter((child) => values[child] === true),
+        }
+      : {
+          kind,
+          values: Object.fromEntries(
+            questionsOfMosaic.flatMap((child) => {
+              const value = values[child]
+              return typeof value === 'number' ? [[child, value]] : []
+            })
+          ),
+        }
+  }
+
+  const answerMosaic = (answer: Answer) => answerQuestion(answer)
+  const answerLater = useDebounce(answerMosaic, 800)
+  const answerNow = useDebounce(answerMosaic, 0)
 
   const [aucunOptionSelected, setAucunOptionSelected] = useState(false)
 
@@ -105,9 +132,12 @@ export function useMosaicState({
     setState(newState)
 
     // Propagate to the actual situation
-    setValuesNow(newState, {
-      questionDottedName: question,
-    })
+    const none: Answer =
+      kind === 'selectMosaic'
+        ? { kind: 'selectMosaic', none: true }
+        : { kind: 'numberMosaic', none: true }
+    if (selected) answerNow(none)
+    else clear()
   }
 
   const handleSetValue = (
@@ -145,9 +175,10 @@ export function useMosaicState({
       newSituation[dottedName] = null
     }
 
-    ;(typeof value === 'number' ? setValuesLater : setValuesNow)(newSituation, {
-      questionDottedName: question,
-    })
+    const answer = toAnswer(newSituation)
+    if (!answer) clear()
+    else if (typeof value === 'number') answerLater(answer)
+    else answerNow(answer)
   }
 
   return {
