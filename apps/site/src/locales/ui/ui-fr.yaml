@@ -1090,6 +1090,7 @@ entries:
   results.footprintSources.button.expandShort: Voir plus de postes
   results.footprintSources.impact.showMore: Voir plus
   results.footprintSources.impact.showLess: Voir moins
+  results.footprintSources.equivalence.footprint: '{{footprint}} CO₂e'
   results.footprintSources.button.counter: ({{visible}}/{{total}})
   results.footprintSources.button.collapse: Masquer les autres postes
   results.footprintSources.detail.show: Voir le détail

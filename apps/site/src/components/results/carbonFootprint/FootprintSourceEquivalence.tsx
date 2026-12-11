@@ -1,5 +1,6 @@
 'use client'
 
+import { useClientTranslation } from '@/hooks/useClientTranslation'
 import type { Locale } from '@/i18nConfig'
 import type { FootprintSourceEquivalence as Equivalence } from '@nosgestesclimat/core/features/simulations/types/footprint-source'
 import { cn } from 'cn'
@@ -16,23 +17,30 @@ interface Props {
 
 /**
  * « 1 000 km en voiture thermique, seul (0,2 t) = 2 100 km en voiture
- * électrique = 32 allers-retours Paris–Marseille en TGV ». On mobile, the
- * second equivalent is left out.
+ * électrique = 32 allers-retours Paris–Marseille en TGV », a tile each, the
+ * reference's footprint tagged on its tile's top edge. On mobile, the second
+ * equivalent is left out.
  */
 export default function FootprintSourceEquivalence({
   equivalence,
   locale,
 }: Props) {
+  const { t } = useClientTranslation()
+
   const {
     reference,
     equivalents: [first, second],
   } = getEquivalenceDisplay(equivalence, locale)
 
   return (
-    <div className="flex items-start justify-between gap-2 rounded-xl bg-white p-4">
+    <div className="flex items-stretch justify-between gap-1.5 pt-2.5">
       <Amount amount={reference}>
-        <span className="bg-primary-100 text-primary-900 mt-1 rounded-full px-2 py-0.5 text-xs font-bold whitespace-nowrap">
-          {reference.footprint}
+        <span className="bg-primary-700 absolute -top-2.5 left-1/2 -translate-x-1/2 rounded-full px-2 py-0.75 text-xs leading-tight font-bold whitespace-nowrap text-white">
+          {t(
+            'results.footprintSources.equivalence.footprint',
+            '{{footprint}} CO₂e',
+            { footprint: reference.footprint }
+          )}
         </span>
       </Amount>
       <EqualSign />
@@ -55,15 +63,22 @@ function Amount({
   return (
     <div
       className={cn(
-        'flex min-w-0 flex-1 flex-col items-center gap-1 text-center',
+        'bg-heroLightBackground relative flex min-w-0 flex-1 flex-col items-center justify-start gap-0.5 rounded-xl px-1.5 pt-4 pb-2.5 text-center',
         className
       )}>
       {/* A plain img: next/image doesn't optimise SVG anyway */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={pictogramUrl} alt="" width={48} height={48} loading="lazy" />
-      <span className="text-sm leading-tight font-bold">{amount}</span>
+      <img
+        src={pictogramUrl}
+        alt=""
+        width={48}
+        height={48}
+        loading="lazy"
+        className="block size-12 shrink-0 object-contain"
+      />
+      <span className="text-sm/tight! font-bold">{amount}</span>
       {subLabel && (
-        <span className="text-default text-xs leading-tight">{subLabel}</span>
+        <span className="text-primary-900 text-xs/tight!">{subLabel}</span>
       )}
       {children}
     </div>

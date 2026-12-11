@@ -1,14 +1,22 @@
 'use client'
 
-import ChevronRight from '@/components/icons/ChevronRight'
+import {
+  baseClassNames,
+  getVariantClassNames,
+} from '@/design-system/buttons/buttonStyles'
 import { useClientTranslation } from '@/hooks/useClientTranslation'
 import { cn } from 'cn'
+import { ChevronDown } from 'lucide-react'
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 
 export type FootprintSourceToggleTrigger = 'auto' | 'click'
 
 interface Props {
-  /** The source's summary, inside the header button: phrasing content only */
+  /**
+   * The source's summary, inside the header button: phrasing content only. Its
+   * elements are laid out on the button's grid, before the « Voir le détail »
+   * pill: name and bars side by side on desktop, bars below on mobile.
+   */
   summary: ReactNode
   /** The panel's content, mounted only while open */
   children: ReactNode
@@ -71,23 +79,28 @@ export default function FootprintSourceAccordionItem({
         aria-expanded={isOpen}
         aria-controls={panelId}
         onClick={() => toggle(!isOpen)}
-        className="focus-visible:ring-primary-700 flex w-full scroll-mt-24 items-start gap-2 rounded-lg text-left focus:outline-hidden focus-visible:ring-2 focus-visible:ring-offset-2 md:gap-6">
-        <span className="block min-w-0 flex-1">{summary}</span>
+        className="group focus-visible:ring-primary-700 grid w-full scroll-mt-24 grid-cols-[minmax(0,1fr)_auto] items-start gap-4 rounded-lg text-left focus:outline-hidden focus-visible:ring-2 focus-visible:ring-offset-2 md:grid-cols-[--spacing(47.5)_minmax(0,1fr)_auto] md:gap-6">
+        <span className="contents">{summary}</span>
 
         <span
           aria-hidden="true"
-          className="text-primary-700 border-primary-200 flex shrink-0 items-center gap-2 rounded-full bg-white p-2 text-sm leading-none font-bold whitespace-nowrap md:border md:px-3">
+          className={cn(
+            baseClassNames,
+            getVariantClassNames('filled', 'primary'),
+            'group-hover:border-primary-800 group-hover:bg-primary-800 group-aria-expanded:border-primary-800 group-aria-expanded:bg-primary-800',
+            'size-9 shrink-0 gap-2 text-sm motion-safe:transition-colors max-md:col-start-2 max-md:row-start-1 md:size-auto md:min-h-9 md:py-1.5 md:pr-2.5 md:pl-3.5'
+          )}>
           <span className="hidden md:inline">
             {isOpen
               ? hideLabel
               : t('results.footprintSources.detail.show', 'Voir le détail')}
           </span>
-          <ChevronRight
-            className={cn(
-              'stroke-primary-700 h-3 w-3 shrink-0',
-              isOpen ? '-rotate-90' : 'rotate-90'
-            )}
-          />
+          <span className="flex size-5 shrink-0 items-center justify-center">
+            <ChevronDown
+              strokeWidth={2.5}
+              className="size-3.5 group-aria-expanded:rotate-180 motion-safe:transition-transform"
+            />
+          </span>
         </span>
       </button>
 
@@ -96,16 +109,20 @@ export default function FootprintSourceAccordionItem({
           id={panelId}
           role="region"
           aria-labelledby={buttonId}
-          className="mt-6">
+          className="mt-6 max-md:-mx-2">
           {children}
 
-          <div className="mt-6 flex justify-center md:hidden">
+          <div className="flex justify-center md:hidden">
             <button
               type="button"
               onClick={closeAndReturnToHeader}
-              className="text-primary-700 focus-visible:ring-primary-700 flex items-center gap-2 rounded-full px-3 py-2 text-sm font-bold focus:outline-hidden focus-visible:ring-2">
+              className="text-primary-700 focus-visible:ring-primary-700 flex items-center gap-2 rounded-full px-3 pt-3 text-sm font-bold underline underline-offset-3 focus:outline-hidden focus-visible:ring-2">
               {hideLabel}
-              <ChevronRight className="stroke-primary-700 h-3 w-3 shrink-0 -rotate-90" />
+              <ChevronDown
+                aria-hidden="true"
+                strokeWidth={2.5}
+                className="size-3.5 shrink-0 rotate-180"
+              />
             </button>
           </div>
         </div>

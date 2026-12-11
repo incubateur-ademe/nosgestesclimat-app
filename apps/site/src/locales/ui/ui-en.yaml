@@ -1484,6 +1484,8 @@ entries:
   results.footprintSources.impact.showMore.lock: Voir plus
   results.footprintSources.impact.showLess: See less
   results.footprintSources.impact.showLess.lock: Voir moins
+  results.footprintSources.equivalence.footprint: '{{footprint}} CO₂e'
+  results.footprintSources.equivalence.footprint.lock: '{{footprint}} CO₂e'
   results.footprintSources.button.counter: ({{visible}}/{{total}})
   results.footprintSources.button.counter.lock: ({{visible}}/{{total}})
   results.footprintSources.button.collapse: Hide the other sources

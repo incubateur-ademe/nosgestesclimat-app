@@ -6,6 +6,7 @@ import { captureUniqueSessionActionEvent } from '@/utils/analytics/trackUniqueEv
 import type { PersonalizedAction } from '@nosgestesclimat/core/features/actions/types/action'
 import type { FootprintSources } from '@nosgestesclimat/core/features/simulations/types/footprint-source'
 import { cn } from 'cn'
+import { Globe, Sprout, type LucideIcon } from 'lucide-react'
 import { useEffect, useId, useState, type ReactNode } from 'react'
 import FootprintSourceEquivalence from './FootprintSourceEquivalence'
 import FootprintSourceMarkdown from './FootprintSourceMarkdown'
@@ -28,7 +29,7 @@ export default function FootprintSourceDetail({
   actionCards,
 }: Props) {
   return (
-    <div className="grid gap-8 md:grid-cols-2 md:gap-10">
+    <div className="grid gap-3 md:grid-cols-2 md:gap-6">
       <ImpactColumn entry={entry} locale={locale} />
       <SolutionsColumn entry={entry} actionCards={actionCards} />
     </div>
@@ -56,8 +57,10 @@ function ImpactColumn({
   )
 
   return (
-    <div className="flex flex-col gap-4">
-      <h3 className="text-lg leading-tight font-bold">{source.impact.title}</h3>
+    <Column className="p-4 md:p-7">
+      <ColumnTitle icon={Globe} iconClassName="bg-primary-100 text-primary-700">
+        {source.impact.title}
+      </ColumnTitle>
       {equivalence ? (
         <>
           <FootprintSourceEquivalence
@@ -81,7 +84,7 @@ function ImpactColumn({
       ) : (
         text
       )}
-    </div>
+    </Column>
   )
 }
 
@@ -111,20 +114,25 @@ function SolutionsColumn({
     : actions.slice(0, DEFAULT_ACTIONS_COUNT)
 
   return (
-    <div className="flex flex-col gap-4">
-      <h3 id={titleId} className="text-lg leading-tight font-bold">
+    <Column className="px-4 py-5 md:p-7">
+      <ColumnTitle
+        id={titleId}
+        icon={Sprout}
+        iconClassName="bg-logement-100 text-logement-800">
         {source.solutions.title}
-      </h3>
+      </ColumnTitle>
 
       {introText && (
-        <FootprintSourceMarkdown>{introText}</FootprintSourceMarkdown>
+        <div className="-mt-1.5">
+          <FootprintSourceMarkdown>{introText}</FootprintSourceMarkdown>
+        </div>
       )}
 
       {shownActions.length > 0 && (
         <ul
           id={listId}
           aria-labelledby={titleId}
-          className="flex flex-col gap-3">
+          className="flex flex-col gap-4">
           {shownActions.map((action) => (
             <li key={action.id}>
               <ActionDisplayedTracker action={action} />
@@ -150,7 +158,54 @@ function SolutionsColumn({
               )}
         </button>
       )}
+    </Column>
+  )
+}
+
+/** A white card, one per column */
+function Column({
+  className,
+  children,
+}: {
+  className: string
+  children: ReactNode
+}) {
+  return (
+    <div
+      className={cn(
+        'border-primary-100 flex flex-col gap-4 rounded-xl border bg-white text-sm',
+        className
+      )}>
+      {children}
     </div>
+  )
+}
+
+function ColumnTitle({
+  id,
+  icon: Icon,
+  iconClassName,
+  children,
+}: {
+  id?: string
+  icon: LucideIcon
+  iconClassName: string
+  children: ReactNode
+}) {
+  return (
+    <h3
+      id={id}
+      className="mb-0 flex items-center gap-3 text-base leading-tight font-bold">
+      <span
+        aria-hidden="true"
+        className={cn(
+          'flex size-9 shrink-0 items-center justify-center rounded-full',
+          iconClassName
+        )}>
+        <Icon className="size-5" />
+      </span>
+      {children}
+    </h3>
   )
 }
 
