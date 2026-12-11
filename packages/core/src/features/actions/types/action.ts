@@ -21,6 +21,11 @@ export interface Action {
   theme: Pick<Theme, 'id' | 'key' | 'slug' | 'trackingId' | 'title' | 'emoji'>
   /** Publicodes rule. Using an id is more stable than the rule name */
   ruleId: string
+  /**
+   * Id of the action's rule: its public rule's default-metric Rule row. Null
+   * until the action's Notion row names its rule.
+   */
+  ruleIdV2: number | null
   /** Visual content that illustrates the action such as ImpactCO2 widgets */
   media?: ActionMedia
   /**
@@ -55,6 +60,8 @@ export interface ActionTranslationInput {
 export interface NewAction {
   trackingId: string
   ruleId: string
+  /** Id of the action's rule: its public rule's default-metric Rule row. */
+  ruleIdV2: number | null
   themeId: string
   publishedAt?: Date | null
   deletedAt?: Date | null
