@@ -157,33 +157,35 @@ base.describe(
         page.getByRole('heading', { name: 'Répartition de votre empreinte' })
       ).toBeHidden()
 
-      // The rows only: the source open on load lists its impact points and actions too
-      const rows = section.locator('#footprint-sources-list > li')
-      await expect(rows).toHaveCount(3)
-      await expect(rows.nth(0)).toContainText('1er poste')
-      await expect(rows.nth(0)).toContainText(SEEDED_FOOTPRINT_SOURCES[0])
-      await expect(rows.nth(1)).toContainText('2e poste')
-      await expect(rows.nth(1)).toContainText(SEEDED_FOOTPRINT_SOURCES[1])
-      await expect(rows.nth(2)).toContainText('3e poste')
-      await expect(rows.nth(2)).toContainText(SEEDED_FOOTPRINT_SOURCES[2])
-
+      const row = (rank: number) =>
+        section.getByTestId(`footprint-source-row-${rank}`)
       const total = SEEDED_FOOTPRINT_SOURCES.length
+
+      await expect(row(1)).toContainText('1er poste')
+      await expect(row(1)).toContainText(SEEDED_FOOTPRINT_SOURCES[0])
+      await expect(row(2)).toContainText('2e poste')
+      await expect(row(2)).toContainText(SEEDED_FOOTPRINT_SOURCES[1])
+      await expect(row(3)).toContainText('3e poste')
+      await expect(row(3)).toContainText(SEEDED_FOOTPRINT_SOURCES[2])
+      await expect(row(4)).toBeHidden()
+
       await section
         .getByRole('button', {
           name: new RegExp(`Voir plus de postes.*\\(3/${total}\\)`),
         })
         .click()
 
-      await expect(rows).toHaveCount(total)
       for (const [index, title] of SEEDED_FOOTPRINT_SOURCES.entries()) {
-        await expect(rows.nth(index)).toContainText(title)
+        await expect(row(index + 1)).toContainText(title)
       }
+      await expect(row(total + 1)).toBeHidden()
 
       await section
         .getByRole('button', { name: 'Masquer les autres postes' })
         .click()
 
-      await expect(rows).toHaveCount(3)
+      await expect(row(3)).toBeVisible()
+      await expect(row(4)).toBeHidden()
     })
 
     test('should open the first footprint source on load, then another one on click', async ({

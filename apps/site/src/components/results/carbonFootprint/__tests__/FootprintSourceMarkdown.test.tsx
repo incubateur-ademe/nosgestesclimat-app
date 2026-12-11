@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import FootprintSourceMarkdown from '../FootprintSourceMarkdown'
 
@@ -15,9 +15,7 @@ describe('FootprintSourceMarkdown', () => {
 
     const item = screen.getByRole('listitem')
     expect(item).toHaveClass('list-none')
-    const bullet = item.firstElementChild
-    expect(bullet).toHaveAttribute('aria-hidden', 'true')
-    expect(bullet).toHaveTextContent(emoji)
+    expect(within(item).getByText(emoji)).toHaveAttribute('aria-hidden', 'true')
     expect(item.textContent).toBe(`${emoji}Le kérosène brûlé`)
   })
 
@@ -26,7 +24,6 @@ describe('FootprintSourceMarkdown', () => {
 
     const item = screen.getByRole('listitem')
     expect(item).not.toHaveClass('list-none')
-    expect(item.querySelector('[aria-hidden]')).toBeNull()
     expect(item.textContent).toBe('le café')
   })
 

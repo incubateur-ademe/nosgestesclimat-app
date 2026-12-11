@@ -223,11 +223,12 @@ test.describe('Simulation result detail', () => {
     })
     await expect(section).toBeVisible()
 
-    // The rows only: the source open on load lists its impact points too
-    const rows = section.locator('#footprint-sources-list > li')
-    await expect(rows).toHaveCount(3)
-    await expect(rows.nth(0)).toContainText('1er poste')
-    await expect(rows.nth(0)).toContainText(SEEDED_FOOTPRINT_SOURCES[0])
+    const row = (rank: number) =>
+      section.getByTestId(`footprint-source-row-${rank}`)
+    await expect(row(1)).toContainText('1er poste')
+    await expect(row(1)).toContainText(SEEDED_FOOTPRINT_SOURCES[0])
+    await expect(row(3)).toBeVisible()
+    await expect(row(4)).toBeHidden()
     await expect(
       section.getByRole('button', {
         name: new RegExp(

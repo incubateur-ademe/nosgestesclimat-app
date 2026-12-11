@@ -145,6 +145,7 @@ export default function FootprintSourcesSection({
           return (
             <li
               key={row.id}
+              data-testid={`footprint-source-row-${index + 1}`}
               ref={(element) => {
                 rowRefs.current[index] = element
               }}
