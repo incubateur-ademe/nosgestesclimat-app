@@ -3,6 +3,7 @@ import type {
   NGCRuleNode,
   Suggestions,
 } from '@incubateur-ademe/nosgestesclimat'
+import { toTestCategory, type TestCategory } from '../../model/categories.ts'
 import { getNamespace } from '../../model/getNamespace.ts'
 import { getRuleBounds } from './bounds.ts'
 
@@ -19,13 +20,13 @@ export function getRawSuggestions(
 }
 
 export function getRuleContent({ dottedName, rule }: Props) {
-  const category = ((): DottedName => {
-    const namespace = getNamespace(dottedName) ?? ''
+  const category = ((): TestCategory | null => {
+    const namespace = getNamespace(dottedName)
     // This is only used by "ui . organisations" rules. For them, we need to extract the category from the dottedName (ui . organisations . [category])
     if (namespace === 'ui') {
-      return dottedName.split(' . ')[3] as DottedName
+      return toTestCategory(dottedName.split(' . ')[3])
     }
-    return namespace as DottedName
+    return toTestCategory(namespace)
   })()
 
   const title: string | undefined = rule?.title
