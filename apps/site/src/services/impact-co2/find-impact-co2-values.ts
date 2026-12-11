@@ -1,6 +1,6 @@
 import { env } from '@/env/server'
 import {
-  fetchImpactCo2Values,
+  createFetchManyCategories,
   type FindImpactCo2Values,
   type ImpactCo2Values,
 } from '@nosgestesclimat/core/features/impact-co2/client'
@@ -21,6 +21,16 @@ type CachedImpactCo2Values =
     }
 
 /**
+ * Instantiated once at module scope, so the cached body below only calls the
+ * resulting reader: a function passed into a `'use cache'` scope is an opaque
+ * reference the cached body can't call, so the reader can't be built inside
+ * it from an argument.
+ */
+const fetchManyCategories = createFetchManyCategories({
+  apiKey: env.IMPACT_CO2_API_KEY,
+})
+
+/**
  * Shared by every visitor: the values carry no data about the current user.
  * Read at most once a day; a failure is cached for minutes only, so while
  * Impact CO₂ is down a results render neither waits for it nor calls it again,
@@ -31,9 +41,7 @@ async function findCachedImpactCo2Values(
 ): Promise<CachedImpactCo2Values> {
   'use cache'
 
-  const result = await fetchImpactCo2Values(slugs, {
-    apiKey: env.IMPACT_CO2_API_KEY,
-  })
+  const result = await fetchManyCategories(slugs)
   if (!result.success) {
     cacheLife('minutes')
     const { message, url, status } = result.error

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { fetchImpactCo2Values } from '../client.ts'
+import { createFetchManyCategories } from '../client.ts'
 import { ImpactCo2RequestFailedError } from '../errors.ts'
 
 const okResponse = (data: { name: string; slug: string; ecv: number }[]) => ({
@@ -10,19 +10,21 @@ const okResponse = (data: { name: string; slug: string; ecv: number }[]) => ({
 const requestedUrls = (fetchMock: ReturnType<typeof vi.fn>) =>
   fetchMock.mock.calls.map(([url]) => String(url))
 
-describe('fetchImpactCo2Values', () => {
+describe('createFetchManyCategories', () => {
   afterEach(() => {
     vi.unstubAllGlobals()
   })
 
-  it('requests each thematique containing a slug, once', async () => {
+  it('requests each category containing a slug, once', async () => {
     const fetchMock = vi.fn().mockResolvedValue(okResponse([]))
     vi.stubGlobal('fetch', fetchMock)
 
-    await fetchImpactCo2Values(
-      ['voiturethermique', 'tgv', 'repasavecduboeuf', 'avion-pny'],
-      {}
-    )
+    await createFetchManyCategories()([
+      'voiturethermique',
+      'tgv',
+      'repasavecduboeuf',
+      'avion-pny',
+    ])
 
     expect(requestedUrls(fetchMock).sort()).toEqual([
       'https://impactco2.fr/api/v1/thematiques/ecv/alimentation',
@@ -54,10 +56,11 @@ describe('fetchImpactCo2Values', () => {
       )
     )
 
-    const result = await fetchImpactCo2Values(
-      ['voiturethermique', 'tgv', 'cafe'],
-      {}
-    )
+    const result = await createFetchManyCategories()([
+      'voiturethermique',
+      'tgv',
+      'cafe',
+    ])
 
     expect.assert(result.success)
     expect(result.data).toEqual(
@@ -69,7 +72,7 @@ describe('fetchImpactCo2Values', () => {
     )
   })
 
-  it('returns a failure when a thematique answers with an error status', async () => {
+  it('returns a failure when a category answers with an error status', async () => {
     vi.stubGlobal(
       'fetch',
       vi.fn((url: string) =>
@@ -81,7 +84,7 @@ describe('fetchImpactCo2Values', () => {
       )
     )
 
-    const result = await fetchImpactCo2Values(['tgv', 'cafe'], {})
+    const result = await createFetchManyCategories()(['tgv', 'cafe'])
 
     expect.assert(!result.success)
     expect(result.error).toBeInstanceOf(ImpactCo2RequestFailedError)
@@ -95,7 +98,7 @@ describe('fetchImpactCo2Values', () => {
     const cause = new TypeError('fetch failed')
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(cause))
 
-    const result = await fetchImpactCo2Values(['tgv'], {})
+    const result = await createFetchManyCategories()(['tgv'])
 
     expect.assert(!result.success)
     expect(result.error).toBeInstanceOf(ImpactCo2RequestFailedError)
@@ -111,7 +114,7 @@ describe('fetchImpactCo2Values', () => {
       })
     )
 
-    const result = await fetchImpactCo2Values(['tgv'], {})
+    const result = await createFetchManyCategories()(['tgv'])
 
     expect.assert(!result.success)
     expect(result.error).toBeInstanceOf(ImpactCo2RequestFailedError)
@@ -121,7 +124,7 @@ describe('fetchImpactCo2Values', () => {
     const fetchMock = vi.fn().mockResolvedValue(okResponse([]))
     vi.stubGlobal('fetch', fetchMock)
 
-    await fetchImpactCo2Values(['tgv'], { apiKey: 'secret' })
+    await createFetchManyCategories({ apiKey: 'secret' })(['tgv'])
 
     expect(new Headers(fetchMock.mock.calls[0]?.[1]?.headers)).toEqual(
       new Headers({ Authorization: 'Bearer secret' })
@@ -132,7 +135,7 @@ describe('fetchImpactCo2Values', () => {
     const fetchMock = vi.fn().mockResolvedValue(okResponse([]))
     vi.stubGlobal('fetch', fetchMock)
 
-    await fetchImpactCo2Values(['tgv'], {})
+    await createFetchManyCategories()(['tgv'])
 
     expect(
       new Headers(fetchMock.mock.calls[0]?.[1]?.headers).has('Authorization')

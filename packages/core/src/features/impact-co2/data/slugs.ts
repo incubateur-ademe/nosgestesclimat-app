@@ -1,8 +1,15 @@
 /**
- * The Impact CO₂ thematique holding each slug the footprint source catalogue
- * uses: the API serves values per thematique only.
+ * The Impact CO₂ category holding each slug the footprint source catalogue
+ * uses. The API serves values per category only: a category contains a list of
+ * ecv values, one per slug. `ecv` is the API's abbreviation for "empreinte
+ * carbone sur le cycle de vie" — the life-cycle carbon footprint of one unit
+ * (km, meal, item…) in kg CO₂e.
+ *
+ * The category values are the API's own slugs, used as path segments of
+ * `GET /thematiques/ecv/{category}`, so they stay in French; only this
+ * module's identifiers are English.
  */
-export const THEMATIQUE_BY_SLUG = {
+export const CATEGORY_BY_SLUG = {
   // transport
   voiturethermique: 'transport',
   voitureelectrique: 'transport',
@@ -40,6 +47,6 @@ export const THEMATIQUE_BY_SLUG = {
   streamingvideo: 'usagenumerique',
 } as const
 
-export type ImpactCo2Slug = keyof typeof THEMATIQUE_BY_SLUG
+export type ImpactCo2Slug = keyof typeof CATEGORY_BY_SLUG
 
-export type ImpactCo2Thematique = (typeof THEMATIQUE_BY_SLUG)[ImpactCo2Slug]
+export type ImpactCo2Category = (typeof CATEGORY_BY_SLUG)[ImpactCo2Slug]
