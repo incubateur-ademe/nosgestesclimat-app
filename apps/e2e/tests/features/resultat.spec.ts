@@ -13,6 +13,7 @@ import {
   seedApplicableCarAction,
   seedEvaluatedSimulation,
 } from '../helpers/footprint-sources'
+import { gotoRetryOnAbort } from '../helpers/navigation'
 import { signIn } from '../helpers/session'
 import { test as base, expect } from '../local/fixtures'
 import { NGCTest } from '../page-objects/ngc-test'
@@ -165,8 +166,10 @@ base.describe(
       await expect(row(1)).toContainText(SEEDED_FOOTPRINT_SOURCES[0])
       await expect(row(2)).toContainText('2e poste')
       await expect(row(2)).toContainText(SEEDED_FOOTPRINT_SOURCES[1])
-      await expect(row(3)).toContainText('3e poste')
+      // Services sociétaux is the same for everyone: it has no rank badge, so
+      // the third rank goes to the next source, shown once the list is expanded
       await expect(row(3)).toContainText(SEEDED_FOOTPRINT_SOURCES[2])
+      await expect(row(3)).not.toContainText('poste')
       await expect(row(4)).toBeHidden()
 
       await section
@@ -178,6 +181,7 @@ base.describe(
       for (const [index, title] of SEEDED_FOOTPRINT_SOURCES.entries()) {
         await expect(row(index + 1)).toContainText(title)
       }
+      await expect(row(4)).toContainText('3e poste')
       await expect(row(total + 1)).toBeHidden()
 
       await section
@@ -288,7 +292,7 @@ base.describe(
       await expect(page).toHaveURL(/\/fin/)
 
       // 2. Restart and do a second simulation with different answers
-      await page.goto('/')
+      await gotoRetryOnAbort(page, '/')
 
       await page.getByTestId('restart-link').first().click()
       const differentSituation: Situation = {
