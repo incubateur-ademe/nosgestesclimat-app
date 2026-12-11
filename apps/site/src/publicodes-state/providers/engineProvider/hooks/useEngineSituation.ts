@@ -1,4 +1,3 @@
-import { EMPTY_SITUATION, useOptionalSimulation } from '@/publicodes-state'
 import { checkIfDottedNameShouldNotBeIgnored } from '@/publicodes-state/helpers/checkIfDottedNameShouldNotBeIgnored'
 import type {
   Engine,
@@ -22,13 +21,15 @@ export function useAddToEngineSituation({
   safeEvaluate,
   rawMissingVariables,
 }: Props) {
-  const situation = useOptionalSimulation()?.situation ?? EMPTY_SITUATION
   const addToEngineSituation = useCallback(
     (situationToAdd: Situation): Situation => {
       if (!engine) {
         return {}
       }
-      engine.setSituation({ ...situation, ...situationToAdd })
+      // Merge over the engine's live situation, not the render's: an answer
+      // committed after the next question rendered would otherwise be erased
+      // by that question's first write.
+      engine.setSituation({ ...engine.getSituation(), ...situationToAdd })
 
       // The current engine situation might have been filtered with Publicodes filtering logic.
       const safeSituation = engine.getSituation()
@@ -47,7 +48,7 @@ export function useAddToEngineSituation({
 
       return cleanSituation
     },
-    [engine, rawMissingVariables, safeEvaluate, situation]
+    [engine, rawMissingVariables, safeEvaluate]
   )
 
   return { addToEngineSituation }
