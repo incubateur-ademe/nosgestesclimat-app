@@ -1,121 +1,138 @@
 'use client'
 
-import {
-  useOptionalSimulation,
-  useOptionalSimulator,
-  useUser,
-} from '@/publicodes-state'
+import { useDebug } from '@/hooks/useDebug'
+import { useIsClient } from '@/hooks/useIsClient'
+import { useOptionalSimulator } from '@/publicodes-state'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
-import { orderedTestCategoriesWithProfile } from '@nosgestesclimat/simulator'
-import { notFound } from 'next/navigation'
+import {
+  createFormFlow,
+  type FormFlow,
+  type Simulator,
+} from '@nosgestesclimat/simulator'
+import { notFound, useSearchParams } from 'next/navigation'
 import type { PropsWithChildren } from 'react'
-import { useMemo } from 'react'
-import FormContext from './context'
-import { useCurrent } from './hooks/useCurrent'
-import useQuestions from './hooks/useQuestions'
-import useQuestionsWithForgottenAtTheEnd from './hooks/useQuestionsWithForgottenAtTheEnd'
-import useSimulationStatus from './hooks/useSimulationStatus'
+import {
+  startTransition,
+  useCallback,
+  useEffect,
+  useMemo,
+  useOptimistic,
+  useState,
+} from 'react'
+import { FormFlowContext } from './context'
 
-function FormProvider({ children }: PropsWithChildren) {
-  // Also reached from the actions detail routes, where there may be no simulation.
-  const simulation = useOptionalSimulation()
-  const { updateCurrentSimulation } = useUser()
+function decodeQuestionParam(param: string | null): DottedName | null {
+  if (!param) return null
+  let decoded: string
+  try {
+    decoded = decodeURI(param)
+  } catch {
+    decoded = param
+  }
+  return decoded.replaceAll('.', ' . ').replaceAll('_', ' ') as DottedName
+}
 
-  const {
-    remainingQuestions,
-    relevantAnsweredQuestions,
-    relevantQuestions,
-    questionsByCategories,
-    missingVariables,
-  } = useQuestions()
+function encodeQuestionParam(question: DottedName): string {
+  return question.replaceAll(' . ', '.').replaceAll(' ', '_')
+}
 
-  const { currentQuestion, setCurrentQuestion, currentCategory } = useCurrent(
-    relevantAnsweredQuestions,
-    remainingQuestions
+function buildQuestionUrl(question: DottedName): string {
+  const url = new URL(window.location.href)
+  url.searchParams.set('question', encodeQuestionParam(question))
+  return `${url.pathname}${url.search}${url.hash}`
+}
+
+function ActiveFormFlowProvider({
+  simulator,
+  children,
+}: PropsWithChildren<{ simulator: Simulator }>) {
+  const isClient = useIsClient()
+  const isDebug = useDebug()
+  const searchParams = useSearchParams()
+
+  const urlQuestion = decodeQuestionParam(searchParams.get('question'))
+  const [optimisticQuestion, setOptimisticQuestion] = useOptimistic(urlQuestion)
+  const [persistedForgotten, setPersistedForgotten] = useState<DottedName[]>([])
+
+  const navigateToQuestion = useCallback(
+    (question: DottedName) => {
+      startTransition(() => {
+        setOptimisticQuestion(question)
+        window.history.replaceState(null, '', buildQuestionUrl(question))
+      })
+    },
+    [setOptimisticQuestion]
   )
 
-  const {
-    relevantQuestions: reorderedRelevantQuestions,
-    remainingQuestions: reorderedRemainingQuestions,
-    forgottenQuestions,
-  } = useQuestionsWithForgottenAtTheEnd({
-    relevantQuestions,
-    remainingQuestions,
-    currentQuestion,
-  })
-
-  const reorderedQuestionsByCategories = useMemo(
+  const flow = useMemo<FormFlow>(
     () =>
-      Object.fromEntries(
-        orderedTestCategoriesWithProfile.map((category) => [
-          category,
-          reorderedRelevantQuestions.filter((question) =>
-            questionsByCategories[category].includes(question)
-          ),
-        ])
-      ) as Record<DottedName, DottedName[]>,
-    [questionsByCategories, reorderedRelevantQuestions]
+      createFormFlow({
+        simulator,
+        requestedQuestion: optimisticQuestion,
+        setRequestedQuestion: navigateToQuestion,
+        isDebug,
+        forgottenQuestions: persistedForgotten,
+        setForgottenQuestions: setPersistedForgotten,
+      }),
+    [
+      simulator,
+      optimisticQuestion,
+      navigateToQuestion,
+      isDebug,
+      persistedForgotten,
+    ]
   )
 
-  const reorderedRemainingQuestionsByCategories = useMemo(
-    () =>
-      Object.fromEntries(
-        orderedTestCategoriesWithProfile.map((category) => [
-          category,
-          reorderedQuestionsByCategories[category].filter((question) =>
-            reorderedRemainingQuestions.includes(question)
-          ),
-        ])
-      ) as Record<DottedName, DottedName[]>,
-    [reorderedQuestionsByCategories, reorderedRemainingQuestions]
-  )
+  const { currentQuestion } = flow
 
-  useSimulationStatus({
-    categories: orderedTestCategoriesWithProfile,
-    remainingQuestions: reorderedRemainingQuestions,
-    relevantQuestions: reorderedRelevantQuestions,
-    updateCurrentSimulation,
-    currentStoredStatus: simulation?.status,
-  })
+  // Wait for hydration so `useDebug()` settles, then defer past passive effects
+  // so Next's AppRouter patches replaceState first.
+  useEffect(() => {
+    if (
+      !isClient ||
+      !currentQuestion ||
+      currentQuestion === urlQuestion ||
+      optimisticQuestion !== urlQuestion
+    ) {
+      return
+    }
+    let cancelled = false
+    queueMicrotask(() => {
+      if (cancelled) return
+      window.history.replaceState(null, '', buildQuestionUrl(currentQuestion))
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [isClient, currentQuestion, urlQuestion, optimisticQuestion])
 
   return (
-    <FormContext.Provider
-      value={{
-        questionsByCategories: reorderedQuestionsByCategories,
-        relevantQuestions: reorderedRelevantQuestions,
-        remainingQuestions: reorderedRemainingQuestions,
-        relevantAnsweredQuestions,
-        currentQuestion,
-        currentCategory,
-        setCurrentQuestion,
-        missingVariables,
-        remainingQuestionsByCategories: reorderedRemainingQuestionsByCategories,
-        forgottenQuestions,
-      }}>
-      {children}
-    </FormContext.Provider>
+    <FormFlowContext.Provider value={flow}>{children}</FormFlowContext.Provider>
   )
 }
 
-/**
- * This is not the real provider but a failsafe: if root is invalid we do not go further
- */
-export default function FailSafeFormProvider({
+/** Provides the URL-driven form flow once the simulator is loaded on the client. */
+export default function FormFlowProvider({
   root = 'bilan',
   children,
-}: PropsWithChildren<{
-  root?: DottedName
-}>) {
+}: PropsWithChildren<{ root?: DottedName }>) {
   const simulator = useOptionalSimulator()
 
-  const isRootSafe = useMemo<boolean>(() => {
-    if (!simulator) return true
+  if (!simulator) {
+    return (
+      <FormFlowContext.Provider value={undefined}>
+        {children}
+      </FormFlowContext.Provider>
+    )
+  }
 
-    return simulator.hasRule(root)
-  }, [simulator, root])
-
-  if (!isRootSafe) {
+  if (!simulator.hasRule(root)) {
     notFound()
   }
-  return <FormProvider>{children}</FormProvider>
+
+  return (
+    <ActiveFormFlowProvider simulator={simulator}>
+      {children}
+    </ActiveFormFlowProvider>
+  )
 }

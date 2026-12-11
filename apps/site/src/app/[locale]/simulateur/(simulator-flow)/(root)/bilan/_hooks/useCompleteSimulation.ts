@@ -7,23 +7,22 @@ import { useTransition } from 'react'
 export function useCompleteSimulation() {
   const currentSimulation = useCurrentSimulation()
   const [isPending, startTransition] = useTransition()
-  const { engine } = useSimulator()
+  const simulator = useSimulator()
 
   return {
     isPending,
     completeSimulation() {
       startTransition(async () => {
-        const { id, model, status, situation, foldedSteps } = currentSimulation
-        // An incomplete simulation is not filtered out here on purpose: the
-        // action answers with an `invalid_payload` failure, which no side
-        // reports.
+        const { id, model } = currentSimulation
+        // Live getters include drafts, folds, and status committed by goNext() in the same tick.
         await completeSimulationAction({
           id,
           model,
-          status,
-          situation: situation as CompleteSimulationPayload['situation'],
-          foldedSteps,
-          computedResults: getComputedResults(engine),
+          status: simulator.status,
+          situation:
+            simulator.situation as CompleteSimulationPayload['situation'],
+          foldedSteps: simulator.foldedSteps,
+          computedResults: getComputedResults(simulator.engine),
         })
       })
     },

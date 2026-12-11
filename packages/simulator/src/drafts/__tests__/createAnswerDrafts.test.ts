@@ -20,7 +20,11 @@ const noopScheduler: CommitScheduler = { schedule() {}, cancel() {} }
 
 describe('createAnswerDrafts', () => {
   it('binds external drafts/setDrafts and drops a draft when committed', () => {
-    let state: SimulationState = { situation: {}, foldedSteps: [] }
+    let state: SimulationState = {
+      situation: {},
+      foldedSteps: [],
+      status: 'not_started',
+    }
     let draftMap: AnswerDraftMap = {}
     const setState = (updater: (prev: SimulationState) => SimulationState) => {
       state = updater(state)

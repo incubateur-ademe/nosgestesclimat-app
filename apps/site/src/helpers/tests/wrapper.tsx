@@ -97,17 +97,21 @@ interface ProviderConfig {
 const TestWrapper = ({
   children,
   providers,
+  simulation,
   userProviderProps,
 }: {
   children: ReactElement
   providers: ProviderConfig
+  simulation?: Simulation
   userProviderProps?: ComponentProps<typeof UserProvider>
 }) => {
   let wrapped = children
 
   if (providers.engine) {
     wrapped = (
-      <EngineProvider rules={rules as unknown as NGCRules}>
+      <EngineProvider
+        rules={rules as unknown as NGCRules}
+        simulation={simulation}>
         {wrapped}
       </EngineProvider>
     )
@@ -128,9 +132,7 @@ const TestWrapper = ({
 
   if (providers.user) {
     wrapped = (
-      <UserProvider
-        userSession={userProviderProps?.userSession ?? null}
-        simulation={userProviderProps?.simulation}>
+      <UserProvider userSession={userProviderProps?.userSession ?? null}>
         {wrapped}
       </UserProvider>
     )
@@ -190,17 +192,18 @@ export const renderWithWrapper = (
     })
   )
 
-  // Pass user provider props for server-hydrated mode to avoid async localStorage loading issues
   const userProviderProps: ComponentProps<typeof UserProvider> | undefined =
     providers.user
       ? {
-          simulation: simulations.at(0),
           userSession: null,
         }
       : undefined
 
   return render(
-    <TestWrapper providers={providers} userProviderProps={userProviderProps}>
+    <TestWrapper
+      providers={providers}
+      simulation={simulations.at(0)}
+      userProviderProps={userProviderProps}>
       {ui}
     </TestWrapper>,
     options

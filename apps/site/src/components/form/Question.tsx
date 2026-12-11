@@ -15,7 +15,7 @@ import Button from '@/design-system/buttons/Button'
 import { getWarningId } from '@/helpers/question/getWarningId'
 import { useUpdatePageTitle } from '@/hooks/simulation/useUpdatePageTitle'
 import { useLocale } from '@/hooks/useLocale'
-import { useFormState, useQuestion } from '@/publicodes-state'
+import { useFormFlow, useQuestion } from '@/publicodes-state'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import { cn } from 'cn'
 import { AnimatePresence } from 'framer-motion'
@@ -41,15 +41,17 @@ export default function Question({
 }: Props) {
   const question = useQuestion(dottedName)
 
-  const { questionsByCategories } = useFormState()
+  const { questionsByCategories } = useFormFlow()
 
-  const currentCategoryQuestions = questionsByCategories[question.category]
+  const currentCategoryQuestions = question.category
+    ? questionsByCategories[question.category]
+    : []
 
   const refCurrentCategoryQuestions = useRef(currentCategoryQuestions)
 
   // Set dynamically the page title
   useUpdatePageTitle({
-    category: question.category,
+    category: question.category ?? '',
     countCategoryQuestions: currentCategoryQuestions.length,
     currentQuestionIndex:
       refCurrentCategoryQuestions.current.indexOf(dottedName) + 1,

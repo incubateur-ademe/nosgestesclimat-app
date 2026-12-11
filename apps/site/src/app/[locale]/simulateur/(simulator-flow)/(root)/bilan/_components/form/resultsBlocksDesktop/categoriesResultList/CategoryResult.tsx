@@ -6,15 +6,16 @@ import { getTextDarkColor } from '@/helpers/getCategoryColorClass'
 import { useClientTranslation } from '@/hooks/useClientTranslation'
 import { useIsClient } from '@/hooks/useIsClient'
 import { useLocale } from '@/hooks/useLocale'
-import { useFormState, useRule } from '@/publicodes-state'
-import type { DottedName, Metrics } from '@incubateur-ademe/nosgestesclimat'
+import { useFormFlow, useRule } from '@/publicodes-state'
+import type { Metrics } from '@incubateur-ademe/nosgestesclimat'
+import type { TestCategory } from '@nosgestesclimat/simulator'
 import { cn } from 'cn'
 
 export default function CategoryResult({
   category,
   metric,
 }: {
-  category: DottedName
+  category: TestCategory
   metric: Metrics
 }) {
   const locale = useLocale()
@@ -24,7 +25,7 @@ export default function CategoryResult({
     remainingQuestionsByCategories,
     currentCategory,
     questionsByCategories,
-  } = useFormState()
+  } = useFormFlow()
 
   const { title, icons, numericValue } = useRule(category, metric)
 

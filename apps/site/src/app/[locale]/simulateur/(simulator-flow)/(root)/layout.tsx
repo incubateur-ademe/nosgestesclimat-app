@@ -8,7 +8,7 @@ import CurrentSimulationTracker from '@/components/tracking/CurrentSimulationTra
 import { parseModel } from '@/helpers/server/model/models'
 import type { Locale } from '@/i18nConfig'
 import logger from '@/logger/logger.server'
-import { EngineProvider, FormProvider } from '@/publicodes-state'
+import { EngineProvider, FormFlowProvider } from '@/publicodes-state'
 import { getCurrentSimulation } from '@/services/simulations/get-current-simulation'
 import { isSimulationCompleted } from '@nosgestesclimat/core/features/simulations/helpers/simulation-guards'
 import { redirect } from 'next/navigation'
@@ -44,14 +44,18 @@ export default async function SimulationLayout({
   const model = parseModel(currentSimulation.model)
   return (
     <ClientLayout
-      simulation={currentSimulation}
       skipLinksDisplayed={new Set(['main', 'footer'])}
       locale={locale}
       userSession={user}>
       <CurrentSimulationTracker currentSimulation={currentSimulation} />
-      <EngineProvider rules={rules} root="bilan">
+      {/* Keyed by simulation id so starting a new simulation remounts engine and flow state. */}
+      <EngineProvider
+        key={currentSimulation.id}
+        rules={rules}
+        root="bilan"
+        simulation={currentSimulation}>
         {model && <LocalisationBanner model={model} />}
-        <FormProvider root="bilan">{children}</FormProvider>
+        <FormFlowProvider root="bilan">{children}</FormFlowProvider>
       </EngineProvider>
     </ClientLayout>
   )

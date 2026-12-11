@@ -1,5 +1,6 @@
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import { utils } from 'publicodes'
+import type { TestCategory } from '../../model/categories.ts'
 import type { Entries, MissingVariables, SafeEvaluate } from '../../types.ts'
 import {
   MUST_ASK_QUESTIONS,
@@ -130,44 +131,33 @@ export function getRemainingQuestions({
   })
 }
 
-export function getRelevantAnsweredQuestions({
+export function getFoldedQuestions({
   foldedSteps,
   everyQuestions,
 }: {
   foldedSteps: DottedName[]
   everyQuestions: DottedName[]
 }): DottedName[] {
-  return foldedSteps.filter((foldedStep) => {
-    // checks that there is still a question associated to the folded step
-    if (!everyQuestions.includes(foldedStep)) {
-      return false
-    }
-    return true
-  })
+  return foldedSteps.filter((foldedStep) => everyQuestions.includes(foldedStep))
 }
 
 export function getRelevantQuestions({
-  relevantAnsweredQuestions,
+  foldedQuestions,
   remainingQuestions,
   categories,
   subcategories,
   missingVariables,
 }: {
-  relevantAnsweredQuestions: DottedName[]
+  foldedQuestions: DottedName[]
   remainingQuestions: DottedName[]
-  categories: DottedName[]
+  categories: TestCategory[]
   subcategories: DottedName[]
   missingVariables: MissingVariables
 }): DottedName[] {
   return getSortedQuestionsList({
-    questions: [
-      /**
-       * We add every answered questions to display and every not answered
-       * questions to display to get every relevant questions
-       */
-      ...relevantAnsweredQuestions,
-      ...remainingQuestions,
-    ].filter((question) => !MUST_NOT_ASK_QUESTIONS.has(question)),
+    questions: [...foldedQuestions, ...remainingQuestions].filter(
+      (question) => !MUST_NOT_ASK_QUESTIONS.has(question)
+    ),
     categories,
     subcategories,
     missingVariables,
@@ -178,18 +168,17 @@ export function getQuestionsByCategories({
   categories,
   sortedRelevantQuestions,
 }: {
-  categories: DottedName[]
+  categories: TestCategory[]
   sortedRelevantQuestions: DottedName[]
-}): Record<DottedName, DottedName[]> {
+}): Record<TestCategory, DottedName[]> {
   return categories.reduce(
     (accumulator, currentValue) => ({
       ...accumulator,
       [currentValue]: sortedRelevantQuestions.filter((question) =>
-        // We check that the question is in the current category
         utils.ruleParent(question).includes(currentValue)
       ),
     }),
-    {} as Record<DottedName, DottedName[]>
+    {} as Record<TestCategory, DottedName[]>
   )
 }
 
@@ -197,16 +186,18 @@ export function getRemainingQuestionsByCategories({
   questionsByCategories,
   remainingQuestions,
 }: {
-  questionsByCategories: Record<DottedName, DottedName[]>
+  questionsByCategories: Record<TestCategory, DottedName[]>
   remainingQuestions: DottedName[]
-}): Record<DottedName, DottedName[]> {
-  return Object.entries(questionsByCategories).reduce(
+}): Record<TestCategory, DottedName[]> {
+  return (
+    Object.entries(questionsByCategories) as [TestCategory, DottedName[]][]
+  ).reduce(
     (accumulator, [category, questions]) => ({
       ...accumulator,
       [category]: questions.filter((question) =>
         remainingQuestions.includes(question)
       ),
     }),
-    {} as Record<DottedName, DottedName[]>
+    {} as Record<TestCategory, DottedName[]>
   )
 }

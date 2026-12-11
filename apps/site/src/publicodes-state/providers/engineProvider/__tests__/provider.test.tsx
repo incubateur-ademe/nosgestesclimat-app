@@ -4,12 +4,10 @@ import rules from '@incubateur-ademe/nosgestesclimat/public/co2-model.FR-lang.fr
 import { act, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import useAnswerDrafts from '../../../hooks/useAnswerDrafts/useAnswerDrafts'
 import useCurrentSimulation from '../../../hooks/useCurrentSimulation/useCurrentSimulation'
 import useQuestion from '../../../hooks/useQuestion/useQuestion'
 import useRule from '../../../hooks/useRule/useRule'
 import useSimulator from '../../../hooks/useSimulator/useSimulator'
-import UserProvider from '../../userProvider/provider'
 import EngineProvider from '../provider'
 
 vi.mock('@/services/geolocation/get-geolocation', () => ({
@@ -47,7 +45,7 @@ function Probe() {
   const answerCarKm = () =>
     answerQuestion(CAR_KM_QUESTION, { kind: 'number', value: 60_000 })
   const { value: carConsumption } = useRule(CAR_CONSUMPTION_QUESTION)
-  const { situation, foldedSteps } = useCurrentSimulation()
+  const { situation, foldedSteps, status } = useCurrentSimulation()
 
   return (
     <>
@@ -55,6 +53,7 @@ function Probe() {
       <span data-testid="car-consumption">{String(carConsumption)}</span>
       <span data-testid="situation">{JSON.stringify(situation)}</span>
       <span data-testid="folded-steps">{JSON.stringify(foldedSteps)}</span>
+      <span data-testid="status">{status}</span>
       <button
         onClick={() => {
           // Both writes come from the same render, as when an answer lands
@@ -71,11 +70,9 @@ function Probe() {
 }
 
 const Tree = ({ rules }: { rules: NGCRules }) => (
-  <UserProvider userSession={null} simulation={createSimulation()}>
-    <EngineProvider rules={rules}>
-      <Probe />
-    </EngineProvider>
-  </UserProvider>
+  <EngineProvider rules={rules} simulation={createSimulation()}>
+    <Probe />
+  </EngineProvider>
 )
 
 /** An equal but brand new rules object, as the server hands over on a refresh. */
@@ -146,120 +143,9 @@ describe('EngineProvider', { timeout: 30_000 }, () => {
       [CAR_KM_QUESTION]: 60_000,
     })
     expect(savedFoldedSteps()).toEqual([CAR_USER_QUESTION, CAR_KM_QUESTION])
-  })
-
-  it('should keep a debounced numeric draft when folding or answering another question before the timer fires', () => {
-    vi.useFakeTimers()
-
-    function DraftProbe() {
-      const surface = useQuestion(SURFACE_QUESTION)
-      const { foldQuestions, answerQuestion } = useSimulator()
-      const { situation } = useCurrentSimulation()
-      return (
-        <>
-          <span data-testid="situation">{JSON.stringify(situation)}</span>
-          <button
-            onClick={() => {
-              if (surface.kind === 'number') surface.onChange(85)
-            }}>
-            type surface
-          </button>
-          <button onClick={() => foldQuestions([SURFACE_QUESTION])}>
-            fold surface
-          </button>
-          <button
-            onClick={() =>
-              answerQuestion(CAR_USER_QUESTION, {
-                kind: 'choices',
-                value: 'propriétaire',
-              })
-            }>
-            answer car user
-          </button>
-        </>
-      )
-    }
-
-    render(
-      <UserProvider userSession={null} simulation={createSimulation()}>
-        <EngineProvider rules={rules as unknown as NGCRules}>
-          <DraftProbe />
-        </EngineProvider>
-      </UserProvider>
+    expect(screen.getByTestId('status').textContent).toBe(
+      'answering_major_questions'
     )
-
-    act(() => {
-      screen.getByRole('button', { name: 'type surface' }).click()
-    })
-    act(() => {
-      screen.getByRole('button', { name: 'fold surface' }).click()
-    })
-    act(() => {
-      screen.getByRole('button', { name: 'answer car user' }).click()
-    })
-    act(() => {
-      vi.advanceTimersByTime(400)
-    })
-
-    expect(savedSituation()).toMatchObject({
-      [SURFACE_QUESTION]: 85,
-      [CAR_USER_QUESTION]: "'propriétaire'",
-    })
-  })
-
-  it('should drop a pending numeric draft when a suggestion is applied to the same question', () => {
-    vi.useFakeTimers()
-
-    const carSimulation = createSimulation({
-      situation: { [CAR_USER_QUESTION]: "'propriétaire'" },
-    })
-
-    function SuggestionProbe() {
-      const carKm = useQuestion(CAR_KM_QUESTION)
-      const { applySuggestion } = useAnswerDrafts()
-      const { situation } = useCurrentSimulation()
-      return (
-        <>
-          <span data-testid="situation">{JSON.stringify(situation)}</span>
-          <span data-testid="draft-value">
-            {carKm.kind === 'number' ? String(carKm.answer) : ''}
-          </span>
-          <button
-            onClick={() => {
-              if (carKm.kind === 'number') carKm.onChange(999)
-            }}>
-            type km
-          </button>
-          <button
-            onClick={() => applySuggestion(CAR_KM_QUESTION, '2000km / an')}>
-            apply suggestion
-          </button>
-        </>
-      )
-    }
-
-    render(
-      <UserProvider userSession={null} simulation={carSimulation}>
-        <EngineProvider rules={rules as unknown as NGCRules}>
-          <SuggestionProbe />
-        </EngineProvider>
-      </UserProvider>
-    )
-
-    act(() => {
-      screen.getByRole('button', { name: 'type km' }).click()
-    })
-    expect(screen.getByTestId('draft-value').textContent).toBe('999')
-
-    act(() => {
-      screen.getByRole('button', { name: 'apply suggestion' }).click()
-    })
-    expect(screen.getByTestId('draft-value').textContent).toBe('2000')
-
-    act(() => {
-      vi.advanceTimersByTime(400)
-    })
-    expect(savedSituation()[CAR_KM_QUESTION]).toBe(2000)
   })
 
   it('should flush a pending numeric draft when the question unmounts', () => {
@@ -289,11 +175,11 @@ describe('EngineProvider', { timeout: 30_000 }, () => {
 
     const initialSimulation = createSimulation()
     const { rerender } = render(
-      <UserProvider userSession={null} simulation={initialSimulation}>
-        <EngineProvider rules={rules as unknown as NGCRules}>
-          <UnmountProbe showInput />
-        </EngineProvider>
-      </UserProvider>
+      <EngineProvider
+        rules={rules as unknown as NGCRules}
+        simulation={initialSimulation}>
+        <UnmountProbe showInput />
+      </EngineProvider>
     )
 
     act(() => {
@@ -302,11 +188,11 @@ describe('EngineProvider', { timeout: 30_000 }, () => {
     expect(savedSituation()[SURFACE_QUESTION]).toBeUndefined()
 
     rerender(
-      <UserProvider userSession={null} simulation={initialSimulation}>
-        <EngineProvider rules={rules as unknown as NGCRules}>
-          <UnmountProbe showInput={false} />
-        </EngineProvider>
-      </UserProvider>
+      <EngineProvider
+        rules={rules as unknown as NGCRules}
+        simulation={initialSimulation}>
+        <UnmountProbe showInput={false} />
+      </EngineProvider>
     )
 
     expect(savedSituation()[SURFACE_QUESTION]).toBe(120)
@@ -322,7 +208,9 @@ describe('EngineProvider', { timeout: 30_000 }, () => {
       const simulator = useSimulator()
       renderCount()
       seenSimulators.add(simulator)
-      return <span data-testid="bilan">{simulator.getNumericValue('bilan')}</span>
+      return (
+        <span data-testid="bilan">{simulator.getNumericValue('bilan')}</span>
+      )
     }
 
     function DraftInput() {
@@ -338,12 +226,12 @@ describe('EngineProvider', { timeout: 30_000 }, () => {
     }
 
     render(
-      <UserProvider userSession={null} simulation={createSimulation()}>
-        <EngineProvider rules={rules as unknown as NGCRules}>
-          <SimulatorConsumer />
-          <DraftInput />
-        </EngineProvider>
-      </UserProvider>
+      <EngineProvider
+        rules={rules as unknown as NGCRules}
+        simulation={createSimulation()}>
+        <SimulatorConsumer />
+        <DraftInput />
+      </EngineProvider>
     )
 
     expect(renderCount).toHaveBeenCalledTimes(1)

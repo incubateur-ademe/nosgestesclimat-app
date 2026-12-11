@@ -11,7 +11,7 @@ import {
   getHoverBorderCategoryColor,
   getTextCategoryColor,
 } from '@/helpers/getCategoryColorClass'
-import { useAnswerDrafts, useFormState, useRule } from '@/publicodes-state'
+import { useAnswerDrafts, useFormFlow, useRule } from '@/publicodes-state'
 import { trackEvent } from '@/utils/analytics/trackEvent'
 import { capitalizeString } from '@/utils/capitalizeString'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
@@ -25,7 +25,7 @@ export default function Suggestions({ question }: Props) {
   const { suggestions } = useRule(question)
   const { applySuggestion } = useAnswerDrafts()
 
-  const { currentCategory } = useFormState()
+  const { currentCategory } = useFormFlow()
 
   if (!suggestions?.length) return
 

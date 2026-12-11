@@ -1,9 +1,10 @@
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
+import type { TestCategory } from '../../model/categories.ts'
 import type { SafeEvaluate } from '../../types.ts'
 import {
+  getFoldedQuestions,
   getMissingVariables,
   getQuestionsByCategories,
-  getRelevantAnsweredQuestions,
   getRelevantQuestions,
   getRemainingQuestions,
   getRemainingQuestionsByCategories,
@@ -12,7 +13,7 @@ import {
 interface Props {
   root: DottedName
   evaluate: SafeEvaluate
-  categories: DottedName[]
+  categories: TestCategory[]
   subcategories: DottedName[]
   foldedSteps: DottedName[]
   everyQuestions: DottedName[]
@@ -43,12 +44,12 @@ export function getQuestions({
     categories,
     subcategories,
   })
-  const relevantAnsweredQuestions = getRelevantAnsweredQuestions({
+  const foldedQuestions = getFoldedQuestions({
     foldedSteps,
     everyQuestions,
   })
   const relevantQuestions = getRelevantQuestions({
-    relevantAnsweredQuestions,
+    foldedQuestions,
     remainingQuestions,
     categories,
     subcategories,
@@ -65,7 +66,7 @@ export function getQuestions({
   return {
     missingVariables,
     remainingQuestions,
-    relevantAnsweredQuestions,
+    foldedQuestions,
     relevantQuestions,
     questionsByCategories,
     remainingQuestionsByCategories,

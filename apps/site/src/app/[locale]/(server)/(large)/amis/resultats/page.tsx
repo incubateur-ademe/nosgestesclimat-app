@@ -28,19 +28,16 @@ export default async function GroupResultsPage({
 
   return (
     /*
-      The engine seeds its situation from the provider's simulation, so the
-      provider must hold the simulation the group actually uses — not the
+      The engine seeds its situation from the group's simulation — not the
       user's newest one — otherwise the chart and the accordion below would
-      describe two different tests.
-
-      Keyed by its id so that updating the participation to a newer simulation
-      re-seeds both the provider and the engine, which only read it at mount.
+      describe two different tests. Keyed by its id so updating the
+      participation to a newer simulation remounts the engine.
     */
-    <UserProvider
-      key={userSimulation.id}
-      simulation={userSimulation}
-      userSession={user}>
-      <EngineProvider rules={rules}>
+    <UserProvider userSession={user}>
+      <EngineProvider
+        key={userSimulation.id}
+        rules={rules}
+        simulation={userSimulation}>
         <div className="pb-8">
           <GoBackLink
             className="mb-4 font-bold"

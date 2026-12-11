@@ -89,7 +89,7 @@ describe('getQuestions', () => {
       foldedSteps: [CAR_KM, 'transport . ancienne question' as DottedName],
     })
 
-    expect(simulator.getQuestions().relevantAnsweredQuestions).toEqual([CAR_KM])
+    expect(simulator.getQuestions().foldedQuestions).toEqual([CAR_KM])
   })
 
   it('reuses the cached result across reads and invalidates on each committed write', () => {
