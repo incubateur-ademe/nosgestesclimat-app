@@ -22,6 +22,11 @@ export interface Action {
   /** Publicodes rule. Using an id is more stable than the rule name */
   ruleId: string
   /**
+   * Id of the action's rule: its public rule's default-metric Rule row. Null
+   * until the action's Notion row names its rule.
+   */
+  ruleIdV2: number | null
+  /**
    * Whether the action's applicability varies between people, meaning its
    * rule has no hard-coded `applicable si: oui` / `non`.
    */
@@ -60,6 +65,8 @@ export interface ActionTranslationInput {
 export interface NewAction {
   trackingId: string
   ruleId: string
+  /** Id of the action's rule: its public rule's default-metric Rule row. */
+  ruleIdV2: number | null
   themeId: string
   targeted?: boolean | null
   publishedAt?: Date | null

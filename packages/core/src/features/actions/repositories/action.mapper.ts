@@ -20,6 +20,7 @@ interface DbActionIdentity {
   id: string
   trackingId: string
   ruleId: string
+  ruleIdV2: number | null
   targeted: boolean | null
   publishedAt: Date | null
   deletedAt: Date | null
@@ -51,6 +52,7 @@ export const mapAction = (
     emoji: theme.emoji,
   },
   ruleId: dbAction.ruleId,
+  ruleIdV2: dbAction.ruleIdV2,
   targeted: dbAction.targeted ?? undefined,
   media: translation.media
     ? (translation.media as unknown as Action['media'])
@@ -68,6 +70,8 @@ export const mapNewActionToPrisma = (
 ): Prisma.ActionCreateInput => ({
   trackingId: action.trackingId,
   ruleId: action.ruleId,
+  rule:
+    action.ruleIdV2 === null ? undefined : { connect: { id: action.ruleIdV2 } },
   themeId: action.themeId,
   targeted: action.targeted,
   publishedAt: action.publishedAt,
@@ -81,6 +85,12 @@ export const mapUpdatedActionToPrisma = (
 ): Prisma.ActionUpdateInput => ({
   trackingId: data.trackingId,
   ruleId: data.ruleId,
+  rule:
+    data.ruleIdV2 === undefined
+      ? undefined
+      : data.ruleIdV2 === null
+        ? { disconnect: true }
+        : { connect: { id: data.ruleIdV2 } },
   themeId: data.themeId,
   targeted: data.targeted,
   publishedAt: data.publishedAt,
