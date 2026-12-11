@@ -1474,10 +1474,12 @@ entries:
   results.saveResults.title.lock: 'Retrouvez facilement vos résultats '
   results.year: year
   results.year.lock: an
-  results.groupThankYou.cta: See the results
-  results.groupThankYou.cta.lock: Voir les résultats
-  results.groupThankYou.title: Thank you for completing the test!
-  results.groupThankYou.title.lock: Merci d'avoir complété le test !
+  results.groupThankYou.cta: See the group's results
+  results.groupThankYou.cta.lock: Voir les résultats du collectif
+  results.groupThankYou.title.friends: Where do you stand in the group <2></2><3>“{{groupName}}”</3>?
+  results.groupThankYou.title.friends.lock: Où vous situez-vous dans le groupe <2></2><3>« {{groupName}} »</3> ?
+  results.groupThankYou.title.organisation: Where do you stand among the participants of <2></2><3>“{{groupName}}”</3>?
+  results.groupThankYou.title.organisation.lock: Où vous situez-vous parmi les participants de <2></2><3>« {{groupName}} »</3> ?
   pages.result.unauthorized: <0>These results are protected</0><1>To access them, you need to log in with the same e-mail address you used to save them.</1><2>Connect me</2>
   pages.result.unauthorized.lock: <0>Ces résultats sont protégés</0><1>Pour y accéder, vous devez vous connecter avec le même e-mail que celui utilisé lors de leur sauvegarde.</1><2>Me connecter</2>
   pages.result.notfound: <0>Impossible to find these results</0><1>This means that they do not exist, or that they are not linked to your e-mail.</1><2>In the latter case, you can try logging in again with a different username and password.</2><3>Back to my space</3>
@@ -1490,8 +1492,8 @@ entries:
   results.saveResults.buttonLabel.authenticated.noPreviousResults.lock: Accéder à mon espace
   common.navigation.nextQuestion.loading.label: End the test and go to the results page, loading in progress
   common.navigation.nextQuestion.loading.label.lock: Terminer le test et accéder à la page de résultats, chargement en cours
-  results.groupThankYou.description: Find out the results of the group test <2> “{{groupName}} ”</2>
-  results.groupThankYou.description.lock: Découvrez les résultats du test collectif <2>"{{groupName}}"</2>
+  results.groupThankYou.description: Thank you for taking the test! You can compare your results with those of the group.
+  results.groupThankYou.description.lock: Merci d'avoir fait le test ! Vous pouvez comparer vos résultats à ceux du groupe.
   results.objective.collectiveEffort.companies: The companies
   results.objective.collectiveEffort.companies.lock: Les entreprises
   results.objective.collectiveEffort.collectivities: Local authorities
