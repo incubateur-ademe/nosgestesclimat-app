@@ -88,6 +88,7 @@ export const config = {
      * - _next/static (static files)
      * - _next/image (image optimization files)
      * - _static (CMS assets proxied to S3, cf. next.config.ts rewrites)
+     * - storybook (Storybook statique des review apps)
      * - favicon.ico / favicon.png (favicon files)
      * - images (public images directory)
      * - manifest.webmanifest (PWA manifest)
@@ -107,7 +108,7 @@ export const config = {
      */
     {
       source:
-        '/((?!_next/static|_next/image|_static|favicon.ico|favicon.png|images|manifest.webmanifest|scripts|demos|misc|videos|robots.txt|sitemap.xml|datashare|app-crash|\\.well-known).*)',
+        '/((?!_next/static|_next/image|_static|storybook|favicon.ico|favicon.png|images|manifest.webmanifest|scripts|demos|misc|videos|robots.txt|sitemap.xml|datashare|app-crash|\\.well-known).*)',
     },
   ],
 }

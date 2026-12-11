@@ -5,12 +5,11 @@ import '../src/design-system/marianne.css'
 import '../src/locales/initClient'
 import '../src/styles/globals.css'
 
-// Initialize MSW for GitHub Pages
-// Custom domain (storybook.nosgestesclimat.fr) serves from root,
-// so no repository prefix is needed.
+// Relative URL: resolves to /mockServiceWorker.js at the root (GitHub Pages)
+// and to /storybook/mockServiceWorker.js on review apps.
 initialize({
   serviceWorker: {
-    url: '/mockServiceWorker.js',
+    url: './mockServiceWorker.js',
   },
 })
 
