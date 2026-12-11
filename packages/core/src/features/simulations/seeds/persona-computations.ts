@@ -8,7 +8,7 @@ import {
   buildRuleIdToDottedName,
   evaluateAction,
 } from '../../actions/helpers/action-assessment.ts'
-import type { ActionEvaluation } from '../../actions/types/action.ts'
+import type { ActionAssessment } from '../../actions/types/action.ts'
 import { createTestEngine } from '../../simulation-computation/factories/engine.factory.ts'
 import { getComputedResults } from '../../simulations/helpers/get-computed-results.ts'
 import type { ComputedResults } from '../../simulations/validators/computed-results.schema.ts'
@@ -29,7 +29,7 @@ export interface PersonaComputation {
 
 export interface PersonaActionAssessment {
   ruleId: string
-  applicability: ActionEvaluation
+  applicability: ActionAssessment
 }
 
 /**
@@ -78,7 +78,7 @@ const computeActionAssessments = (
       createdAt,
     })
 
-    const applicability: ActionEvaluation = evaluation.success
+    const applicability: ActionAssessment = evaluation.success
       ? evaluation.data
       : // A failed evaluation is left unassessed: "applicability unknown".
         { applicable: undefined, impact: undefined }

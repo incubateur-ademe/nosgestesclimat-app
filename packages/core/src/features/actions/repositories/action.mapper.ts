@@ -20,6 +20,7 @@ interface DbActionIdentity {
   id: string
   trackingId: string
   ruleId: string
+  ruleIdV2: number | null
   publishedAt: Date | null
   deletedAt: Date | null
 }
@@ -50,6 +51,7 @@ export const mapAction = (
     emoji: theme.emoji,
   },
   ruleId: dbAction.ruleId,
+  ruleIdV2: dbAction.ruleIdV2,
   media: translation.media
     ? (translation.media as unknown as Action['media'])
     : undefined,
@@ -66,11 +68,22 @@ export const mapNewActionToPrisma = (
 ): Prisma.ActionCreateInput => ({
   trackingId: action.trackingId,
   ruleId: action.ruleId,
+  rule:
+    action.ruleIdV2 === null ? undefined : { connect: { id: action.ruleIdV2 } },
   themeId: action.themeId,
   publishedAt: action.publishedAt,
   deletedAt: action.deletedAt,
   translations: mapActionTranslationsToPrismaCreate(action.translations),
 })
+
+/** `undefined` keeps the action's rule, `null` unlinks it, an id links it. */
+const mapUpdatedActionRuleToPrisma = (
+  ruleIdV2: number | null | undefined
+): Prisma.ActionUpdateInput['rule'] => {
+  if (ruleIdV2 === undefined) return undefined
+  if (ruleIdV2 === null) return { disconnect: true }
+  return { connect: { id: ruleIdV2 } }
+}
 
 export const mapUpdatedActionToPrisma = (
   id: string,
@@ -78,6 +91,7 @@ export const mapUpdatedActionToPrisma = (
 ): Prisma.ActionUpdateInput => ({
   trackingId: data.trackingId,
   ruleId: data.ruleId,
+  rule: mapUpdatedActionRuleToPrisma(data.ruleIdV2),
   themeId: data.themeId,
   publishedAt: data.publishedAt,
   deletedAt: data.deletedAt,
@@ -101,24 +115,10 @@ export const mapPersonalizedAction = ({
 const mapAssessment = (
   dbAssessment: Prisma.ActionAssessmentModel
 ): ActionAssessment => {
-  const base = {
-    id: dbAssessment.id,
-    simulationId: dbAssessment.simulationId,
-    actionId: dbAssessment.actionId,
-    createdAt: dbAssessment.createdAt,
-  }
   if (dbAssessment.applicable === true) {
-    return {
-      ...base,
-      applicable: true,
-      impact: dbAssessment.impact ?? undefined,
-    }
+    return { applicable: true, impact: dbAssessment.impact ?? undefined }
   }
-  return {
-    ...base,
-    applicable: dbAssessment.applicable ?? undefined,
-    impact: undefined,
-  }
+  return { applicable: dbAssessment.applicable ?? undefined, impact: undefined }
 }
 
 const mapActionChoice = (

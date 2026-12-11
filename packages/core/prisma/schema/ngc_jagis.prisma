@@ -2,6 +2,10 @@ model Action {
   id            String              @id @default(uuid()) @db.Uuid
   trackingId    String
   ruleId        String              @db.Uuid
+  /// The action's rule: its default-metric Rule row, set by the Notion sync
+  /// from the rule name. Null until the action's Notion row names its rule.
+  ruleIdV2      Int?
+  rule          Rule?               @relation(fields: [ruleIdV2], references: [id], onDelete: Restrict)
   themeId       String              @db.Uuid
   translations  ActionTranslation[]
   createdAt     DateTime            @default(now())
