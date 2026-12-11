@@ -91,7 +91,7 @@ export default async function Email({
           <Trans i18nKey="common.optional">facultatif</Trans>
         </span>
       </Subtitle>
-      <UserProvider userSession={user} simulation={currentSimulation}>
+      <UserProvider userSession={user}>
         <QueryClientProviderWrapper>
           <AuthenticateUserForm
             intent={hasPoll ? 'participate-to-poll' : 'save-simulation'}

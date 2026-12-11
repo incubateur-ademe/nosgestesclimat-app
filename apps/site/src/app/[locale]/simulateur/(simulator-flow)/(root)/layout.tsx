@@ -44,12 +44,16 @@ export default async function SimulationLayout({
   const model = parseModel(currentSimulation.model)
   return (
     <ClientLayout
-      simulation={currentSimulation}
       skipLinksDisplayed={new Set(['main', 'footer'])}
       locale={locale}
       userSession={user}>
       <CurrentSimulationTracker currentSimulation={currentSimulation} />
-      <EngineProvider rules={rules} root="bilan">
+      {/* Keyed by simulation id so starting a new simulation remounts engine and flow state. */}
+      <EngineProvider
+        key={currentSimulation.id}
+        rules={rules}
+        root="bilan"
+        simulation={currentSimulation}>
         {model && <LocalisationBanner model={model} />}
         <FormFlowProvider root="bilan">{children}</FormFlowProvider>
       </EngineProvider>

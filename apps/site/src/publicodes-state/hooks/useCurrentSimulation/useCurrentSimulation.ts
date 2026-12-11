@@ -2,8 +2,9 @@
 
 import type { Simulation } from '@/helpers/server/model/simulations'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
+import { useContext } from 'react'
+import { SimulationContext } from '../../providers/engineProvider/context'
 import type { Situation } from '../../types'
-import useUser from '../useUser/useUser'
 
 /**
  * Stable fallbacks for callers that read a field of a possibly-absent
@@ -19,7 +20,7 @@ export const EMPTY_FOLDED_STEPS: DottedName[] = []
  * is everywhere except the simulator flow.
  */
 export function useOptionalSimulation(): Simulation | undefined {
-  return useUser().simulation
+  return useContext(SimulationContext)
 }
 
 /**

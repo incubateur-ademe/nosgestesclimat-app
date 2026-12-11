@@ -1,12 +1,11 @@
 'use client'
 
+import type { Simulation } from '@/helpers/server/model/simulations'
 import _logger from '@/logger/logger.browser'
 import {
   EMPTY_FOLDED_STEPS,
   EMPTY_SITUATION,
-  useOptionalSimulation,
 } from '@/publicodes-state/hooks/useCurrentSimulation/useCurrentSimulation'
-import useUser from '@/publicodes-state/hooks/useUser/useUser'
 import type { Situation } from '@/publicodes-state/types'
 import { isServerSide } from '@/utils/nextjs/isServerSide'
 import type { DottedName, NGCRules } from '@incubateur-ademe/nosgestesclimat'
@@ -19,14 +18,20 @@ import {
   type SimulationState,
   type Simulator,
 } from '@nosgestesclimat/simulator'
-import { useCallback, useMemo, useState, type PropsWithChildren } from 'react'
-import { AnswerDraftsContext, SimulatorContext } from './context'
+import { type PropsWithChildren, useCallback, useMemo, useState } from 'react'
+import {
+  AnswerDraftsContext,
+  SimulationContext,
+  SimulatorContext,
+} from './context'
 
 const logger = _logger.child({ scope: 'site.engine.simulator' })
 
 interface Props {
   rules: Partial<NGCRules>
   root?: DottedName
+  /** Persisted simulation seeded from the server. Absent on routes without an active simulation. */
+  simulation?: Simulation
   initialSituation?: Situation
 }
 
@@ -34,11 +39,10 @@ export default function EngineProvider({
   rules,
   root = 'bilan',
   children,
+  simulation: serverSimulation,
   initialSituation,
 }: PropsWithChildren<Props>) {
-  // Falls back to an empty situation on routes without an active simulation.
-  const simulation = useOptionalSimulation()
-  const { setSimulation } = useUser()
+  const [simulation, setSimulation] = useState(serverSimulation)
   const situation = initialSituation ?? simulation?.situation ?? EMPTY_SITUATION
   const foldedSteps = simulation?.foldedSteps ?? EMPTY_FOLDED_STEPS
   const status = simulation?.status ?? 'not_started'
@@ -66,7 +70,7 @@ export default function EngineProvider({
         }
       })
     },
-    [setSimulation]
+    []
   )
 
   const simulator = useMemo<Simulator | undefined>(
@@ -92,10 +96,12 @@ export default function EngineProvider({
   )
 
   return (
-    <SimulatorContext.Provider value={simulator}>
-      <AnswerDraftsContext.Provider value={answerDrafts}>
-        {children}
-      </AnswerDraftsContext.Provider>
-    </SimulatorContext.Provider>
+    <SimulationContext.Provider value={simulation}>
+      <SimulatorContext.Provider value={simulator}>
+        <AnswerDraftsContext.Provider value={answerDrafts}>
+          {children}
+        </AnswerDraftsContext.Provider>
+      </SimulatorContext.Provider>
+    </SimulationContext.Provider>
   )
 }

@@ -4,22 +4,18 @@ import { useCallback, useContext } from 'react'
 import userContext from '../../providers/userProvider/context'
 import type { User } from '../../types'
 import useTutorials from './hooks/useTutorials'
-import useUpdateCurrentSimulation from './hooks/useUpdateCurrentSimulation'
 
 /**
  * A hook to get and set every info about a user
  */
 export default function useUser() {
-  const { user, setUser, tutorials, setTutorials, simulation, setSimulation } =
-    useContext(userContext)
+  const { user, setUser, tutorials, setTutorials } = useContext(userContext)
 
   const updateName = useCallback(
     (name: string) =>
       setUser((prevUser: User | null) => prevUser && { ...prevUser, name }),
     [setUser]
   )
-
-  const updateCurrentSimulation = useUpdateCurrentSimulation({ setSimulation })
 
   const { hideTutorial, showTutorial } = useTutorials({ setTutorials })
 
@@ -48,18 +44,5 @@ export default function useUser() {
      * Set a tutorial to seen (it should not be displayed)
      */
     hideTutorial,
-    /**
-     * The user's simulation, or `undefined` until one has been persisted
-     * server-side. Simulations are created by server actions only.
-     */
-    simulation,
-    /**
-     * A setter for the simulation (used to clear it, e.g. on logout)
-     */
-    setSimulation,
-    /**
-     * Update the current simulation — a no-op when there is none
-     */
-    updateCurrentSimulation,
   }
 }
