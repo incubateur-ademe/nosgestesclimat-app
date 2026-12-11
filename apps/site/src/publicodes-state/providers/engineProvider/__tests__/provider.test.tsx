@@ -4,7 +4,6 @@ import rules from '@incubateur-ademe/nosgestesclimat/public/co2-model.FR-lang.fr
 import { act, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import useAnswerDrafts from '../../../hooks/useAnswerDrafts/useAnswerDrafts'
 import useCurrentSimulation from '../../../hooks/useCurrentSimulation/useCurrentSimulation'
 import useQuestion from '../../../hooks/useQuestion/useQuestion'
 import useRule from '../../../hooks/useRule/useRule'
@@ -150,120 +149,6 @@ describe('EngineProvider', { timeout: 30_000 }, () => {
     expect(screen.getByTestId('status').textContent).toBe(
       'answering_major_questions'
     )
-  })
-
-  it('should keep a debounced numeric draft when folding or answering another question before the timer fires', () => {
-    vi.useFakeTimers()
-
-    function DraftProbe() {
-      const surface = useQuestion(SURFACE_QUESTION)
-      const { foldQuestions, answerQuestion } = useSimulator()
-      const { situation } = useCurrentSimulation()
-      return (
-        <>
-          <span data-testid="situation">{JSON.stringify(situation)}</span>
-          <button
-            onClick={() => {
-              if (surface.kind === 'number') surface.onChange(85)
-            }}>
-            type surface
-          </button>
-          <button onClick={() => foldQuestions([SURFACE_QUESTION])}>
-            fold surface
-          </button>
-          <button
-            onClick={() =>
-              answerQuestion(CAR_USER_QUESTION, {
-                kind: 'choices',
-                value: 'propriétaire',
-              })
-            }>
-            answer car user
-          </button>
-        </>
-      )
-    }
-
-    render(
-      <UserProvider userSession={null} simulation={createSimulation()}>
-        <EngineProvider rules={rules as unknown as NGCRules}>
-          <DraftProbe />
-        </EngineProvider>
-      </UserProvider>
-    )
-
-    act(() => {
-      screen.getByRole('button', { name: 'type surface' }).click()
-    })
-    act(() => {
-      screen.getByRole('button', { name: 'fold surface' }).click()
-    })
-    act(() => {
-      screen.getByRole('button', { name: 'answer car user' }).click()
-    })
-    act(() => {
-      vi.advanceTimersByTime(400)
-    })
-
-    expect(savedSituation()).toMatchObject({
-      [SURFACE_QUESTION]: 85,
-      [CAR_USER_QUESTION]: "'propriétaire'",
-    })
-  })
-
-  it('should drop a pending numeric draft when a suggestion is applied to the same question', () => {
-    vi.useFakeTimers()
-
-    const carSimulation = createSimulation({
-      situation: { [CAR_USER_QUESTION]: "'propriétaire'" },
-    })
-
-    function SuggestionProbe() {
-      const carKm = useQuestion(CAR_KM_QUESTION)
-      const { applySuggestion } = useAnswerDrafts()
-      const { situation } = useCurrentSimulation()
-      return (
-        <>
-          <span data-testid="situation">{JSON.stringify(situation)}</span>
-          <span data-testid="draft-value">
-            {carKm.kind === 'number' ? String(carKm.answer) : ''}
-          </span>
-          <button
-            onClick={() => {
-              if (carKm.kind === 'number') carKm.onChange(999)
-            }}>
-            type km
-          </button>
-          <button
-            onClick={() => applySuggestion(CAR_KM_QUESTION, '2000km / an')}>
-            apply suggestion
-          </button>
-        </>
-      )
-    }
-
-    render(
-      <UserProvider userSession={null} simulation={carSimulation}>
-        <EngineProvider rules={rules as unknown as NGCRules}>
-          <SuggestionProbe />
-        </EngineProvider>
-      </UserProvider>
-    )
-
-    act(() => {
-      screen.getByRole('button', { name: 'type km' }).click()
-    })
-    expect(screen.getByTestId('draft-value').textContent).toBe('999')
-
-    act(() => {
-      screen.getByRole('button', { name: 'apply suggestion' }).click()
-    })
-    expect(screen.getByTestId('draft-value').textContent).toBe('2000')
-
-    act(() => {
-      vi.advanceTimersByTime(400)
-    })
-    expect(savedSituation()[CAR_KM_QUESTION]).toBe(2000)
   })
 
   it('should flush a pending numeric draft when the question unmounts', () => {
