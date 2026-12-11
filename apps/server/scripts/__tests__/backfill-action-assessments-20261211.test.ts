@@ -247,7 +247,7 @@ describe('backfillActionAssessments', () => {
 
     const result = await backfillActionAssessments({ dry: false, client })
 
-    expect(result).toEqual({ dry: false, matched: 0, skipped: 0 })
+    expect(result).toEqual({ dry: false, matched: 0, unlinked: 0 })
     expect(await evaluations(pg)).toEqual([
       expect.objectContaining({
         simulationId,
@@ -283,10 +283,10 @@ describe('backfillActionAssessments', () => {
       }
     })
 
-    it('skips the assessments of unlinked actions and counts them', async () => {
+    it('leaves out the assessments of unlinked actions and counts them', async () => {
       const result = await backfillActionAssessments({ dry: false, client })
 
-      expect(result).toEqual({ dry: false, matched: 3, skipped: 3 })
+      expect(result).toEqual({ dry: false, matched: 3, unlinked: 3 })
       const stored = await evaluations(pg)
       expect(stored).toHaveLength(3)
       expect(stored.every(({ ruleId }) => ruleId === linkedRuleId)).toBe(true)
@@ -295,7 +295,7 @@ describe('backfillActionAssessments', () => {
     it('reports the assessments to copy and writes nothing in dry mode', async () => {
       const result = await backfillActionAssessments({ client })
 
-      expect(result).toEqual({ dry: true, matched: 3, skipped: 3 })
+      expect(result).toEqual({ dry: true, matched: 3, unlinked: 3 })
       expect(await evaluations(pg)).toEqual([])
     })
 
@@ -321,7 +321,7 @@ describe('backfillActionAssessments', () => {
 
       const second = await backfillActionAssessments({ dry: false, client })
 
-      expect(second).toEqual({ dry: false, matched: 0, skipped: 3 })
+      expect(second).toEqual({ dry: false, matched: 0, unlinked: 3 })
       expect(await evaluations(pg)).toEqual(before)
     })
   })

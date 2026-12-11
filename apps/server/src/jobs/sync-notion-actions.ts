@@ -139,6 +139,9 @@ export const NotionActionRowSchema = v.pipe(
 
 type NotionActionRow = InferOutput<typeof NotionActionRowSchema>
 
+/** A valid row, with the id of the Rule row its `rule_name` names. */
+type LinkedNotionActionRow = NotionActionRow & { ruleIdV2: number | null }
+
 export interface NotionRawRow {
   ID?: string | number
   theme?: string | null
@@ -218,12 +221,11 @@ export async function syncNotionActions({
   )
 
   const { validRows, invalidRows } = validateNotionRows(themes, engine, rows)
-  const ruleIds = await upsertActionRules(engine, validRows)
+  const linkedRows = await upsertActionRules(engine, validRows)
   const { toCreate, toUpdate, toDelete } = categorizeNotionRows(
     rows,
-    validRows,
-    existingDbActions,
-    ruleIds
+    linkedRows,
+    existingDbActions
   )
 
   // Create new actions
@@ -303,7 +305,8 @@ function validateNotionRows(
         invalidRows.push({ row, reason: 'unknown_rule' })
         continue
       }
-      if (parsedRules[ruleName].rawNode.public !== 'oui') {
+      const [modelRule] = getModelRule(engine, ruleName)
+      if (!modelRule.public) {
         invalidRows.push({ row, reason: 'non_public_rule' })
         continue
       }
@@ -316,26 +319,29 @@ function validateNotionRows(
 
 /**
  * Upserts the default-metric Rule row of each rule the rows name, as the
- * evaluation service stores a public rule, and returns their ids by name.
+ * evaluation service stores a public rule, and links each row to its id.
  */
 async function upsertActionRules(
   engine: Engine,
   rows: NotionActionRow[]
-): Promise<Map<string, number>> {
+): Promise<LinkedNotionActionRow[]> {
   const ruleNames = new Set(rows.flatMap((row) => row.rule_name ?? []))
   const rules = await upsertRules(
     [...ruleNames].flatMap((name) =>
       getModelRule(engine, name).filter((rule) => !rule.appliesToWaterMetric)
     )
   )
-  return new Map(rules.map((rule) => [rule.name, rule.id]))
+  const ruleIds = new Map(rules.map((rule) => [rule.name, rule.id]))
+  return rows.map((row) => ({
+    ...row,
+    ruleIdV2: row.rule_name ? (ruleIds.get(row.rule_name) ?? null) : null,
+  }))
 }
 
 function categorizeNotionRows(
   allRows: NotionRawRow[],
-  validRows: NotionActionRow[],
-  existingDbActions: Action[],
-  ruleIds: Map<string, number>
+  validRows: LinkedNotionActionRow[],
+  existingDbActions: Action[]
 ) {
   const allNotionActionSlugs = new Set(allRows.map((r) => r.slug))
   // Map existing actions by slug for easy lookup
@@ -355,7 +361,7 @@ function categorizeNotionRows(
   const duplicatedEnglishSlugs = findDuplicatedEnglishSlugs(validRows)
 
   for (const row of validRows) {
-    const action = mapNotionRowToAction(row, duplicatedEnglishSlugs, ruleIds)
+    const action = mapNotionRowToAction(row, duplicatedEnglishSlugs)
     const existing = existingActionsBySlug[row.slug]
 
     if (existing) {
@@ -602,9 +608,8 @@ function extractEnglishTranslation(
 }
 
 function mapNotionRowToAction(
-  row: NotionActionRow,
-  duplicatedEnglishSlugs: Set<string>,
-  ruleIds: Map<string, number>
+  row: LinkedNotionActionRow,
+  duplicatedEnglishSlugs: Set<string>
 ): NewAction {
   const media = row.media_fr
 
@@ -615,7 +620,7 @@ function mapNotionRowToAction(
   return {
     trackingId: row.tracking_id,
     ruleId: row.rule_id,
-    ruleIdV2: row.rule_name ? (ruleIds.get(row.rule_name) ?? null) : null,
+    ruleIdV2: row.ruleIdV2,
     themeId: row.theme,
     publishedAt: row.published_at ?? null,
     deletedAt: null, // Actions from Notion are active

@@ -76,18 +76,22 @@ export const mapNewActionToPrisma = (
   translations: mapActionTranslationsToPrismaCreate(action.translations),
 })
 
+/** `undefined` keeps the action's rule, `null` unlinks it, an id links it. */
+const mapUpdatedActionRuleToPrisma = (
+  ruleIdV2: number | null | undefined
+): Prisma.ActionUpdateInput['rule'] => {
+  if (ruleIdV2 === undefined) return undefined
+  if (ruleIdV2 === null) return { disconnect: true }
+  return { connect: { id: ruleIdV2 } }
+}
+
 export const mapUpdatedActionToPrisma = (
   id: string,
   data: UpdatedAction
 ): Prisma.ActionUpdateInput => ({
   trackingId: data.trackingId,
   ruleId: data.ruleId,
-  rule:
-    data.ruleIdV2 === undefined
-      ? undefined
-      : data.ruleIdV2 === null
-        ? { disconnect: true }
-        : { connect: { id: data.ruleIdV2 } },
+  rule: mapUpdatedActionRuleToPrisma(data.ruleIdV2),
   themeId: data.themeId,
   publishedAt: data.publishedAt,
   deletedAt: data.deletedAt,

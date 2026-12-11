@@ -101,8 +101,9 @@ export type ActionChoice = {
 // state that they won't commit to a given action.
 export type ActionChoiceType = 'committed' // | 'rejected'
 
-export type ActionEvaluation =
-  // Case 1. The action is applicable and the impact is either a number or not evaluable
+/** What a simulation says about an action, as personalized actions carry it */
+export type ActionAssessment =
+  // Case 1. The action is applicable, with an impact or with none
   | {
       applicable: true
       impact: number | undefined
@@ -121,31 +122,13 @@ export type ActionEvaluation =
 export type NewActionAssessment = {
   simulationId: string
   actionId: string
-} & ActionEvaluation
+} & ActionAssessment
 
 /** An action assessment as stored, read back by the code that writes them. */
 export type StoredActionAssessment = NewActionAssessment & {
   id: string
   createdAt: Date
 }
-
-/** What a simulation says about an action, as personalized actions carry it */
-export type ActionAssessment =
-  // Case 1. The action is applicable, with an impact or with none
-  | {
-      applicable: true
-      impact: number | undefined
-    }
-  // Case 2. The action is not applicable
-  | {
-      applicable: false
-      impact: undefined
-    }
-  // Case 3. Missing data to assess the action
-  | {
-      applicable: undefined
-      impact: undefined
-    }
 
 export interface PersonalizedAction extends Action {
   choice: Pick<ActionChoice, 'type' | 'chosenAt'> | null
