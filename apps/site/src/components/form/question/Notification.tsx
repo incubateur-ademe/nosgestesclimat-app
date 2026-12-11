@@ -8,7 +8,7 @@ import {
   getBorderCategoryColor,
   getTextCategoryColor,
 } from '@/helpers/getCategoryColorClass'
-import { useFormState, useRule, useSimulationWrites } from '@/publicodes-state'
+import { useFormState, useRule, useSimulator } from '@/publicodes-state'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import { motion } from 'framer-motion'
 
@@ -18,7 +18,7 @@ interface Props {
 
 export default function Notification({ notification }: Props) {
   const { description } = useRule(notification)
-  const { dismissNotification } = useSimulationWrites()
+  const { dismissNotification } = useSimulator()
   const { currentCategory } = useFormState()
 
   if (!notification || !description) return null

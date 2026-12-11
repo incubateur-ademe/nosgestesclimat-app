@@ -1,38 +1,28 @@
 'use client'
 
-import type { Answer } from '@nosgestesclimat/simulator'
 import type { Evaluation } from 'publicodes'
 import { type ComponentProps } from 'react'
-import type { NumericFormat } from 'react-number-format'
+import type { NumberFormatValues, NumericFormat } from 'react-number-format'
 import RawNumberInput from './numberInput/RawNumberInput'
-import { useNumberInputState } from './numberInput/useNumberInputState'
 
 interface Props {
   unit?: string
   value?: Evaluation<number>
   placeholder?: string
-  onAnswer: (answer: Answer<'number'>) => void
-  onClear: () => void
+  onChange: (values: NumberFormatValues) => void
   id?: string
   className?: string
 }
 
 export default function NumberInput({
   unit,
-  value: defaultValue,
+  value,
   placeholder,
-  onAnswer,
-  onClear,
+  onChange,
   className,
   id,
   ...props
-}: ComponentProps<typeof NumericFormat> & Props) {
-  const { value, onChange } = useNumberInputState({
-    value: defaultValue,
-    onChange: onAnswer,
-    onClear,
-  })
-
+}: Omit<ComponentProps<typeof NumericFormat>, 'onChange'> & Props) {
   return (
     <RawNumberInput
       className={className}

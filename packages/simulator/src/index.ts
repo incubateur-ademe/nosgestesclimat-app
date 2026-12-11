@@ -1,35 +1,43 @@
 // Public API: what is not exported here stays private.
-export type { Answer, AnswerKind } from './answer.ts'
-export { getRuleBounds, isOutOfBounds } from './bounds.ts'
+export type { Answer } from './answer.ts'
 export {
   orderedCategories,
   orderedTestCategories,
   orderedTestCategoriesWithProfile,
 } from './categories.ts'
+export {
+  createAnswerDrafts,
+  type AnswerDraftMap,
+  type AnswerDrafts,
+  type AnswerDraftsOptions,
+} from './createAnswerDrafts.ts'
+export {
+  createModel,
+  type ModelOptions,
+  type SimulatorModel,
+} from './createModel.ts'
 export { getNamespace } from './getNamespace.ts'
 export { getQuestionKind, type QuestionKind } from './getQuestionKind.ts'
-export {
-  getMissingVariables,
-  getQuestionsByCategories,
-  getRelevantAnsweredQuestions,
-  getRelevantQuestions,
-  getRemainingQuestions,
-  getRemainingQuestionsByCategories,
-} from './getQuestions.ts'
+export type { QuestionModel } from './getQuestionModel.ts'
 export { getQuestionsWithForgottenAtTheEnd } from './getQuestionsWithForgottenAtTheEnd.ts'
-export { getRuleProjection } from './getRuleProjection.ts'
+export type {
+  CommitScheduler,
+  MosaicChildView,
+  QuestionView,
+} from './getQuestionView.ts'
 export { getSomme } from './getSomme.ts'
-export { getSubcatsOfCategory } from './getSubcatsOfCategory.ts'
+export { getSubcategoriesOfCategory } from './getSubcatsOfCategory.ts'
 export type { Logger } from './logger.ts'
 export {
-  MUST_ASK_QUESTIONS,
-  MUST_NOT_ASK_QUESTIONS,
   MUST_SHOW_DESCRIPTION,
-  NON_PRIORITY_QUESTIONS,
   NUMBER_MOSAIC_WITHOUT_BUTTONS,
-  PRIORITY_QUESTIONS,
 } from './questions.ts'
-export { CARBONE, createSimulator, type Simulator } from './simulator.ts'
+export {
+  createSimulator,
+  type SimulationState,
+  type Simulator,
+  type SimulatorOptions,
+} from './simulator.ts'
 export type {
   Engine,
   Entries,
@@ -40,11 +48,3 @@ export type {
   SafeEvaluate,
   Situation,
 } from './types.ts'
-export {
-  answerQuestions,
-  clearAnswer,
-  commitAnswers,
-  dismissNotification,
-  foldQuestions,
-  type SimulationUpdate,
-} from './writeAnswers.ts'

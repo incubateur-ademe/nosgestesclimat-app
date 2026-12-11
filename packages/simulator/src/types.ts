@@ -12,6 +12,8 @@ export type Entries<T> = [keyof T, T[keyof T]][]
 
 export type Metric = Metrics
 
+export const CARBONE: Metric = 'carbone'
+
 export type Situation = PublicodesSituation<DottedName>
 
 export type ParsedRules = PublicodesParsedRules<DottedName>

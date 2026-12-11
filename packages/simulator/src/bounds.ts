@@ -1,24 +1,57 @@
-import type { NGCRuleNode } from '@incubateur-ademe/nosgestesclimat'
+import type { DottedName, NGCRuleNode } from '@incubateur-ademe/nosgestesclimat'
+import type { Answer } from './answer.ts'
 
-export const DEFAULT_PLANCHER = 0
-export const DEFAULT_PLAFOND = 1_000_000
+export const DEFAULT_FLOOR = 0
+export const DEFAULT_CEILING = 1_000_000
 
 /** A rule's floor and ceiling. A bound the model computes is not read yet. */
 export function getRuleBounds(rule: NGCRuleNode | undefined): {
-  plancher: number
-  plafond: number
+  floor: number
+  ceiling: number
 } {
-  const plancher = rule?.rawNode.plancher
-  const plafond = rule?.rawNode.plafond
+  const floor = rule?.rawNode.plancher
+  const ceiling = rule?.rawNode.plafond
   return {
-    plancher: typeof plancher === 'number' ? plancher : DEFAULT_PLANCHER,
-    plafond: typeof plafond === 'number' ? plafond : DEFAULT_PLAFOND,
+    floor: typeof floor === 'number' ? floor : DEFAULT_FLOOR,
+    ceiling: typeof ceiling === 'number' ? ceiling : DEFAULT_CEILING,
   }
 }
 
 export function isOutOfBounds(
   value: number,
-  { plancher, plafond }: { plancher: number; plafond: number }
+  { floor, ceiling }: { floor: number; ceiling: number }
 ): boolean {
-  return value < plancher || value > plafond
+  return value < floor || value > ceiling
+}
+
+/** Return the question (or mosaic children) whose current numeric value is outside bounds. */
+export function getOutOfBoundsQuestions({
+  getBounds,
+  dottedName,
+  answer,
+  mosaicChildren,
+}: {
+  getBounds: (name: DottedName) => { floor: number; ceiling: number }
+  dottedName: DottedName
+  answer: Answer | undefined
+  mosaicChildren: DottedName[]
+}): DottedName[] {
+  if (answer?.kind === 'number') {
+    return typeof answer.value === 'number' &&
+      isOutOfBounds(answer.value, getBounds(dottedName))
+      ? [dottedName]
+      : []
+  }
+
+  if (answer?.kind === 'numberMosaic') {
+    return mosaicChildren.filter((child) => {
+      const childValue = answer.children[child]
+      return (
+        typeof childValue === 'number' &&
+        isOutOfBounds(childValue, getBounds(child))
+      )
+    })
+  }
+
+  return []
 }

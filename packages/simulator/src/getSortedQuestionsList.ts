@@ -1,5 +1,5 @@
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
-import { getSubcatsOfCategory } from './getSubcatsOfCategory.ts'
+import { getSubcategoriesOfCategory } from './getSubcatsOfCategory.ts'
 
 interface Props {
   questions: DottedName[]
@@ -37,7 +37,7 @@ export function getSortedQuestionsList({
     const aCategoryAndSubcategory = `${aSplittedName[0]} . ${aSplittedName[1]}`
     const bCategoryAndSubcategory = `${bSplittedName[0]} . ${bSplittedName[1]}`
 
-    const subcategoriesOfBothQuestions = getSubcatsOfCategory(
+    const subcategoriesOfBothQuestions = getSubcategoriesOfCategory(
       categoryOfBothQuestions as DottedName,
       subcategories as DottedName[]
     )

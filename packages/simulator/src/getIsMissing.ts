@@ -4,19 +4,19 @@ import type { Situation } from './types.ts'
 interface Props {
   dottedName: DottedName
   situation: Situation
-  questionsOfMosaicFromParent?: DottedName[]
+  mosaicChildren?: DottedName[]
 }
 
-export function getIsMissing({
+export function isMissing({
   dottedName,
   situation,
-  questionsOfMosaicFromParent = [],
+  mosaicChildren = [],
 }: Props): boolean {
   if (situation[dottedName] || situation[dottedName] === 0) {
     return false
   }
   if (
-    questionsOfMosaicFromParent.find(
+    mosaicChildren.find(
       (question) => situation[question] || situation[question] === 0
     )
   ) {

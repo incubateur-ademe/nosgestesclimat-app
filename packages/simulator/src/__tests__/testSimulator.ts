@@ -1,0 +1,29 @@
+import rules from '@incubateur-ademe/nosgestesclimat/public/co2-model.FR-lang.fr.json' with { type: 'json' }
+import {
+  createModel,
+  createSimulator,
+  type Logger,
+  type SimulationState,
+  type Simulator,
+} from '../index.ts'
+
+export const silentLogger: Logger = { debug() {}, warn() {}, error() {} }
+
+/** Shared compiled real model; each test gets its own isolated simulation state. */
+export const testModel = createModel({
+  rules: rules as never,
+  logger: silentLogger,
+})
+
+/** Create a simulator with isolated in-memory state on the shared real model. */
+export function createTestSimulator(
+  initial?: Partial<SimulationState>
+): Simulator {
+  return createSimulator({
+    model: testModel,
+    state: {
+      situation: { ...(initial?.situation ?? {}) },
+      foldedSteps: [...(initial?.foldedSteps ?? [])],
+    },
+  })
+}

@@ -8,24 +8,24 @@ interface Props {
   everyMosaicChildrenWithParent: Record<DottedName, DottedName[]>
   dottedName: DottedName
 }
-export function getQuestionsOfMosaic({
+
+export function getMosaicChildren({
   mosaicNode,
   everyMosaicChildrenWithParent,
   dottedName,
 }: Props) {
   if (!mosaicNode) {
     return {
-      questionsOfMosaicFromParent: [],
-      aucunOption: undefined,
+      mosaicChildren: [],
+      noneOption: undefined,
     }
   }
 
-  const questionsOfMosaicFromParent = everyMosaicChildrenWithParent[dottedName]
-
-  const aucunOption = mosaicNode['option aucun']
+  const mosaicChildren = everyMosaicChildrenWithParent[dottedName]
+  const noneOption = mosaicNode['option aucun']
 
   return {
-    questionsOfMosaicFromParent,
-    aucunOption,
+    mosaicChildren,
+    noneOption,
   }
 }

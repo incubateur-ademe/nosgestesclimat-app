@@ -18,3 +18,6 @@ export function safeEvaluate(
   }
   return evaluation
 }
+
+export const toNumericValue = (value: unknown): number =>
+  Number(value) === value ? (value as number) : 0

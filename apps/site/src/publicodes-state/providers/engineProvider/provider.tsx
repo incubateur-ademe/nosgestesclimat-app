@@ -2,15 +2,25 @@
 
 import _logger from '@/logger/logger.browser'
 import {
+  EMPTY_FOLDED_STEPS,
   EMPTY_SITUATION,
   useOptionalSimulation,
 } from '@/publicodes-state/hooks/useCurrentSimulation/useCurrentSimulation'
+import useUser from '@/publicodes-state/hooks/useUser/useUser'
 import type { Situation } from '@/publicodes-state/types'
 import { isServerSide } from '@/utils/nextjs/isServerSide'
 import type { DottedName, NGCRules } from '@incubateur-ademe/nosgestesclimat'
-import { createSimulator } from '@nosgestesclimat/simulator'
-import { type PropsWithChildren, useMemo } from 'react'
-import { SimulatorContext } from './context'
+import {
+  createAnswerDrafts,
+  createModel,
+  createSimulator,
+  type AnswerDraftMap,
+  type AnswerDrafts,
+  type SimulationState,
+  type Simulator,
+} from '@nosgestesclimat/simulator'
+import { type PropsWithChildren, useCallback, useMemo, useState } from 'react'
+import { AnswerDraftsContext, SimulatorContext } from './context'
 
 const logger = _logger.child({ scope: 'site.engine.simulator' })
 
@@ -26,32 +36,63 @@ export default function EngineProvider({
   children,
   initialSituation,
 }: PropsWithChildren<Props>) {
-  // Mounted on routes where the user may have no simulation yet (documentation,
-  // plan du site, actions with no completed test…): fall back to an empty situation.
-  const situationFromUser = useOptionalSimulation()?.situation
-  /**
-   * The situation the engine is seeded with. Deliberately not frozen at mount:
-   * the engine is rebuilt whenever the `rules` prop changes identity, and the
-   * server hands over a new (deep-equal) rules object on every route refresh.
-   * Seeding it with the answers given so far — rather than with the ones held
-   * at mount — keeps a rebuild from silently resetting the user's footprint to
-   * the model defaults mid-test.
-   */
-  const situation = initialSituation ?? situationFromUser ?? EMPTY_SITUATION
+  // Falls back to an empty situation on routes without an active simulation.
+  const simulation = useOptionalSimulation()
+  const { setSimulation } = useUser()
+  const situation = initialSituation ?? simulation?.situation ?? EMPTY_SITUATION
+  const foldedSteps = simulation?.foldedSteps ?? EMPTY_FOLDED_STEPS
+  const [drafts, setDrafts] = useState<AnswerDraftMap>({})
 
-  const simulator = useMemo(
-    () =>
-      isServerSide()
-        ? undefined
-        : createSimulator({ rules, situation, root, logger }),
-    // The situation seeds a rebuild; it is not what triggers one.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+  const model = useMemo(
+    () => (isServerSide() ? undefined : createModel({ rules, root, logger })),
     [rules, root]
+  )
+
+  const setState = useCallback(
+    (updater: (prev: SimulationState) => SimulationState) => {
+      setSimulation((prev) => {
+        if (!prev) return prev
+        const next = updater({
+          situation: prev.situation,
+          foldedSteps: prev.foldedSteps,
+        })
+        return {
+          ...prev,
+          situation: next.situation,
+          foldedSteps: next.foldedSteps,
+        }
+      })
+    },
+    [setSimulation]
+  )
+
+  const simulator = useMemo<Simulator | undefined>(
+    () =>
+      model &&
+      createSimulator({
+        model,
+        state: { situation, foldedSteps },
+        setState,
+      }),
+    [model, situation, foldedSteps, setState]
+  )
+
+  const answerDrafts = useMemo<AnswerDrafts | undefined>(
+    () =>
+      simulator &&
+      createAnswerDrafts({
+        simulator,
+        drafts,
+        setDrafts,
+      }),
+    [simulator, drafts, setDrafts]
   )
 
   return (
     <SimulatorContext.Provider value={simulator}>
-      {children}
+      <AnswerDraftsContext.Provider value={answerDrafts}>
+        {children}
+      </AnswerDraftsContext.Provider>
     </SimulatorContext.Provider>
   )
 }
