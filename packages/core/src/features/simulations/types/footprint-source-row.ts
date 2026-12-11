@@ -9,6 +9,7 @@ import type {
 /** Persisted footprint source row, carrying every locale's text in a `Translated` */
 export interface FootprintSourceRow {
   id: string
+  trackingId: string
   ruleName: DottedName
   title: Translated
   note?: Translated

@@ -9,6 +9,7 @@ import type { FootprintSourceRow } from '../../types/footprint-source-row.ts'
 export const footprintSources: FootprintSourceRow[] = [
   {
     id: '9b28c822-dd23-484f-a66d-0101fc5cf361',
+    trackingId: 'voiture',
     ruleName: 'transport . voiture',
     title: { fr: 'Voiture', en: 'Car' },
     display: 'always',
@@ -96,6 +97,7 @@ export const footprintSources: FootprintSourceRow[] = [
   },
   {
     id: 'b6aec6ad-1f3b-41c0-8426-2a97b4b6033f',
+    trackingId: 'avion',
     ruleName: 'transport . avion',
     title: { fr: 'Avion', en: 'Plane' },
     display: 'always',
@@ -176,6 +178,7 @@ export const footprintSources: FootprintSourceRow[] = [
   },
   {
     id: 'acd6a7bb-135b-4b7e-abf1-b165c45e0901',
+    trackingId: 'deux_roues_motorise',
     ruleName: 'transport . deux roues',
     title: { fr: 'Deux-roues motorisé', en: 'Motorised two-wheeler' },
     display: 'positive',
@@ -234,6 +237,7 @@ export const footprintSources: FootprintSourceRow[] = [
   },
   {
     id: '45d92642-d827-4f67-b32e-13cedfafcb5d',
+    trackingId: 'transports_en_commun_et_velo',
     ruleName: 'page de fin . transport . autres déplacements',
     title: {
       fr: 'Transports en commun et vélo',
@@ -294,6 +298,7 @@ export const footprintSources: FootprintSourceRow[] = [
   },
   {
     id: '05129c17-94b2-439e-8daa-e78f5cb16297',
+    trackingId: 'hebergement_en_vacances',
     ruleName: 'page de fin . logement . vacances',
     title: { fr: 'Hébergement en vacances', en: 'Holiday accommodation' },
     display: 'positive',
@@ -359,6 +364,7 @@ export const footprintSources: FootprintSourceRow[] = [
   },
   {
     id: '321b0c53-0b70-4063-86b7-cd033e90b593',
+    trackingId: 'viande',
     ruleName: 'page de fin . alimentation . part viande',
     title: { fr: 'Viande', en: 'Meat' },
     display: 'always',
@@ -432,6 +438,7 @@ export const footprintSources: FootprintSourceRow[] = [
   },
   {
     id: '82b7f39d-8252-40af-85ae-1cd2eb60805b',
+    trackingId: 'poisson',
     ruleName: 'page de fin . alimentation . part poisson',
     title: { fr: 'Poisson', en: 'Fish' },
     display: 'positive',
@@ -501,6 +508,7 @@ export const footprintSources: FootprintSourceRow[] = [
   },
   {
     id: '81649afc-3585-4f68-b0e0-b04b01c74b09',
+    trackingId: 'dechets',
     ruleName: 'alimentation . déchets',
     title: { fr: 'Déchets', en: 'Waste' },
     display: 'positive',
@@ -534,6 +542,7 @@ export const footprintSources: FootprintSourceRow[] = [
   },
   {
     id: '684ed9d9-299a-4f97-8610-679d6de8c1b9',
+    trackingId: 'aliments_vegetariens',
     ruleName: 'page de fin . alimentation . aliments végétariens',
     title: { fr: 'Aliments végétariens', en: 'Vegetarian food' },
     display: 'positive',
@@ -604,6 +613,7 @@ export const footprintSources: FootprintSourceRow[] = [
   },
   {
     id: 'be7372dc-ac8d-4154-b8fa-1e8a010c2ef0',
+    trackingId: 'boissons',
     ruleName: 'page de fin . alimentation . boisson',
     title: { fr: 'Boissons', en: 'Drinks' },
     display: 'positive',
@@ -669,6 +679,7 @@ export const footprintSources: FootprintSourceRow[] = [
   },
   {
     id: 'd0e46438-51ab-4e40-8018-54987be52bdf',
+    trackingId: 'chauffage',
     ruleName: 'logement . chauffage',
     title: {
       fr: 'Chauffage (hors électricité)',
@@ -754,6 +765,7 @@ export const footprintSources: FootprintSourceRow[] = [
   },
   {
     id: '4e826f72-6bcf-48cc-9ade-10a3b2686e23',
+    trackingId: 'electricite',
     ruleName: 'logement . électricité',
     title: { fr: 'Électricité', en: 'Electricity' },
     display: 'positive',
@@ -838,6 +850,7 @@ export const footprintSources: FootprintSourceRow[] = [
   },
   {
     id: 'e1932db5-7c3a-492a-aac2-0abea618218f',
+    trackingId: 'climatisation',
     ruleName: 'logement . climatisation',
     title: {
       fr: 'Gaz émis par la climatisation',
@@ -870,6 +883,7 @@ export const footprintSources: FootprintSourceRow[] = [
   },
   {
     id: '747ddc6c-ec23-40eb-9fa2-e6869e7d0c81',
+    trackingId: 'construction_logement',
     ruleName: 'page de fin . logement . construction',
     title: { fr: 'Construction de votre logement', en: 'Building your home' },
     display: 'positive',
@@ -930,6 +944,7 @@ export const footprintSources: FootprintSourceRow[] = [
   },
   {
     id: '4b985ade-744d-4513-beca-0816523975b5',
+    trackingId: 'travaux',
     ruleName: 'logement . construction . rénovation',
     title: { fr: 'Travaux', en: 'Renovation work' },
     display: 'positive',
@@ -959,6 +974,7 @@ export const footprintSources: FootprintSourceRow[] = [
   },
   {
     id: 'f07ef734-57ec-4d94-aeb3-f6729cb7395c',
+    trackingId: 'residence_secondaire',
     ruleName: 'logement . vacances . résidence secondaire',
     title: { fr: 'Résidence secondaire', en: 'Second home' },
     display: 'positive',
@@ -988,6 +1004,7 @@ export const footprintSources: FootprintSourceRow[] = [
   },
   {
     id: '7677d942-144a-4096-a136-126326855060',
+    trackingId: 'vetements',
     ruleName: 'divers . textile',
     title: { fr: 'Achats de vêtements', en: 'Clothing purchases' },
     display: 'positive',
@@ -1054,6 +1071,7 @@ export const footprintSources: FootprintSourceRow[] = [
   },
   {
     id: '6f32ac1b-c47b-4e24-bb43-e945523f4998',
+    trackingId: 'appareils_numeriques',
     ruleName: 'divers . numérique . appareils',
     title: {
       fr: "Achats d'appareils numériques",
@@ -1129,6 +1147,7 @@ export const footprintSources: FootprintSourceRow[] = [
   },
   {
     id: '91b92f0c-9c9f-4f33-8f95-b66922d2428b',
+    trackingId: 'achats_et_loisirs',
     ruleName: 'page de fin . consommation . autres achats et loisirs',
     title: { fr: 'Achats et loisirs', en: 'Shopping and leisure' },
     note: {
@@ -1195,6 +1214,7 @@ export const footprintSources: FootprintSourceRow[] = [
   },
   {
     id: '62050829-a7d4-4f8c-9fed-d4e94c54bf98',
+    trackingId: 'services_societaux',
     ruleName: 'services sociétaux',
     title: { fr: 'Services sociétaux', en: 'Societal services' },
     isSameForEveryone: true,

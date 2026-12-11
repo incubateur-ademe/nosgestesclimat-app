@@ -4,6 +4,7 @@ import { getFootprintSourceRows } from '../footprintSources'
 
 const source = (title: string, average: number): FootprintSource => ({
   id: title,
+  trackingId: title,
   ruleName: 'transport . voiture',
   title,
   locale: 'fr',

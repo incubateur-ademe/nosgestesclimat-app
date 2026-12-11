@@ -92,7 +92,7 @@ export default function FootprintSourcesSection({
     const share = footprintShareOf(value, footprintSources.total)
     trackEvent(
       captureFootprintSourceOpened({
-        footprintSource: source.id,
+        footprintSource: source.trackingId,
         rank: index + 1,
         footprintSharePercent: Math.round(share * 1000) / 10,
         differenceFromAverageKg: Math.round(value - source.average),

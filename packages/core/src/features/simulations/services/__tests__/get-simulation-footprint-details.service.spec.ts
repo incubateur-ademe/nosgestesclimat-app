@@ -106,6 +106,7 @@ describe('getSimulationFootprintDetails', () => {
         {
           source: {
             id: '9b28c822-dd23-484f-a66d-0101fc5cf361',
+            trackingId: 'voiture',
             ruleName: 'transport . voiture',
             title: 'Voiture',
             locale: 'fr',

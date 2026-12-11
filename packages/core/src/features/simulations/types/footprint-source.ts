@@ -15,6 +15,8 @@ export type FootprintSourceDisplay = 'always' | 'positive'
  */
 export interface FootprintSource {
   id: string
+  /** Human readable id for tracking purposes, in snake case */
+  trackingId: string
   /**
    * The public model rule valuing this source, the same for every model
    * version. A simulation shows the source only when it has an evaluation of
