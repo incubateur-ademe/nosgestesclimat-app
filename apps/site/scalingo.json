@@ -15,7 +15,6 @@
       "size": "M"
     }
   },
-  "firewall_rules": [],
   "env": {
     "NEXT_PUBLIC_SITE_URL": {
       "generator": "url"
