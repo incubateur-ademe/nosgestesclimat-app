@@ -8,7 +8,6 @@ import useCurrentSimulation from '../../../hooks/useCurrentSimulation/useCurrent
 import useQuestion from '../../../hooks/useQuestion/useQuestion'
 import useRule from '../../../hooks/useRule/useRule'
 import useSimulator from '../../../hooks/useSimulator/useSimulator'
-import UserProvider from '../../userProvider/provider'
 import EngineProvider from '../provider'
 
 vi.mock('@/services/geolocation/get-geolocation', () => ({
@@ -71,11 +70,9 @@ function Probe() {
 }
 
 const Tree = ({ rules }: { rules: NGCRules }) => (
-  <UserProvider userSession={null} simulation={createSimulation()}>
-    <EngineProvider rules={rules}>
-      <Probe />
-    </EngineProvider>
-  </UserProvider>
+  <EngineProvider rules={rules} simulation={createSimulation()}>
+    <Probe />
+  </EngineProvider>
 )
 
 /** An equal but brand new rules object, as the server hands over on a refresh. */
@@ -178,11 +175,11 @@ describe('EngineProvider', { timeout: 30_000 }, () => {
 
     const initialSimulation = createSimulation()
     const { rerender } = render(
-      <UserProvider userSession={null} simulation={initialSimulation}>
-        <EngineProvider rules={rules as unknown as NGCRules}>
-          <UnmountProbe showInput />
-        </EngineProvider>
-      </UserProvider>
+      <EngineProvider
+        rules={rules as unknown as NGCRules}
+        simulation={initialSimulation}>
+        <UnmountProbe showInput />
+      </EngineProvider>
     )
 
     act(() => {
@@ -191,11 +188,11 @@ describe('EngineProvider', { timeout: 30_000 }, () => {
     expect(savedSituation()[SURFACE_QUESTION]).toBeUndefined()
 
     rerender(
-      <UserProvider userSession={null} simulation={initialSimulation}>
-        <EngineProvider rules={rules as unknown as NGCRules}>
-          <UnmountProbe showInput={false} />
-        </EngineProvider>
-      </UserProvider>
+      <EngineProvider
+        rules={rules as unknown as NGCRules}
+        simulation={initialSimulation}>
+        <UnmountProbe showInput={false} />
+      </EngineProvider>
     )
 
     expect(savedSituation()[SURFACE_QUESTION]).toBe(120)
@@ -229,12 +226,12 @@ describe('EngineProvider', { timeout: 30_000 }, () => {
     }
 
     render(
-      <UserProvider userSession={null} simulation={createSimulation()}>
-        <EngineProvider rules={rules as unknown as NGCRules}>
-          <SimulatorConsumer />
-          <DraftInput />
-        </EngineProvider>
-      </UserProvider>
+      <EngineProvider
+        rules={rules as unknown as NGCRules}
+        simulation={createSimulation()}>
+        <SimulatorConsumer />
+        <DraftInput />
+      </EngineProvider>
     )
 
     expect(renderCount).toHaveBeenCalledTimes(1)
