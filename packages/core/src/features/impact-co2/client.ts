@@ -13,6 +13,8 @@ const API_URL = 'https://impactco2.fr/api/v1'
  * render by this much at most.
  */
 const REQUEST_TIMEOUT_MS = 2_500
+/** Extra attempts after a request throws or answers with an error status. */
+const REQUEST_RETRIES = 1
 
 const CategoryResponseSchema = v.object({
   data: v.array(v.object({ slug: v.string(), ecv: v.number() })),
@@ -26,9 +28,9 @@ type ImpactCo2Deps = { apiKey?: string }
 
 /**
  * Calls `GET /thematiques/ecv/{category}` for one category and returns its ecv
- * values, one per slug. (`thematiques/ecv` is the API's own French path.)
- * Without an `apiKey`, the API still answers, with a warning that anonymous
- * access may be cut.
+ * values, one per slug, retrying once on failure. (`thematiques/ecv` is the
+ * API's own French path.) Without an `apiKey`, the API still answers, with a
+ * warning that anonymous access may be cut.
  */
 export const createFetchCategory =
   ({ apiKey }: ImpactCo2Deps = {}) =>
@@ -38,9 +40,10 @@ export const createFetchCategory =
     const url = `${API_URL}/thematiques/ecv/${category}`
     let response: Response
     try {
-      response = await fetch(url, {
+      response = await fetchWithRetry(url, {
         headers: apiKey ? { Authorization: `Bearer ${apiKey}` } : {},
-        signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+        timeoutMs: REQUEST_TIMEOUT_MS,
+        retries: REQUEST_RETRIES,
       })
     } catch (cause) {
       return failure(
@@ -108,4 +111,30 @@ export const createFetchManyEcv = ({ apiKey }: ImpactCo2Deps = {}) => {
     }
     return success(ecvBySlug)
   }
+}
+
+/**
+ * `fetch`, tried again up to `retries` more times while it throws or answers
+ * with an error status. Each attempt gets its own `timeoutMs`. Resolves with
+ * the last response, ok or not, and throws the last error if the final attempt
+ * threw.
+ */
+const fetchWithRetry = async (
+  url: string,
+  {
+    retries,
+    timeoutMs,
+    ...init
+  }: Omit<RequestInit, 'signal'> & { retries: number; timeoutMs: number }
+): Promise<Response> => {
+  try {
+    const response = await fetch(url, {
+      ...init,
+      signal: AbortSignal.timeout(timeoutMs),
+    })
+    if (response.ok || retries === 0) return response
+  } catch (error) {
+    if (retries === 0) throw error
+  }
+  return fetchWithRetry(url, { ...init, retries: retries - 1, timeoutMs })
 }

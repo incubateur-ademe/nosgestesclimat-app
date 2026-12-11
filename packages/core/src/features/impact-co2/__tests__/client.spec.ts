@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { createFetchManyEcv } from '../client.ts'
+import { createFetchCategory, createFetchManyEcv } from '../client.ts'
 import { ImpactCo2RequestFailedError } from '../errors.ts'
 
 const okResponse = (data: { name: string; slug: string; ecv: number }[]) => ({
@@ -154,5 +154,49 @@ describe('createFetchManyEcv', () => {
     expect(
       new Headers(fetchMock.mock.calls[0]?.[1]?.headers).has('Authorization')
     ).toBe(false)
+  })
+})
+
+describe('createFetchCategory', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  it('retries once when the first attempt fails', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockRejectedValueOnce(new TypeError('fetch failed'))
+      .mockResolvedValue(
+        okResponse([{ name: 'TGV', slug: 'tgv', ecv: 0.00293 }])
+      )
+    vi.stubGlobal('fetch', fetchMock)
+
+    const result = await createFetchCategory()('transport')
+
+    expect.assert(result.success)
+    expect(result.data).toEqual([{ slug: 'tgv', ecv: 0.00293 }])
+    expect(fetchMock).toHaveBeenCalledTimes(2)
+  })
+
+  it('fails after one retry when the retry fails too', async () => {
+    const fetchMock = vi.fn().mockResolvedValue({ ok: false, status: 503 })
+    vi.stubGlobal('fetch', fetchMock)
+
+    const result = await createFetchCategory()('transport')
+
+    expect.assert(!result.success)
+    expect(result.error).toBeInstanceOf(ImpactCo2RequestFailedError)
+    expect(result.error).toMatchObject({ status: 503 })
+    expect(fetchMock).toHaveBeenCalledTimes(2)
+  })
+
+  it('does not retry when the first attempt succeeds', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(okResponse([]))
+    vi.stubGlobal('fetch', fetchMock)
+
+    const result = await createFetchCategory()('transport')
+
+    expect.assert(result.success)
+    expect(fetchMock).toHaveBeenCalledTimes(1)
   })
 })
