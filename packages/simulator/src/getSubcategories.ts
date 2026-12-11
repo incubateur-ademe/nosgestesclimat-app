@@ -1,24 +1,24 @@
-import _logger from '@/logger/logger.browser'
 import type {
   DottedName,
   NGCRuleNode,
   NGCRulesNodes,
 } from '@incubateur-ademe/nosgestesclimat'
-import { getSomme } from '@nosgestesclimat/core/features/simulations/helpers/get-somme'
 import { utils } from 'publicodes'
-
-const logger = _logger.child({ scope: 'site.engine.getSubcategories' })
+import { getSomme } from './getSomme.ts'
+import type { Logger } from './logger.ts'
 
 export function getSubcategories({
   categories,
   everyRules,
   parsedRules,
   safeGetRule,
+  logger,
 }: {
   categories: DottedName[]
   everyRules: DottedName[]
   parsedRules: NGCRulesNodes | undefined
   safeGetRule?: (rule: DottedName) => NGCRuleNode | undefined
+  logger: Logger
 }) {
   // No parsed rules means no engine — the server builds none (`useEngine`), so
   // every category would be reported as missing.
@@ -34,6 +34,7 @@ export function getSubcategories({
       if (!rule) {
         logger.warn('No rule found for the category', {
           dottedName: currentValue,
+          scope: 'simulator.getSubcategories',
         })
         return accumulator
       }
@@ -42,6 +43,7 @@ export function getSubcategories({
       if (!sum) {
         logger.warn('No [somme] found for the category', {
           dottedName: currentValue,
+          scope: 'simulator.getSubcategories',
         })
         return accumulator
       }

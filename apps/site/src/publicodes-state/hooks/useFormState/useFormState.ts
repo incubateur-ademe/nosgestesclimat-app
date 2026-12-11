@@ -1,7 +1,7 @@
 'use client'
 
-import { orderedTestCategoriesWithProfile } from '@/constants/model/categories'
 import type { Categories } from '@incubateur-ademe/nosgestesclimat'
+import { orderedTestCategoriesWithProfile } from '@nosgestesclimat/simulator'
 import { useContext, useMemo } from 'react'
 import formContext from '../../providers/formProvider/context'
 import useNavigation from './hooks/useNavigation'

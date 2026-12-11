@@ -1,24 +1,25 @@
 'use client'
 
-import type { PropsWithChildren } from 'react'
-
+import _logger from '@/logger/logger.browser'
 import {
   EMPTY_SITUATION,
   useOptionalSimulation,
 } from '@/publicodes-state/hooks/useCurrentSimulation/useCurrentSimulation'
 import type { Situation } from '@/publicodes-state/types'
+import { isServerSide } from '@/utils/nextjs/isServerSide'
 import type { DottedName, NGCRules } from '@incubateur-ademe/nosgestesclimat'
-import { EngineContext } from './context'
-import { useCategories } from './hooks/useCategories'
-import { useEngine } from './hooks/useEngine'
-import { useRules } from './hooks/useRules'
+import { createSimulator } from '@nosgestesclimat/simulator'
+import { type PropsWithChildren, useMemo } from 'react'
+import { SimulatorContext } from './context'
+
+const logger = _logger.child({ scope: 'site.engine.simulator' })
 
 interface Props {
   rules: Partial<NGCRules>
   root?: DottedName
-  shouldAlwaysDisplayChildren?: boolean
   initialSituation?: Situation
 }
+
 export default function EngineProvider({
   rules,
   root = 'bilan',
@@ -38,46 +39,19 @@ export default function EngineProvider({
    */
   const situation = initialSituation ?? situationFromUser ?? EMPTY_SITUATION
 
-  const { engine, pristineEngine, safeEvaluate, safeGetRule } = useEngine(
-    rules,
-    situation
+  const simulator = useMemo(
+    () =>
+      isServerSide()
+        ? undefined
+        : createSimulator({ rules, situation, root, logger }),
+    // The situation seeds a rebuild; it is not what triggers one.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [rules, root]
   )
 
-  const {
-    parsedRules,
-    everyRules,
-    everyInactiveRules,
-    everyQuestions,
-    everyNotifications,
-    everyMosaicChildrenWithParent,
-    rawMissingVariables,
-  } = useRules({ engine: pristineEngine, root })
-
-  const { categories, subcategories } = useCategories({
-    parsedRules,
-    everyRules,
-    safeGetRule,
-  })
-
   return (
-    <EngineContext.Provider
-      value={{
-        rules,
-        engine,
-        pristineEngine,
-        safeEvaluate,
-        safeGetRule,
-        parsedRules,
-        everyRules,
-        everyInactiveRules,
-        everyQuestions,
-        everyNotifications,
-        everyMosaicChildrenWithParent,
-        rawMissingVariables,
-        categories,
-        subcategories,
-      }}>
+    <SimulatorContext.Provider value={simulator}>
       {children}
-    </EngineContext.Provider>
+    </SimulatorContext.Provider>
   )
 }
