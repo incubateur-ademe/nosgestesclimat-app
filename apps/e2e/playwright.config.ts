@@ -22,6 +22,9 @@ export default defineConfig({
   ...sharedConfig,
   testDir: './tests',
   testIgnore: '**/preprod/**',
+  // One snapshot per test, shared by every browser: they record app output,
+  // not rendering.
+  snapshotPathTemplate: '{testDir}/__snapshots__/{testFilePath}/{arg}{ext}',
   globalSetup: './stack/global-setup.ts',
   // One stack per worker: Playwright's default (half the cores) would multiply
   // the stacks and the Postgres connections. Dev mode runs a single stack.
