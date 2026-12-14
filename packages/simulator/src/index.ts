@@ -6,6 +6,7 @@ export {
   type AnswerDraftsOptions,
 } from './drafts/createAnswerDrafts.ts'
 export type {
+  AnswerView,
   CommitScheduler,
   MosaicChildView,
   QuestionView,

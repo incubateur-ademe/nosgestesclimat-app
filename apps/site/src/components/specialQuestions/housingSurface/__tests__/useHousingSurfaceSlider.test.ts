@@ -17,9 +17,12 @@ vi.mock('@/hooks/useClientTranslation', () => ({
 function mockQuestion({ answer, value }: { answer?: number; value?: unknown }) {
   useQuestionMock.mockReturnValue({
     kind: 'number',
-    answer,
+    answer: {
+      kind: 'number',
+      value: answer,
+      onChange: vi.fn(),
+    },
     value,
-    onChange: vi.fn(),
   })
 }
 

@@ -24,8 +24,9 @@ export function useHousingSurfaceSlider(question: DottedName) {
 
   const [surface, setSurface] = useState<number | null>(() => {
     const initialSurface =
-      questionView.kind === 'number' && questionView.answer !== undefined
-        ? questionView.answer
+      questionView.answer?.kind === 'number' &&
+      questionView.answer.value !== undefined
+        ? questionView.answer.value
         : questionView.value
 
     return typeof initialSurface === 'number'
@@ -36,8 +37,8 @@ export function useHousingSurfaceSlider(question: DottedName) {
   const handleValueCommit = useCallback(
     (nextSurface: number) => {
       setSurface(nextSurface)
-      if (questionView.kind === 'number') {
-        questionView.onChange(nextSurface)
+      if (questionView.answer?.kind === 'number') {
+        questionView.answer.onChange(nextSurface)
       }
     },
     [questionView]

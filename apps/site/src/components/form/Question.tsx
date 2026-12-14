@@ -97,11 +97,14 @@ export default function Question({
         {isOpen &&
           (inputOverride ?? (
             <>
-              {question.kind === 'number' && (
+              {question.answer?.kind === 'number' && (
                 <NumberInput
                   unit={question.unit}
-                  value={question.answer}
-                  onChange={(values) => question.onChange(values.floatValue)}
+                  value={question.answer.value}
+                  onChange={(values) =>
+                    question.answer?.kind === 'number' &&
+                    question.answer.onChange(values.floatValue)
+                  }
                   placeholder={
                     question.isMissing && typeof question.value === 'number'
                       ? question.value.toLocaleString(locale, {
@@ -116,10 +119,10 @@ export default function Question({
                 />
               )}
 
-              {question.kind === 'boolean' && (
+              {question.answer?.kind === 'boolean' && (
                 <BooleanInput
-                  value={question.answer}
-                  onChange={question.onChange}
+                  value={question.answer.value}
+                  onChange={question.answer.onChange}
                   data-testid={dottedName}
                   label={question.label ?? ''}
                   firstInputId={DEFAULT_FOCUS_ELEMENT_ID}
@@ -128,12 +131,12 @@ export default function Question({
                 />
               )}
 
-              {question.kind === 'choices' && (
+              {question.answer?.kind === 'choices' && (
                 <ChoicesInput
                   question={dottedName}
                   choices={question.choices}
-                  value={question.answer}
-                  onChange={question.onChange}
+                  value={question.answer.value}
+                  onChange={question.answer.onChange}
                   data-testid={dottedName}
                   label={question.label ?? ''}
                   firstInputId={DEFAULT_FOCUS_ELEMENT_ID}
@@ -142,12 +145,15 @@ export default function Question({
                 />
               )}
 
-              {(question.kind === 'selectMosaic' ||
-                question.kind === 'numberMosaic') && (
+              {(question.answer?.kind === 'selectMosaic' ||
+                question.answer?.kind === 'numberMosaic') && (
                 <Mosaic
                   question={dottedName}
                   firstInputId={DEFAULT_FOCUS_ELEMENT_ID}
-                  mosaic={question}
+                  mosaic={question.answer}
+                  label={question.label}
+                  noneOption={question.noneOption}
+                  outOfBoundsQuestions={question.outOfBoundsQuestions}
                 />
               )}
             </>

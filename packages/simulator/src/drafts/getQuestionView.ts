@@ -34,49 +34,44 @@ export type MosaicChildView<K extends MosaicKind = MosaicKind> = {
   [P in K]: { kind: P; dottedName: DottedName } & MosaicChildShapes[P]
 }[K]
 
-type QuestionInfo = Omit<QuestionProjection, 'kind' | 'answer'>
-
-interface CommonQuestion extends QuestionInfo {
-  clearAnswer: () => void
-}
-
-/** Everything a question UI needs: rule info plus typed answer and handlers for its kind. */
-export type QuestionView =
-  | (CommonQuestion & {
+/** Typed answer value and write handlers for a question, discriminated by `kind`. */
+export type AnswerView =
+  | {
       kind: 'boolean'
-      answer: boolean | undefined
+      value: boolean | undefined
       onChange: (value: boolean | undefined) => void
-    })
-  | (CommonQuestion & {
+    }
+  | {
       kind: 'number'
-      answer: number | undefined
+      value: number | undefined
       onChange: (value: number | undefined) => void
-    })
-  | (CommonQuestion & {
+    }
+  | {
       kind: 'choices'
-      answer: string | undefined
+      value: string | undefined
       onChange: (value: string | undefined) => void
-    })
-  | (CommonQuestion & {
+    }
+  | {
       kind: 'selectMosaic'
       none: boolean
       children: MosaicChildView<'selectMosaic'>[]
       onNoneChange: (selected: boolean) => void
-    })
-  | (CommonQuestion & {
+    }
+  | {
       kind: 'numberMosaic'
       none: boolean
       children: MosaicChildView<'numberMosaic'>[]
       onNoneChange: (selected: boolean) => void
-    })
-  | (CommonQuestion & {
-      kind: 'notQuestion' | undefined
-    })
+    }
+
+/** Committed question projection with its `answer` upgraded to an interactive `AnswerView`. */
+export type QuestionView = Omit<QuestionProjection, 'answer'> & {
+  answer: AnswerView | undefined
+}
 
 interface QuestionActions {
   stage: (answer: Answer) => void
   commit: (answer: Answer) => void
-  clear: () => void
 }
 
 interface GetQuestionViewOptions {
@@ -87,7 +82,62 @@ interface GetQuestionViewOptions {
   commitScheduler?: CommitScheduler
 }
 
-/** Build the discriminated question view, overlaying any staged draft and its bounds. */
+function buildAnswerView(
+  answer: Answer,
+  mosaicChildren: DottedName[],
+  stageOrCommit: (value: Answer, delay?: number) => void
+): AnswerView {
+  switch (answer.kind) {
+    case 'boolean':
+      return {
+        kind: 'boolean',
+        value: answer.value,
+        onChange: (value) => stageOrCommit({ kind: 'boolean', value }),
+      }
+    case 'number':
+      return {
+        kind: 'number',
+        value: answer.value,
+        onChange: (value) => stageOrCommit({ kind: 'number', value }),
+      }
+    case 'choices':
+      return {
+        kind: 'choices',
+        value: answer.value,
+        onChange: (value) => stageOrCommit({ kind: 'choices', value }),
+      }
+    case 'selectMosaic':
+      return {
+        kind: 'selectMosaic',
+        none: answer.none,
+        children: mosaicChildren.map((dottedName) => ({
+          kind: 'selectMosaic',
+          dottedName,
+          value: answer.children[dottedName],
+          onChange: (value) =>
+            stageOrCommit(setChild(answer, mosaicChildren, dottedName, value)),
+        })),
+        onNoneChange: (selected) =>
+          stageOrCommit(setNone('selectMosaic', selected)),
+      }
+    case 'numberMosaic':
+      return {
+        kind: 'numberMosaic',
+        none: answer.none,
+        children: mosaicChildren.map((dottedName) => ({
+          kind: 'numberMosaic',
+          dottedName,
+          value: answer.children[dottedName],
+          onChange: (value) =>
+            stageOrCommit(setChild(answer, mosaicChildren, dottedName, value)),
+        })),
+        onNoneChange: (selected) =>
+          stageOrCommit(setNone('numberMosaic', selected), 0),
+      }
+  }
+}
+
+/** Build the question view, overlaying any staged draft and its bounds. */
 export function getQuestionView({
   simulator,
   name,
@@ -112,9 +162,8 @@ export function getQuestionView({
           }),
         }
       : baseProjection
-  const { kind, answer, ...questionInfo } = projection
-  const { mosaicChildren } = questionInfo
-  const commitDelay = getCommitDelay(kind)
+  const { answer, ...questionInfo } = projection
+  const commitDelay = getCommitDelay(questionInfo.kind)
 
   const stageOrCommit = (value: Answer, delay = commitDelay) => {
     if (!commitScheduler) {
@@ -125,71 +174,10 @@ export function getQuestionView({
     commitScheduler.schedule(delay)
   }
 
-  const clearAnswer = () => {
-    commitScheduler?.cancel()
-    actions.clear()
-  }
-
-  const common: CommonQuestion = { ...questionInfo, clearAnswer }
-
-  if (!answer) {
-    return {
-      ...common,
-      kind: kind === 'notQuestion' ? 'notQuestion' : undefined,
-    }
-  }
-
-  switch (answer.kind) {
-    case 'boolean':
-      return {
-        ...common,
-        kind: 'boolean',
-        answer: answer.value,
-        onChange: (value) => stageOrCommit({ kind: 'boolean', value }),
-      }
-    case 'number':
-      return {
-        ...common,
-        kind: 'number',
-        answer: answer.value,
-        onChange: (value) => stageOrCommit({ kind: 'number', value }),
-      }
-    case 'choices':
-      return {
-        ...common,
-        kind: 'choices',
-        answer: answer.value,
-        onChange: (value) => stageOrCommit({ kind: 'choices', value }),
-      }
-    case 'selectMosaic':
-      return {
-        ...common,
-        kind: 'selectMosaic',
-        none: answer.none,
-        children: mosaicChildren.map((dottedName) => ({
-          kind: 'selectMosaic',
-          dottedName,
-          value: answer.children[dottedName],
-          onChange: (value) =>
-            stageOrCommit(setChild(answer, mosaicChildren, dottedName, value)),
-        })),
-        onNoneChange: (selected) =>
-          stageOrCommit(setNone('selectMosaic', selected)),
-      }
-    case 'numberMosaic':
-      return {
-        ...common,
-        kind: 'numberMosaic',
-        none: answer.none,
-        children: mosaicChildren.map((dottedName) => ({
-          kind: 'numberMosaic',
-          dottedName,
-          value: answer.children[dottedName],
-          onChange: (value) =>
-            stageOrCommit(setChild(answer, mosaicChildren, dottedName, value)),
-        })),
-        onNoneChange: (selected) =>
-          stageOrCommit(setNone('numberMosaic', selected), 0),
-      }
+  return {
+    ...questionInfo,
+    answer: answer
+      ? buildAnswerView(answer, questionInfo.mosaicChildren, stageOrCommit)
+      : undefined,
   }
 }

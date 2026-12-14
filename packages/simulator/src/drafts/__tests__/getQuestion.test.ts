@@ -35,8 +35,10 @@ const editNumber = (
   scheduler?: CommitScheduler
 ) => {
   const view = answerDrafts.getQuestion(question, scheduler)
-  if (view.kind !== 'number') throw new Error(`Expected number for ${question}`)
-  view.onChange(value)
+  if (view.answer?.kind !== 'number') {
+    throw new Error(`Expected number for ${question}`)
+  }
+  view.answer.onChange(value)
 }
 
 const editMosaicNumber = (
@@ -45,8 +47,10 @@ const editMosaicNumber = (
   scheduler?: CommitScheduler
 ) => {
   const view = answerDrafts.getQuestion(DEVICES, scheduler)
-  if (view.kind !== 'numberMosaic') throw new Error('Expected numberMosaic')
-  const entry = view.children.find((item) => item.dottedName === child)
+  if (view.answer?.kind !== 'numberMosaic') {
+    throw new Error('Expected numberMosaic')
+  }
+  const entry = view.answer.children.find((item) => item.dottedName === child)
   if (!entry) throw new Error(`Expected ${child} in mosaic children`)
   entry.onChange(value)
 }
@@ -78,7 +82,7 @@ describe('getQuestion', () => {
     expect(simulator.foldedSteps).toEqual([])
     expect(answerDrafts.getQuestion(SURFACE)).toMatchObject({
       kind: 'number',
-      answer: 85,
+      answer: { kind: 'number', value: 85 },
     })
 
     answerDrafts.commitDraft(SURFACE)
@@ -91,14 +95,16 @@ describe('getQuestion', () => {
   it('stages numberMosaic child edits with an 800ms delay while onNoneChange schedules with 0ms', () => {
     const scheduler = createSchedulerSpy()
     const view = answerDrafts.getQuestion(DEVICES, scheduler)
-    if (view.kind !== 'numberMosaic') throw new Error('Expected numberMosaic')
+    if (view.answer?.kind !== 'numberMosaic') {
+      throw new Error('Expected numberMosaic')
+    }
 
-    view.children[0].onChange(2)
+    view.answer.children[0].onChange(2)
     expect(scheduler.schedule).toHaveBeenCalledWith(800)
     expect(simulator.situation).toEqual({})
     expect(answerDrafts.drafts[DEVICES]).toBeDefined()
 
-    view.onNoneChange(true)
+    view.answer.onNoneChange(true)
     expect(scheduler.schedule).toHaveBeenLastCalledWith(0)
     expect(answerDrafts.drafts[DEVICES]).toEqual({
       kind: 'numberMosaic',
@@ -108,25 +114,29 @@ describe('getQuestion', () => {
 
     answerDrafts.commitDraft(DEVICES)
     expect(answerDrafts.drafts[DEVICES]).toBeUndefined()
-    expect(simulator.situation[view.children[0].dottedName]).toBe(0)
+    expect(simulator.situation[view.answer.children[0].dottedName]).toBe(0)
   })
 
   it('stages non-numeric questions with a 0ms delay when scheduled, and commits them on commitDraft', () => {
     const scheduler = createSchedulerSpy()
 
     const boolView = answerDrafts.getQuestion(TWO_WHEELER_USER, scheduler)
-    if (boolView.kind !== 'boolean') throw new Error('Expected boolean')
-    boolView.onChange(true)
+    if (boolView.answer?.kind !== 'boolean') throw new Error('Expected boolean')
+    boolView.answer.onChange(true)
 
     const choicesView = answerDrafts.getQuestion(HOUSING_TYPE, scheduler)
-    if (choicesView.kind !== 'choices') throw new Error('Expected choices')
-    choicesView.onChange('maison')
+    if (choicesView.answer?.kind !== 'choices') {
+      throw new Error('Expected choices')
+    }
+    choicesView.answer.onChange('maison')
 
     const mosaicView = answerDrafts.getQuestion(PUBLIC_TRANSPORT, scheduler)
-    if (mosaicView.kind !== 'selectMosaic') {
+    if (mosaicView.answer?.kind !== 'selectMosaic') {
       throw new Error('Expected selectMosaic')
     }
-    const bus = mosaicView.children.find((child) => child.dottedName === BUS)
+    const bus = mosaicView.answer.children.find(
+      (child) => child.dottedName === BUS
+    )
     if (!bus) throw new Error(`Expected ${BUS} in mosaic children`)
     bus.onChange(true)
 
@@ -153,17 +163,6 @@ describe('getQuestion', () => {
     expect(answerDrafts.drafts).toEqual({})
     expect(simulator.situation).toEqual({ [SURFACE]: 75 })
     expect(simulator.foldedSteps).toEqual([SURFACE])
-  })
-
-  it('cancels a pending schedule and clears draft and situation via clearAnswer', () => {
-    const scheduler = createSchedulerSpy()
-    editNumber(SURFACE, 85, scheduler)
-
-    answerDrafts.getQuestion(SURFACE, scheduler).clearAnswer()
-
-    expect(scheduler.cancel).toHaveBeenCalledTimes(1)
-    expect(answerDrafts.drafts[SURFACE]).toBeUndefined()
-    expect(simulator.situation[SURFACE]).toBeUndefined()
   })
 
   it('reports outOfBoundsQuestions on staged numeric drafts before commit', () => {

@@ -78,7 +78,6 @@ export function createAnswerDrafts({
       actions: {
         stage: (answer) => setDraft(name, answer),
         commit: (answer) => answerQuestion(name, answer),
-        clear: () => clearAnswer(name),
       },
       commitScheduler,
     })
