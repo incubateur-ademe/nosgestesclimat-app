@@ -5,10 +5,6 @@ import { findThemes } from '@nosgestesclimat/core/features/actions/repositories/
 import type { Action } from '@nosgestesclimat/core/features/actions/types/action'
 import { ruleFactory } from '@nosgestesclimat/core/features/models/factories/rule.factory'
 import { findRule } from '@nosgestesclimat/core/features/models/repositories/rules.repository'
-import {
-  createTestEngine,
-  METRIC_RULE,
-} from '@nosgestesclimat/core/features/simulation-computation/factories/engine.factory'
 import { prisma } from '@nosgestesclimat/core/prisma/client'
 import { emptyDatabase } from '@nosgestesclimat/core/test-utils/empty-database'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
@@ -344,111 +340,88 @@ describe('syncNotionActions', () => {
   })
 
   describe('Rule link', () => {
-    it('links the action to its public rule, creating the Rule row', async () => {
-      const row = buildNotionRow({
-        rule_name: 'transport . voiture . voyageurs',
-      })
-      const fetchAllPages = vi.fn().mockResolvedValue([row])
-
-      await syncNotionActions({ fetchAllPages, actionDatabaseId })
-
-      const rule = await findRule({ name: 'transport . voiture . voyageurs' })
-      expect(rule).toEqual({
-        id: expect.any(Number),
+    it('links the action to the stored Rule row its rule name names', async () => {
+      const rule = await ruleFactory.create({
         name: 'transport . voiture . voyageurs',
-        public: true,
-        appliesToWaterMetric: false,
-      })
-      const actions = await findAllActions('fr')
-      expect(actions).toEqual([
-        expect.objectContaining({ slug: row.slug, ruleIdV2: rule!.id }),
-      ])
-    })
-
-    it('links an existing action to the Rule row already stored for its rule', async () => {
-      // Stored as a missing variable before the model made it public
-      const stored = await ruleFactory.create({
-        name: 'transport . voiture . voyageurs',
-        public: false,
       })
       await actionFactory.create({ slug: 'my-slug' })
-      const row = buildNotionRow({
+      const updatedRow = buildNotionRow({
         slug: 'my-slug',
         rule_name: 'transport . voiture . voyageurs',
       })
-      const fetchAllPages = vi.fn().mockResolvedValue([row])
+      const createdRow = buildNotionRow({
+        rule_name: 'transport . voiture . voyageurs',
+      })
+      const fetchAllPages = vi.fn().mockResolvedValue([updatedRow, createdRow])
 
       await syncNotionActions({ fetchAllPages, actionDatabaseId })
 
-      expect(
-        await findRule({ name: 'transport . voiture . voyageurs' })
-      ).toEqual({ ...stored, public: true })
-      expect(await findAllActions('fr')).toEqual([
-        expect.objectContaining({ slug: 'my-slug', ruleIdV2: stored.id }),
-      ])
+      const actions = await findAllActions('fr')
+      expect(actions).toHaveLength(2)
+      expect(actions).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({ slug: 'my-slug', ruleIdV2: rule.id }),
+          expect.objectContaining({ slug: createdRow.slug, ruleIdV2: rule.id }),
+        ])
+      )
     })
 
     it('links the action to the default-metric row of a rule with a water version', async () => {
-      const engine = createTestEngine({
-        ...METRIC_RULE,
-        'logement . chauffage': {
-          public: 'oui',
-          'empreinte eau': 'oui',
-          valeur: 1,
-        },
-      })
-      const waterRow = await ruleFactory.create({
+      await ruleFactory.create({
         name: 'logement . chauffage',
         appliesToWaterMetric: true,
+      })
+      const defaultRow = await ruleFactory.create({
+        name: 'logement . chauffage',
+        appliesToWaterMetric: false,
       })
       const row = buildNotionRow({ rule_name: 'logement . chauffage' })
       const fetchAllPages = vi.fn().mockResolvedValue([row])
 
-      await syncNotionActions({
-        fetchAllPages,
-        actionDatabaseId,
-        getEngine: () => Promise.resolve(engine),
-      })
+      await syncNotionActions({ fetchAllPages, actionDatabaseId })
 
-      const defaultRow = await findRule({ name: 'logement . chauffage' })
-      expect(defaultRow).toEqual({
-        id: expect.any(Number),
-        name: 'logement . chauffage',
-        public: true,
-        appliesToWaterMetric: false,
-      })
-      expect(defaultRow!.id).not.toBe(waterRow.id)
       expect(await findAllActions('fr')).toEqual([
-        expect.objectContaining({ slug: row.slug, ruleIdV2: defaultRow!.id }),
+        expect.objectContaining({ slug: row.slug, ruleIdV2: defaultRow.id }),
       ])
     })
 
     it.each([
       {
-        reason: 'unknown_rule',
-        description: 'a rule name unknown to the model',
-        ruleName: 'transport . voiture . inconnue',
+        description: 'no stored rule',
+        storedRule: null,
       },
       {
-        reason: 'non_public_rule',
-        description: 'a rule that is not public',
-        ruleName: 'transport . voiture . empreinte',
+        description: 'only a water-metric rule',
+        storedRule: { appliesToWaterMetric: true },
       },
     ])(
-      'skips a row naming $description, and writes no Rule row',
-      async ({ reason, ruleName }) => {
+      'ignores and warns about a row whose rule name matches $description, and creates no Rule row',
+      async ({ storedRule }) => {
+        const ruleName = 'transport . voiture . inconnue'
+        if (storedRule) {
+          await ruleFactory.create({ name: ruleName, ...storedRule })
+        }
+        const existing = await actionFactory.create({ slug: 'my-slug' })
+        const updatedRow = buildNotionRow({
+          slug: 'my-slug',
+          rule_name: ruleName,
+        })
+        const createdRow = buildNotionRow({ rule_name: ruleName })
         const warnSpy = vi.spyOn(logger, 'warn')
-        const row = buildNotionRow({ rule_name: ruleName })
-        const fetchAllPages = vi.fn().mockResolvedValue([row])
+        const fetchAllPages = vi
+          .fn()
+          .mockResolvedValue([updatedRow, createdRow])
 
         await syncNotionActions({ fetchAllPages, actionDatabaseId })
 
-        expect(await findAllActions('fr')).toEqual([])
+        expect(await findAllActions('fr')).toEqual([existing])
         expect(await findRule({ name: ruleName })).toBeNull()
-        expect(warnSpy).toHaveBeenCalledWith(
-          `Row "${row.slug}" failed validation and was ignored`,
-          expect.objectContaining({ reason })
-        )
+        for (const row of [updatedRow, createdRow]) {
+          expect(warnSpy).toHaveBeenCalledWith(
+            `Row "${row.slug}" failed validation and was ignored`,
+            expect.objectContaining({ reason: 'unknown_rule' })
+          )
+        }
       }
     )
 

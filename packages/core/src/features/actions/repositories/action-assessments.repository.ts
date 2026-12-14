@@ -1,9 +1,6 @@
 import type { Transaction } from '../../../lib/transaction.ts'
 import { prisma } from '../../../prisma/client.ts'
-import type {
-  NewActionAssessment,
-  StoredActionAssessment,
-} from '../types/action.ts'
+import type { ActionAssessment, NewActionAssessment } from '../types/action.ts'
 import {
   mapActionAssessment,
   mapNewActionAssessmentToPrisma,
@@ -11,7 +8,7 @@ import {
 
 export const findActionAssessmentsBySimulation = async (
   simulationId: string
-): Promise<StoredActionAssessment[]> => {
+): Promise<ActionAssessment[]> => {
   const rows = await prisma.actionAssessment.findMany({
     where: { simulationId },
   })

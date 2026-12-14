@@ -6,7 +6,7 @@ import {
   type RuleEvaluationError,
 } from '../../models/errors.ts'
 import { evaluateModelRule } from '../../models/helpers/evaluate-model-rule.ts'
-import type { ActionAssessment, NewActionAssessment } from '../types/action.ts'
+import type { ActionEvaluation, NewActionAssessment } from '../types/action.ts'
 
 /**
  * Maps every action rule of the model to the `meta.id` it is stored under, so
@@ -39,7 +39,7 @@ export const buildRuleIdToDottedName = (
  */
 export const toNewActionAssessment = (
   { simulationId, actionId }: { simulationId: string; actionId: string },
-  applicability: ActionAssessment
+  applicability: ActionEvaluation
 ): NewActionAssessment => {
   if (applicability.applicable === true) {
     return {
@@ -68,7 +68,7 @@ export const evaluateAction = ({
   ruleName: DottedName
   simulationId: string
   createdAt: Date
-}): Result<ActionAssessment, RuleEvaluationError> => {
+}): Result<ActionEvaluation, RuleEvaluationError> => {
   const evaluation = evaluateModelRule({
     engine,
     ruleName,

@@ -22,8 +22,7 @@ export interface Action {
   /** Publicodes rule. Using an id is more stable than the rule name */
   ruleId: string
   /**
-   * Id of the action's rule: its public rule's default-metric Rule row. Null
-   * until the action's Notion row names its rule.
+   * Model rule used to evaluate actions.
    */
   ruleIdV2: number | null
   /**
@@ -65,7 +64,6 @@ export interface ActionTranslationInput {
 export interface NewAction {
   trackingId: string
   ruleId: string
-  /** Id of the action's rule: its public rule's default-metric Rule row. */
   ruleIdV2: number | null
   themeId: string
   targeted?: boolean | null
@@ -107,8 +105,7 @@ export type ActionChoice = {
 // state that they won't commit to a given action.
 export type ActionChoiceType = 'committed' // | 'rejected'
 
-/** What a simulation says about an action, as personalized actions carry it */
-export type ActionAssessment =
+export type ActionEvaluation =
   // Case 1. The action is applicable, with an impact or with none
   | {
       applicable: true
@@ -128,17 +125,16 @@ export type ActionAssessment =
 export type NewActionAssessment = {
   simulationId: string
   actionId: string
-} & ActionAssessment
+} & ActionEvaluation
 
-/** An action assessment as stored, read back by the code that writes them. */
-export type StoredActionAssessment = NewActionAssessment & {
+export type ActionAssessment = NewActionAssessment & {
   id: string
   createdAt: Date
 }
 
 export interface PersonalizedAction extends Action {
   choice: Pick<ActionChoice, 'type' | 'chosenAt'> | null
-  assessment: ActionAssessment | null
+  assessment: ActionEvaluation | null
 }
 
 /** An action optionally enriched with user-specific data, when available */

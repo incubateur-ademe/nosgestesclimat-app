@@ -51,9 +51,9 @@ const UNLINKED_ASSESSMENTS_COUNT_SQL = /* sql */ `
 
 /**
  * Copies the given assessments:
- * - applicable with an impact → applicable, that number
- * - applicable with no impact → applicable, 0 (the assessing code stored 0 as
- *   no impact and rejected any value that wasn't a number)
+ * - applicable with an impact → applicable, that number (0 included)
+ * - applicable with an unknown impact → applicable, no value: the action can
+ *   be taken but its impact can't be measured, which is not an impact of 0
  * - not applicable → not applicable, no value
  * - not defined → not defined, no value
  *
@@ -67,7 +67,7 @@ const copyAssessmentsSql = (ids: string[]): string => /* sql */ `
     "assessment"."simulationId",
     "action"."ruleIdV2",
     "assessment"."applicable",
-    CASE WHEN "assessment"."applicable" THEN COALESCE("assessment"."impact", 0) END,
+    CASE WHEN "assessment"."applicable" THEN "assessment"."impact" END,
     "assessment"."createdAt" AT TIME ZONE 'UTC'
   FROM "ngc"."ActionAssessment" "assessment"
   JOIN "ngc"."Action" "action" ON "action"."id" = "assessment"."actionId"

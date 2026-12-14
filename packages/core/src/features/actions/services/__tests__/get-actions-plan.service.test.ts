@@ -8,7 +8,7 @@ import { userFactory } from '../../../users/factories/user.factory.ts'
 import { food, housing, transport } from '../../data/themes/index.ts'
 import { actionAssessmentFactory } from '../../factories/action-assessment.factory.ts'
 import { actionFactory } from '../../factories/action.factory.ts'
-import type { Action, ActionAssessment } from '../../types/action.ts'
+import type { Action, ActionEvaluation } from '../../types/action.ts'
 import type { ThemeRow } from '../../types/theme.ts'
 import { getActionsPlan } from '../get-actions-plan.service.ts'
 
@@ -393,7 +393,7 @@ const toExpectedTheme = (
  */
 const toExpectedCommittedAction = (
   action: Action,
-  assessment: ActionAssessment | null
+  assessment: ActionEvaluation | null
 ) => ({
   ...action,
   assessment,

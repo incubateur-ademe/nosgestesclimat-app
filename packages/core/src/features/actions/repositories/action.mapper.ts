@@ -2,9 +2,9 @@ import type { Prisma } from '../../../prisma/generated/client.ts'
 import type { ISOSupportedLanguage } from '../../geo/types/language.ts'
 import type {
   Action,
-  ActionAssessment,
   ActionChoice,
   ActionChoiceType,
+  ActionEvaluation,
   NewAction,
   PersonalizedAction,
   UpdatedAction,
@@ -118,7 +118,7 @@ export const mapPersonalizedAction = ({
 
 const mapAssessment = (
   dbAssessment: Prisma.ActionAssessmentModel
-): ActionAssessment => {
+): ActionEvaluation => {
   if (dbAssessment.applicable === true) {
     return { applicable: true, impact: dbAssessment.impact ?? undefined }
   }

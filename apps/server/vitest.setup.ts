@@ -46,7 +46,6 @@ vi.mock('winston', async () => ({
     },
     createLogger: vi.fn(() => {
       const logger = {
-        debug: vi.fn(),
         info: vi.fn(),
         warn: vi.fn(),
         error: vi.fn(),

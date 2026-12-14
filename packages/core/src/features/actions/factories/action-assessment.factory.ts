@@ -1,9 +1,9 @@
 import { faker } from '@faker-js/faker'
 import { Factory } from 'fishery'
 import { prisma } from '../../../prisma/client.ts'
-import type { StoredActionAssessment } from '../types/action.ts'
+import type { ActionAssessment } from '../types/action.ts'
 
-class ActionAssessmentFactory extends Factory<StoredActionAssessment> {
+class ActionAssessmentFactory extends Factory<ActionAssessment> {
   applicable(...args: [] | [{ impact?: number }]) {
     const { impact } = args[0] ?? {}
     return this.params({

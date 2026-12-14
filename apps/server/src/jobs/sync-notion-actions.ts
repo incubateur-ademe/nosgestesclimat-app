@@ -22,17 +22,14 @@ import type {
 import type { ActionMedia } from '@nosgestesclimat/core/features/actions/types/action-media'
 import type { SeoMetadata } from '@nosgestesclimat/core/features/actions/types/seo-metadata'
 import type { Theme } from '@nosgestesclimat/core/features/actions/types/theme'
-import { getModelRule } from '@nosgestesclimat/core/features/models/helpers/model-rules'
-import { CURRENT_MODEL_VERSION } from '@nosgestesclimat/core/features/models/helpers/model-versions'
-import { upsertRules } from '@nosgestesclimat/core/features/models/repositories/rules.repository'
-import { createGetEngineForModel } from '@nosgestesclimat/core/features/simulation-computation/services/engine-registry.service'
+import { findRulesByName } from '@nosgestesclimat/core/features/models/repositories/rules.repository'
+import type { Rule } from '@nosgestesclimat/core/features/models/types/rule'
 import { trackingIdSchema } from '@nosgestesclimat/core/features/tracking/schema'
 import { Client, isFullPage } from '@notionhq/client'
-import type Engine from 'publicodes'
 import type { BaseIssue, InferOutput } from 'valibot'
 import * as v from 'valibot'
 import { config } from '../config.ts'
-import logger, { coreLogger } from '../logger.ts'
+import logger from '../logger.ts'
 import {
   convertNotionRichTextToMd,
   convertNotionRichTextToPlainText,
@@ -179,23 +176,12 @@ export interface NotionRawRow {
   [key: string]: unknown
 }
 
-/** The engine of the model installed in core, whose rules actions name. */
-const getInstalledModelEngine = () =>
-  createGetEngineForModel({ logger: coreLogger })({
-    region: 'FR',
-    locale: 'fr',
-    version: { publishedTag: CURRENT_MODEL_VERSION },
-  })
-
 export async function syncNotionActions({
   fetchAllPages,
   actionDatabaseId,
-  getEngine = getInstalledModelEngine,
 }: {
   fetchAllPages: FetchAllPages
   actionDatabaseId: string
-  /** The engine of the model the actions' rule names are looked up in. */
-  getEngine?: () => Promise<Engine>
 }): Promise<void> {
   logger.info('Starting Notion actions sync...')
 
@@ -203,11 +189,10 @@ export async function syncNotionActions({
     `Fetching all rows from Notion action database "${actionDatabaseId}"`
   )
 
-  const [rows, themes, existingDbActions, engine] = await Promise.all([
+  const [rows, themes, existingDbActions] = await Promise.all([
     fetchAllPages(actionDatabaseId),
     findThemes(),
     findAllActions('fr'),
-    getEngine(),
   ])
 
   logger.info(`Fetched ${rows.length} rows from Notion action database`)
@@ -223,11 +208,15 @@ export async function syncNotionActions({
     `Found ${existingDbActions.length} existing actions from database`
   )
 
-  const { validRows, invalidRows } = validateNotionRows(themes, engine, rows)
-  const linkedRows = await upsertActionRules(engine, validRows)
+  const rules = await findRulesByName(
+    rows.flatMap((row) =>
+      typeof row.rule_name === 'string' ? row.rule_name.trim() : []
+    )
+  )
+  const { validRows, invalidRows } = validateNotionRows(themes, rules, rows)
   const { toCreate, toUpdate, toDelete } = categorizeNotionRows(
     rows,
-    linkedRows,
+    validRows,
     existingDbActions
   )
 
@@ -271,20 +260,23 @@ export async function syncNotionActions({
   )
 }
 
+/**
+ * Keeps the rows that parse, name a known theme and, when they name a rule,
+ * name one already stored: the sync never creates a Rule row.
+ */
 function validateNotionRows(
   themes: Theme[],
-  engine: Engine,
+  rules: Rule[],
   rows: NotionRawRow[]
 ) {
   const validThemeIds = new Set(themes.map((t) => t.id))
-  const parsedRules = engine.getParsedRules()
+  const ruleIds = new Map(rules.map((rule) => [rule.name, rule.id]))
 
   // Validate rows and filter out invalid ones
-  const validRows: NotionActionRow[] = []
+  const validRows: LinkedNotionActionRow[] = []
   const invalidRows: {
     row: NotionRawRow
-    reason:
-      'schema_validation' | 'invalid_theme' | 'unknown_rule' | 'non_public_rule'
+    reason: 'schema_validation' | 'invalid_theme' | 'unknown_rule'
     issues?: BaseIssue<unknown>[]
   }[] = []
   for (const row of rows) {
@@ -302,43 +294,15 @@ function validateNotionRows(
       continue
     }
     const ruleName = result.output.rule_name
-    if (ruleName) {
-      // `Object.hasOwn`: a name such as `constructor` is not a rule.
-      if (!Object.hasOwn(parsedRules, ruleName)) {
-        invalidRows.push({ row, reason: 'unknown_rule' })
-        continue
-      }
-      const [modelRule] = getModelRule(engine, ruleName)
-      if (!modelRule.public) {
-        invalidRows.push({ row, reason: 'non_public_rule' })
-        continue
-      }
+    const ruleIdV2 = ruleName ? ruleIds.get(ruleName) : null
+    if (ruleIdV2 === undefined) {
+      invalidRows.push({ row, reason: 'unknown_rule' })
+      continue
     }
-    validRows.push(result.output)
+    validRows.push({ ...result.output, ruleIdV2 })
   }
 
   return { validRows, invalidRows }
-}
-
-/**
- * Upserts the default-metric Rule row of each rule the rows name, as the
- * evaluation service stores a public rule, and links each row to its id.
- */
-async function upsertActionRules(
-  engine: Engine,
-  rows: NotionActionRow[]
-): Promise<LinkedNotionActionRow[]> {
-  const ruleNames = new Set(rows.flatMap((row) => row.rule_name ?? []))
-  const rules = await upsertRules(
-    [...ruleNames].flatMap((name) =>
-      getModelRule(engine, name).filter((rule) => !rule.appliesToWaterMetric)
-    )
-  )
-  const ruleIds = new Map(rules.map((rule) => [rule.name, rule.id]))
-  return rows.map((row) => ({
-    ...row,
-    ruleIdV2: row.rule_name ? (ruleIds.get(row.rule_name) ?? null) : null,
-  }))
 }
 
 function categorizeNotionRows(

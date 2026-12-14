@@ -165,10 +165,16 @@ describe('backfillActionAssessments', () => {
       expected: { applicable: true, valueNumber: 123.5 },
     },
     {
-      assessment: 'applicable with no impact',
+      assessment: 'applicable with an impact of 0',
+      applicable: true,
+      impact: 0,
+      expected: { applicable: true, valueNumber: 0 },
+    },
+    {
+      assessment: 'applicable with an unknown impact',
       applicable: true,
       impact: null,
-      expected: { applicable: true, valueNumber: 0 },
+      expected: { applicable: true, valueNumber: null },
     },
     {
       assessment: 'not applicable',
