@@ -1,7 +1,13 @@
 'use client'
 
 import { cn } from 'cn'
-import { createElement, useEffect, useId, useRef } from 'react'
+import {
+  AnimatePresence,
+  motion,
+  useReducedMotion,
+  type Variants,
+} from 'framer-motion'
+import { createElement, useCallback, useId, useState } from 'react'
 
 import AirplaneTravelEditView from './airplaneTravel/components/AirplaneTravelEditView'
 import AirplaneTravelMinifiedView from './airplaneTravel/components/AirplaneTravelMinifiedView'
@@ -15,6 +21,20 @@ const HEADING_TAGS = {
   5: 'h5',
   6: 'h6',
 } as const
+
+const VIEW_VARIANTS: Variants = {
+  enter: (direction: number) => ({
+    opacity: 0,
+    y: -6 * direction,
+    transition: { duration: 0.18, ease: 'easeOut' },
+  }),
+  center: { opacity: 1, y: 0 },
+  exit: (direction: number) => ({
+    opacity: 0,
+    y: 6 * direction,
+    transition: { duration: 0.12, ease: 'easeOut' },
+  }),
+}
 
 export default function AirplaneTravel({
   travel,
@@ -55,71 +75,96 @@ export default function AirplaneTravel({
 
   const minifiedRoute = viewMode === 'minified' ? route : null
   const isMinified = minifiedRoute !== null
+  const shouldReduceMotion = useReducedMotion() ?? false
+  const direction = viewMode === 'edit' ? 1 : -1
 
-  const sectionRef = useRef<HTMLElement>(null)
-  const shouldFocusDepartureRef = useRef(false)
-
-  useEffect(() => {
-    if (!shouldFocusDepartureRef.current || viewMode !== 'edit') return
-
-    shouldFocusDepartureRef.current = false
-    sectionRef.current
-      ?.querySelector<HTMLInputElement>('input[role="combobox"]')
-      ?.focus()
-  }, [viewMode])
+  const [focusDepartureOnEdit, setFocusDepartureOnEdit] = useState(false)
 
   const handleEdit = () => {
-    shouldFocusDepartureRef.current = true
+    setFocusDepartureOnEdit(true)
     edit()
   }
 
+  const handleFocusDepartureHandled = useCallback(() => {
+    setFocusDepartureOnEdit(false)
+  }, [])
+
+  const heading = (minified: boolean) =>
+    createElement(
+      HEADING_TAGS[headingLevel],
+      {
+        id: titleId,
+        className: minified
+          ? 'sr-only'
+          : 'mb-6 text-lg font-bold text-slate-900',
+      },
+      title
+    )
+
+  const view = minifiedRoute ? (
+    <>
+      {heading(true)}
+      <AirplaneTravelMinifiedView
+        route={minifiedRoute}
+        subtitle={subtitle ?? ''}
+        labels={labels}
+        onEdit={handleEdit}
+        onRemove={remove}
+      />
+    </>
+  ) : (
+    <>
+      {heading(false)}
+      <AirplaneTravelEditView
+        travel={travel}
+        mode={viewMode}
+        labels={labels}
+        showTripType={showTripType}
+        countInputValue={countInputValue}
+        canDecrement={canDecrement}
+        countAnnouncement={countAnnouncement}
+        focusDepartureOnMount={focusDepartureOnEdit}
+        onFocusDepartureHandled={handleFocusDepartureHandled}
+        onDepartureChange={changeDeparture}
+        onDestinationChange={changeDestination}
+        onTypeChange={changeType}
+        onCountChange={changeCount}
+        onCountBlur={blurCount}
+        onIncrementCount={incrementCount}
+        onDecrementCount={decrementCount}
+      />
+    </>
+  )
+
   return (
     <section
-      ref={sectionRef}
       aria-labelledby={titleId}
       className={cn(
-        'relative rounded-2xl border p-6',
+        'relative rounded-2xl border p-6 transition-colors duration-200 motion-reduce:transition-none',
         isMinified
-          ? 'border-primary-100 bg-primary-50 has-[[data-airplane-travel-edit]:hover]:border-primary-500 transition-colors'
+          ? 'border-primary-100 bg-primary-50 has-[[data-airplane-travel-edit]:hover]:border-primary-500'
           : 'border-slate-200 bg-white',
         className
       )}>
-      {createElement(
-        HEADING_TAGS[headingLevel],
-        {
-          id: titleId,
-          className: isMinified
-            ? 'sr-only'
-            : 'mb-6 text-lg font-bold text-slate-900',
-        },
-        title
-      )}
-
-      {minifiedRoute ? (
-        <AirplaneTravelMinifiedView
-          route={minifiedRoute}
-          subtitle={subtitle ?? ''}
-          labels={labels}
-          onEdit={handleEdit}
-          onRemove={remove}
-        />
+      {shouldReduceMotion ? (
+        view
       ) : (
-        <AirplaneTravelEditView
-          travel={travel}
-          mode={viewMode}
-          labels={labels}
-          showTripType={showTripType}
-          countInputValue={countInputValue}
-          canDecrement={canDecrement}
-          countAnnouncement={countAnnouncement}
-          onDepartureChange={changeDeparture}
-          onDestinationChange={changeDestination}
-          onTypeChange={changeType}
-          onCountChange={changeCount}
-          onCountBlur={blurCount}
-          onIncrementCount={incrementCount}
-          onDecrementCount={decrementCount}
-        />
+        <motion.div
+          layout
+          initial={false}
+          transition={{ duration: 0.2, ease: 'easeOut' }}>
+          <AnimatePresence mode="wait" initial={false} custom={direction}>
+            <motion.div
+              key={viewMode}
+              custom={direction}
+              variants={VIEW_VARIANTS}
+              initial="enter"
+              animate="center"
+              exit="exit">
+              {view}
+            </motion.div>
+          </AnimatePresence>
+        </motion.div>
       )}
     </section>
   )
