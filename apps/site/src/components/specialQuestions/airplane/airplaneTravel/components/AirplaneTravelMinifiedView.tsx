@@ -27,7 +27,7 @@ export default function AirplaneTravelMinifiedView({
   const subtitleId = `airplane-travel-subtitle-${id}`
 
   return (
-    <div className="flex flex-col gap-12 sm:flex-row sm:items-center sm:justify-between">
+    <div className="relative flex flex-col gap-12 sm:flex-row sm:items-center sm:justify-between">
       <div className="flex min-w-0 items-center gap-4">
         <span className="bg-primary-200 flex size-12 shrink-0 items-center justify-center rounded-full">
           <Plane aria-hidden="true" className="text-primary-700 size-6" />
@@ -54,7 +54,7 @@ export default function AirplaneTravelMinifiedView({
         data-airplane-travel-edit="true"
         aria-labelledby={`${actionId} ${routeId} ${subtitleId}`}
         onClick={onEdit}
-        className="focus-visible:ring-primary-700 absolute inset-0 z-10 cursor-pointer rounded-2xl focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-hidden">
+        className="focus-visible:ring-primary-700 absolute -inset-6 z-10 cursor-pointer rounded-2xl focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-hidden">
         <span id={actionId} className="sr-only">
           {labels.edit}
         </span>
