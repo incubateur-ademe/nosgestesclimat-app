@@ -289,8 +289,8 @@ describe('AirplaneTravel', () => {
     expect(oneWay).toBeChecked()
   })
 
-  it('renders the minified summary with edit and remove actions', () => {
-    render(
+  it('renders the minified summary with a clickable edit area and remove action', () => {
+    const { container } = render(
       <Harness
         initialTravel={{ ...COMPLETE_TRAVEL, count: 2 }}
         initialMode="minified"
@@ -304,14 +304,24 @@ describe('AirplaneTravel', () => {
     expect(screen.getByText('Barcelona El Prat')).toBeInTheDocument()
     expect(screen.getByText('vers')).toHaveClass('sr-only')
     expect(screen.getByText('Aller-retour · 2 fois')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Modifier' })).toBeInTheDocument()
+    expect(
+      screen.queryByRole('button', { name: 'Modifier' })
+    ).not.toBeInTheDocument()
+    expect(
+      screen.getByRole('button', {
+        name: 'Modifier Paris Charles de Gaulle vers Barcelona El Prat, Aller-retour · 2 fois',
+      })
+    ).toBeInTheDocument()
     expect(
       screen.getByRole('button', { name: 'Supprimer' })
     ).toBeInTheDocument()
     expect(screen.queryByRole('combobox')).not.toBeInTheDocument()
+    expect(container.querySelector('section')).toHaveClass(
+      'has-[[data-airplane-travel-edit]:hover]:border-primary-500'
+    )
   })
 
-  it('switches back to edit mode with the current values', async () => {
+  it('switches back to edit mode with the current values and focuses the departure field', async () => {
     const onModeChange = vi.fn()
     const user = userEvent.setup()
 
@@ -323,25 +333,60 @@ describe('AirplaneTravel', () => {
       />
     )
 
-    await user.click(screen.getByRole('button', { name: 'Modifier' }))
+    await user.click(
+      screen.getByRole('button', {
+        name: 'Modifier Paris Charles de Gaulle vers Barcelona El Prat, Aller-retour · 1 fois',
+      })
+    )
 
     expect(onModeChange).toHaveBeenCalledWith('edit')
-    expect(
-      await screen.findByRole('combobox', { name: 'Aéroport de départ' })
-    ).toHaveValue(getLabel(CDG))
+    const departure = await screen.findByRole('combobox', {
+      name: 'Aéroport de départ',
+    })
+    expect(departure).toHaveValue(getLabel(CDG))
+    expect(departure).toHaveFocus()
     expect(
       screen.getByRole('combobox', { name: 'Aéroport de destination' })
     ).toHaveValue(getLabel(BCN))
   })
 
-  it('requests the removal of the current travel', async () => {
+  it.each(['{Enter}', ' '])(
+    'activates the minified card with the keyboard (%s)',
+    async (key) => {
+      const onModeChange = vi.fn()
+      const user = userEvent.setup()
+
+      render(
+        <Harness
+          initialTravel={COMPLETE_TRAVEL}
+          initialMode="minified"
+          onModeChange={onModeChange}
+        />
+      )
+
+      const editButton = screen.getByRole('button', { name: /^Modifier / })
+      act(() => editButton.focus())
+      await user.keyboard(key)
+
+      expect(onModeChange).toHaveBeenCalledWith('edit')
+      expect(
+        await screen.findByRole('combobox', {
+          name: 'Aéroport de départ',
+        })
+      ).toHaveFocus()
+    }
+  )
+
+  it('requests the removal of the current travel without switching to edit mode', async () => {
     const onRemove = vi.fn()
+    const onModeChange = vi.fn()
     const user = userEvent.setup()
 
     render(
       <Harness
         initialTravel={COMPLETE_TRAVEL}
         initialMode="minified"
+        onModeChange={onModeChange}
         onRemove={onRemove}
       />
     )
@@ -349,6 +394,7 @@ describe('AirplaneTravel', () => {
     await user.click(screen.getByRole('button', { name: 'Supprimer' }))
 
     expect(onRemove).toHaveBeenCalledWith('travel-1')
+    expect(onModeChange).not.toHaveBeenCalled()
   })
 
   it('falls back to edit mode when a minified travel is incomplete', () => {
@@ -361,7 +407,7 @@ describe('AirplaneTravel', () => {
       screen.getByRole('combobox', { name: 'Aéroport de destination' })
     ).toBeInTheDocument()
     expect(
-      screen.queryByRole('button', { name: 'Modifier' })
+      screen.queryByRole('button', { name: /^Modifier / })
     ).not.toBeInTheDocument()
   })
 

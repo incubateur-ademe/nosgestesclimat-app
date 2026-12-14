@@ -1,7 +1,7 @@
 'use client'
 
 import { cn } from 'cn'
-import { createElement, useId } from 'react'
+import { createElement, useEffect, useId, useRef } from 'react'
 
 import AirplaneTravelEditView from './airplaneTravel/components/AirplaneTravelEditView'
 import AirplaneTravelMinifiedView from './airplaneTravel/components/AirplaneTravelMinifiedView'
@@ -56,13 +56,31 @@ export default function AirplaneTravel({
   const minifiedRoute = viewMode === 'minified' ? route : null
   const isMinified = minifiedRoute !== null
 
+  const sectionRef = useRef<HTMLElement>(null)
+  const shouldFocusDepartureRef = useRef(false)
+
+  useEffect(() => {
+    if (!shouldFocusDepartureRef.current || viewMode !== 'edit') return
+
+    shouldFocusDepartureRef.current = false
+    sectionRef.current
+      ?.querySelector<HTMLInputElement>('input[role="combobox"]')
+      ?.focus()
+  }, [viewMode])
+
+  const handleEdit = () => {
+    shouldFocusDepartureRef.current = true
+    edit()
+  }
+
   return (
     <section
+      ref={sectionRef}
       aria-labelledby={titleId}
       className={cn(
-        'rounded-2xl border p-6',
+        'relative rounded-2xl border p-6',
         isMinified
-          ? 'border-primary-100 bg-primary-50'
+          ? 'border-primary-100 bg-primary-50 has-[[data-airplane-travel-edit]:hover]:border-primary-500 transition-colors'
           : 'border-slate-200 bg-white',
         className
       )}>
@@ -82,7 +100,7 @@ export default function AirplaneTravel({
           route={minifiedRoute}
           subtitle={subtitle ?? ''}
           labels={labels}
-          onEdit={edit}
+          onEdit={handleEdit}
           onRemove={remove}
         />
       ) : (

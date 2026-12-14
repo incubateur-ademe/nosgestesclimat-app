@@ -2,6 +2,7 @@
 
 import Button from '@/design-system/buttons/Button'
 import { Plane } from 'lucide-react'
+import { useId } from 'react'
 
 import type { AirplaneTravelLabels, AirplaneTravelRoute } from '../types'
 
@@ -20,6 +21,11 @@ export default function AirplaneTravelMinifiedView({
   onEdit,
   onRemove,
 }: AirplaneTravelMinifiedViewProps) {
+  const id = useId()
+  const actionId = `airplane-travel-edit-${id}`
+  const routeId = `airplane-travel-route-${id}`
+  const subtitleId = `airplane-travel-subtitle-${id}`
+
   return (
     <div className="flex flex-col gap-12 sm:flex-row sm:items-center sm:justify-between">
       <div className="flex min-w-0 items-center gap-4">
@@ -28,22 +34,33 @@ export default function AirplaneTravelMinifiedView({
         </span>
 
         <div className="min-w-0">
-          <p className="wrap-break-words mb-0 text-lg font-bold">
+          <p id={routeId} className="wrap-break-words mb-0 text-lg font-bold">
             <span>{route.from}</span>{' '}
             <span aria-hidden="true" className="font-normal text-slate-700">
               ⇄
             </span>{' '}
-            <span className="sr-only">{labels.direction} </span>
+            <span className="sr-only">{labels.direction}</span>{' '}
             <span>{route.to}</span>
+            <span className="sr-only">,</span>
           </p>
-          <p className="text-base text-slate-700">{subtitle}</p>
+          <p id={subtitleId} className="text-base text-slate-700">
+            {subtitle}
+          </p>
         </div>
       </div>
 
-      <div className="flex shrink-0 items-center gap-2 self-end md:self-center">
-        <Button type="button" variant="link" onClick={onEdit}>
+      <button
+        type="button"
+        data-airplane-travel-edit="true"
+        aria-labelledby={`${actionId} ${routeId} ${subtitleId}`}
+        onClick={onEdit}
+        className="focus-visible:ring-primary-700 absolute inset-0 z-10 cursor-pointer rounded-2xl focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-hidden">
+        <span id={actionId} className="sr-only">
           {labels.edit}
-        </Button>
+        </span>
+      </button>
+
+      <div className="relative z-20 flex shrink-0 items-center self-end sm:self-center">
         <Button type="button" variant="link" onClick={onRemove}>
           {labels.remove}
         </Button>
