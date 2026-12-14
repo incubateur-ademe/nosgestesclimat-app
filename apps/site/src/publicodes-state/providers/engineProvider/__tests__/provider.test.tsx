@@ -4,6 +4,7 @@ import rules from '@incubateur-ademe/nosgestesclimat/public/co2-model.FR-lang.fr
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
+import useCurrentSimulation from '../../../hooks/useCurrentSimulation/useCurrentSimulation'
 import useRule from '../../../hooks/useRule/useRule'
 import UserProvider from '../../userProvider/provider'
 import EngineProvider from '../provider'
@@ -35,11 +36,23 @@ function Probe() {
   const { setValue: setCarUser } = useRule(CAR_USER_QUESTION)
   const { setValue: setCarKm } = useRule(CAR_KM_QUESTION)
   const { value: carConsumption } = useRule(CAR_CONSUMPTION_QUESTION)
+  const { situation, foldedSteps } = useCurrentSimulation()
 
   return (
     <>
       <span data-testid="bilan">{numericValue}</span>
       <span data-testid="car-consumption">{String(carConsumption)}</span>
+      <span data-testid="situation">{JSON.stringify(situation)}</span>
+      <span data-testid="folded-steps">{JSON.stringify(foldedSteps)}</span>
+      <button
+        onClick={() => {
+          // Both setters come from the same render, as when an answer lands
+          // after the next question has rendered.
+          setCarUser('propriétaire', { questionDottedName: CAR_USER_QUESTION })
+          setCarKm(60_000, { questionDottedName: CAR_KM_QUESTION })
+        }}>
+        answer car user and km in one tick
+      </button>
       <button
         onClick={() =>
           setCarUser('propriétaire', {
@@ -71,6 +84,13 @@ const refreshedRules = () => ({ ...rules }) as unknown as NGCRules
 
 const bilan = () => Number(screen.getByTestId('bilan').textContent)
 const carConsumption = () => screen.getByTestId('car-consumption').textContent
+const savedSituation = () =>
+  JSON.parse(screen.getByTestId('situation').textContent) as Record<
+    string,
+    unknown
+  >
+const savedFoldedSteps = () =>
+  JSON.parse(screen.getByTestId('folded-steps').textContent) as string[]
 
 describe('EngineProvider', () => {
   it('should keep the answers already given when it receives a new rules object holding the same rules', async () => {
@@ -109,5 +129,19 @@ describe('EngineProvider', () => {
 
     // Then — its dependency is still answered, so it still evaluates
     expect(carConsumption()).toBe(answeredCarConsumption)
+  }, 30_000)
+
+  it('should keep both answers when two are committed before a re-render', async () => {
+    render(<Tree rules={rules as unknown as NGCRules} />)
+
+    await userEvent.click(
+      screen.getByRole('button', { name: 'answer car user and km in one tick' })
+    )
+
+    expect(savedSituation()).toMatchObject({
+      [CAR_USER_QUESTION]: "'propriétaire'",
+      [CAR_KM_QUESTION]: 60_000,
+    })
+    expect(savedFoldedSteps()).toEqual([CAR_USER_QUESTION, CAR_KM_QUESTION])
   }, 30_000)
 })
