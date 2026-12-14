@@ -11,7 +11,7 @@ export interface AirportOption {
 export const getAirportLabel = (airport: AirportOption) =>
   `${airport.airport.replace(/\s+Airport$/i, '')} (${airport.iata})`
 
-export const toAirportOption = (airport: Airport): AirportOption => ({
+export const mapToAirportOption = (airport: Airport): AirportOption => ({
   iata: airport.iata,
   airport: airport.airport,
   city: airport.city,
