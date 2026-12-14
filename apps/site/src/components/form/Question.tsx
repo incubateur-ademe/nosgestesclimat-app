@@ -15,7 +15,7 @@ import Button from '@/design-system/buttons/Button'
 import { getWarningId } from '@/helpers/question/getWarningId'
 import { useUpdatePageTitle } from '@/hooks/simulation/useUpdatePageTitle'
 import { useLocale } from '@/hooks/useLocale'
-import { useFormFlow, useQuestion } from '@/publicodes-state'
+import { useFormFlow, useQuestionWrite } from '@/publicodes-state'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import { cn } from 'cn'
 import { AnimatePresence } from 'framer-motion'
@@ -43,7 +43,7 @@ export default function Question({
   inputOverride,
   hideDescription,
 }: Props) {
-  const question = useQuestion(dottedName)
+  const question = useQuestionWrite(dottedName)
 
   const { questionsByCategories } = useFormFlow()
 

@@ -5,7 +5,7 @@ import { useHousingSurfaceSlider } from '../useHousingSurfaceSlider'
 const { useQuestionMock } = vi.hoisted(() => ({ useQuestionMock: vi.fn() }))
 
 vi.mock('@/publicodes-state', () => ({
-  useQuestion: useQuestionMock,
+  useQuestionWrite: useQuestionMock,
 }))
 
 vi.mock('@/hooks/useClientTranslation', () => ({
@@ -14,13 +14,7 @@ vi.mock('@/hooks/useClientTranslation', () => ({
   }),
 }))
 
-function mockQuestion({
-  answer,
-  value,
-}: {
-  answer?: number
-  value?: unknown
-}) {
+function mockQuestion({ answer, value }: { answer?: number; value?: unknown }) {
   useQuestionMock.mockReturnValue({
     kind: 'number',
     answer,

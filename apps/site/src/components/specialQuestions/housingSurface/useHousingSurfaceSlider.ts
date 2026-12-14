@@ -1,7 +1,7 @@
 'use client'
 
 import { useClientTranslation } from '@/hooks/useClientTranslation'
-import { useQuestion } from '@/publicodes-state'
+import { useQuestionWrite } from '@/publicodes-state'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import { useCallback, useState } from 'react'
 
@@ -20,7 +20,7 @@ const SURFACE_THRESHOLDS = {
 export function useHousingSurfaceSlider(question: DottedName) {
   const { t } = useClientTranslation()
 
-  const questionView = useQuestion(question)
+  const questionView = useQuestionWrite(question)
 
   const [surface, setSurface] = useState<number | null>(() => {
     const initialSurface =
