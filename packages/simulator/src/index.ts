@@ -24,7 +24,6 @@ export type { Logger } from './logger.ts'
 export {
   orderedCategories,
   orderedTestCategories,
-  orderedTestCategoriesWithProfile,
   type TestCategory,
 } from './model/categories.ts'
 export {
@@ -34,7 +33,6 @@ export {
 } from './model/createModel.ts'
 export { getNamespace } from './model/getNamespace.ts'
 export { getSomme } from './model/getSomme.ts'
-export { getSubcategoriesOfCategory } from './model/getSubcategoriesOfCategory.ts'
 export type { Answer } from './simulator/answers/answer.ts'
 export {
   createSimulator,
@@ -42,15 +40,7 @@ export {
   type Simulator,
   type SimulatorOptions,
 } from './simulator/createSimulator.ts'
-export {
-  MUST_SHOW_DESCRIPTION,
-  NUMBER_MOSAIC_WITHOUT_BUTTONS,
-} from './simulator/questions/constants.ts'
-export type { QuestionModel } from './simulator/questions/getQuestions.ts'
-export {
-  getQuestionKind,
-  type QuestionKind,
-} from './simulator/rule/getQuestionKind.ts'
+export type { QuestionKind } from './simulator/rule/getQuestionKind.ts'
 export {
   COMPLETED_SIMULATION_STATUSES,
   SIMULATION_STATUSES,
@@ -60,12 +50,8 @@ export {
   type SimulationStatus,
 } from './simulator/status.ts'
 export type {
-  Engine,
-  Entries,
   Metric,
   MissingVariables,
-  ParsedRules,
   PublicodesValue,
-  SafeEvaluate,
   Situation,
 } from './types.ts'

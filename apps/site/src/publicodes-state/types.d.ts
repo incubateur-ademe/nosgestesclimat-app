@@ -7,15 +7,15 @@ import type { UserSession } from '@nosgestesclimat/core/features/auth/types/user
 import type { Metric } from '@nosgestesclimat/simulator'
 
 export type {
-  Engine,
-  Entries,
   Metric,
   MissingVariables,
-  ParsedRules,
   PublicodesValue,
-  SafeEvaluate,
   Situation,
 } from '@nosgestesclimat/simulator'
+
+export type Entries<T> = {
+  [K in keyof T]-?: [K, T[K]]
+}[keyof T][]
 
 // User and simulation types
 

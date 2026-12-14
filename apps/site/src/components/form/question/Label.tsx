@@ -11,10 +11,22 @@ import { useClientTranslation } from '@/hooks/useClientTranslation'
 import type { QuestionSize } from '@/types/values'
 import { trackEvent } from '@/utils/analytics/trackEvent'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
-import { MUST_SHOW_DESCRIPTION } from '@nosgestesclimat/simulator'
 import { cn } from 'cn'
 import { motion } from 'framer-motion'
 import { useState } from 'react'
+
+const MUST_SHOW_DESCRIPTION = new Set<DottedName>([
+  'transport . voiture . utilisateur',
+  'logement . âge',
+  'logement . surface',
+  'logement . chauffage . collectif',
+  'divers . animaux domestiques . empreinte',
+  'alimentation . déjeuner et dîner . par semaine',
+  'alimentation . local . consommation',
+  'transport . avion . vols annuels',
+  'transport . avion . vols amortis',
+  'profil . âge',
+])
 
 interface Props {
   question: DottedName
