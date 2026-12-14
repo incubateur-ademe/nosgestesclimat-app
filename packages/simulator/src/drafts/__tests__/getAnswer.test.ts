@@ -19,11 +19,10 @@ const PHONE =
   'divers . numérique . appareils . téléphone . nombre' satisfies DottedName
 const TV = 'divers . numérique . appareils . TV . nombre' satisfies DottedName
 
-const noopScheduler: CommitScheduler = { schedule() {}, cancel() {} }
+const noopScheduler: CommitScheduler = { schedule() {} }
 
 const createSchedulerSpy = () => ({
   schedule: vi.fn<(delayMs: number) => void>(),
-  cancel: vi.fn<() => void>(),
 })
 
 let simulator: Simulator

@@ -193,7 +193,7 @@ describe('numberMosaic', () => {
   })
 
   it('withdraws every child when all children are emptied to undefined before commit', () => {
-    const scheduler = { schedule() {}, cancel() {} }
+    const scheduler = { schedule() {} }
     const children = numberMosaic(DEVICES).mosaicChildren
 
     numberMosaic(DEVICES).onNoneChange(true)

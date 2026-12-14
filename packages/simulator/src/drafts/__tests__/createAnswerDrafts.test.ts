@@ -16,7 +16,7 @@ const CAR_USER = 'transport . voiture . utilisateur' satisfies DottedName
 const CAR_KM = 'transport . voiture . km' satisfies DottedName
 const SURFACE = 'logement . surface' satisfies DottedName
 
-const noopScheduler: CommitScheduler = { schedule() {}, cancel() {} }
+const noopScheduler: CommitScheduler = { schedule() {} }
 
 describe('createAnswerDrafts', () => {
   it('binds external drafts/setDrafts and drops a draft when committed', () => {

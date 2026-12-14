@@ -4,7 +4,7 @@ import { act, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import useAnswer from '../../../hooks/useAnswer/useAnswer'
-import useRule from '../../../hooks/useRule/useRule'
+import useQuestion from '../../../hooks/useQuestion/useQuestion'
 import SimulatorProvider, { useSimulator } from '../provider'
 
 const CAR_USER_QUESTION =
@@ -16,8 +16,9 @@ const CAR_CONSUMPTION_QUESTION =
 const SURFACE_QUESTION = 'logement . surface' satisfies DottedName
 
 function Probe() {
-  const { numericValue } = useRule('bilan')
-  const { answerQuestion, situation, foldedSteps, status } = useSimulator()
+  const { answerQuestion, getNumericValue, situation, foldedSteps, status } =
+    useSimulator()
+  const numericValue = getNumericValue('bilan')
   const answerCarUser = () =>
     answerQuestion(CAR_USER_QUESTION, {
       kind: 'choices',
@@ -25,7 +26,7 @@ function Probe() {
     })
   const answerCarKm = () =>
     answerQuestion(CAR_KM_QUESTION, { kind: 'number', value: 60_000 })
-  const { value: carConsumption } = useRule(CAR_CONSUMPTION_QUESTION)
+  const { value: carConsumption } = useQuestion(CAR_CONSUMPTION_QUESTION)
 
   return (
     <>

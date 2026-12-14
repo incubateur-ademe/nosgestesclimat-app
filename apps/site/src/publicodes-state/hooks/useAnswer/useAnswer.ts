@@ -14,13 +14,6 @@ function createCommitScheduler(question: DottedName): QuestionCommitScheduler {
   let timeout: ReturnType<typeof setTimeout> | null = null
   let onCommit: ((name: DottedName) => void) | null = null
 
-  const cancel = () => {
-    if (timeout !== null) {
-      clearTimeout(timeout)
-      timeout = null
-    }
-  }
-
   const flush = () => {
     if (timeout === null) return
     clearTimeout(timeout)
@@ -37,7 +30,7 @@ function createCommitScheduler(question: DottedName): QuestionCommitScheduler {
     onCommit = commit
   }
 
-  return { schedule, cancel, flush, setCommit }
+  return { schedule, flush, setCommit }
 }
 
 /** Binding: the interactive answer state and live bounds with debounced commits flushed on unmount. */

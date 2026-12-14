@@ -1,5 +1,10 @@
-import type { DottedName, Suggestions } from '@incubateur-ademe/nosgestesclimat'
+import type {
+  DottedName,
+  NodeValue,
+  Suggestions,
+} from '@incubateur-ademe/nosgestesclimat'
 import type { SimulatorModel } from '../../model/createModel.ts'
+import { toNumericValue } from '../../model/safeEvaluate.ts'
 import { CARBONE, type Situation } from '../../types.ts'
 import { answerFromSituation } from '../answers/answer.ts'
 import { getOutOfBoundsQuestions, getRuleBounds } from './bounds.ts'
@@ -33,7 +38,9 @@ export function getQuestionProjection({
 }: Props) {
   const evaluation = model.evaluate(dottedName, CARBONE)
   const rule = model.getRule(dottedName)
-  const ruleProjection = buildRuleProjection(dottedName, rule, evaluation)
+  const ruleProjection = buildRuleProjection(dottedName, rule)
+  const value = evaluation?.nodeValue as NodeValue
+  const numericValue = toNumericValue(evaluation?.nodeValue)
   const kind = getQuestionKind({ dottedName, rule, evaluation })
   const { activeNotifications } = getNotifications({
     dottedName,
@@ -65,7 +72,7 @@ export function getQuestionProjection({
     mosaicChildren,
   })
   const isFolded = foldedSteps.includes(dottedName)
-  const displayValue = getDisplayValue({ value: ruleProjection.value, kind })
+  const displayValue = getDisplayValue({ value, kind })
   const answer =
     kind && kind !== 'notQuestion'
       ? answerFromSituation(kind, situation, dottedName, mosaicChildren)
@@ -79,6 +86,8 @@ export function getQuestionProjection({
 
   return {
     ...ruleProjection,
+    value,
+    numericValue,
     /** `rawNode.question`: the question wording. */
     label: rule?.rawNode.question as string | undefined,
     /** `'notQuestion'` when the rule is not a question. */

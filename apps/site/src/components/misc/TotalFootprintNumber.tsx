@@ -5,7 +5,7 @@ import { carboneMetric } from '@/constants/model/metric'
 import { formatFootprint } from '@/helpers/formatters/formatFootprint'
 import { useClientTranslation } from '@/hooks/useClientTranslation'
 import { useLocale } from '@/hooks/useLocale'
-import useRule from '@/publicodes-state/hooks/useRule/useRule'
+import { useSimulator } from '@/publicodes-state'
 import type { Metric } from '@/publicodes-state/types'
 import { cn } from 'cn'
 
@@ -28,7 +28,8 @@ export default function TotalFootprintNumber({
 }: Props) {
   const locale = useLocale()
   const { t } = useClientTranslation()
-  const { numericValue: totalFootprintValue } = useRule('bilan', metric)
+  const { getNumericValue } = useSimulator()
+  const totalFootprintValue = getNumericValue('bilan', metric)
 
   const { formattedValue: formatedTotalFootprintValue, unit } = formatFootprint(
     totalFootprintValue,

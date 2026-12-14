@@ -16,7 +16,7 @@ const MEALS =
   'alimentation . déjeuner et dîner . par semaine' satisfies DottedName
 const SURFACE = 'logement . surface' satisfies DottedName
 
-const noopScheduler: CommitScheduler = { schedule() {}, cancel() {} }
+const noopScheduler: CommitScheduler = { schedule() {} }
 
 const baseQuestions = createTestSimulator().getQuestions().relevantQuestions
 

@@ -5,7 +5,7 @@ import {
 } from '../model/categories.ts'
 import type { SimulatorModel } from '../model/createModel.ts'
 import { toNumericValue } from '../model/safeEvaluate.ts'
-import type { Metric, PublicodesValue, Situation } from '../types.ts'
+import type { Metric, Situation } from '../types.ts'
 import type { Answer } from './answers/answer.ts'
 import {
   answerQuestion as writeAnswer,
@@ -108,17 +108,11 @@ export function createSimulator({
     })
   }
 
-  const getRule = <T extends PublicodesValue = PublicodesValue>(
-    name: DottedName,
-    metric?: Metric
-  ) => {
-    model.setSituation(state.situation)
-    return getRuleProjection<T>({
+  const getRule = (name: DottedName) =>
+    getRuleProjection({
       model,
       dottedName: name,
-      metric,
     })
-  }
 
   const getQuestion = (name: DottedName) => {
     model.setSituation(state.situation)

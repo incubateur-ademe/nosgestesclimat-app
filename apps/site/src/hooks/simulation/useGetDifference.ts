@@ -1,4 +1,4 @@
-import { useFormFlow, useRule, useSimulator } from '@/publicodes-state'
+import { useFormFlow, useSimulator } from '@/publicodes-state'
 import type { Metrics } from '@incubateur-ademe/nosgestesclimat'
 import { useEffect, useMemo, useRef, useState } from 'react'
 
@@ -6,7 +6,9 @@ export function useGetDifference({ metric }: { metric: Metrics }): {
   difference: number
   updateKey: number
 } {
-  const { numericValue } = useRule('bilan', metric)
+  const simulator = useSimulator()
+  const { foldedSteps, situation } = simulator
+  const numericValue = simulator.getNumericValue('bilan', metric)
 
   const [difference, setDifference] = useState(0)
   const [countValueUpdate, setCountValueUpdate] = useState(0)
@@ -16,9 +18,6 @@ export function useGetDifference({ metric }: { metric: Metrics }): {
   const [hasAlreadyAnswered, setHasAlreadyAnswered] = useState<
     boolean | undefined
   >()
-
-  const simulator = useSimulator()
-  const { foldedSteps, situation } = simulator
 
   const { currentQuestion } = useFormFlow()
 

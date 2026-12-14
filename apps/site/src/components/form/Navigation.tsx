@@ -140,7 +140,7 @@ export default function Navigation({
         captureClickFormNav({
           actionType: 'suivant',
           question,
-          answer: simulator.getRule(question).value,
+          answer: simulator.getQuestion(question).value,
           timeSpentOnQuestion,
         })
       )
@@ -155,7 +155,7 @@ export default function Navigation({
         captureClickFormNav({
           actionType: 'précédent',
           question,
-          answer: simulator.getRule(question).value,
+          answer: simulator.getQuestion(question).value,
           timeSpentOnQuestion,
         })
       )

@@ -17,7 +17,6 @@ function getCommitDelay(kind: QuestionKind | undefined): number {
 
 export interface CommitScheduler {
   schedule: (delayMs: number) => void
-  cancel: () => void
 }
 
 interface MosaicChildShapes {
