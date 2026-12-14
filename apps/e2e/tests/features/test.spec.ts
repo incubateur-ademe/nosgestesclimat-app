@@ -43,7 +43,6 @@ test.describe('With the housing surface slider variant', () => {
       onAnswer: async (answer) => {
         if (answer.question !== 'logement . surface') return
 
-        expect(answer.via).toBe('input')
         expect(answer.value).toBe(surface)
         surfaceAnsweredWithInput = true
 

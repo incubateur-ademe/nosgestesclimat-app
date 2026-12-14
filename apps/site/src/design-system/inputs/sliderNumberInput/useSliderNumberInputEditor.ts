@@ -7,7 +7,7 @@ import {
   useRef,
   useState,
 } from 'react'
-import { parseDraftValue } from './sliderNumberInputModel'
+import * as v from 'valibot'
 
 interface Options {
   value: number | null
@@ -88,4 +88,28 @@ export function useSliderNumberInputEditor({
     handleKeyDown,
     commitOnBlur,
   }
+}
+
+const draftValueSchema = (min: number, max: number) =>
+  v.pipe(
+    v.string(),
+    v.regex(/^\d+$/),
+    v.transform(Number),
+    v.minValue(min),
+    v.maxValue(max)
+  )
+
+/**
+ * Returns the integer value only when the whole draft is a valid number
+ * within the slider bounds. The draft itself is never modified.
+ * The accepted format and the bounds live in `draftValueSchema`.
+ */
+function parseDraftValue(
+  draft: string,
+  min: number,
+  max: number
+): number | null {
+  const parsed = v.safeParse(draftValueSchema(min, max), draft)
+
+  return parsed.success ? parsed.output : null
 }

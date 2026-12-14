@@ -2,13 +2,30 @@
 
 import { cn } from 'cn'
 import { Slider } from '../shadcn/slider'
-import {
-  buildSliderNumberInputModel,
-  type SliderNumberInputProps,
-} from './sliderNumberInput/sliderNumberInputModel'
 import { useSliderNumberInputEditor } from './sliderNumberInput/useSliderNumberInputEditor'
 
 const DEFAULT_STEP = 1
+const LARGE_VALUE_THRESHOLD = 100
+
+interface SliderNumberInputProps {
+  id: string
+  instructionLabel: string
+  value: number | null
+  onValueChange: (value: number | null) => void
+  onValueCommit: (value: number) => void
+  min: number
+  /** Maximum value of the slider. */
+  max: number
+  /** Maximum value accepted by the text input. Defaults to `max`. */
+  inputMax?: number
+  step?: number
+  unit?: string
+  hint?: string
+  minLabel?: string
+  maxLabel?: string
+  inputTestId?: string
+  inputError?: string
+}
 
 export default function SliderNumberInput(props: SliderNumberInputProps) {
   const {
@@ -22,7 +39,12 @@ export default function SliderNumberInput(props: SliderNumberInputProps) {
     hint,
   } = props
 
-  const model = buildSliderNumberInputModel(props)
+  const displayedValue = props.value ?? 0
+  const isLarge = displayedValue > LARGE_VALUE_THRESHOLD
+  const inputTestId = props.inputTestId ?? `${id}-input`
+  const errorMessage =
+    props.inputError ?? formatDefaultError(min, inputMax ?? max, unit)
+
   const {
     draft,
     error,
@@ -35,14 +57,25 @@ export default function SliderNumberInput(props: SliderNumberInputProps) {
     value: props.value,
     min,
     inputMax: inputMax ?? max,
-    errorMessage: model.editor.errorMessage,
+    errorMessage,
     onValueCommit: props.onValueCommit,
   })
 
   const valueBoxClassName = cn(
     'h-12 rounded-md text-3xl leading-none font-bold md:text-4xl',
-    model.display.isLarge ? 'w-36' : 'w-28'
+    isLarge ? 'w-36' : 'w-28'
   )
+
+  const minBoundLabel = formatBoundLabel({
+    label: props.minLabel,
+    bound: min,
+    unit,
+  })
+  const maxBoundLabel = formatBoundLabel({
+    label: props.maxLabel,
+    bound: max,
+    unit,
+  })
 
   return (
     <div className="w-xl max-w-full">
@@ -53,7 +86,7 @@ export default function SliderNumberInput(props: SliderNumberInputProps) {
       <div
         className={cn(
           'relative mb-6 flex flex-wrap items-baseline gap-x-3 gap-y-1',
-          model.display.isLarge && 'gap-x-2'
+          isLarge && 'gap-x-2'
         )}>
         <span className="inline-flex items-baseline gap-x-1">
           <input
@@ -68,7 +101,7 @@ export default function SliderNumberInput(props: SliderNumberInputProps) {
             onFocus={handleFocus}
             onKeyDown={handleKeyDown}
             onBlur={commitOnBlur}
-            data-testid={model.editor.inputTestId}
+            data-testid={inputTestId}
             aria-labelledby="question-label"
             aria-invalid={error ? true : undefined}
             aria-describedby={
@@ -108,19 +141,56 @@ export default function SliderNumberInput(props: SliderNumberInputProps) {
       ) : null}
 
       <Slider
-        value={model.slider.value}
+        value={[Math.min(props.value ?? min, max)]}
         min={min}
         max={max}
         step={step}
-        onValueChange={model.slider.onValueChange}
-        onValueCommit={model.slider.onValueCommit}
-        thumbProps={model.slider.thumbProps}
+        onValueChange={(values) => props.onValueChange(values[0])}
+        onValueCommit={(values) => props.onValueCommit(values[0])}
+        thumbProps={{
+          'aria-labelledby': 'question-label',
+          'aria-describedby': `${id}-instruction`,
+          'aria-valuetext': [formatValue(displayedValue, unit), hint]
+            .filter(Boolean)
+            .join(', '),
+          'data-testid': id,
+        }}
       />
 
       <div className="text-primary-700 mt-2 flex justify-between text-sm md:text-base">
-        <span>{model.bounds.minLabel}</span>
-        <span>{model.bounds.maxLabel}</span>
+        <span>{minBoundLabel}</span>
+        <span>
+          {displayedValue > max ? `+${maxBoundLabel}` : maxBoundLabel}
+        </span>
       </div>
     </div>
   )
+}
+
+function formatValue(value: number, unit?: string): string {
+  return unit ? `${value} ${unit}` : String(value)
+}
+
+function formatBoundLabel({
+  label,
+  bound,
+  unit,
+}: {
+  label?: string
+  bound: number
+  unit?: string
+}): string {
+  if (label) return label
+  return formatValue(bound, unit)
+}
+
+function formatDefaultError(
+  min: number,
+  inputMax: number,
+  unit?: string
+): string {
+  const bounds = unit
+    ? `${min} et ${inputMax} ${unit}`
+    : `${min} et ${inputMax}`
+  return `Saisissez un nombre entier entre ${bounds}.`
 }

@@ -7,7 +7,6 @@ import { TutorialPage } from './tutorial'
 interface AnsweredQuestion {
   question: DottedName
   value: string | number
-  via: 'input'
 }
 
 interface AnswerTestOptions {
@@ -89,7 +88,6 @@ export class NGCTest {
         answers.push({
           question: dottedName as DottedName,
           value,
-          via: 'input',
         })
         continue
       }
@@ -111,7 +109,6 @@ export class NGCTest {
         answers.push({
           question: dottedName as DottedName,
           value,
-          via: 'input',
         })
         continue
       }
