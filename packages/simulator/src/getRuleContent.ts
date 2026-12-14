@@ -52,15 +52,23 @@ export function getRuleContent({ dottedName, rule }: Props) {
   return {
     category,
     title,
+    /** `rawNode.abréviation`. */
     abbreviatedTitle,
+    /** `rawNode.question`: the question wording. */
     label,
     description,
+    /** `rawNode.icônes`. */
     icons,
+    /** `rawNode.unité`. */
     unit,
+    /** `rawNode.inactif === 'oui'`: the rule is not yet active. */
     isInactive,
     suggestions,
+    /** Minimum value (`rawNode.plancher`, default 0). */
     plancher,
+    /** Maximum value (`rawNode.plafond`, default 1e6). */
     plafond,
+    /** `rawNode.avertissement`: shown when the value is out of bounds. */
     warning,
   }
 }

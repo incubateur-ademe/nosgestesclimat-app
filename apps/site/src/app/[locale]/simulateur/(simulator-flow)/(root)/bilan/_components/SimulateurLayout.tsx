@@ -19,7 +19,7 @@ export default function SimulateurLayout({
   const { currentCategory } = useFormState()
 
   // The engine — and therefore the current category — only exists on the client
-  // (see `useEngine`), so the skeleton must stay until the client has taken
+  // (see `useSimulator`), so the skeleton must stay until the client has taken
   // over: on the first client render the category is already known, and the
   // skeleton rendered by the server would be swapped during hydration.
   const isClient = useIsClient()
