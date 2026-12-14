@@ -5,7 +5,7 @@ import { useIsClient } from '@/hooks/useIsClient'
 import { useOptionalSimulator } from '@/publicodes-state'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import {
-  createFormFlow,
+  getFormFlow,
   type FormFlow,
   type Simulator,
 } from '@nosgestesclimat/simulator'
@@ -66,7 +66,7 @@ function ActiveFormFlowProvider({
 
   const flow = useMemo<FormFlow>(
     () =>
-      createFormFlow({
+      getFormFlow({
         simulator,
         requestedQuestion: optimisticQuestion,
         setRequestedQuestion: navigateToQuestion,

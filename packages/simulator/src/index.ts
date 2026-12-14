@@ -11,10 +11,10 @@ export type {
   QuestionView,
 } from './drafts/getQuestionView.ts'
 export {
-  createFormFlow,
+  getFormFlow,
   type FormFlow,
   type FormFlowOptions,
-} from './flow/createFormFlow.ts'
+} from './flow/getFormFlow.ts'
 export {
   getFormNavigation,
   type FormNavigation,

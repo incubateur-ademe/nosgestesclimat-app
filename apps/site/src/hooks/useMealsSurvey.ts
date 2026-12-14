@@ -33,7 +33,7 @@ const MEAL_FIELDS = {
 
 type Meals = Record<keyof typeof MEAL_FIELDS, number>
 
-export function useMealsSurvey(question: DottedName) {
+export function useMealsSurvey(question: DottedName | null) {
   const { getNumericValue } = useSimulator()
 
   const captureMealsSurvey = useCallback((): void => {

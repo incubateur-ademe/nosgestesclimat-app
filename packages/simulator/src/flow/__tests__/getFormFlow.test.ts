@@ -1,7 +1,7 @@
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import { describe, expect, it, vi } from 'vitest'
 import { createTestSimulator } from '../../__tests__/testSimulator.ts'
-import { createFormFlow, getNamespace } from '../../index.ts'
+import { getFormFlow, getNamespace, type Simulator } from '../../index.ts'
 
 const CAR_USER = 'transport . voiture . utilisateur' satisfies DottedName
 const CAR_NOTIF_NEVER =
@@ -9,41 +9,70 @@ const CAR_NOTIF_NEVER =
 
 const baseQuestions = createTestSimulator().getQuestions().relevantQuestions
 
-describe('createFormFlow', () => {
+function bindFlow(
+  simulator: Simulator,
+  initial: {
+    requestedQuestion?: DottedName | null
+    forgottenQuestions?: DottedName[]
+    isDebug?: boolean
+  } = {}
+) {
+  let requestedQuestion: DottedName | null = initial.requestedQuestion ?? null
+  let forgottenQuestions: DottedName[] = initial.forgottenQuestions ?? []
+  const setRequestedQuestion = vi.fn((question: DottedName) => {
+    requestedQuestion = question
+  })
+  const setForgottenQuestions = vi.fn((questions: DottedName[]) => {
+    forgottenQuestions = questions
+  })
+
+  return {
+    get flow() {
+      return getFormFlow({
+        simulator,
+        requestedQuestion,
+        setRequestedQuestion,
+        forgottenQuestions,
+        setForgottenQuestions,
+        isDebug: initial.isDebug,
+      })
+    },
+    setRequestedQuestion,
+    setForgottenQuestions,
+  }
+}
+
+describe('getFormFlow', () => {
   it('resolves the initial step and updates position as the user navigates', () => {
     const [first, second, third] = baseQuestions
     const simulator = createTestSimulator({ foldedSteps: [first] })
-    const flow = createFormFlow({
-      simulator,
-      requestedQuestion: third,
-    })
+    const state = bindFlow(simulator, { requestedQuestion: third })
 
-    expect(flow.step).toEqual({ kind: 'question', question: second })
-    expect(flow.currentQuestion).toBe(second)
-    expect(flow.currentCategory).toBe(getNamespace(second))
-    expect(flow.progression).toBeCloseTo(1 / baseQuestions.length)
-    expect(flow.hasPrev).toBe(true)
-    expect(flow.hasNext).toBe(true)
-    expect(flow.relevantQuestions).toBe(flow.relevantQuestions)
+    expect(state.flow.step).toEqual({ kind: 'question', question: second })
+    expect(state.flow.currentQuestion).toBe(second)
+    expect(state.flow.currentCategory).toBe(getNamespace(second))
+    expect(state.flow.progression).toBeCloseTo(1 / baseQuestions.length)
+    expect(state.flow.hasPrev).toBe(true)
+    expect(state.flow.hasNext).toBe(true)
 
-    expect(flow.goPrev()).toEqual({ kind: 'question', question: first })
-    expect(flow.currentQuestion).toBe(first)
-    expect(flow.progression).toBe(0)
-    expect(flow.hasPrev).toBe(false)
-    expect(flow.goPrev()).toBeNull()
+    expect(state.flow.goPrev()).toEqual({ kind: 'question', question: first })
+    expect(state.flow.currentQuestion).toBe(first)
+    expect(state.flow.progression).toBe(0)
+    expect(state.flow.hasPrev).toBe(false)
+    expect(state.flow.goPrev()).toBeNull()
   })
 
   it('folds missing questions on goNext and advances', () => {
     const simulator = createTestSimulator()
-    const flow = createFormFlow({ simulator })
+    const state = bindFlow(simulator)
 
-    expect(flow.currentQuestion).toBe(baseQuestions[0])
-    expect(flow.goNext()).toEqual({
+    expect(state.flow.currentQuestion).toBe(baseQuestions[0])
+    expect(state.flow.goNext()).toEqual({
       kind: 'question',
       question: baseQuestions[1],
     })
-    expect(flow.foldedQuestions).toContain(baseQuestions[0])
-    expect(flow.currentQuestion).toBe(baseQuestions[1])
+    expect(state.flow.foldedQuestions).toContain(baseQuestions[0])
+    expect(state.flow.currentQuestion).toBe(baseQuestions[1])
   })
 
   it('dismisses the last active notification on goNext and goPrev', () => {
@@ -53,17 +82,14 @@ describe('createFormFlow', () => {
     const nextSimulator = createTestSimulator({
       foldedSteps: baseQuestions.slice(0, carIndex),
     })
-    const nextFlow = createFormFlow({
-      simulator: nextSimulator,
-      requestedQuestion: CAR_USER,
-    })
+    const nextState = bindFlow(nextSimulator, { requestedQuestion: CAR_USER })
 
     nextSimulator.answerQuestion(CAR_USER, { kind: 'choices', value: 'jamais' })
     expect(nextSimulator.getRule(CAR_USER).activeNotifications).toContain(
       CAR_NOTIF_NEVER
     )
 
-    nextFlow.goNext()
+    nextState.flow.goNext()
     expect(nextSimulator.getRule(CAR_USER).activeNotifications).not.toContain(
       CAR_NOTIF_NEVER
     )
@@ -72,13 +98,10 @@ describe('createFormFlow', () => {
     const prevSimulator = createTestSimulator({
       foldedSteps: baseQuestions.slice(0, carIndex),
     })
-    const prevFlow = createFormFlow({
-      simulator: prevSimulator,
-      requestedQuestion: CAR_USER,
-    })
+    const prevState = bindFlow(prevSimulator, { requestedQuestion: CAR_USER })
 
     prevSimulator.answerQuestion(CAR_USER, { kind: 'choices', value: 'jamais' })
-    expect(prevFlow.goPrev()).toEqual({
+    expect(prevState.flow.goPrev()).toEqual({
       kind: 'question',
       question: baseQuestions[carIndex - 1],
     })
@@ -91,69 +114,75 @@ describe('createFormFlow', () => {
   it('folds and advances on skip, staying on the last question when skip reaches end', () => {
     const [first, second] = baseQuestions
     const simulator = createTestSimulator()
-    const flow = createFormFlow({ simulator })
+    const state = bindFlow(simulator)
 
-    expect(flow.skip()).toEqual({ kind: 'question', question: second })
+    expect(state.flow.skip()).toEqual({ kind: 'question', question: second })
     expect(simulator.foldedSteps).toContain(first)
-    expect(flow.currentQuestion).toBe(second)
+    expect(state.flow.currentQuestion).toBe(second)
 
     const last = baseQuestions.at(-1)!
     const endSimulator = createTestSimulator({
       foldedSteps: baseQuestions.slice(0, -1),
     })
-    const endFlow = createFormFlow({ simulator: endSimulator })
+    const endState = bindFlow(endSimulator, { requestedQuestion: last })
 
-    expect(endFlow.currentQuestion).toBe(last)
-    expect(endFlow.hasNext).toBe(false)
-    expect(endFlow.skip()).toEqual({ kind: 'end' })
+    expect(endState.flow.currentQuestion).toBe(last)
+    expect(endState.flow.hasNext).toBe(false)
+    expect(endState.flow.skip()).toEqual({ kind: 'end' })
     expect(endSimulator.foldedSteps).toContain(last)
-    expect(endFlow.currentQuestion).toBe(last)
+    expect(endState.flow.currentQuestion).toBe(last)
   })
 
   it('persists newly detected forgotten questions on navigation and visits them before end', () => {
     const first = baseQuestions[0]
     const last = baseQuestions.at(-1)!
-    const setForgottenQuestions = vi.fn()
     const simulator = createTestSimulator({
       foldedSteps: baseQuestions.filter((question) => question !== first),
     })
-    const flow = createFormFlow({
-      simulator,
-      requestedQuestion: last,
-      setForgottenQuestions,
-    })
+    const state = bindFlow(simulator, { requestedQuestion: last })
 
-    expect(flow.currentQuestion).toBe(last)
-    expect(flow.forgottenQuestions).toEqual([first])
-    expect(flow.hasNext).toBe(true)
+    expect(state.flow.currentQuestion).toBe(last)
+    expect(state.flow.forgottenQuestions).toEqual([first])
+    expect(state.flow.hasNext).toBe(true)
 
-    expect(flow.goNext()).toEqual({ kind: 'question', question: first })
-    expect(setForgottenQuestions).toHaveBeenCalledWith([first])
-    expect(flow.currentQuestion).toBe(first)
-    expect(flow.hasNext).toBe(false)
-    expect(flow.goNext()).toEqual({ kind: 'end' })
+    expect(state.flow.goNext()).toEqual({ kind: 'question', question: first })
+    expect(state.setForgottenQuestions).toHaveBeenCalledWith([first])
+    expect(state.flow.currentQuestion).toBe(first)
+    expect(state.flow.hasNext).toBe(false)
+    expect(state.flow.goNext()).toEqual({ kind: 'end' })
   })
 
-  it('enforces the URL guard on goTo unless isDebug is enabled', () => {
+  it('rejects jumping to an unreachable question on goTo unless isDebug is enabled', () => {
     const [first, second, third] = baseQuestions
     const simulator = createTestSimulator({ foldedSteps: [first] })
-    const flow = createFormFlow({ simulator })
+    const state = bindFlow(simulator)
 
-    expect(flow.goTo(third)).toEqual({ kind: 'question', question: second })
-    expect(flow.goTo(first)).toEqual({ kind: 'question', question: first })
+    expect(state.flow.goTo(third)).toEqual({
+      kind: 'question',
+      question: second,
+    })
+    expect(state.flow.goTo(first)).toEqual({
+      kind: 'question',
+      question: first,
+    })
 
-    const debugFlow = createFormFlow({ simulator, isDebug: true })
-    expect(debugFlow.goTo(third)).toEqual({ kind: 'question', question: third })
+    const debugState = bindFlow(simulator, { isDebug: true })
+    expect(debugState.flow.goTo(third)).toEqual({
+      kind: 'question',
+      question: third,
+    })
   })
 
-  it('keeps goNext idempotent on repeated calls when requestedQuestion is controlled', () => {
+  it('keeps goNext idempotent on repeated calls against the same flow snapshot', () => {
     const [first, second] = baseQuestions
     const setRequestedQuestion = vi.fn()
     const simulator = createTestSimulator()
-    const flow = createFormFlow({
+    const flow = getFormFlow({
       simulator,
       requestedQuestion: null,
       setRequestedQuestion,
+      forgottenQuestions: [],
+      setForgottenQuestions: vi.fn(),
     })
 
     expect(flow.goNext()).toEqual({ kind: 'question', question: second })
@@ -165,14 +194,15 @@ describe('createFormFlow', () => {
 
     const penultimate = baseQuestions.at(-2)!
     const last = baseQuestions.at(-1)!
-    const setPenultimate = vi.fn()
     const endSimulator = createTestSimulator({
       foldedSteps: baseQuestions.slice(0, -1),
     })
-    const endFlow = createFormFlow({
+    const endFlow = getFormFlow({
       simulator: endSimulator,
       requestedQuestion: penultimate,
-      setRequestedQuestion: setPenultimate,
+      setRequestedQuestion: vi.fn(),
+      forgottenQuestions: [],
+      setForgottenQuestions: vi.fn(),
     })
 
     expect(endFlow.goNext()).toEqual({ kind: 'question', question: last })
@@ -185,14 +215,11 @@ describe('createFormFlow', () => {
     const simulator = createTestSimulator({ foldedSteps: [first] })
     const initialFoldedSteps = simulator.foldedSteps
     const initialQuestions = simulator.getQuestions()
-    const flow = createFormFlow({
-      simulator,
-      requestedQuestion: first,
-    })
+    const state = bindFlow(simulator, { requestedQuestion: first })
 
     expect(simulator.getRule(first).isMissing).toBe(true)
     expect(simulator.getRule(first).isFolded).toBe(true)
-    expect(flow.goNext()).toEqual({ kind: 'question', question: second })
+    expect(state.flow.goNext()).toEqual({ kind: 'question', question: second })
     expect(simulator.foldedSteps).toBe(initialFoldedSteps)
     expect(simulator.getQuestions()).toBe(initialQuestions)
   })

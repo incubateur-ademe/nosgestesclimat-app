@@ -1,5 +1,5 @@
 import type { AnswerDrafts } from '../drafts/createAnswerDrafts.ts'
-import type { FormFlow } from './createFormFlow.ts'
+import type { FormFlow } from './getFormFlow.ts'
 import type { Step } from './step.ts'
 
 export interface FormNavigation {

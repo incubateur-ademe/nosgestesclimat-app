@@ -54,7 +54,6 @@ export default function Form() {
             {isIframe && (
               <Navigation
                 key="iframe-navigation"
-                question={currentQuestion}
                 onComplete={completeSimulation}
                 isPending={isPending}
               />
@@ -79,7 +78,6 @@ export default function Form() {
       {!isIframe && (
         <Navigation
           key="default-navigation"
-          question={currentQuestion}
           onComplete={completeSimulation}
           isPending={isPending}
         />

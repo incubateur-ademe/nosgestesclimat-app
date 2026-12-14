@@ -20,7 +20,6 @@ import {
   useSimulator,
 } from '@/publicodes-state'
 import { trackEvent } from '@/utils/analytics/trackEvent'
-import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import { ErrorWithCode } from '@nosgestesclimat/core/lib/errors'
 import { getFormNavigation } from '@nosgestesclimat/simulator'
 import { cn } from 'cn'
@@ -72,11 +71,9 @@ function SubmitButtonContent({ kind }: { kind: SubmitButtonKind }) {
 }
 
 export default function Navigation({
-  question,
   onComplete = () => '',
   isPending,
 }: {
-  question: DottedName
   onComplete?: () => void
   isPending?: boolean
 }) {
@@ -88,7 +85,7 @@ export default function Navigation({
 
   const flow = useFormFlow()
   const answerDrafts = useAnswerDrafts()
-  const { forgottenQuestions } = flow
+  const { currentQuestion: question, forgottenQuestions } = flow
   const { hasPrev, hasNext, canGoNext, goNext, goPrev } = useMemo(
     () => getFormNavigation(flow, answerDrafts),
     [flow, answerDrafts]
@@ -144,6 +141,7 @@ export default function Navigation({
 
   const trackNextNavigation = useCallback(
     (timeSpentOnQuestion: number) => {
+      if (!question) return
       trackEvent(
         captureClickFormNav({
           actionType: 'suivant',
@@ -158,6 +156,7 @@ export default function Navigation({
 
   const trackPrevNavigation = useCallback(
     (timeSpentOnQuestion: number) => {
+      if (!question) return
       trackEvent(
         captureClickFormNav({
           actionType: 'précédent',
@@ -236,6 +235,10 @@ export default function Navigation({
   }[submitButtonKind]
 
   const submitButtonIsDisabled = isPending === true || !canGoNext
+
+  if (!question) {
+    return null
+  }
 
   return (
     <div
