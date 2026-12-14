@@ -1,6 +1,10 @@
 import type { StorybookConfig } from '@storybook/nextjs'
 import { webpackFinal } from './webpack-config'
 
+// Review apps serve the static build under `/storybook`. The manager's asset
+// paths are relative, so the `<base>` keeps them under that prefix.
+const isReviewAppBuild = process.env.STORYBOOK_REVIEW_APP === 'true'
+
 const config: StorybookConfig = {
   stories: ['../src/**/*.stories.@(js|jsx|mjs|ts|tsx)'],
   addons: [
@@ -17,6 +21,8 @@ const config: StorybookConfig = {
   features: {
     experimentalRSC: true,
   },
+  managerHead: (head) =>
+    isReviewAppBuild ? `<base href="/storybook/" />${head}` : head,
   staticDirs: ['../public'],
   webpackFinal,
 }

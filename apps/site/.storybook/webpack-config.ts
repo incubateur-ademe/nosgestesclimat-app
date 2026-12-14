@@ -44,7 +44,10 @@ export const webpackFinal: NonNullable<
   // bundle exceeds the memory limit and the build is killed (SIGKILL, exit
   // 137). Storybook is a review tool here: the unminified output costs
   // bandwidth, not memory.
-  if (config.mode === 'production') {
+  if (
+    config.mode === 'production' &&
+    process.env.STORYBOOK_REVIEW_APP === 'true'
+  ) {
     config.optimization = { ...config.optimization, minimize: false }
     config.devtool = false
   }
