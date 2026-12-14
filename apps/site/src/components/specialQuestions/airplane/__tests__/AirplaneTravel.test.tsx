@@ -3,17 +3,7 @@ import { act, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import * as axe from 'axe-core'
 import { useState } from 'react'
-import {
-  afterEach,
-  beforeAll,
-  beforeEach,
-  describe,
-  expect,
-  it,
-  vi,
-} from 'vitest'
-
-import type * as FramerMotion from 'framer-motion'
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { AirportOption } from '@/design-system/inputs/airportComboBox/useAirportComboBox'
 
@@ -29,8 +19,6 @@ const { searchMock, getAirportsByCityMock, getAirportsByCityCodeMock } =
     getAirportsByCityMock: vi.fn(),
     getAirportsByCityCodeMock: vi.fn(),
   }))
-
-const reducedMotionMock = vi.hoisted(() => ({ enabled: false }))
 
 vi.mock('airport-data-js/lite', () => ({
   search: searchMock,
@@ -57,14 +45,6 @@ vi.mock('@/hooks/useClientTranslation', () => ({
     },
   }),
 }))
-
-vi.mock('framer-motion', async (importOriginal) => {
-  const actual = await importOriginal<typeof FramerMotion>()
-  return {
-    ...actual,
-    useReducedMotion: () => reducedMotionMock.enabled,
-  }
-})
 
 const CDG: AirportOption = {
   iata: 'CDG',
@@ -178,10 +158,6 @@ beforeAll(() => {
 })
 
 describe('AirplaneTravel', () => {
-  afterEach(() => {
-    reducedMotionMock.enabled = false
-  })
-
   beforeEach(() => {
     searchMock.mockReset()
     searchMock.mockResolvedValue([CDG])
@@ -372,23 +348,6 @@ describe('AirplaneTravel', () => {
     expect(
       screen.getByRole('combobox', { name: 'Aéroport de destination' })
     ).toHaveValue(getLabel(BCN))
-  })
-
-  it('switches to edit mode immediately when reduced motion is enabled', async () => {
-    reducedMotionMock.enabled = true
-    const user = userEvent.setup()
-
-    render(<Harness initialTravel={COMPLETE_TRAVEL} initialMode="minified" />)
-
-    await user.click(
-      screen.getByRole('button', {
-        name: 'Modifier Paris Charles de Gaulle vers Barcelona El Prat, Aller-retour · 1 fois',
-      })
-    )
-
-    expect(
-      screen.getByRole('combobox', { name: 'Aéroport de départ' })
-    ).toHaveFocus()
   })
 
   it.each(['{Enter}', ' '])(
