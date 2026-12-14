@@ -32,6 +32,8 @@ interface Props {
   headingLevel?: 1 | 2 | 3
   className?: string
   beforeInputsHelpText?: React.ReactNode | string | null
+  inputOverride?: React.ReactNode
+  hideDescription?: boolean
 }
 
 export default function Question({
@@ -40,6 +42,8 @@ export default function Question({
   headingLevel,
   className,
   beforeInputsHelpText,
+  inputOverride,
+  hideDescription,
 }: Props) {
   const {
     type,
@@ -101,7 +105,7 @@ export default function Question({
         <Label
           question={question}
           label={label}
-          description={description}
+          description={hideDescription ? undefined : description}
           headingLevel={headingLevel}
           id="question-label"
         />
@@ -124,53 +128,54 @@ export default function Question({
         ) : null}
 
         {beforeInputsHelpText}
-        {isOpen && (
-          <>
-            {type === 'number' && <NumberInput {...numberInputProps} />}
+        {isOpen &&
+          (inputOverride ?? (
+            <>
+              {type === 'number' && <NumberInput {...numberInputProps} />}
 
-            {type === 'boolean' && (
-              <BooleanInput
-                value={situationValue}
-                setValue={(value: string | undefined) =>
-                  setValue(value, { questionDottedName: question })
-                }
-                data-testid={question}
-                label={label || ''}
-                firstInputId={DEFAULT_FOCUS_ELEMENT_ID}
-                aria-describedby={`${QUESTION_DESCRIPTION_BUTTON_ID}-content  ${warningId} notification-message`}
-                aria-labelledby="question-label"
-              />
-            )}
+              {type === 'boolean' && (
+                <BooleanInput
+                  value={situationValue}
+                  setValue={(value: string | undefined) =>
+                    setValue(value, { questionDottedName: question })
+                  }
+                  data-testid={question}
+                  label={label || ''}
+                  firstInputId={DEFAULT_FOCUS_ELEMENT_ID}
+                  aria-describedby={`${QUESTION_DESCRIPTION_BUTTON_ID}-content  ${warningId} notification-message`}
+                  aria-labelledby="question-label"
+                />
+              )}
 
-            {type === 'choices' && (
-              <ChoicesInput
-                question={question}
-                choices={choices}
-                value={situationValue as Evaluation<string>}
-                setValue={(value) =>
-                  setValue(value, { questionDottedName: question })
-                }
-                data-testid={question}
-                label={label || ''}
-                firstInputId={DEFAULT_FOCUS_ELEMENT_ID}
-                aria-describedby={`${QUESTION_DESCRIPTION_BUTTON_ID}-content ${warningId} notification-message`}
-                aria-labelledby="question-label"
-              />
-            )}
+              {type === 'choices' && (
+                <ChoicesInput
+                  question={question}
+                  choices={choices}
+                  value={situationValue as Evaluation<string>}
+                  setValue={(value) =>
+                    setValue(value, { questionDottedName: question })
+                  }
+                  data-testid={question}
+                  label={label || ''}
+                  firstInputId={DEFAULT_FOCUS_ELEMENT_ID}
+                  aria-describedby={`${QUESTION_DESCRIPTION_BUTTON_ID}-content ${warningId} notification-message`}
+                  aria-labelledby="question-label"
+                />
+              )}
 
-            {(type === 'numberMosaic' || type === 'selectMosaic') && (
-              <Mosaic
-                question={question}
-                questionsOfMosaic={questionsOfMosaicFromParent}
-                aria-describedby={`${QUESTION_DESCRIPTION_BUTTON_ID}-content  ${warningId} notification-message`}
-                aria-labelledby="question-label"
-                firstInputId={DEFAULT_FOCUS_ELEMENT_ID}
-                label={label || ''}
-                overLimitQuestions={overLimitQuestions}
-              />
-            )}
-          </>
-        )}
+              {(type === 'numberMosaic' || type === 'selectMosaic') && (
+                <Mosaic
+                  question={question}
+                  questionsOfMosaic={questionsOfMosaicFromParent}
+                  aria-describedby={`${QUESTION_DESCRIPTION_BUTTON_ID}-content  ${warningId} notification-message`}
+                  aria-labelledby="question-label"
+                  firstInputId={DEFAULT_FOCUS_ELEMENT_ID}
+                  label={label || ''}
+                  overLimitQuestions={overLimitQuestions}
+                />
+              )}
+            </>
+          ))}
       </div>
 
       {/* AnimatePresence stays mounted so exit animations play when a warning is removed */}
