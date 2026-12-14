@@ -5,6 +5,10 @@ import AirportComboBox from './AirportComboBox'
 const CDG = {
   iata: 'CDG',
   airport: 'Paris Charles de Gaulle Airport',
+  city: 'Paris',
+  country_code: 'FR',
+  latitude: 49.0032,
+  longitude: 2.567,
 }
 
 const meta: Meta<typeof AirportComboBox> = {

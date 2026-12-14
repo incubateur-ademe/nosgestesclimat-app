@@ -11,6 +11,11 @@ const airportDataMock = vi.hoisted(() => ({
 const CDG = {
   iata: 'CDG',
   airport: 'Paris Charles de Gaulle Airport',
+  city: 'Paris',
+  country_code: 'FR',
+  city_code: 'PAR',
+  latitude: 49.0032,
+  longitude: 2.567,
 }
 
 describe('searchAirports', () => {
@@ -48,15 +53,6 @@ describe('searchAirports', () => {
   })
 
   it('searches, maps the result and applies the default limit', async () => {
-    airportDataMock.search.mockResolvedValue([
-      {
-        ...CDG,
-        city: 'Paris',
-        country_code: 'FR',
-        city_code: 'PAR',
-      },
-    ])
-
     const result = await service.searchAirports('Paris')
 
     expect(airportDataMock.importCount).toBe(1)

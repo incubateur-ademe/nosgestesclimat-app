@@ -1,11 +1,13 @@
 'use client'
 
 import Button from '@/design-system/buttons/Button'
-import type { Airport } from '@/design-system/inputs/AirportComboBox'
 import AirportComboBox from '@/design-system/inputs/AirportComboBox'
 import { cn } from 'cn'
 import { Minus, Plus } from 'lucide-react'
 import { useId } from 'react'
+
+import type { Airport } from '@nosgestesclimat/core/features/airports/types/airport.type'
+
 import { MIN_AIRPLANE_TRAVEL_COUNT } from '../constants'
 import type {
   AirplaneTravelData,

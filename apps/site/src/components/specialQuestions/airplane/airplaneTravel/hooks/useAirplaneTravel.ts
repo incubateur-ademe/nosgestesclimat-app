@@ -1,7 +1,7 @@
 'use client'
 
-import type { Airport } from '@/design-system/inputs/AirportComboBox'
 import { useClientTranslation } from '@/hooks/useClientTranslation'
+import type { Airport } from '@nosgestesclimat/core/features/airports/types/airport.type'
 
 import type {
   AirplaneTravelData,
