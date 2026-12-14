@@ -24,17 +24,19 @@ export function useSliderNumberInputEditor({
   errorMessage,
   onValueCommit,
 }: Options) {
-  const [draft, setDraft] = useState(() => String(value ?? 0))
+  const [textInputValueDraft, setTextInputValueDraft] = useState(() =>
+    String(value ?? 0)
+  )
   const [error, setError] = useState('')
 
   const inputRef = useRef<HTMLInputElement>(null)
   const isFocusedRef = useRef(false)
 
   // Outside focus, the committed value is the source of truth: an external
-  // change (slider drag) replaces the draft and clears any error.
+  // change (slider drag) replaces the text input value draft and clears any error.
   useEffect(() => {
     if (isFocusedRef.current) return
-    setDraft(String(value ?? 0))
+    setTextInputValueDraft(String(value ?? 0))
     setError('')
   }, [value])
 
@@ -42,22 +44,26 @@ export function useSliderNumberInputEditor({
     isFocusedRef.current = true
   }
 
-  const handleDraftChange = (event: ChangeEvent<HTMLInputElement>) => {
-    setDraft(event.target.value)
+  const handleTextInputValueDraftChange = (
+    event: ChangeEvent<HTMLInputElement>
+  ) => {
+    setTextInputValueDraft(event.target.value)
     setError('')
   }
 
   const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     if (event.key === 'Enter') {
       event.preventDefault()
-      if (parseDraftValue(draft, min, inputMax) === null) {
+      if (
+        parseTextInputValueDraft(textInputValueDraft, min, inputMax) === null
+      ) {
         setError(errorMessage)
         return
       }
       inputRef.current?.blur()
     } else if (event.key === 'Escape') {
       event.preventDefault()
-      setDraft(String(value ?? 0))
+      setTextInputValueDraft(String(value ?? 0))
       setError('')
     }
   }
@@ -65,7 +71,11 @@ export function useSliderNumberInputEditor({
   const commitOnBlur = () => {
     isFocusedRef.current = false
 
-    const nextValue = parseDraftValue(draft, min, inputMax)
+    const nextValue = parseTextInputValueDraft(
+      textInputValueDraft,
+      min,
+      inputMax
+    )
 
     if (nextValue === null) {
       setError(errorMessage)
@@ -80,17 +90,17 @@ export function useSliderNumberInputEditor({
   }
 
   return {
-    draft,
+    textInputValueDraft,
     error,
     inputRef,
     handleFocus,
-    handleDraftChange,
+    handleTextInputValueDraftChange,
     handleKeyDown,
     commitOnBlur,
   }
 }
 
-const draftValueSchema = (min: number, max: number) =>
+const textInputValueDraftSchema = (min: number, max: number) =>
   v.pipe(
     v.string(),
     v.regex(/^\d+$/),
@@ -100,16 +110,19 @@ const draftValueSchema = (min: number, max: number) =>
   )
 
 /**
- * Returns the integer value only when the whole draft is a valid number
- * within the slider bounds. The draft itself is never modified.
- * The accepted format and the bounds live in `draftValueSchema`.
+ * Returns the integer value only when the whole text input value draft is a valid
+ * number within the slider bounds. The text input value draft itself is never
+ * modified. The accepted format and the bounds live in `textInputValueDraftSchema`.
  */
-function parseDraftValue(
-  draft: string,
+function parseTextInputValueDraft(
+  textInputValueDraft: string,
   min: number,
   max: number
 ): number | null {
-  const parsed = v.safeParse(draftValueSchema(min, max), draft)
+  const parsed = v.safeParse(
+    textInputValueDraftSchema(min, max),
+    textInputValueDraft
+  )
 
   return parsed.success ? parsed.output : null
 }

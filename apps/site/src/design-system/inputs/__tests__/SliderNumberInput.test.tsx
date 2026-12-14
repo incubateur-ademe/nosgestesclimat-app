@@ -133,7 +133,7 @@ describe('SliderNumberInput', () => {
     expect(onValueCommit).not.toHaveBeenCalled()
   })
 
-  it('does not commit on blur when the value is null and the draft is 0', async () => {
+  it('does not commit on blur when the value is null and the text input value draft is 0', async () => {
     const user = userEvent.setup()
     const onValueCommit = vi.fn()
     render(
@@ -311,7 +311,7 @@ describe('SliderNumberInput', () => {
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 
-  it('replaces an invalid draft and clears the error when the value changes externally', async () => {
+  it('replaces an invalid text input value draft and clears the error when the value changes externally', async () => {
     const user = userEvent.setup()
     const { rerender } = render(
       <SliderNumberInput {...baseProps} {...editorProps} />

@@ -46,11 +46,11 @@ export default function SliderNumberInput(props: SliderNumberInputProps) {
     props.inputError ?? formatDefaultError(min, inputMax ?? max, unit)
 
   const {
-    draft,
+    textInputValueDraft,
     error,
     inputRef,
     handleFocus,
-    handleDraftChange,
+    handleTextInputValueDraftChange,
     handleKeyDown,
     commitOnBlur,
   } = useSliderNumberInputEditor({
@@ -96,8 +96,8 @@ export default function SliderNumberInput(props: SliderNumberInputProps) {
             pattern="[0-9]*"
             autoComplete="off"
             spellCheck={false}
-            value={draft}
-            onChange={handleDraftChange}
+            value={textInputValueDraft}
+            onChange={handleTextInputValueDraftChange}
             onFocus={handleFocus}
             onKeyDown={handleKeyDown}
             onBlur={commitOnBlur}
