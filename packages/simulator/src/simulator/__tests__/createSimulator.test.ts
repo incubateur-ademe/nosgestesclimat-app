@@ -38,7 +38,7 @@ describe('createSimulator', () => {
 
     state = { situation: {}, foldedSteps: [], status: 'not_started' }
     const sim3 = createSimulator({ model: testModel, state, setState })
-    expect(sim3.getRule(CAR_KM).answer).toEqual({
+    expect(sim3.getQuestion(CAR_KM).answer).toEqual({
       kind: 'number',
       value: undefined,
     })

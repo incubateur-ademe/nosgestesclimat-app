@@ -3,9 +3,10 @@
 import Trans from '@/components/translation/trans/TransClient'
 import Markdown from '@/design-system/utils/Markdown'
 import { useLocale } from '@/hooks/useLocale'
-import { useRule } from '@/publicodes-state'
+import { useSimulator } from '@/publicodes-state'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import { motion } from 'framer-motion'
+import { useMemo } from 'react'
 
 interface Props {
   question: DottedName
@@ -13,8 +14,12 @@ interface Props {
 }
 export default function Warning({ question, id }: Props) {
   const locale = useLocale()
+  const simulator = useSimulator()
 
-  const { floor, ceiling, warning, unit } = useRule(question)
+  const { floor, ceiling, warning, unit } = useMemo(
+    () => simulator.getQuestion(question),
+    [simulator, question]
+  )
 
   return (
     <motion.div

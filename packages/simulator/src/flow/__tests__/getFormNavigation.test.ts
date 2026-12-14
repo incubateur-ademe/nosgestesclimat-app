@@ -76,7 +76,8 @@ describe('getFormNavigation', () => {
 
   it('allows advancing from an answered forgotten question that is not folded', () => {
     const last = baseQuestions.at(-1)!
-    const firstChild = createTestSimulator().getRule(MEALS).mosaicChildren[0]
+    const firstChild =
+      createTestSimulator().getQuestion(MEALS).mosaicChildren[0]
     const simulator = createTestSimulator({
       situation: { [firstChild]: 2 },
       foldedSteps: baseQuestions.filter((question) => question !== MEALS),
@@ -87,8 +88,8 @@ describe('getFormNavigation', () => {
     expect(state.flow.forgottenQuestions).toContain(MEALS)
     state.flow.goNext()
     expect(state.flow.currentQuestion).toBe(MEALS)
-    expect(simulator.getRule(MEALS).isFolded).toBe(false)
-    expect(simulator.getRule(MEALS).isMissing).toBe(false)
+    expect(simulator.getQuestion(MEALS).isFolded).toBe(false)
+    expect(simulator.getQuestion(MEALS).isMissing).toBe(false)
     expect(getFormNavigation(state.flow, answerDrafts).canGoNext).toBe(true)
   })
 

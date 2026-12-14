@@ -19,6 +19,7 @@ import {
   getQuestions as computeQuestions,
   type QuestionModel,
 } from './questions/getQuestions.ts'
+import { getQuestionProjection } from './rule/getQuestionProjection.ts'
 import { getRuleProjection } from './rule/getRuleProjection.ts'
 import {
   deriveSimulationStatus,
@@ -115,9 +116,17 @@ export function createSimulator({
     return getRuleProjection<T>({
       model,
       dottedName: name,
+      metric,
+    })
+  }
+
+  const getQuestion = (name: DottedName) => {
+    model.setSituation(state.situation)
+    return getQuestionProjection({
+      model,
+      dottedName: name,
       situation: state.situation,
       foldedSteps: state.foldedSteps,
-      metric,
     })
   }
 
@@ -137,6 +146,7 @@ export function createSimulator({
         : deriveSimulationStatus(state.status, getQuestions())
     },
     getRule,
+    getQuestion,
     getQuestions,
     getNumericValue: (name: DottedName, metric?: Metric): number => {
       model.setSituation(state.situation)

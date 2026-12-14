@@ -2,8 +2,9 @@ import { DEFAULT_FOCUS_ELEMENT_ID } from '@/constants/accessibility'
 import Button from '@/design-system/buttons/Button'
 import Emoji from '@/design-system/utils/Emoji'
 import { useClientTranslation } from '@/hooks/useClientTranslation'
-import { useRule } from '@/publicodes-state'
+import { useSimulator } from '@/publicodes-state'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
+import { useMemo } from 'react'
 import RawNumberInput from '../../numberInput/RawNumberInput'
 
 const NUMBER_MOSAIC_WITHOUT_BUTTONS = new Set<DottedName>([
@@ -34,7 +35,11 @@ export default function MosaicNumberInput({
   parentMosaic,
   warningId,
 }: Props) {
-  const { ceiling, unit } = useRule(question)
+  const simulator = useSimulator()
+  const { ceiling, unit } = useMemo(
+    () => simulator.getQuestion(question),
+    [simulator, question]
+  )
 
   const { t } = useClientTranslation()
 

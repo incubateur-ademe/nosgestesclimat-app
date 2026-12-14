@@ -78,7 +78,10 @@ export default function Question({
           id="question-label"
         />
 
-        <Suggestions question={dottedName} />
+        <Suggestions
+          question={dottedName}
+          suggestions={question.suggestions}
+        />
 
         {showInputsLabel ? (
           <Button
@@ -171,7 +174,11 @@ export default function Question({
           }
         />
       )}
-      <DontKnowButton question={dottedName} />
+      <DontKnowButton
+        question={dottedName}
+        isMissing={question.isMissing}
+        value={question.value}
+      />
     </>
   )
 }

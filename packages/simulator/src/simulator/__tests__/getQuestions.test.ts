@@ -16,7 +16,7 @@ describe('getQuestions', () => {
   it('scores a mosaic through its parent, never its children', () => {
     const simulator = createTestSimulator()
     const { missingVariables, remainingQuestions } = simulator.getQuestions()
-    const children = simulator.getRule(HOT_DRINKS).mosaicChildren
+    const children = simulator.getQuestion(HOT_DRINKS).mosaicChildren
 
     expect(missingVariables[HOT_DRINKS]).toBeGreaterThan(0)
     expect(remainingQuestions).toContain(HOT_DRINKS)

@@ -1,14 +1,19 @@
 'use client'
 
-import { useRule } from '@/publicodes-state'
+import { useSimulator } from '@/publicodes-state'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
+import { useMemo } from 'react'
 
 interface Props {
   question: DottedName
 }
 
 export default function Question({ question }: Props) {
-  const { label, kind, choices } = useRule(question)
+  const simulator = useSimulator()
+  const { label, kind, choices } = useMemo(
+    () => simulator.getQuestion(question),
+    [simulator, question]
+  )
   return (
     <li>
       <strong>- {question}</strong>

@@ -6,7 +6,7 @@ import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import { useMemo } from 'react'
 import type { Metric, PublicodesValue } from '../../types'
 
-/** Everything the form reads about one question. */
+/** Static metadata and evaluated value for one rule. */
 export default function useRule<T extends PublicodesValue = PublicodesValue>(
   dottedName: DottedName,
   metric: Metric = carboneMetric

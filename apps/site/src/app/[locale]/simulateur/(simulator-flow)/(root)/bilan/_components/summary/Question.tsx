@@ -9,9 +9,10 @@ import {
   getTextDarkColor,
 } from '@/helpers/getCategoryColorClass'
 import { useDebug } from '@/hooks/useDebug'
-import { useFormFlow, useRule, useSimulator } from '@/publicodes-state'
+import { useFormFlow, useSimulator } from '@/publicodes-state'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import { cn } from 'cn'
+import { useMemo } from 'react'
 
 export default function Question({
   question,
@@ -22,6 +23,9 @@ export default function Question({
   toggleQuestionList: () => void
   index: number
 }) {
+  const simulator = useSimulator()
+  const { foldedSteps, foldQuestions } = simulator
+
   const {
     label,
     isMissing,
@@ -31,9 +35,7 @@ export default function Question({
     unit,
     kind,
     category,
-  } = useRule(question)
-
-  const { foldedSteps, foldQuestions } = useSimulator()
+  } = useMemo(() => simulator.getQuestion(question), [simulator, question])
 
   const { currentQuestion, goTo, relevantQuestions, missingVariables } =
     useFormFlow()

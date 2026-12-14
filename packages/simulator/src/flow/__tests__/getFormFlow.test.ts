@@ -85,14 +85,14 @@ describe('getFormFlow', () => {
     const nextState = bindFlow(nextSimulator, { requestedQuestion: CAR_USER })
 
     nextSimulator.answerQuestion(CAR_USER, { kind: 'choices', value: 'jamais' })
-    expect(nextSimulator.getRule(CAR_USER).activeNotifications).toContain(
+    expect(nextSimulator.getQuestion(CAR_USER).activeNotifications).toContain(
       CAR_NOTIF_NEVER
     )
 
     nextState.flow.goNext()
-    expect(nextSimulator.getRule(CAR_USER).activeNotifications).not.toContain(
-      CAR_NOTIF_NEVER
-    )
+    expect(
+      nextSimulator.getQuestion(CAR_USER).activeNotifications
+    ).not.toContain(CAR_NOTIF_NEVER)
     expect(nextSimulator.situation[CAR_NOTIF_NEVER]).toBe(0)
 
     const prevSimulator = createTestSimulator({
@@ -105,9 +105,9 @@ describe('getFormFlow', () => {
       kind: 'question',
       question: baseQuestions[carIndex - 1],
     })
-    expect(prevSimulator.getRule(CAR_USER).activeNotifications).not.toContain(
-      CAR_NOTIF_NEVER
-    )
+    expect(
+      prevSimulator.getQuestion(CAR_USER).activeNotifications
+    ).not.toContain(CAR_NOTIF_NEVER)
     expect(prevSimulator.situation[CAR_NOTIF_NEVER]).toBe(0)
   })
 
@@ -217,8 +217,8 @@ describe('getFormFlow', () => {
     const initialQuestions = simulator.getQuestions()
     const state = bindFlow(simulator, { requestedQuestion: first })
 
-    expect(simulator.getRule(first).isMissing).toBe(true)
-    expect(simulator.getRule(first).isFolded).toBe(true)
+    expect(simulator.getQuestion(first).isMissing).toBe(true)
+    expect(simulator.getQuestion(first).isFolded).toBe(true)
     expect(state.flow.goNext()).toEqual({ kind: 'question', question: second })
     expect(simulator.foldedSteps).toBe(initialFoldedSteps)
     expect(simulator.getQuestions()).toBe(initialQuestions)

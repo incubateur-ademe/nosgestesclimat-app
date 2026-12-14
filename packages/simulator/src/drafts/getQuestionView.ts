@@ -3,7 +3,7 @@ import type { Answer, MosaicKind } from '../simulator/answers/answer.ts'
 import type { Simulator } from '../simulator/createSimulator.ts'
 import { getOutOfBoundsQuestions } from '../simulator/rule/bounds.ts'
 import type { QuestionKind } from '../simulator/rule/getQuestionKind.ts'
-import type { RuleProjection } from '../simulator/rule/getRuleProjection.ts'
+import type { QuestionProjection } from '../simulator/rule/getQuestionProjection.ts'
 import { setChild, setNone } from './editMosaic.ts'
 
 /** Delay (ms) before staged edits commit, so rapid typing does not write on every keystroke. */
@@ -34,9 +34,9 @@ export type MosaicChildView<K extends MosaicKind = MosaicKind> = {
   [P in K]: { kind: P; dottedName: DottedName } & MosaicChildShapes[P]
 }[K]
 
-type RuleInfo = Omit<RuleProjection, 'kind' | 'answer'>
+type QuestionInfo = Omit<QuestionProjection, 'kind' | 'answer'>
 
-interface CommonQuestion extends RuleInfo {
+interface CommonQuestion extends QuestionInfo {
   clearAnswer: () => void
 }
 
@@ -95,7 +95,7 @@ export function getQuestionView({
   actions,
   commitScheduler,
 }: GetQuestionViewOptions): QuestionView {
-  const baseProjection = simulator.getRule(name)
+  const baseProjection = simulator.getQuestion(name)
   const projection =
     draft && baseProjection.kind && baseProjection.kind !== 'notQuestion'
       ? {
@@ -105,15 +105,15 @@ export function getQuestionView({
             getBounds: (dottedName) =>
               dottedName === name
                 ? baseProjection
-                : simulator.getRule(dottedName),
+                : simulator.getQuestion(dottedName),
             dottedName: name,
             answer: draft,
             mosaicChildren: baseProjection.mosaicChildren,
           }),
         }
       : baseProjection
-  const { kind, answer, ...ruleInfo } = projection
-  const { mosaicChildren } = ruleInfo
+  const { kind, answer, ...questionInfo } = projection
+  const { mosaicChildren } = questionInfo
   const commitDelay = getCommitDelay(kind)
 
   const stageOrCommit = (value: Answer, delay = commitDelay) => {
@@ -130,7 +130,7 @@ export function getQuestionView({
     actions.clear()
   }
 
-  const common: CommonQuestion = { ...ruleInfo, clearAnswer }
+  const common: CommonQuestion = { ...questionInfo, clearAnswer }
 
   if (!answer) {
     return {

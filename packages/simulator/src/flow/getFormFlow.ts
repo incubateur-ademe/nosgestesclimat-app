@@ -68,7 +68,7 @@ export function getFormFlow({
 
   const dismissLastNotification = (question: DottedName) => {
     const lastNotification = simulator
-      .getRule(question)
+      .getQuestion(question)
       .activeNotifications.at(-1)
     if (lastNotification) {
       simulator.dismissNotification(lastNotification)
@@ -78,7 +78,7 @@ export function getFormFlow({
   const goNext = (): Step => {
     if (!currentQuestion) return { kind: 'end' }
 
-    if (!simulator.getRule(currentQuestion).isFolded) {
+    if (!simulator.getQuestion(currentQuestion).isFolded) {
       simulator.foldQuestions([currentQuestion])
     }
 
@@ -90,7 +90,7 @@ export function getFormFlow({
   const skip = (): Step => {
     if (!currentQuestion) return { kind: 'end' }
 
-    if (!simulator.getRule(currentQuestion).isFolded) {
+    if (!simulator.getQuestion(currentQuestion).isFolded) {
       simulator.foldQuestions([currentQuestion])
     }
 

@@ -1,6 +1,6 @@
 import { useFormFlow, useRule, useSimulator } from '@/publicodes-state'
 import type { Metrics } from '@incubateur-ademe/nosgestesclimat'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 
 export function useGetDifference({ metric }: { metric: Metrics }): {
   difference: number
@@ -17,11 +17,16 @@ export function useGetDifference({ metric }: { metric: Metrics }): {
     boolean | undefined
   >()
 
-  const { foldedSteps, situation } = useSimulator()
+  const simulator = useSimulator()
+  const { foldedSteps, situation } = simulator
 
   const { currentQuestion } = useFormFlow()
 
-  const { kind } = useRule(currentQuestion!)
+  const kind = useMemo(
+    () =>
+      currentQuestion ? simulator.getQuestion(currentQuestion).kind : undefined,
+    [simulator, currentQuestion]
+  )
 
   const prevValue = useRef(numericValue)
   const prevQuestion = useRef(currentQuestion)

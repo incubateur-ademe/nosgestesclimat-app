@@ -1,10 +1,15 @@
 import Question from '@/components/form/Question'
-import { useRule } from '@/publicodes-state'
+import { useSimulator } from '@/publicodes-state'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
+import { useMemo } from 'react'
 import DishesNumberInfo from './plats/DishesNumberInfo'
 
 export default function Plats({ question }: { question: DottedName }) {
-  const { isMissing } = useRule(question)
+  const simulator = useSimulator()
+  const { isMissing } = useMemo(
+    () => simulator.getQuestion(question),
+    [simulator, question]
+  )
 
   return (
     <Question

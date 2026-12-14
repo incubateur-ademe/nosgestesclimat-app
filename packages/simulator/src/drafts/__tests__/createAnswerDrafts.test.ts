@@ -55,7 +55,7 @@ describe('createAnswerDrafts', () => {
       kind: 'number',
       answer: 85,
     })
-    expect(sim1.getRule(SURFACE).answer).toEqual({
+    expect(sim1.getQuestion(SURFACE).answer).toEqual({
       kind: 'number',
       value: undefined,
     })
@@ -104,7 +104,7 @@ describe('createAnswerDrafts', () => {
     answerDrafts.applySuggestion(CAR_KM, '2000km / an')
 
     expect(answerDrafts.drafts[CAR_KM]).toBeUndefined()
-    expect(simulator.getRule(CAR_KM).answer).toEqual({
+    expect(simulator.getQuestion(CAR_KM).answer).toEqual({
       kind: 'number',
       value: 2000,
     })

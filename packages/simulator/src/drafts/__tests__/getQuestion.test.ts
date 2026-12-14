@@ -171,7 +171,9 @@ describe('getQuestion', () => {
     expect(
       answerDrafts.getQuestion(CAR_PASSENGERS).outOfBoundsQuestions
     ).toEqual([CAR_PASSENGERS])
-    expect(simulator.getRule(CAR_PASSENGERS).outOfBoundsQuestions).toEqual([])
+    expect(simulator.getQuestion(CAR_PASSENGERS).outOfBoundsQuestions).toEqual(
+      []
+    )
 
     editNumber(CAR_PASSENGERS, 5, noopScheduler)
     expect(
@@ -184,7 +186,7 @@ describe('getQuestion', () => {
     ).toEqual([CAR_PASSENGERS])
 
     answerDrafts.commitDraft(CAR_PASSENGERS)
-    expect(simulator.getRule(CAR_PASSENGERS).outOfBoundsQuestions).toEqual([
+    expect(simulator.getQuestion(CAR_PASSENGERS).outOfBoundsQuestions).toEqual([
       CAR_PASSENGERS,
     ])
   })
