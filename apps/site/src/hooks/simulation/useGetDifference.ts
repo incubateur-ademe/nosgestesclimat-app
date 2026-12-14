@@ -1,4 +1,4 @@
-import { useCurrentSimulation, useFormFlow, useRule } from '@/publicodes-state'
+import { useFormFlow, useRule, useSimulator } from '@/publicodes-state'
 import type { Metrics } from '@incubateur-ademe/nosgestesclimat'
 import { useEffect, useRef, useState } from 'react'
 
@@ -17,7 +17,7 @@ export function useGetDifference({ metric }: { metric: Metrics }): {
     boolean | undefined
   >()
 
-  const { foldedSteps, situation } = useCurrentSimulation()
+  const { foldedSteps, situation } = useSimulator()
 
   const { currentQuestion } = useFormFlow()
 

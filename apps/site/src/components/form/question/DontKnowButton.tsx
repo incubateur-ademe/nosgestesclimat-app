@@ -1,15 +1,12 @@
 'use client'
 
+import { useOptionalSimulationMeta } from '@/components/providers/SimulationMetaProvider'
 import Trans from '@/components/translation/trans/TransClient'
 import { captureClickFormNav } from '@/constants/tracking/trackers'
 import Button from '@/design-system/buttons/Button'
 import { getSimulationMode } from '@/helpers/server/model/simulations'
 import { useClientTranslation } from '@/hooks/useClientTranslation'
-import {
-  useFormFlow,
-  useOptionalSimulation,
-  useRule,
-} from '@/publicodes-state'
+import { useFormFlow, useRule } from '@/publicodes-state'
 import { trackEvent } from '@/utils/analytics/trackEvent'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 
@@ -20,9 +17,9 @@ interface Props {
 export default function DontKnowButton({ question }: Props) {
   const { t } = useClientTranslation()
   const { skip } = useFormFlow()
-  const maybeSimulation = useOptionalSimulation()
+  const simulationMeta = useOptionalSimulationMeta()
 
-  const simulationMode = getSimulationMode(maybeSimulation)
+  const simulationMode = getSimulationMode(simulationMeta)
   const isSchoolMode = simulationMode === 'scolaire'
 
   const { isMissing, value } = useRule(question)

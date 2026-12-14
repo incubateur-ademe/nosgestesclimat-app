@@ -1,5 +1,6 @@
 'use client'
 
+import { useOptionalSimulationMeta } from '@/components/providers/SimulationMetaProvider'
 import Trans from '@/components/translation/trans/TransClient'
 import { QUESTION_DESCRIPTION_BUTTON_ID } from '@/constants/accessibility'
 import { captureClickInfo } from '@/constants/tracking/trackers'
@@ -7,7 +8,6 @@ import Button from '@/design-system/buttons/Button'
 import Markdown from '@/design-system/utils/Markdown'
 import { getSimulationMode } from '@/helpers/server/model/simulations'
 import { useClientTranslation } from '@/hooks/useClientTranslation'
-import { useOptionalSimulation } from '@/publicodes-state'
 import type { QuestionSize } from '@/types/values'
 import { trackEvent } from '@/utils/analytics/trackEvent'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
@@ -45,9 +45,9 @@ export default function Label({
 
   const { t } = useClientTranslation()
 
-  const maybeSimulation = useOptionalSimulation()
+  const simulationMeta = useOptionalSimulationMeta()
   const mustShowDescription =
-    getSimulationMode(maybeSimulation) === 'scolaire' ||
+    getSimulationMode(simulationMeta) === 'scolaire' ||
     MUST_SHOW_DESCRIPTION.has(question)
 
   if (!label) return

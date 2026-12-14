@@ -3,9 +3,10 @@ import MainHooks from '@/app/[locale]/_components/mainLayoutProviders/MainHooks'
 import QueryClientProviderWrapper from '@/app/[locale]/_components/mainLayoutProviders/QueryClientProviderWrapper'
 import { CookieConsentProvider } from '@/components/cookies/useCookieManagement'
 import ErrorBoundary from '@/components/error/ErrorBoundary'
+import { SimulationMetaProvider } from '@/components/providers/SimulationMetaProvider'
 import PRNumberHook from '@/components/providers/simulationProviders/PRNumberHook'
 import type { Simulation } from '@/helpers/server/model/simulations'
-import { EngineProvider } from '@/publicodes-state'
+import { SimulatorProvider } from '@/publicodes-state'
 import UserProvider from '@/publicodes-state/providers/userProvider/provider'
 import { faker } from '@faker-js/faker'
 import type { DottedName, NGCRules } from '@incubateur-ademe/nosgestesclimat'
@@ -109,12 +110,19 @@ const TestWrapper = ({
 
   if (providers.engine) {
     wrapped = (
-      <EngineProvider
+      <SimulatorProvider
         rules={rules as unknown as NGCRules}
-        simulation={simulation}>
+        initialState={simulation}>
         {wrapped}
-      </EngineProvider>
+      </SimulatorProvider>
     )
+    if (simulation) {
+      wrapped = (
+        <SimulationMetaProvider id={simulation.id} model={simulation.model}>
+          {wrapped}
+        </SimulationMetaProvider>
+      )
+    }
   }
 
   if (providers.mainHooks) {

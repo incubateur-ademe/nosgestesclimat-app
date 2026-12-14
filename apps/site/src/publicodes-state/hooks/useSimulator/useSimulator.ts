@@ -1,8 +1,8 @@
-import { SimulatorContext } from '@/publicodes-state/providers/engineProvider/context'
+import { SimulatorContext } from '@/publicodes-state/providers/simulatorProvider/context'
 import type { Simulator } from '@nosgestesclimat/simulator'
 import { useContext } from 'react'
 
-/** The simulator the EngineProvider loaded. Throws when it is absent. */
+/** The simulator the SimulatorProvider loaded. Throws when it is absent. */
 export default function useSimulator(): Simulator {
   const simulator = useContext(SimulatorContext)
   if (!simulator) {

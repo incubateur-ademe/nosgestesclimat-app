@@ -9,12 +9,7 @@ import {
   getTextDarkColor,
 } from '@/helpers/getCategoryColorClass'
 import { useDebug } from '@/hooks/useDebug'
-import {
-  useCurrentSimulation,
-  useFormFlow,
-  useRule,
-  useSimulator,
-} from '@/publicodes-state'
+import { useFormFlow, useRule, useSimulator } from '@/publicodes-state'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import { cn } from 'cn'
 
@@ -38,8 +33,7 @@ export default function Question({
     category,
   } = useRule(question)
 
-  const { foldedSteps } = useCurrentSimulation()
-  const { foldQuestions } = useSimulator()
+  const { foldedSteps, foldQuestions } = useSimulator()
 
   const { currentQuestion, goTo, relevantQuestions, missingVariables } =
     useFormFlow()

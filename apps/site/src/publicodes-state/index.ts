@@ -1,14 +1,8 @@
-export { default as EngineProvider } from './providers/engineProvider/provider'
 export { default as FormFlowProvider } from './providers/formProvider/provider'
+export { default as SimulatorProvider } from './providers/simulatorProvider/provider'
 export { default as UserProvider } from './providers/userProvider/provider'
 
 export { default as useAnswerDrafts } from './hooks/useAnswerDrafts/useAnswerDrafts'
-export {
-  EMPTY_FOLDED_STEPS,
-  EMPTY_SITUATION,
-  default as useCurrentSimulation,
-  useOptionalSimulation,
-} from './hooks/useCurrentSimulation/useCurrentSimulation'
 export {
   default as useFormFlow,
   useOptionalFormFlow,

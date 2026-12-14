@@ -13,12 +13,7 @@ import { useIframe } from '@/hooks/useIframe'
 import { useMagicKey } from '@/hooks/useMagicKey'
 import { useMealsSurvey } from '@/hooks/useMealsSurvey'
 import logger from '@/logger/logger.browser'
-import {
-  useAnswerDrafts,
-  useCurrentSimulation,
-  useFormFlow,
-  useSimulator,
-} from '@/publicodes-state'
+import { useAnswerDrafts, useFormFlow, useSimulator } from '@/publicodes-state'
 import { trackEvent } from '@/utils/analytics/trackEvent'
 import { ErrorWithCode } from '@nosgestesclimat/core/lib/errors'
 import { getFormNavigation } from '@nosgestesclimat/simulator'
@@ -99,7 +94,8 @@ export default function Navigation({
   const hasForgottenQuestionsOnLastQuestion =
     isLastQuestion && forgottenQuestions.length > 0
 
-  const { situation } = useCurrentSimulation()
+  const simulator = useSimulator()
+  const { situation } = simulator
   useEffect(() => {
     if (hasForgottenQuestionsOnLastQuestion) {
       logger.error(
@@ -117,8 +113,6 @@ export default function Navigation({
     // One line per detection: the rest changes on every answer.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hasForgottenQuestionsOnLastQuestion])
-
-  const simulator = useSimulator()
 
   const startTimeRef = useRef(0)
 

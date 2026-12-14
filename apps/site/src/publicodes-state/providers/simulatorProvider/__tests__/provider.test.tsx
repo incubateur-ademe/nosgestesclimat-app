@@ -1,18 +1,12 @@
-import type { Simulation } from '@/helpers/server/model/simulations'
 import type { DottedName, NGCRules } from '@incubateur-ademe/nosgestesclimat'
 import rules from '@incubateur-ademe/nosgestesclimat/public/co2-model.FR-lang.fr.json'
 import { act, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import useCurrentSimulation from '../../../hooks/useCurrentSimulation/useCurrentSimulation'
 import useQuestion from '../../../hooks/useQuestion/useQuestion'
 import useRule from '../../../hooks/useRule/useRule'
 import useSimulator from '../../../hooks/useSimulator/useSimulator'
-import EngineProvider from '../provider'
-
-vi.mock('@/services/geolocation/get-geolocation', () => ({
-  getGeolocation: () => Promise.resolve({ code: 'FR', name: 'France' }),
-}))
+import SimulatorProvider from '../provider'
 
 const CAR_USER_QUESTION =
   'transport . voiture . utilisateur' satisfies DottedName
@@ -22,21 +16,9 @@ const CAR_CONSUMPTION_QUESTION =
   'transport . voiture . thermique . consommation aux 100' satisfies DottedName
 const SURFACE_QUESTION = 'logement . surface' satisfies DottedName
 
-const createSimulation = (overrides?: Partial<Simulation>) =>
-  ({
-    id: 'simulation-id',
-    date: new Date(),
-    situation: {},
-    foldedSteps: [],
-    computedResults: { carbone: {}, eau: {} },
-    status: 'not_started',
-    model: 'FR-fr-9.9.9',
-    ...overrides,
-  }) as unknown as Simulation
-
 function Probe() {
   const { numericValue } = useRule('bilan')
-  const { answerQuestion } = useSimulator()
+  const { answerQuestion, situation, foldedSteps, status } = useSimulator()
   const answerCarUser = () =>
     answerQuestion(CAR_USER_QUESTION, {
       kind: 'choices',
@@ -45,7 +27,6 @@ function Probe() {
   const answerCarKm = () =>
     answerQuestion(CAR_KM_QUESTION, { kind: 'number', value: 60_000 })
   const { value: carConsumption } = useRule(CAR_CONSUMPTION_QUESTION)
-  const { situation, foldedSteps, status } = useCurrentSimulation()
 
   return (
     <>
@@ -70,9 +51,9 @@ function Probe() {
 }
 
 const Tree = ({ rules }: { rules: NGCRules }) => (
-  <EngineProvider rules={rules} simulation={createSimulation()}>
+  <SimulatorProvider rules={rules}>
     <Probe />
-  </EngineProvider>
+  </SimulatorProvider>
 )
 
 /** An equal but brand new rules object, as the server hands over on a refresh. */
@@ -88,7 +69,7 @@ const savedSituation = () =>
 const savedFoldedSteps = () =>
   JSON.parse(screen.getByTestId('folded-steps').textContent) as string[]
 
-describe('EngineProvider', { timeout: 30_000 }, () => {
+describe('SimulatorProvider', { timeout: 30_000 }, () => {
   afterEach(() => {
     vi.useRealTimers()
   })
@@ -164,7 +145,7 @@ describe('EngineProvider', { timeout: 30_000 }, () => {
     }
 
     function UnmountProbe({ showInput }: { showInput: boolean }) {
-      const { situation } = useCurrentSimulation()
+      const { situation } = useSimulator()
       return (
         <>
           <span data-testid="situation">{JSON.stringify(situation)}</span>
@@ -173,13 +154,10 @@ describe('EngineProvider', { timeout: 30_000 }, () => {
       )
     }
 
-    const initialSimulation = createSimulation()
     const { rerender } = render(
-      <EngineProvider
-        rules={rules as unknown as NGCRules}
-        simulation={initialSimulation}>
+      <SimulatorProvider rules={rules as unknown as NGCRules}>
         <UnmountProbe showInput />
-      </EngineProvider>
+      </SimulatorProvider>
     )
 
     act(() => {
@@ -188,11 +166,9 @@ describe('EngineProvider', { timeout: 30_000 }, () => {
     expect(savedSituation()[SURFACE_QUESTION]).toBeUndefined()
 
     rerender(
-      <EngineProvider
-        rules={rules as unknown as NGCRules}
-        simulation={initialSimulation}>
+      <SimulatorProvider rules={rules as unknown as NGCRules}>
         <UnmountProbe showInput={false} />
-      </EngineProvider>
+      </SimulatorProvider>
     )
 
     expect(savedSituation()[SURFACE_QUESTION]).toBe(120)
@@ -226,12 +202,10 @@ describe('EngineProvider', { timeout: 30_000 }, () => {
     }
 
     render(
-      <EngineProvider
-        rules={rules as unknown as NGCRules}
-        simulation={createSimulation()}>
+      <SimulatorProvider rules={rules as unknown as NGCRules}>
         <SimulatorConsumer />
         <DraftInput />
-      </EngineProvider>
+      </SimulatorProvider>
     )
 
     expect(renderCount).toHaveBeenCalledTimes(1)

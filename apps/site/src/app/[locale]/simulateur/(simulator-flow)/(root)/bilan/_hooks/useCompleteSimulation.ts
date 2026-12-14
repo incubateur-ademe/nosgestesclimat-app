@@ -1,11 +1,12 @@
-import { useCurrentSimulation, useSimulator } from '@/publicodes-state'
+import { useSimulationMeta } from '@/components/providers/SimulationMetaProvider'
+import { useSimulator } from '@/publicodes-state'
 import { completeSimulation as completeSimulationAction } from '@/services/simulations/complete-simulation'
 import type { CompleteSimulationPayload } from '@/services/simulations/complete-simulation-payload.schema'
 import { getComputedResults } from '@nosgestesclimat/core/features/simulations/helpers/get-computed-results'
 import { useTransition } from 'react'
 
 export function useCompleteSimulation() {
-  const currentSimulation = useCurrentSimulation()
+  const { id, model } = useSimulationMeta()
   const [isPending, startTransition] = useTransition()
   const simulator = useSimulator()
 
@@ -13,7 +14,6 @@ export function useCompleteSimulation() {
     isPending,
     completeSimulation() {
       startTransition(async () => {
-        const { id, model } = currentSimulation
         // Live getters include drafts, folds, and status committed by goNext() in the same tick.
         await completeSimulationAction({
           id,

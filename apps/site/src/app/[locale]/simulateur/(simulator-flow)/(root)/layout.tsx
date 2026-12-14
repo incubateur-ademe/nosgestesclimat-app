@@ -4,11 +4,12 @@ import { END_PAGE_PATH, START_SIMULATION_PATH } from '@/constants/urls/paths'
 import { getCachedRules } from '@/helpers/modelFetching/getCachedRules'
 import { getUserSession } from '@/services/auth/get-user-session'
 
+import { SimulationMetaProvider } from '@/components/providers/SimulationMetaProvider'
 import CurrentSimulationTracker from '@/components/tracking/CurrentSimulationTracker'
 import { parseModel } from '@/helpers/server/model/models'
 import type { Locale } from '@/i18nConfig'
 import logger from '@/logger/logger.server'
-import { EngineProvider, FormFlowProvider } from '@/publicodes-state'
+import { FormFlowProvider, SimulatorProvider } from '@/publicodes-state'
 import { getCurrentSimulation } from '@/services/simulations/get-current-simulation'
 import { isSimulationCompleted } from '@nosgestesclimat/core/features/simulations/helpers/simulation-guards'
 import { redirect } from 'next/navigation'
@@ -48,15 +49,19 @@ export default async function SimulationLayout({
       locale={locale}
       userSession={user}>
       <CurrentSimulationTracker currentSimulation={currentSimulation} />
-      {/* Keyed by simulation id so starting a new simulation remounts engine and flow state. */}
-      <EngineProvider
-        key={currentSimulation.id}
-        rules={rules}
-        root="bilan"
-        simulation={currentSimulation}>
-        {model && <LocalisationBanner model={model} />}
-        <FormFlowProvider root="bilan">{children}</FormFlowProvider>
-      </EngineProvider>
+      {/* Keyed by simulation id so starting a new simulation remounts simulator and flow state. */}
+      <SimulationMetaProvider
+        id={currentSimulation.id}
+        model={currentSimulation.model}>
+        <SimulatorProvider
+          key={currentSimulation.id}
+          rules={rules}
+          root="bilan"
+          initialState={currentSimulation}>
+          {model && <LocalisationBanner model={model} />}
+          <FormFlowProvider root="bilan">{children}</FormFlowProvider>
+        </SimulatorProvider>
+      </SimulationMetaProvider>
     </ClientLayout>
   )
 }

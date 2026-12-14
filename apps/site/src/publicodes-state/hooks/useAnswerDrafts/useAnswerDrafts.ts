@@ -1,4 +1,4 @@
-import { AnswerDraftsContext } from '@/publicodes-state/providers/engineProvider/context'
+import { AnswerDraftsContext } from '@/publicodes-state/providers/simulatorProvider/context'
 import type { AnswerDrafts } from '@nosgestesclimat/simulator'
 import { useContext } from 'react'
 
@@ -7,7 +7,7 @@ export default function useAnswerDrafts(): AnswerDrafts {
   const answerDrafts = useContext(AnswerDraftsContext)
   if (!answerDrafts) {
     throw new Error(
-      'useAnswerDrafts() requires a loaded simulator inside EngineProvider.'
+      'useAnswerDrafts() requires a loaded simulator inside SimulatorProvider.'
     )
   }
   return answerDrafts
