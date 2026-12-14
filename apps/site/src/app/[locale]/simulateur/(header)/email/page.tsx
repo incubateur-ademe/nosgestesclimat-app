@@ -17,13 +17,8 @@ export default async function Email({
   const { t } = await getServerTranslation()
 
   const user = await getUserSession()
-  const {
-    currentSimulation,
-    isSchoolMode,
-    hasContest,
-    hasPoll,
-    organisationName,
-  } = await getEmailPageData()
+  const { isSchoolMode, hasContest, hasPoll, organisationName } =
+    await getEmailPageData()
 
   if (confirm === 'true') {
     return <EmailConfirmation organisationName={organisationName ?? ''} />
