@@ -1,12 +1,7 @@
 'use client'
 
 import { cn } from 'cn'
-import {
-  AnimatePresence,
-  motion,
-  useReducedMotion,
-  type Variants,
-} from 'framer-motion'
+import { motion, useReducedMotion } from 'framer-motion'
 import { createElement, useCallback, useId, useState } from 'react'
 
 import AirplaneTravelEditView from './airplaneTravel/components/AirplaneTravelEditView'
@@ -21,20 +16,6 @@ const HEADING_TAGS = {
   5: 'h5',
   6: 'h6',
 } as const
-
-const VIEW_VARIANTS: Variants = {
-  enter: (direction: number) => ({
-    opacity: 0,
-    y: -6 * direction,
-    transition: { duration: 0.18, ease: 'easeOut' },
-  }),
-  center: { opacity: 1, y: 0 },
-  exit: (direction: number) => ({
-    opacity: 0,
-    y: 6 * direction,
-    transition: { duration: 0.12, ease: 'easeOut' },
-  }),
-}
 
 export default function AirplaneTravel({
   travel,
@@ -76,7 +57,6 @@ export default function AirplaneTravel({
   const minifiedRoute = viewMode === 'minified' ? route : null
   const isMinified = minifiedRoute !== null
   const shouldReduceMotion = useReducedMotion() ?? false
-  const direction = viewMode === 'edit' ? 1 : -1
 
   const [focusDepartureOnEdit, setFocusDepartureOnEdit] = useState(false)
 
@@ -153,17 +133,7 @@ export default function AirplaneTravel({
           layout
           initial={false}
           transition={{ duration: 0.2, ease: 'easeOut' }}>
-          <AnimatePresence mode="wait" initial={false} custom={direction}>
-            <motion.div
-              key={viewMode}
-              custom={direction}
-              variants={VIEW_VARIANTS}
-              initial="enter"
-              animate="center"
-              exit="exit">
-              {view}
-            </motion.div>
-          </AnimatePresence>
+          {view}
         </motion.div>
       )}
     </section>
