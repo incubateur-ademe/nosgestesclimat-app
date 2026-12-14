@@ -1,7 +1,10 @@
 'use client'
 
-import { checkIfDottedNameShouldNotBeIgnored } from '@/publicodes-state/helpers/checkIfDottedNameShouldNotBeIgnored'
-import getType from '@/publicodes-state/helpers/getType'
+import {
+  checkIfDottedNameShouldNotBeIgnored,
+  getQuestionKind,
+  type QuestionKind,
+} from '@nosgestesclimat/simulator'
 
 import type {
   MissingVariables,
@@ -25,7 +28,7 @@ interface Props {
   safeGetRule: (rule: DottedName) => NGCRuleNode | undefined
   safeEvaluate: SafeEvaluate
   evaluation: EvaluatedNode | null
-  type: string | undefined
+  kind: QuestionKind | undefined
   updateCurrentSimulation: (simulation: UpdateCurrentSimulationProps) => void
   addToEngineSituation: (situationToAdd: Situation) => Situation
   rawMissingVariables: MissingVariables
@@ -36,7 +39,7 @@ export default function useSetValue({
   parsedRules,
   safeGetRule,
   safeEvaluate,
-  type,
+  kind,
   updateCurrentSimulation,
   addToEngineSituation,
   rawMissingVariables,
@@ -70,7 +73,7 @@ export default function useSetValue({
               ...accumulator,
               [mosaicChildDottedName]: checkValueValidity({
                 value: value[partialMosaicChildDottedName],
-                type: getType({
+                type: getQuestionKind({
                   rule,
                   evaluation,
                   dottedName: mosaicChildDottedName,
@@ -82,7 +85,7 @@ export default function useSetValue({
         )
       } else {
         situationToAdd = {
-          [dottedName]: checkValueValidity({ value, type }),
+          [dottedName]: checkValueValidity({ value, type: kind }),
         }
       }
 
@@ -115,7 +118,7 @@ export default function useSetValue({
       dottedName,
       safeGetRule,
       safeEvaluate,
-      type,
+      kind,
       rawMissingVariables,
     ]
   )

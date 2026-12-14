@@ -13,7 +13,7 @@ interface Props {
  * question in that order: before then, a missing question may still be opened
  * by an answer after going back in the form.
  */
-export default function getQuestionsWithForgottenAtTheEnd({
+export function getQuestionsWithForgottenAtTheEnd({
   relevantQuestions,
   remainingQuestions,
   currentQuestion,

@@ -17,6 +17,7 @@ const PACKAGE = '@incubateur-ademe/nosgestesclimat'
 
 const FILES = [
   'packages/core/package.json',
+  'packages/simulator/package.json',
   'apps/server/package.json',
   'apps/site/package.json',
   'apps/e2e/package.json',
@@ -36,7 +37,8 @@ const writePkg = (file, pkg) =>
 // update is a no-op, i.e. already up to date).
 let currentVersion = null
 for (const file of FILES) {
-  const version = readPkg(file).dependencies?.[PACKAGE]
+  const pkg = readPkg(file)
+  const version = pkg.dependencies?.[PACKAGE] ?? pkg.devDependencies?.[PACKAGE]
   if (typeof version === 'string') {
     const match = version.match(/\d+\.\d+\.\d+/)
     if (match) {
@@ -62,12 +64,14 @@ console.log(`🔄 Updating ${PACKAGE} ${currentVersion} → ${newVersion}`)
 let updated = 0
 for (const file of FILES) {
   const pkg = readPkg(file)
-  const deps = pkg.dependencies ?? {}
 
+  // A package that only peers on the model pins it in its devDependencies.
   let touched = false
-  if (deps[PACKAGE] !== undefined) {
-    deps[PACKAGE] = newVersion
-    touched = true
+  for (const deps of [pkg.dependencies, pkg.devDependencies]) {
+    if (deps?.[PACKAGE] !== undefined) {
+      deps[PACKAGE] = newVersion
+      touched = true
+    }
   }
 
   if (touched) {

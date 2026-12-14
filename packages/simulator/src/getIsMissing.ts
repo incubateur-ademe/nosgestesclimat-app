@@ -1,5 +1,5 @@
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
-import type { Situation } from '../types'
+import type { Situation } from './types.ts'
 
 interface Props {
   dottedName: DottedName
@@ -7,7 +7,7 @@ interface Props {
   questionsOfMosaicFromParent?: DottedName[]
 }
 
-export default function getIsMissing({
+export function getIsMissing({
   dottedName,
   situation,
   questionsOfMosaicFromParent = [],

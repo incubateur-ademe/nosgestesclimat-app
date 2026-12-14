@@ -27,7 +27,7 @@ export default function MosaicQuestion({
   firstInputId,
   warningId,
 }: Props) {
-  const { type, parent, isInactive } = useRule(question)
+  const { kind, parent, isInactive } = useRule(question)
 
   const { title, icons, description } = useRule(parent)
 
@@ -35,7 +35,7 @@ export default function MosaicQuestion({
 
   return (
     <>
-      {type === 'number' && typeof value !== 'boolean' && (
+      {kind === 'number' && typeof value !== 'boolean' && (
         <MosaicNumberInput
           question={question}
           title={title}
@@ -49,7 +49,7 @@ export default function MosaicQuestion({
           {...maybeIdFirstInput}
         />
       )}
-      {type === 'boolean' && typeof value !== 'number' && value !== '' && (
+      {kind === 'boolean' && typeof value !== 'number' && value !== '' && (
         <MosaicBooleanInput
           question={question}
           title={title}
