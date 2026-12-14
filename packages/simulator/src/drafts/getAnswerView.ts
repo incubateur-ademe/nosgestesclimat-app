@@ -155,27 +155,25 @@ export function getAnswerView({
   actions,
   commitScheduler,
 }: GetAnswerViewOptions): AnswerView | undefined {
-  const baseProjection = simulator.getQuestion(name)
+  const question = simulator.getQuestion(name)
   const hasDraft =
     draft !== undefined &&
-    baseProjection.kind !== undefined &&
-    baseProjection.kind !== 'notQuestion'
-  const answer = hasDraft ? draft : baseProjection.answer
+    question.kind !== undefined &&
+    question.kind !== 'notQuestion'
+  const answer = hasDraft ? draft : question.answer
   if (!answer) return undefined
 
   const outOfBoundsQuestions = hasDraft
     ? getOutOfBoundsQuestions({
         getBounds: (dottedName) =>
-          dottedName === name
-            ? baseProjection
-            : simulator.getQuestion(dottedName),
+          dottedName === name ? question : simulator.getQuestion(dottedName),
         dottedName: name,
         answer: draft,
-        mosaicChildren: baseProjection.mosaicChildren,
+        mosaicChildren: question.mosaicChildren,
       })
-    : baseProjection.outOfBoundsQuestions
+    : question.outOfBoundsQuestions
 
-  const commitDelay = getCommitDelay(baseProjection.kind)
+  const commitDelay = getCommitDelay(question.kind)
 
   const stageOrCommit = (value: Answer, delay = commitDelay) => {
     if (!commitScheduler) {
@@ -188,8 +186,8 @@ export function getAnswerView({
 
   return buildAnswerView(
     answer,
-    baseProjection.mosaicChildren,
-    baseProjection.noneOption,
+    question.mosaicChildren,
+    question.noneOption,
     outOfBoundsQuestions,
     stageOrCommit
   )
