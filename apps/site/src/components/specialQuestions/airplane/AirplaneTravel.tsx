@@ -1,7 +1,6 @@
 'use client'
 
 import { cn } from 'cn'
-import { motion, useReducedMotion } from 'framer-motion'
 import { createElement, useCallback, useId, useState } from 'react'
 
 import AirplaneTravelEditView from './airplaneTravel/components/AirplaneTravelEditView'
@@ -56,7 +55,6 @@ export default function AirplaneTravel({
 
   const minifiedRoute = viewMode === 'minified' ? route : null
   const isMinified = minifiedRoute !== null
-  const shouldReduceMotion = useReducedMotion() ?? false
 
   const [focusDepartureOnEdit, setFocusDepartureOnEdit] = useState(false)
 
@@ -126,16 +124,7 @@ export default function AirplaneTravel({
           : 'border-slate-200 bg-white',
         className
       )}>
-      {shouldReduceMotion ? (
-        view
-      ) : (
-        <motion.div
-          layout
-          initial={false}
-          transition={{ duration: 0.2, ease: 'easeOut' }}>
-          {view}
-        </motion.div>
-      )}
+      {view}
     </section>
   )
 }
