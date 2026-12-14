@@ -3,7 +3,7 @@
 import { captureHousingSurfaceAnswer } from '@/constants/tracking/trackers'
 import type { SliderNumberInputSource } from '@/design-system/inputs/SliderNumberInput'
 import { useClientTranslation } from '@/hooks/useClientTranslation'
-import { useRule } from '@/publicodes-state'
+import { useQuestion } from '@/publicodes-state'
 import { trackEvent } from '@/utils/analytics/trackEvent'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import { useCallback, useState } from 'react'
@@ -24,10 +24,9 @@ export function useHousingSurfaceSlider(question: DottedName) {
   const { t } = useClientTranslation()
 
   const {
-    situationValue,
-    value: ruleValue,
-    setValue: setRuleValue,
-  } = useRule(question)
+    rule: { situationValue, value: ruleValue },
+    answer,
+  } = useQuestion(question)
 
   const [surface, setSurface] = useState<number | null>(() => {
     const initialSurface =
@@ -41,7 +40,7 @@ export function useHousingSurfaceSlider(question: DottedName) {
   const handleValueCommit = useCallback(
     (nextSurface: number, source: SliderNumberInputSource) => {
       setSurface(nextSurface)
-      setRuleValue(nextSurface, { questionDottedName: question })
+      answer({ kind: 'number', value: nextSurface })
       trackEvent(
         captureHousingSurfaceAnswer({
           question,
@@ -50,7 +49,7 @@ export function useHousingSurfaceSlider(question: DottedName) {
         })
       )
     },
-    [question, setRuleValue]
+    [answer, question]
   )
 
   const hintLabels: Record<HintKey, string> = {

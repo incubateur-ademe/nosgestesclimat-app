@@ -2,7 +2,6 @@
 
 import ChoicesValue from '@/components/misc/ChoicesValue'
 import NumberValue from '@/components/misc/NumberValue'
-import { foldEveryQuestionsUntil } from '@/helpers/foldEveryQuestionsUntil'
 import {
   getBackgroundDarkColor,
   getBackgroundLightColor,
@@ -14,7 +13,7 @@ import {
   useCurrentSimulation,
   useFormState,
   useRule,
-  useUser,
+  useSimulationWrites,
 } from '@/publicodes-state'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import { cn } from 'cn'
@@ -40,7 +39,7 @@ export default function Question({
   } = useRule(question)
 
   const { foldedSteps } = useCurrentSimulation()
-  const { updateCurrentSimulation } = useUser()
+  const { foldQuestions } = useSimulationWrites()
 
   const {
     currentQuestion,
@@ -75,11 +74,9 @@ export default function Question({
         if (isDisabled) return
 
         if (isDebug) {
-          foldEveryQuestionsUntil({
-            question,
-            relevantQuestions,
-            updateCurrentSimulation,
-          })
+          foldQuestions(
+            relevantQuestions.slice(0, relevantQuestions.indexOf(question))
+          )
         }
         setCurrentQuestion(question)
 

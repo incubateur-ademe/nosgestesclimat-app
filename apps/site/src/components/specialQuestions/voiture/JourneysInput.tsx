@@ -1,4 +1,4 @@
-import { useRule } from '@/publicodes-state'
+import { useSimulationWrites } from '@/publicodes-state'
 import type { Journey } from '@/types/journey'
 
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -30,11 +30,7 @@ export default function JourneysInput({
   setTempValue,
   setDisplayedValue,
 }: Props) {
-  const { setValue } = useRule(question)
-
-  const { setValue: setNumPassengers } = useRule(
-    'transport . voiture . voyageurs'
-  )
+  const { answerQuestions, commitAnswers } = useSimulationWrites()
 
   const [isInitialized, setIsInitialized] = useState(false)
 
@@ -95,22 +91,27 @@ export default function JourneysInput({
   useEffect(() => {
     if (prevNumPassengers.current === averagePassengers) return
 
-    setNumPassengers(averagePassengers)
+    // The passengers question is still asked, with this value.
+    commitAnswers({
+      'transport . voiture . voyageurs': {
+        kind: 'number',
+        value: averagePassengers,
+      },
+    })
     prevNumPassengers.current = averagePassengers
-  }, [averagePassengers, setNumPassengers])
+  }, [averagePassengers, commitAnswers])
 
   useEffect(() => {
     if (prevTotal.current === total) return
 
     setTempValue?.(total)
     setDisplayedValue?.(String(total))
-    setValue(total, { questionDottedName: question })
+    answerQuestions({ [question]: { kind: 'number', value: total } })
     prevTotal.current = total
   }, [
     total,
     averagePassengers,
-    setValue,
-    setNumPassengers,
+    answerQuestions,
     setTempValue,
     question,
     setDisplayedValue,

@@ -8,7 +8,7 @@ import {
   getBorderCategoryColor,
   getTextCategoryColor,
 } from '@/helpers/getCategoryColorClass'
-import { useFormState, useRule } from '@/publicodes-state'
+import { useFormState, useRule, useSimulationWrites } from '@/publicodes-state'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import { motion } from 'framer-motion'
 
@@ -17,7 +17,8 @@ interface Props {
 }
 
 export default function Notification({ notification }: Props) {
-  const { description, setValue } = useRule(notification)
+  const { description } = useRule(notification)
+  const { dismissNotification } = useSimulationWrites()
   const { currentCategory } = useFormState()
 
   if (!notification || !description) return null
@@ -36,7 +37,7 @@ export default function Notification({ notification }: Props) {
         size="sm"
         variant="outlined"
         data-testid="notification-button"
-        onClick={() => setValue(false)}>
+        onClick={() => dismissNotification(notification)}>
         <Trans>J'ai compris</Trans>
       </Button>
     </motion.div>

@@ -16,7 +16,7 @@ import { getWarningId } from '@/helpers/question/getWarningId'
 import { useUpdatePageTitle } from '@/hooks/simulation/useUpdatePageTitle'
 import { useIsDisabledByBounds } from '@/hooks/useIsDisabledByBounds'
 import { useLocale } from '@/hooks/useLocale'
-import { useFormState, useRule } from '@/publicodes-state'
+import { useFormState, useQuestion } from '@/publicodes-state'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import { cn } from 'cn'
 import { AnimatePresence } from 'framer-motion'
@@ -45,6 +45,7 @@ export default function Question({
   inputOverride,
   hideDescription,
 }: Props) {
+  const { rule, answer, clear } = useQuestion(question)
   const {
     kind,
     label,
@@ -52,13 +53,12 @@ export default function Question({
     unit,
     value,
     situationValue,
-    setValue,
     isMissing,
     choices,
     questionsOfMosaicFromParent,
     activeNotifications,
     category,
-  } = useRule(question)
+  } = rule
 
   const { overLimitQuestions } = useIsDisabledByBounds(question)
 
@@ -85,8 +85,8 @@ export default function Question({
     question,
     unit,
     value: situationValue as Evaluation<number>,
-    setValue: (value: number | string | undefined) =>
-      setValue(value, { questionDottedName: question }),
+    onAnswer: answer,
+    onClear: clear,
     placeholder:
       isMissing && typeof value === 'number'
         ? value.toLocaleString(locale, {
@@ -110,12 +110,7 @@ export default function Question({
           id="question-label"
         />
 
-        <Suggestions
-          question={question}
-          setValue={(value) =>
-            setValue(value, { questionDottedName: question })
-          }
-        />
+        <Suggestions question={question} />
 
         {showInputsLabel ? (
           <Button
@@ -136,9 +131,8 @@ export default function Question({
               {kind === 'boolean' && (
                 <BooleanInput
                   value={situationValue}
-                  setValue={(value: string | undefined) =>
-                    setValue(value, { questionDottedName: question })
-                  }
+                  onAnswer={answer}
+                  onClear={clear}
                   data-testid={question}
                   label={label || ''}
                   firstInputId={DEFAULT_FOCUS_ELEMENT_ID}
@@ -152,9 +146,8 @@ export default function Question({
                   question={question}
                   choices={choices}
                   value={situationValue as Evaluation<string>}
-                  setValue={(value) =>
-                    setValue(value, { questionDottedName: question })
-                  }
+                  onAnswer={answer}
+                  onClear={clear}
                   data-testid={question}
                   label={label || ''}
                   firstInputId={DEFAULT_FOCUS_ELEMENT_ID}

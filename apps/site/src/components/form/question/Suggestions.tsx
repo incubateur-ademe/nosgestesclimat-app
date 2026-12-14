@@ -11,19 +11,21 @@ import {
   getHoverBorderCategoryColor,
   getTextCategoryColor,
 } from '@/helpers/getCategoryColorClass'
-import { useFormState, useRule } from '@/publicodes-state'
+import { useFormState, useQuestion } from '@/publicodes-state'
 import { trackEvent } from '@/utils/analytics/trackEvent'
 import { capitalizeString } from '@/utils/capitalizeString'
-import type { DottedName, NodeValue } from '@incubateur-ademe/nosgestesclimat'
+import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import { cn } from 'cn'
 
 interface Props {
   question: DottedName
-  setValue: (value: NodeValue | Record<string, NodeValue>) => void
 }
 
-export default function Suggestions({ question, setValue }: Props) {
-  const { suggestions } = useRule(question)
+export default function Suggestions({ question }: Props) {
+  const {
+    rule: { suggestions },
+    answer,
+  } = useQuestion(question)
 
   const { currentCategory } = useFormState()
 
@@ -58,7 +60,9 @@ export default function Suggestions({ question, setValue }: Props) {
                 label: suggestion.label,
               })
             )
-            setValue(suggestion.value)
+            if (suggestion.answer) {
+              answer(suggestion.answer)
+            }
           }}
           aria-label={suggestion.label}>
           <Emoji className="flex items-center gap-1 leading-none">
