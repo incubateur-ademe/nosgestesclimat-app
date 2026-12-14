@@ -7,7 +7,7 @@ interface Props {
   rawMissingVariables: MissingVariables
 }
 
-export const checkIfDottedNameShouldNotBeIgnored = ({
+export const isRuleRelevant = ({
   dottedName,
   safeEvaluate,
   rawMissingVariables,

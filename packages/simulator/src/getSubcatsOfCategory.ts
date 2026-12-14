@@ -1,6 +1,6 @@
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 
-export function getSubcatsOfCategory(
+export function getSubcategoriesOfCategory(
   category: DottedName,
   subcategories: DottedName[] | undefined
 ): DottedName[] {

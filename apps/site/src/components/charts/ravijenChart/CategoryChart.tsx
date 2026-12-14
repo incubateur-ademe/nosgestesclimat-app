@@ -23,10 +23,10 @@ export default function CategoryChart({
   isInverted = false,
   shouldAlwaysDisplayValue,
 }: Props) {
-  const { getRule, getNumericValue } = useSimulator()
+  const { hasRule, getNumericValue } = useSimulator()
 
   const sortedSubcategories = subcategories
-    ?.filter((subcategory) => getRule(subcategory))
+    ?.filter((subcategory) => hasRule(subcategory))
     // Get the value to display in the EnigmaticMoreChartBlock
     .map((subcategory) => {
       const categoryValue = getNumericValue(category)

@@ -13,7 +13,7 @@ import {
   useCurrentSimulation,
   useFormState,
   useRule,
-  useSimulationWrites,
+  useSimulator,
 } from '@/publicodes-state'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import { cn } from 'cn'
@@ -39,7 +39,7 @@ export default function Question({
   } = useRule(question)
 
   const { foldedSteps } = useCurrentSimulation()
-  const { foldQuestions } = useSimulationWrites()
+  const { foldQuestions } = useSimulator()
 
   const {
     currentQuestion,

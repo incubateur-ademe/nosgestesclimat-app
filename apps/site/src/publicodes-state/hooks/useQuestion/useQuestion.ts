@@ -1,21 +1,58 @@
 'use client'
 
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
-import type { Answer } from '@nosgestesclimat/simulator'
-import useRule from '../useRule/useRule'
-import useSimulationWrites from '../useSimulationWrites/useSimulationWrites'
+import type { CommitScheduler, QuestionView } from '@nosgestesclimat/simulator'
+import { useEffect, useMemo } from 'react'
+import useAnswerDrafts from '../useAnswerDrafts/useAnswerDrafts'
 
-/** A question's state and the way to answer it. */
-export default function useQuestion(question: DottedName) {
-  const rule = useRule(question)
-  const { answerQuestions, clearAnswer } = useSimulationWrites()
+interface QuestionCommitScheduler extends CommitScheduler {
+  flush: () => void
+  setCommit: (commit: (name: DottedName) => void) => void
+}
 
-  return {
-    rule,
-    answer: (answer: Answer) => answerQuestions({ [question]: answer }),
-    clear: () => {
-      if (rule.kind && rule.kind !== 'notQuestion')
-        clearAnswer(question, rule.kind)
-    },
+function createCommitScheduler(question: DottedName): QuestionCommitScheduler {
+  let timeout: ReturnType<typeof setTimeout> | null = null
+  let onCommit: ((name: DottedName) => void) | null = null
+
+  const cancel = () => {
+    if (timeout !== null) {
+      clearTimeout(timeout)
+      timeout = null
+    }
   }
+
+  const flush = () => {
+    if (timeout === null) return
+    clearTimeout(timeout)
+    timeout = null
+    onCommit?.(question)
+  }
+
+  const schedule = (delayMs: number) => {
+    if (timeout !== null) clearTimeout(timeout)
+    timeout = setTimeout(flush, delayMs)
+  }
+
+  const setCommit = (commit: (name: DottedName) => void) => {
+    onCommit = commit
+  }
+
+  return { schedule, cancel, flush, setCommit }
+}
+
+/** Binding: the question's view with debounced draft commits flushed on unmount. */
+export default function useQuestion(question: DottedName): QuestionView {
+  const answerDrafts = useAnswerDrafts()
+  const scheduler = useMemo(() => createCommitScheduler(question), [question])
+
+  useEffect(() => {
+    scheduler.setCommit(answerDrafts.commitDraft)
+  }, [scheduler, answerDrafts])
+
+  useEffect(() => () => scheduler.flush(), [scheduler])
+
+  return useMemo(
+    () => answerDrafts.getQuestion(question, scheduler),
+    [answerDrafts, question, scheduler]
+  )
 }

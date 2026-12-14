@@ -1,44 +1,46 @@
 'use client'
 
-import type { Answer } from '@nosgestesclimat/simulator'
 import type { Evaluation } from 'publicodes'
-import { type ComponentProps } from 'react'
-import type { NumericFormat } from 'react-number-format'
+import { type ComponentProps, useState } from 'react'
+import type { NumberFormatValues, NumericFormat } from 'react-number-format'
 import RawNumberInput from './numberInput/RawNumberInput'
-import { useNumberInputState } from './numberInput/useNumberInputState'
 
 interface Props {
   unit?: string
   value?: Evaluation<number>
   placeholder?: string
-  onAnswer: (answer: Answer<'number'>) => void
-  onClear: () => void
+  onChange: (values: NumberFormatValues) => void
   id?: string
   className?: string
 }
 
 export default function NumberInput({
   unit,
-  value: defaultValue,
+  value,
   placeholder,
-  onAnswer,
-  onClear,
+  onChange,
+  onFocus,
+  onBlur,
   className,
   id,
   ...props
-}: ComponentProps<typeof NumericFormat> & Props) {
-  const { value, onChange } = useNumberInputState({
-    value: defaultValue,
-    onChange: onAnswer,
-    onClear,
-  })
+}: Omit<ComponentProps<typeof NumericFormat>, 'onChange'> & Props) {
+  const [isFocused, setIsFocused] = useState(false)
 
   return (
     <RawNumberInput
       className={className}
       value={value}
-      placeholder={value === undefined ? placeholder : ''}
+      placeholder={!isFocused && value === undefined ? placeholder : ''}
       handleValueChange={onChange}
+      onFocus={(event) => {
+        setIsFocused(true)
+        onFocus?.(event)
+      }}
+      onBlur={(event) => {
+        setIsFocused(false)
+        onBlur?.(event)
+      }}
       id={id}
       unit={unit}
       {...props}
