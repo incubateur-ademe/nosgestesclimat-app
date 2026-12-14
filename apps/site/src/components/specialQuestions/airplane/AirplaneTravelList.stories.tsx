@@ -49,13 +49,13 @@ const meta: Meta<typeof AirplaneTravelList> = {
   component: AirplaneTravelList,
   decorators: [
     (Story) => (
-      <div className="w-[760px] max-w-full">
+      <div className="w-full max-w-3xl min-w-0">
         <Story />
       </div>
     ),
   ],
   parameters: {
-    layout: 'centered',
+    layout: 'padded',
   },
   tags: ['autodocs'],
 }
