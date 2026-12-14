@@ -107,7 +107,7 @@ describe('AirportComboBox', () => {
 
     expect(
       await screen.findByText(
-        'Saisissez au moins 2 caractères pour rechercher un aéroport'
+        'Saisir au moins 2 caractères pour rechercher un aéroport'
       )
     ).toBeInTheDocument()
     expect(searchMock).not.toHaveBeenCalled()
