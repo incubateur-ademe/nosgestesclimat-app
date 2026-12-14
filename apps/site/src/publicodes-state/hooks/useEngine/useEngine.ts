@@ -23,7 +23,6 @@ export default function useEngine() {
     rawMissingVariables,
     categories,
     subcategories,
-    addToEngineSituation,
   } = useContext(EngineContext)
 
   const getValue = (dottedName: DottedName): NodeValue =>
@@ -58,7 +57,6 @@ export default function useEngine() {
     rawMissingVariables,
     categories,
     subcategories,
-    addToEngineSituation,
     getValue,
     getNumericValue,
     getCategory,
