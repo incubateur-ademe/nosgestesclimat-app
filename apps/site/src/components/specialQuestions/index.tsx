@@ -1,5 +1,6 @@
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import type { JSX } from 'react'
+import HousingSurfaceABTest from './HousingSurface'
 import Plats from './Plats'
 import Voiture from './Voiture'
 
@@ -11,19 +12,27 @@ interface Props {
 
 type SpecialQuestionProps = Props & { question: DottedName }
 
-const PLAT_RULENAME: DottedName =
+const MEAL_RULENAME: DottedName =
   'alimentation . déjeuner et dîner . par semaine'
-const VOITURE_RULENAME: DottedName = 'transport . voiture . km'
+const CAR_RULENAME: DottedName = 'transport . voiture . km'
+const HOUSING_SURFACE_RULENAME: DottedName = 'logement . surface'
 
 const specialQuestions: Record<
   string,
   (props: SpecialQuestionProps) => JSX.Element
 > = {
-  [PLAT_RULENAME]: (props: Props) => (
-    <Plats key={PLAT_RULENAME} question={PLAT_RULENAME} {...props} />
+  [MEAL_RULENAME]: (props: Props) => (
+    <Plats key={MEAL_RULENAME} question={MEAL_RULENAME} {...props} />
   ),
-  [VOITURE_RULENAME]: (props: Props) => (
-    <Voiture key={VOITURE_RULENAME} question={VOITURE_RULENAME} {...props} />
+  [CAR_RULENAME]: (props: Props) => (
+    <Voiture key={CAR_RULENAME} question={CAR_RULENAME} {...props} />
+  ),
+  [HOUSING_SURFACE_RULENAME]: (props: Props) => (
+    <HousingSurfaceABTest
+      key={HOUSING_SURFACE_RULENAME}
+      question={HOUSING_SURFACE_RULENAME}
+      {...props}
+    />
   ),
 }
 

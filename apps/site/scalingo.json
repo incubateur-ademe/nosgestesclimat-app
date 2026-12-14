@@ -4,6 +4,7 @@
   "logo": "https://nosgestesclimat-prod.s3.fr-par.scw.cloud/cms/petit_logo_006dd01955.png",
   "repository": "https://github.com/incubateur-ademe/nosgestesclimat-app",
   "website": "https://nosgestesclimat.fr",
+  "firewall_rules": [],
   "formation": {
     "web": {
       "amount": 1,
@@ -14,7 +15,6 @@
       "size": "M"
     }
   },
-  "firewall_rules": [],
   "env": {
     "NEXT_PUBLIC_SITE_URL": {
       "generator": "url"
