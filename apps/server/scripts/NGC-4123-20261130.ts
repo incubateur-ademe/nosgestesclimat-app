@@ -21,8 +21,9 @@ export interface SimulationStatusBackfillClient {
 const DEFAULT_BATCH_SIZE = 2000
 
 /**
- * The status a progression maps to, the rule the simulation writes apply
- * (simulationStatusFromProgression).
+ * The status a progression maps to: the rule the previous simulation writes
+ * applied, kept identical so a backfilled row matches what the old code would
+ * have written.
  */
 const STATUS_FROM_PROGRESSION_SQL = /* sql */ `CASE
     WHEN "progression" = 1 THEN 'full_result_seen'::"ngc"."SimulationStatus"

@@ -47,6 +47,9 @@ export class NGCTest {
   async start() {
     await this.tutorialPage.start()
     await this.tutorialPage.skip()
+    // The URL leaves the tutorial before the first question renders: reading
+    // the page any earlier finds no input, and `answerTest` skips the question.
+    await this.page.getByTestId('question-label').first().waitFor()
   }
 
   private async answerQuestion(

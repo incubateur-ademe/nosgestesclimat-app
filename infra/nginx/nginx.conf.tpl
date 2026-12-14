@@ -105,6 +105,9 @@ map $cookie_ngc_session $ngc_is_auth {
 # et évite le "host not found in upstream".
 resolver 1.1.1.1 8.8.8.8 valid=30s;
 
+# `${UPSTREAM}` vient de `deploy.env` : l'app Scalingo, ou le WAF pour une VM
+# placée devant lui. Le nom `scalingo` est gardé pour ne pas toucher aux
+# locations.
 upstream scalingo {
     # Zone partagée de 64 Ko requise par `resolve` ci-dessous pour propager l'IP entre workers.
     zone scalingo 64k;
@@ -242,6 +245,26 @@ server {
     proxy_set_header Upgrade $http_upgrade;
     proxy_set_header Connection $connection_upgrade;
 
+    # TLS vers l'amont (`${UPSTREAM}`) : SNI envoyé et certificat vérifié.
+    # Sans SNI, le Traefik du WAF répond avec son certificat par défaut ; sans
+    # vérification, un intermédiaire pourrait se faire passer pour l'amont.
+    # Les locations qui proxifient ailleurs (S3, PostHog) reposent leur nom.
+    # → http://nginx.org/en/docs/http/ngx_http_proxy_module.html#proxy_ssl_verify
+    proxy_ssl_server_name on;
+    proxy_ssl_name ${UPSTREAM};
+    proxy_ssl_verify on;
+    proxy_ssl_verify_depth 5;
+    proxy_ssl_trusted_certificate /etc/ssl/certs/ca-certificates.crt;
+
+    # En-têtes d'edge du WAF (`X-Ademe-Edge` + `CF-Connecting-IP`), présents
+    # seulement sur une VM placée devant le WAF : le fichier porte un secret,
+    # il est écrit par cloud-init et n'est jamais versionné. Le motif (`*`)
+    # rend l'include facultatif : sans fichier, rien n'est ajouté.
+    # Hérité par les seules locations sans `proxy_set_header` propre, celles
+    # qui vont vers `${UPSTREAM}` : S3 et PostHog ne reçoivent pas le secret.
+    # → http://nginx.org/en/docs/ngx_core_module.html#include
+    include /etc/nginx/waf-edge*.conf;
+
     # Défaut = 1.0 : HTTP/1.0 n'ayant pas de connexion persistante, `keepalive 64`
     # ne servait à rien. Inutile à partir de nginx 1.29.7, où 1.1 est le défaut.
     # → https://blog.nginx.org/blog/keep-alive-to-upstreams-is-now-default-in-nginx-1-29-7
@@ -358,6 +381,9 @@ server {
     location /_static/cms/ {
         proxy_set_header Host nosgestesclimat-prod.s3.fr-par.scw.cloud;
         proxy_pass https://nosgestesclimat-prod.s3.fr-par.scw.cloud/cms/;
+        # Le nom TLS hérité du niveau `server` est celui de `${UPSTREAM}` : le
+        # bucket doit reposer le sien, sinon la vérification échoue.
+        proxy_ssl_name nosgestesclimat-prod.s3.fr-par.scw.cloud;
         proxy_cache_valid 200 30d;
         proxy_cache_lock on;
         # Une image retirée du CMS reste servie depuis le cache au lieu de casser
