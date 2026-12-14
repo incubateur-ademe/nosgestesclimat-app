@@ -1,4 +1,4 @@
-import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
+import type { DottedName, Suggestions } from '@incubateur-ademe/nosgestesclimat'
 import type { SimulatorModel } from '../../model/createModel.ts'
 import { CARBONE, type Situation } from '../../types.ts'
 import { answerFromSituation } from '../answers/answer.ts'
@@ -11,6 +11,11 @@ import { getQuestionKind } from './getQuestionKind.ts'
 import { getRawSuggestions } from './getRuleContent.ts'
 import { buildRuleProjection } from './getRuleProjection.ts'
 import { isMissing } from './isMissing.ts'
+
+export interface Suggestion {
+  label: string
+  value: Suggestions[string]
+}
 
 interface Props {
   model: SimulatorModel
@@ -48,7 +53,7 @@ export function getQuestionProjection({
   })
   const { floor, ceiling } = getRuleBounds(rule)
   const rawSuggestions = getRawSuggestions(rule)
-  const suggestions = rawSuggestions
+  const suggestions: Suggestion[] = rawSuggestions
     ? Object.keys(rawSuggestions).map((key) => ({
         label: key,
         value: rawSuggestions[key],

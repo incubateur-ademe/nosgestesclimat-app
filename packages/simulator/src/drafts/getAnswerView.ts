@@ -1,4 +1,7 @@
-import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
+import type {
+  DottedName,
+  MosaiqueNode,
+} from '@incubateur-ademe/nosgestesclimat'
 import type { Answer, MosaicKind } from '../simulator/answers/answer.ts'
 import type { Simulator } from '../simulator/createSimulator.ts'
 import { getOutOfBoundsQuestions } from '../simulator/rule/bounds.ts'
@@ -53,12 +56,14 @@ export type AnswerView =
   | {
       kind: 'selectMosaic'
       none: boolean
+      noneOption: MosaiqueNode['option aucun']
       children: MosaicChildView<'selectMosaic'>[]
       onNoneChange: (selected: boolean) => void
     }
   | {
       kind: 'numberMosaic'
       none: boolean
+      noneOption: MosaiqueNode['option aucun']
       children: MosaicChildView<'numberMosaic'>[]
       onNoneChange: (selected: boolean) => void
     }
@@ -85,6 +90,7 @@ interface GetAnswerViewOptions {
 function buildAnswerView(
   answer: Answer,
   mosaicChildren: DottedName[],
+  noneOption: MosaiqueNode['option aucun'],
   stageOrCommit: (value: Answer, delay?: number) => void
 ): AnswerView {
   switch (answer.kind) {
@@ -110,6 +116,7 @@ function buildAnswerView(
       return {
         kind: 'selectMosaic',
         none: answer.none,
+        noneOption,
         children: mosaicChildren.map((dottedName) => ({
           kind: 'selectMosaic',
           dottedName,
@@ -124,6 +131,7 @@ function buildAnswerView(
       return {
         kind: 'numberMosaic',
         none: answer.none,
+        noneOption,
         children: mosaicChildren.map((dottedName) => ({
           kind: 'numberMosaic',
           dottedName,
@@ -176,7 +184,12 @@ export function getAnswerView({
 
   return {
     answer: answer
-      ? buildAnswerView(answer, baseProjection.mosaicChildren, stageOrCommit)
+      ? buildAnswerView(
+          answer,
+          baseProjection.mosaicChildren,
+          baseProjection.noneOption,
+          stageOrCommit
+        )
       : undefined,
     outOfBoundsQuestions,
   }

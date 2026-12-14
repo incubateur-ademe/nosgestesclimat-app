@@ -52,7 +52,6 @@ export default function Question({
     isMissing,
     value,
     choices,
-    noneOption,
     activeNotifications,
   } = useQuestion(question)
   const { answer, outOfBoundsQuestions } = useAnswer(question)
@@ -158,7 +157,6 @@ export default function Question({
                   firstInputId={DEFAULT_FOCUS_ELEMENT_ID}
                   mosaic={answer}
                   label={label}
-                  noneOption={noneOption}
                   outOfBoundsQuestions={outOfBoundsQuestions}
                 />
               )}
