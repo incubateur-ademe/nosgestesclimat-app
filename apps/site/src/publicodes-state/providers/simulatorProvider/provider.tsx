@@ -8,6 +8,7 @@ import {
   createAnswerDrafts,
   createModel,
   createSimulator,
+  getRule,
   type AnswerDraftMap,
   type AnswerDrafts,
   type SimulationState,
@@ -31,14 +32,14 @@ const SimulatorContext = createContext<Simulator | undefined>(undefined)
 
 const AnswerDraftsContext = createContext<AnswerDrafts | undefined>(undefined)
 
-/** The compiled model loaded by SimulatorProvider. Throws when absent. */
-export function useModel(): SimulatorModel {
+/** Static metadata for one rule, bound to the compiled model so simulation updates do not trigger rerenders. */
+export function useRule(dottedName: DottedName) {
   const model = useContext(ModelContext)
   invariant(
     model,
-    'useModel() requires a loaded model inside SimulatorProvider.'
+    'useRule() requires a loaded model inside SimulatorProvider.'
   )
-  return model
+  return useMemo(() => getRule(model, dottedName), [model, dottedName])
 }
 
 /** The simulator loaded by SimulatorProvider. Throws when absent. */
