@@ -12,6 +12,7 @@ import {
   type SimulationState,
   type Simulator,
 } from '@nosgestesclimat/simulator'
+import { notFound } from 'next/navigation'
 import { type PropsWithChildren, useMemo, useState } from 'react'
 import { AnswerDraftsContext, SimulatorContext } from './context'
 
@@ -62,6 +63,10 @@ export default function SimulatorProvider({
       }),
     [simulator, drafts]
   )
+
+  if (simulator && !simulator.hasRule(root)) {
+    notFound()
+  }
 
   return (
     <SimulatorContext.Provider value={simulator}>

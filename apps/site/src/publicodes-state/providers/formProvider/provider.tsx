@@ -9,7 +9,7 @@ import {
   type FormFlow,
   type Simulator,
 } from '@nosgestesclimat/simulator'
-import { notFound, useSearchParams } from 'next/navigation'
+import { useSearchParams } from 'next/navigation'
 import type { PropsWithChildren } from 'react'
 import {
   startTransition,
@@ -112,10 +112,7 @@ function ActiveFormFlowProvider({
 }
 
 /** Provides the URL-driven form flow once the simulator is loaded on the client. */
-export default function FormFlowProvider({
-  root = 'bilan',
-  children,
-}: PropsWithChildren<{ root?: DottedName }>) {
+export default function FormFlowProvider({ children }: PropsWithChildren) {
   const simulator = useOptionalSimulator()
 
   if (!simulator) {
@@ -124,10 +121,6 @@ export default function FormFlowProvider({
         {children}
       </FormFlowContext.Provider>
     )
-  }
-
-  if (!simulator.hasRule(root)) {
-    notFound()
   }
 
   return (

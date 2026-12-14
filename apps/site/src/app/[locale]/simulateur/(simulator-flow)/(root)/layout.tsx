@@ -56,10 +56,9 @@ export default async function SimulationLayout({
         <SimulatorProvider
           key={currentSimulation.id}
           rules={rules}
-          root="bilan"
           initialState={currentSimulation}>
           {model && <LocalisationBanner model={model} />}
-          <FormFlowProvider root="bilan">{children}</FormFlowProvider>
+          <FormFlowProvider>{children}</FormFlowProvider>
         </SimulatorProvider>
       </SimulationMetaProvider>
     </ClientLayout>
