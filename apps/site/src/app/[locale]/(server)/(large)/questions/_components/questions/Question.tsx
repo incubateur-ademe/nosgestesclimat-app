@@ -1,6 +1,6 @@
 'use client'
 
-import { useRule } from '@/publicodes-state'
+import { useQuestion } from '@/publicodes-state'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 
 interface Props {
@@ -8,7 +8,7 @@ interface Props {
 }
 
 export default function Question({ question }: Props) {
-  const { label, kind, choices } = useRule(question)
+  const { label, kind, choices } = useQuestion(question)
   return (
     <li>
       <strong>- {question}</strong>

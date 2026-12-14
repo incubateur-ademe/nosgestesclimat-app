@@ -23,12 +23,12 @@ beforeEach(() => {
 
 describe('answerQuestion', () => {
   it('round-trips a boolean answer and clears it on undefined', () => {
-    expect(simulator.getRule(TWO_WHEELER_USER).isMissing).toBe(true)
+    expect(simulator.getQuestion(TWO_WHEELER_USER).isMissing).toBe(true)
 
     simulator.answerQuestion(TWO_WHEELER_USER, { kind: 'boolean', value: true })
     expect(simulator.situation).toEqual({ [TWO_WHEELER_USER]: 'oui' })
     expect(simulator.foldedSteps).toEqual([TWO_WHEELER_USER])
-    expect(simulator.getRule(TWO_WHEELER_USER)).toMatchObject({
+    expect(simulator.getQuestion(TWO_WHEELER_USER)).toMatchObject({
       isMissing: false,
       isFolded: true,
       answer: { kind: 'boolean', value: true },
@@ -39,7 +39,7 @@ describe('answerQuestion', () => {
       value: false,
     })
     expect(simulator.situation).toEqual({ [TWO_WHEELER_USER]: 'non' })
-    expect(simulator.getRule(TWO_WHEELER_USER).answer).toEqual({
+    expect(simulator.getQuestion(TWO_WHEELER_USER).answer).toEqual({
       kind: 'boolean',
       value: false,
     })
@@ -49,7 +49,7 @@ describe('answerQuestion', () => {
       value: undefined,
     })
     expect(simulator.situation[TWO_WHEELER_USER]).toBeUndefined()
-    expect(simulator.getRule(TWO_WHEELER_USER)).toMatchObject({
+    expect(simulator.getQuestion(TWO_WHEELER_USER)).toMatchObject({
       isMissing: true,
       isFolded: true,
       answer: { kind: 'boolean', value: undefined },
@@ -59,21 +59,21 @@ describe('answerQuestion', () => {
   it('round-trips a numeric answer (including 0) and clears it on undefined', () => {
     simulator.answerQuestion(SURFACE, { kind: 'number', value: 0 })
     expect(simulator.situation).toEqual({ [SURFACE]: 0 })
-    expect(simulator.getRule(SURFACE)).toMatchObject({
+    expect(simulator.getQuestion(SURFACE)).toMatchObject({
       isMissing: false,
       isFolded: true,
       answer: { kind: 'number', value: 0 },
     })
 
     simulator.answerQuestion(SURFACE, { kind: 'number', value: 75 })
-    expect(simulator.getRule(SURFACE).answer).toEqual({
+    expect(simulator.getQuestion(SURFACE).answer).toEqual({
       kind: 'number',
       value: 75,
     })
 
     simulator.answerQuestion(SURFACE, { kind: 'number', value: undefined })
     expect(simulator.situation[SURFACE]).toBeUndefined()
-    expect(simulator.getRule(SURFACE).isMissing).toBe(true)
+    expect(simulator.getQuestion(SURFACE).isMissing).toBe(true)
   })
 
   it('round-trips a choices answer and handles already-quoted values', () => {
@@ -82,7 +82,7 @@ describe('answerQuestion', () => {
       value: 'maison',
     })
     expect(simulator.situation).toEqual({ [HOUSING_TYPE]: "'maison'" })
-    expect(simulator.getRule(HOUSING_TYPE).answer).toEqual({
+    expect(simulator.getQuestion(HOUSING_TYPE).answer).toEqual({
       kind: 'choices',
       value: 'maison',
     })
@@ -92,7 +92,7 @@ describe('answerQuestion', () => {
       value: "'appartement'",
     })
     expect(simulator.situation).toEqual({ [HOUSING_TYPE]: "'appartement'" })
-    expect(simulator.getRule(HOUSING_TYPE).answer).toEqual({
+    expect(simulator.getQuestion(HOUSING_TYPE).answer).toEqual({
       kind: 'choices',
       value: 'appartement',
     })
@@ -102,7 +102,7 @@ describe('answerQuestion', () => {
       value: undefined,
     })
     expect(simulator.situation[HOUSING_TYPE]).toBeUndefined()
-    expect(simulator.getRule(HOUSING_TYPE).isMissing).toBe(true)
+    expect(simulator.getQuestion(HOUSING_TYPE).isMissing).toBe(true)
   })
 
   it('keeps prior answers and appends the fold', () => {
@@ -181,7 +181,7 @@ describe('clearAnswer', () => {
 
     expect(simulator.situation).toEqual({})
     expect(simulator.foldedSteps).toEqual([PUBLIC_TRANSPORT])
-    expect(simulator.getRule(PUBLIC_TRANSPORT).isMissing).toBe(true)
+    expect(simulator.getQuestion(PUBLIC_TRANSPORT).isMissing).toBe(true)
   })
 })
 

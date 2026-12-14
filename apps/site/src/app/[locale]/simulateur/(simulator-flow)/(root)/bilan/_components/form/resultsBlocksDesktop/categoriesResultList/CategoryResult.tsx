@@ -6,7 +6,7 @@ import { getTextDarkColor } from '@/helpers/getCategoryColorClass'
 import { useClientTranslation } from '@/hooks/useClientTranslation'
 import { useIsClient } from '@/hooks/useIsClient'
 import { useLocale } from '@/hooks/useLocale'
-import { useFormFlow, useRule } from '@/publicodes-state'
+import { useFormFlow, useRule, useSimulator } from '@/publicodes-state'
 import type { Metrics } from '@incubateur-ademe/nosgestesclimat'
 import type { TestCategory } from '@nosgestesclimat/simulator'
 import { cn } from 'cn'
@@ -27,7 +27,9 @@ export default function CategoryResult({
     questionsByCategories,
   } = useFormFlow()
 
-  const { title, icons, numericValue } = useRule(category, metric)
+  const { getNumericValue } = useSimulator()
+  const { title, icons } = useRule(category)
+  const numericValue = getNumericValue(category, metric)
 
   // The engine only exists on the client (see `useSimulator`), so the title, the
   // icons and the completion are unknown on the server: rendered there, `Emoji`

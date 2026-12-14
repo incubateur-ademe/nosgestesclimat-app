@@ -23,7 +23,7 @@ beforeEach(() => {
   simulator = createTestSimulator()
 })
 
-describe('getRule', () => {
+describe('getQuestion', () => {
   it.each([
     ['bilan', 'notQuestion'],
     [HOUSING_TYPE, 'choices'],
@@ -32,31 +32,20 @@ describe('getRule', () => {
     [PUBLIC_TRANSPORT, 'selectMosaic'],
     [DEVICES, 'numberMosaic'],
   ] as const)('identifies %s as %s', (dottedName, kind) => {
-    expect(simulator.getRule(dottedName).kind).toBe(kind)
+    expect(simulator.getQuestion(dottedName).kind).toBe(kind)
   })
 
   it('returns undefined kind and answer for an unknown rule and notQuestion for a non-question rule', () => {
-    const unknown = simulator.getRule('nope' as DottedName)
+    const unknown = simulator.getQuestion('nope' as DottedName)
     expect(unknown.kind).toBeUndefined()
     expect(unknown.answer).toBeUndefined()
     expect(unknown.outOfBoundsQuestions).toEqual([])
 
-    expect(simulator.getRule('bilan').kind).toBe('notQuestion')
-  })
-
-  it('evaluates value and numericValue consistently for carbone and eau metrics', () => {
-    const carbone = simulator.getRule('bilan', 'carbone')
-    const eau = simulator.getRule('bilan', 'eau')
-
-    expect(carbone.numericValue).toBeGreaterThan(0)
-    expect(eau.numericValue).toBeGreaterThan(0)
-    expect(eau.numericValue).not.toBe(carbone.numericValue)
-    expect(eau.value).toBe(eau.numericValue)
-    expect(simulator.getNumericValue('bilan', 'eau')).toBe(eau.numericValue)
+    expect(simulator.getQuestion('bilan').kind).toBe('notQuestion')
   })
 
   it('lists mosaic children in full on the parent question', () => {
-    expect(simulator.getRule(PUBLIC_TRANSPORT).mosaicChildren).toEqual([
+    expect(simulator.getQuestion(PUBLIC_TRANSPORT).mosaicChildren).toEqual([
       'transport . train . usager',
       'transport . transports commun . métro ou tram . présent',
       'transport . transports commun . bus . présent',
@@ -68,13 +57,13 @@ describe('getRule', () => {
   it('surfaces active notifications on their subcategory only and silences them without folding', () => {
     simulator.answerQuestion(CAR_USER, { kind: 'choices', value: 'jamais' })
 
-    expect(simulator.getRule(CAR_USER).activeNotifications).toContain(
+    expect(simulator.getQuestion(CAR_USER).activeNotifications).toContain(
       CAR_NOTIF_NEVER
     )
     expect(
-      simulator.getRule(TWO_WHEELER_USER).activeNotifications
+      simulator.getQuestion(TWO_WHEELER_USER).activeNotifications
     ).not.toContain(CAR_NOTIF_NEVER)
-    expect(simulator.getRule(SURFACE).activeNotifications).not.toContain(
+    expect(simulator.getQuestion(SURFACE).activeNotifications).not.toContain(
       CAR_NOTIF_NEVER
     )
 
@@ -82,30 +71,34 @@ describe('getRule', () => {
 
     expect(simulator.situation[CAR_NOTIF_NEVER]).toBe(0)
     expect(simulator.foldedSteps).toEqual([CAR_USER])
-    expect(simulator.getRule(CAR_USER).activeNotifications).not.toContain(
+    expect(simulator.getQuestion(CAR_USER).activeNotifications).not.toContain(
       CAR_NOTIF_NEVER
     )
   })
 
   it('checks single numeric floor and ceiling bounds on committed answers', () => {
     const { floor, ceiling, outOfBoundsQuestions } =
-      simulator.getRule(CAR_PASSENGERS)
+      simulator.getQuestion(CAR_PASSENGERS)
     expect({ floor, ceiling }).toEqual({ floor: 1, ceiling: 9 })
     expect(outOfBoundsQuestions).toEqual([])
 
     simulator.answerQuestion(CAR_PASSENGERS, { kind: 'number', value: 0 })
-    expect(simulator.getRule(CAR_PASSENGERS).outOfBoundsQuestions).toEqual([
+    expect(simulator.getQuestion(CAR_PASSENGERS).outOfBoundsQuestions).toEqual([
       CAR_PASSENGERS,
     ])
 
     simulator.answerQuestion(CAR_PASSENGERS, { kind: 'number', value: 1 })
-    expect(simulator.getRule(CAR_PASSENGERS).outOfBoundsQuestions).toEqual([])
+    expect(simulator.getQuestion(CAR_PASSENGERS).outOfBoundsQuestions).toEqual(
+      []
+    )
 
     simulator.answerQuestion(CAR_PASSENGERS, { kind: 'number', value: 9 })
-    expect(simulator.getRule(CAR_PASSENGERS).outOfBoundsQuestions).toEqual([])
+    expect(simulator.getQuestion(CAR_PASSENGERS).outOfBoundsQuestions).toEqual(
+      []
+    )
 
     simulator.answerQuestion(CAR_PASSENGERS, { kind: 'number', value: 10 })
-    expect(simulator.getRule(CAR_PASSENGERS).outOfBoundsQuestions).toEqual([
+    expect(simulator.getQuestion(CAR_PASSENGERS).outOfBoundsQuestions).toEqual([
       CAR_PASSENGERS,
     ])
   })
@@ -116,21 +109,24 @@ describe('getRule', () => {
       none: false,
       children: { [PHONE]: 7, [TV]: 7 },
     })
-    expect(simulator.getRule(DEVICES).outOfBoundsQuestions).toEqual([PHONE])
+    expect(simulator.getQuestion(DEVICES).outOfBoundsQuestions).toEqual([PHONE])
 
     simulator.answerQuestion(DEVICES, {
       kind: 'numberMosaic',
       none: false,
       children: { [PHONE]: -1, [TV]: 11 },
     })
-    expect(simulator.getRule(DEVICES).outOfBoundsQuestions).toEqual([PHONE, TV])
+    expect(simulator.getQuestion(DEVICES).outOfBoundsQuestions).toEqual([
+      PHONE,
+      TV,
+    ])
 
     simulator.answerQuestion(DEVICES, {
       kind: 'numberMosaic',
       none: false,
       children: { [PHONE]: 2, [TV]: 2 },
     })
-    expect(simulator.getRule(DEVICES).outOfBoundsQuestions).toEqual([])
+    expect(simulator.getQuestion(DEVICES).outOfBoundsQuestions).toEqual([])
   })
 
   it('returns no outOfBoundsQuestions for non-numeric questions', () => {
@@ -139,6 +135,8 @@ describe('getRule', () => {
       none: false,
       children: { [BUS]: true },
     })
-    expect(simulator.getRule(PUBLIC_TRANSPORT).outOfBoundsQuestions).toEqual([])
+    expect(
+      simulator.getQuestion(PUBLIC_TRANSPORT).outOfBoundsQuestions
+    ).toEqual([])
   })
 })

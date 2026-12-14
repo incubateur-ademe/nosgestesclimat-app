@@ -1,9 +1,11 @@
-import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
+import type {
+  DottedName,
+  MosaiqueNode,
+} from '@incubateur-ademe/nosgestesclimat'
 import type { Answer, MosaicKind } from '../simulator/answers/answer.ts'
 import type { Simulator } from '../simulator/createSimulator.ts'
 import { getOutOfBoundsQuestions } from '../simulator/rule/bounds.ts'
 import type { QuestionKind } from '../simulator/rule/getQuestionKind.ts'
-import type { RuleProjection } from '../simulator/rule/getRuleProjection.ts'
 import { setChild, setNone } from './editMosaic.ts'
 
 /** Delay (ms) before staged edits commit, so rapid typing does not write on every keystroke. */
@@ -15,7 +17,6 @@ function getCommitDelay(kind: QuestionKind | undefined): number {
 
 export interface CommitScheduler {
   schedule: (delayMs: number) => void
-  cancel: () => void
 }
 
 interface MosaicChildShapes {
@@ -34,87 +35,145 @@ export type MosaicChildView<K extends MosaicKind = MosaicKind> = {
   [P in K]: { kind: P; dottedName: DottedName } & MosaicChildShapes[P]
 }[K]
 
-type RuleInfo = Omit<RuleProjection, 'kind' | 'answer'>
-
-interface CommonQuestion extends RuleInfo {
-  clearAnswer: () => void
-}
-
-/** Everything a question UI needs: rule info plus typed answer and handlers for its kind. */
-export type QuestionView =
-  | (CommonQuestion & {
+/** Typed answer value, live bounds, and write handlers for a question, discriminated by `kind`. */
+export type AnswerView = (
+  | {
       kind: 'boolean'
-      answer: boolean | undefined
+      value: boolean | undefined
       onChange: (value: boolean | undefined) => void
-    })
-  | (CommonQuestion & {
+    }
+  | {
       kind: 'number'
-      answer: number | undefined
+      value: number | undefined
       onChange: (value: number | undefined) => void
-    })
-  | (CommonQuestion & {
+    }
+  | {
       kind: 'choices'
-      answer: string | undefined
+      value: string | undefined
       onChange: (value: string | undefined) => void
-    })
-  | (CommonQuestion & {
+    }
+  | {
       kind: 'selectMosaic'
       none: boolean
+      noneOption: MosaiqueNode['option aucun']
       children: MosaicChildView<'selectMosaic'>[]
       onNoneChange: (selected: boolean) => void
-    })
-  | (CommonQuestion & {
+    }
+  | {
       kind: 'numberMosaic'
       none: boolean
+      noneOption: MosaiqueNode['option aucun']
       children: MosaicChildView<'numberMosaic'>[]
       onNoneChange: (selected: boolean) => void
-    })
-  | (CommonQuestion & {
-      kind: 'notQuestion' | undefined
-    })
-
-interface QuestionActions {
-  stage: (answer: Answer) => void
-  commit: (answer: Answer) => void
-  clear: () => void
+    }
+) & {
+  outOfBoundsQuestions: DottedName[]
 }
 
-interface GetQuestionViewOptions {
+interface AnswerActions {
+  stage: (answer: Answer) => void
+  commit: (answer: Answer) => void
+}
+
+interface GetAnswerViewOptions {
   simulator: Simulator
   name: DottedName
   draft?: Answer
-  actions: QuestionActions
+  actions: AnswerActions
   commitScheduler?: CommitScheduler
 }
 
-/** Build the discriminated question view, overlaying any staged draft and its bounds. */
-export function getQuestionView({
+function buildAnswerView(
+  answer: Answer,
+  mosaicChildren: DottedName[],
+  noneOption: MosaiqueNode['option aucun'],
+  outOfBoundsQuestions: DottedName[],
+  stageOrCommit: (value: Answer, delay?: number) => void
+): AnswerView {
+  switch (answer.kind) {
+    case 'boolean':
+      return {
+        kind: 'boolean',
+        value: answer.value,
+        onChange: (value) => stageOrCommit({ kind: 'boolean', value }),
+        outOfBoundsQuestions,
+      }
+    case 'number':
+      return {
+        kind: 'number',
+        value: answer.value,
+        onChange: (value) => stageOrCommit({ kind: 'number', value }),
+        outOfBoundsQuestions,
+      }
+    case 'choices':
+      return {
+        kind: 'choices',
+        value: answer.value,
+        onChange: (value) => stageOrCommit({ kind: 'choices', value }),
+        outOfBoundsQuestions,
+      }
+    case 'selectMosaic':
+      return {
+        kind: 'selectMosaic',
+        none: answer.none,
+        noneOption,
+        children: mosaicChildren.map((dottedName) => ({
+          kind: 'selectMosaic',
+          dottedName,
+          value: answer.children[dottedName],
+          onChange: (value) =>
+            stageOrCommit(setChild(answer, mosaicChildren, dottedName, value)),
+        })),
+        onNoneChange: (selected) =>
+          stageOrCommit(setNone('selectMosaic', selected)),
+        outOfBoundsQuestions,
+      }
+    case 'numberMosaic':
+      return {
+        kind: 'numberMosaic',
+        none: answer.none,
+        noneOption,
+        children: mosaicChildren.map((dottedName) => ({
+          kind: 'numberMosaic',
+          dottedName,
+          value: answer.children[dottedName],
+          onChange: (value) =>
+            stageOrCommit(setChild(answer, mosaicChildren, dottedName, value)),
+        })),
+        onNoneChange: (selected) =>
+          stageOrCommit(setNone('numberMosaic', selected), 0),
+        outOfBoundsQuestions,
+      }
+  }
+}
+
+/** Build the interactive answer view and live bounds, overlaying any staged draft. */
+export function getAnswerView({
   simulator,
   name,
   draft,
   actions,
   commitScheduler,
-}: GetQuestionViewOptions): QuestionView {
-  const baseProjection = simulator.getRule(name)
-  const projection =
-    draft && baseProjection.kind && baseProjection.kind !== 'notQuestion'
-      ? {
-          ...baseProjection,
-          answer: draft,
-          outOfBoundsQuestions: getOutOfBoundsQuestions({
-            getBounds: (dottedName) =>
-              dottedName === name
-                ? baseProjection
-                : simulator.getRule(dottedName),
-            dottedName: name,
-            answer: draft,
-            mosaicChildren: baseProjection.mosaicChildren,
-          }),
-        }
-      : baseProjection
-  const { kind, answer, ...ruleInfo } = projection
-  const { mosaicChildren } = ruleInfo
-  const commitDelay = getCommitDelay(kind)
+}: GetAnswerViewOptions): AnswerView | undefined {
+  const question = simulator.getQuestion(name)
+  const hasDraft =
+    draft !== undefined &&
+    question.kind !== undefined &&
+    question.kind !== 'notQuestion'
+  const answer = hasDraft ? draft : question.answer
+  if (!answer) return undefined
+
+  const outOfBoundsQuestions = hasDraft
+    ? getOutOfBoundsQuestions({
+        getBounds: (dottedName) =>
+          dottedName === name ? question : simulator.getQuestion(dottedName),
+        dottedName: name,
+        answer: draft,
+        mosaicChildren: question.mosaicChildren,
+      })
+    : question.outOfBoundsQuestions
+
+  const commitDelay = getCommitDelay(question.kind)
 
   const stageOrCommit = (value: Answer, delay = commitDelay) => {
     if (!commitScheduler) {
@@ -125,71 +184,11 @@ export function getQuestionView({
     commitScheduler.schedule(delay)
   }
 
-  const clearAnswer = () => {
-    commitScheduler?.cancel()
-    actions.clear()
-  }
-
-  const common: CommonQuestion = { ...ruleInfo, clearAnswer }
-
-  if (!answer) {
-    return {
-      ...common,
-      kind: kind === 'notQuestion' ? 'notQuestion' : undefined,
-    }
-  }
-
-  switch (answer.kind) {
-    case 'boolean':
-      return {
-        ...common,
-        kind: 'boolean',
-        answer: answer.value,
-        onChange: (value) => stageOrCommit({ kind: 'boolean', value }),
-      }
-    case 'number':
-      return {
-        ...common,
-        kind: 'number',
-        answer: answer.value,
-        onChange: (value) => stageOrCommit({ kind: 'number', value }),
-      }
-    case 'choices':
-      return {
-        ...common,
-        kind: 'choices',
-        answer: answer.value,
-        onChange: (value) => stageOrCommit({ kind: 'choices', value }),
-      }
-    case 'selectMosaic':
-      return {
-        ...common,
-        kind: 'selectMosaic',
-        none: answer.none,
-        children: mosaicChildren.map((dottedName) => ({
-          kind: 'selectMosaic',
-          dottedName,
-          value: answer.children[dottedName],
-          onChange: (value) =>
-            stageOrCommit(setChild(answer, mosaicChildren, dottedName, value)),
-        })),
-        onNoneChange: (selected) =>
-          stageOrCommit(setNone('selectMosaic', selected)),
-      }
-    case 'numberMosaic':
-      return {
-        ...common,
-        kind: 'numberMosaic',
-        none: answer.none,
-        children: mosaicChildren.map((dottedName) => ({
-          kind: 'numberMosaic',
-          dottedName,
-          value: answer.children[dottedName],
-          onChange: (value) =>
-            stageOrCommit(setChild(answer, mosaicChildren, dottedName, value)),
-        })),
-        onNoneChange: (selected) =>
-          stageOrCommit(setNone('numberMosaic', selected), 0),
-      }
-  }
+  return buildAnswerView(
+    answer,
+    question.mosaicChildren,
+    question.noneOption,
+    outOfBoundsQuestions,
+    stageOrCommit
+  )
 }

@@ -16,7 +16,7 @@ const MEALS =
   'alimentation . déjeuner et dîner . par semaine' satisfies DottedName
 const SURFACE = 'logement . surface' satisfies DottedName
 
-const noopScheduler: CommitScheduler = { schedule() {}, cancel() {} }
+const noopScheduler: CommitScheduler = { schedule() {} }
 
 const baseQuestions = createTestSimulator().getQuestions().relevantQuestions
 
@@ -65,18 +65,19 @@ describe('getFormNavigation', () => {
     answerDrafts.answerQuestion(CAR_PASSENGERS, { kind: 'number', value: 2 })
     expect(getFormNavigation(state.flow, answerDrafts).canGoNext).toBe(true)
 
-    const view = answerDrafts.getQuestion(CAR_PASSENGERS, noopScheduler)
-    if (view.kind !== 'number') throw new Error('Expected number')
-    view.onChange(10)
+    const answer = answerDrafts.getAnswer(CAR_PASSENGERS, noopScheduler)
+    if (answer?.kind !== 'number') throw new Error('Expected number')
+    answer.onChange(10)
     expect(getFormNavigation(state.flow, answerDrafts).canGoNext).toBe(false)
 
-    view.onChange(3)
+    answer.onChange(3)
     expect(getFormNavigation(state.flow, answerDrafts).canGoNext).toBe(true)
   })
 
   it('allows advancing from an answered forgotten question that is not folded', () => {
     const last = baseQuestions.at(-1)!
-    const firstChild = createTestSimulator().getRule(MEALS).mosaicChildren[0]
+    const firstChild =
+      createTestSimulator().getQuestion(MEALS).mosaicChildren[0]
     const simulator = createTestSimulator({
       situation: { [firstChild]: 2 },
       foldedSteps: baseQuestions.filter((question) => question !== MEALS),
@@ -87,8 +88,8 @@ describe('getFormNavigation', () => {
     expect(state.flow.forgottenQuestions).toContain(MEALS)
     state.flow.goNext()
     expect(state.flow.currentQuestion).toBe(MEALS)
-    expect(simulator.getRule(MEALS).isFolded).toBe(false)
-    expect(simulator.getRule(MEALS).isMissing).toBe(false)
+    expect(simulator.getQuestion(MEALS).isFolded).toBe(false)
+    expect(simulator.getQuestion(MEALS).isMissing).toBe(false)
     expect(getFormNavigation(state.flow, answerDrafts).canGoNext).toBe(true)
   })
 
@@ -99,8 +100,8 @@ describe('getFormNavigation', () => {
     const answerDrafts = createAnswerDrafts({ simulator })
     const state = bindFlow(simulator, { requestedQuestion: SURFACE })
 
-    const surface = answerDrafts.getQuestion(SURFACE, noopScheduler)
-    if (surface.kind !== 'number') throw new Error('Expected number')
+    const surface = answerDrafts.getAnswer(SURFACE, noopScheduler)
+    if (surface?.kind !== 'number') throw new Error('Expected number')
     surface.onChange(75)
     expect(simulator.situation[SURFACE]).toBeUndefined()
 

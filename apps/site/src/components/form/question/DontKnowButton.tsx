@@ -6,23 +6,23 @@ import { captureClickFormNav } from '@/constants/tracking/trackers'
 import Button from '@/design-system/buttons/Button'
 import { getSimulationMode } from '@/helpers/server/model/simulations'
 import { useClientTranslation } from '@/hooks/useClientTranslation'
-import { useFormFlow, useRule } from '@/publicodes-state'
+import { useFormFlow } from '@/publicodes-state'
 import { trackEvent } from '@/utils/analytics/trackEvent'
-import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
+import type { DottedName, NodeValue } from '@incubateur-ademe/nosgestesclimat'
 
 interface Props {
   question: DottedName
+  isMissing: boolean
+  value: NodeValue
 }
 
-export default function DontKnowButton({ question }: Props) {
+export default function DontKnowButton({ question, isMissing, value }: Props) {
   const { t } = useClientTranslation()
   const { skip } = useFormFlow()
   const simulationMeta = useOptionalSimulationMeta()
 
   const simulationMode = getSimulationMode(simulationMeta)
   const isSchoolMode = simulationMode === 'scolaire'
-
-  const { isMissing, value } = useRule(question)
 
   const handleClick = () => {
     trackEvent(

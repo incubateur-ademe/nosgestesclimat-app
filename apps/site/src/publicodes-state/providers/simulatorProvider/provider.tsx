@@ -12,6 +12,7 @@ import {
   type AnswerDrafts,
   type SimulationState,
   type Simulator,
+  type SimulatorModel,
 } from '@nosgestesclimat/simulator'
 import { notFound } from 'next/navigation'
 import {
@@ -24,9 +25,21 @@ import {
 
 const logger = _logger.child({ scope: 'site.engine.simulator' })
 
+const ModelContext = createContext<SimulatorModel | undefined>(undefined)
+
 const SimulatorContext = createContext<Simulator | undefined>(undefined)
 
 const AnswerDraftsContext = createContext<AnswerDrafts | undefined>(undefined)
+
+/** Static metadata for one rule, bound to the compiled model so simulation updates do not trigger rerenders. */
+export function useRule(dottedName: DottedName) {
+  const model = useContext(ModelContext)
+  invariant(
+    model,
+    'useRule() requires a loaded model inside SimulatorProvider.'
+  )
+  return useMemo(() => model.getRule(dottedName), [model, dottedName])
+}
 
 /** The simulator loaded by SimulatorProvider. Throws when absent. */
 export function useSimulator(): Simulator {
@@ -104,10 +117,12 @@ export default function SimulatorProvider({
   }
 
   return (
-    <SimulatorContext.Provider value={simulator}>
-      <AnswerDraftsContext.Provider value={answerDrafts}>
-        {children}
-      </AnswerDraftsContext.Provider>
-    </SimulatorContext.Provider>
+    <ModelContext.Provider value={model}>
+      <SimulatorContext.Provider value={simulator}>
+        <AnswerDraftsContext.Provider value={answerDrafts}>
+          {children}
+        </AnswerDraftsContext.Provider>
+      </SimulatorContext.Provider>
+    </ModelContext.Provider>
   )
 }

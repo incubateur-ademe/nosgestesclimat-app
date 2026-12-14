@@ -21,19 +21,25 @@ beforeEach(() => {
 })
 
 const selectMosaic = (question: DottedName) => {
-  const view = answerDrafts.getQuestion(question)
-  if (view.kind !== 'selectMosaic') {
-    throw new Error(`Expected selectMosaic for ${question}, got ${view.kind}`)
+  const answer = answerDrafts.getAnswer(question)
+  if (answer?.kind !== 'selectMosaic') {
+    throw new Error(
+      `Expected selectMosaic for ${question}, got ${answer?.kind}`
+    )
   }
-  return view
+  const { isMissing, mosaicChildren } = simulator.getQuestion(question)
+  return { ...answer, isMissing, mosaicChildren }
 }
 
 const numberMosaic = (question: DottedName) => {
-  const view = answerDrafts.getQuestion(question)
-  if (view.kind !== 'numberMosaic') {
-    throw new Error(`Expected numberMosaic for ${question}, got ${view.kind}`)
+  const answer = answerDrafts.getAnswer(question)
+  if (answer?.kind !== 'numberMosaic') {
+    throw new Error(
+      `Expected numberMosaic for ${question}, got ${answer?.kind}`
+    )
   }
-  return view
+  const { isMissing, mosaicChildren } = simulator.getQuestion(question)
+  return { ...answer, isMissing, mosaicChildren }
 }
 
 const childOf = <T extends { dottedName: DottedName }>(
@@ -187,14 +193,16 @@ describe('numberMosaic', () => {
   })
 
   it('withdraws every child when all children are emptied to undefined before commit', () => {
-    const scheduler = { schedule() {}, cancel() {} }
+    const scheduler = { schedule() {} }
     const children = numberMosaic(DEVICES).mosaicChildren
 
     numberMosaic(DEVICES).onNoneChange(true)
     for (const child of children) {
-      const view = answerDrafts.getQuestion(DEVICES, scheduler)
-      if (view.kind !== 'numberMosaic') throw new Error('Expected numberMosaic')
-      childOf(view.children, child).onChange(undefined)
+      const answer = answerDrafts.getAnswer(DEVICES, scheduler)
+      if (answer?.kind !== 'numberMosaic') {
+        throw new Error('Expected numberMosaic')
+      }
+      childOf(answer.children, child).onChange(undefined)
     }
     answerDrafts.commitDraft(DEVICES)
 

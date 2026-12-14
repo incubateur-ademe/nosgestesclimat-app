@@ -3,7 +3,7 @@
 import { captureHousingSurfaceAnswer } from '@/constants/tracking/trackers'
 import type { SliderNumberInputSource } from '@/design-system/inputs/SliderNumberInput'
 import { useClientTranslation } from '@/hooks/useClientTranslation'
-import { useQuestion } from '@/publicodes-state'
+import { useAnswer, useQuestion } from '@/publicodes-state'
 import { trackEvent } from '@/utils/analytics/trackEvent'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import { useCallback, useState } from 'react'
@@ -23,13 +23,14 @@ const SURFACE_THRESHOLDS = {
 export function useHousingSurfaceSlider(question: DottedName) {
   const { t } = useClientTranslation()
 
-  const questionView = useQuestion(question)
+  const { value } = useQuestion(question)
+  const answer = useAnswer(question)
 
   const [surface, setSurface] = useState<number | null>(() => {
     const initialSurface =
-      questionView.kind === 'number' && questionView.answer !== undefined
-        ? questionView.answer
-        : questionView.value
+      answer?.kind === 'number' && answer.value !== undefined
+        ? answer.value
+        : value
 
     return typeof initialSurface === 'number'
       ? clampSurface(initialSurface)
@@ -39,8 +40,8 @@ export function useHousingSurfaceSlider(question: DottedName) {
   const handleValueCommit = useCallback(
     (nextSurface: number, source: SliderNumberInputSource) => {
       setSurface(nextSurface)
-      if (questionView.kind === 'number') {
-        questionView.onChange(nextSurface)
+      if (answer?.kind === 'number') {
+        answer.onChange(nextSurface)
       }
       trackEvent(
         captureHousingSurfaceAnswer({
@@ -50,7 +51,7 @@ export function useHousingSurfaceSlider(question: DottedName) {
         })
       )
     },
-    [question, questionView]
+    [answer, question]
   )
 
   const hintLabels: Record<HintKey, string> = {

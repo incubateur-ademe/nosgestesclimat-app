@@ -5,7 +5,7 @@ import { DEFAULT_LIMIT_PERCENTAGE_TO_SQUASH } from '@/constants/ravijen'
 import { formatFootprint } from '@/helpers/formatters/formatFootprint'
 import { getBackgroundColor } from '@/helpers/getCategoryColorClass'
 import { useClientTranslation } from '@/hooks/useClientTranslation'
-import { useRule } from '@/publicodes-state'
+import { useRule, useSimulator } from '@/publicodes-state'
 import { capitalizeString } from '@/utils/capitalizeString'
 import { removePercentageFromString } from '@/utils/removePercentageFromString'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
@@ -33,10 +33,11 @@ export default function SubcategoryChartBlock({
 }: Props) {
   const { t } = useClientTranslation()
 
-  const { numericValue: categoryNumericvalue } = useRule(category)
+  const { getNumericValue } = useSimulator()
+  const categoryNumericvalue = getNumericValue(category)
+  const numericValue = getNumericValue(subcategory)
 
-  const subcategoryObject = useRule(subcategory)
-  const { title, abbreviatedTitle, numericValue } = subcategoryObject
+  const { title, abbreviatedTitle } = useRule(subcategory)
 
   const { formattedValue, unit } = formatFootprint(numericValue, { t })
 

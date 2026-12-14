@@ -5,7 +5,7 @@ import {
 } from '../model/categories.ts'
 import type { SimulatorModel } from '../model/createModel.ts'
 import { toNumericValue } from '../model/safeEvaluate.ts'
-import type { Metric, PublicodesValue, Situation } from '../types.ts'
+import type { Metric, Situation } from '../types.ts'
 import type { Answer } from './answers/answer.ts'
 import {
   answerQuestion as writeAnswer,
@@ -19,7 +19,7 @@ import {
   getQuestions as computeQuestions,
   type QuestionModel,
 } from './questions/getQuestions.ts'
-import { getRuleProjection } from './rule/getRuleProjection.ts'
+import { getQuestionProjection } from './rule/getQuestionProjection.ts'
 import {
   deriveSimulationStatus,
   isCompletedSimulationStatus,
@@ -107,17 +107,13 @@ export function createSimulator({
     })
   }
 
-  const getRule = <T extends PublicodesValue = PublicodesValue>(
-    name: DottedName,
-    metric?: Metric
-  ) => {
+  const getQuestion = (name: DottedName) => {
     model.setSituation(state.situation)
-    return getRuleProjection<T>({
+    return getQuestionProjection({
       model,
       dottedName: name,
       situation: state.situation,
       foldedSteps: state.foldedSteps,
-      metric,
     })
   }
 
@@ -136,13 +132,13 @@ export function createSimulator({
         ? state.status
         : deriveSimulationStatus(state.status, getQuestions())
     },
-    getRule,
+    getQuestion,
     getQuestions,
     getNumericValue: (name: DottedName, metric?: Metric): number => {
       model.setSituation(state.situation)
       return toNumericValue(model.evaluate(name, metric)?.nodeValue)
     },
-    hasRule: (name: DottedName): boolean => model.getRule(name) !== undefined,
+    hasRule: model.hasRule,
     isNotApplicable: (name: DottedName): boolean => {
       model.setSituation(state.situation)
       return model.evaluate({ 'est non applicable': name })?.nodeValue === true
