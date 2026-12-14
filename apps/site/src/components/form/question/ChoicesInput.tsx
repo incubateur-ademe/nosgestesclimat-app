@@ -46,21 +46,6 @@ export default function ChoicesInput(props: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [value])
 
-  // If there's only one choice and no value is selected yet, select it automatically
-  useEffect(() => {
-    if (
-      choices?.length === 1 &&
-      choices[0] &&
-      value === undefined &&
-      currentValue === undefined
-    ) {
-      const singleChoice = choices[0]
-      setCurrentValue(singleChoice)
-      requestIdleCallback(() => setValue(String(singleChoice)))
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [choices, value])
-
   return (
     <fieldset
       className={
