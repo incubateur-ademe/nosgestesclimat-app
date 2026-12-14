@@ -195,9 +195,22 @@ describe('useAirplaneTravel', () => {
       })
     )
 
-    act(() => result.current.remove())
+    act(() => result.current.remove?.())
 
     expect(result.current.onRemove).toHaveBeenCalledWith('travel-1')
+  })
+
+  it('does not expose a removal handler without onRemove', () => {
+    const { result } = renderHook(() =>
+      useAirplaneTravel({
+        travel: createTravel({ departure: CDG, destination: BCN }),
+        mode: 'minified',
+        onChange: () => undefined,
+        onModeChange: () => undefined,
+      })
+    )
+
+    expect(result.current.remove).toBeUndefined()
   })
 })
 

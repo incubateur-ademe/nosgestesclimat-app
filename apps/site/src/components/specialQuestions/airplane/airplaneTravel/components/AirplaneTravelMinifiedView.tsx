@@ -11,7 +11,7 @@ interface AirplaneTravelMinifiedViewProps {
   subtitle: string
   labels: Pick<AirplaneTravelLabels, 'edit' | 'remove' | 'direction'>
   onEdit: () => void
-  onRemove: () => void
+  onRemove?: () => void
 }
 
 export default function AirplaneTravelMinifiedView({
