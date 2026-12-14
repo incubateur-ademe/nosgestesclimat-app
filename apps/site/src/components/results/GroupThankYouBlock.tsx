@@ -13,7 +13,7 @@ export default function GroupThankYouBlock({ group }: Props) {
     <section
       className="mb-8 flex flex-col items-center rounded-2xl bg-pink-100 px-8 py-12 text-center md:mb-12"
       data-testid="poll-confirmation-block">
-      <h2 className="mb-3 max-w-2xl text-2xl md:text-3xl">
+      <h2 className="mb-3 max-w-2xl text-xl font-bold md:text-2xl">
         {group.type === 'group' ? (
           <Trans
             i18nKey="results.groupThankYou.title.friends"
