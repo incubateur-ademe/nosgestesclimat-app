@@ -47,21 +47,3 @@ export const MUST_ASK_QUESTIONS = new Set<DottedName>([
   'logement . lieu de vie',
   'profil . âge',
 ])
-
-export const MUST_SHOW_DESCRIPTION = new Set<DottedName>([
-  'transport . voiture . utilisateur',
-  'logement . âge',
-  'logement . surface',
-  'logement . chauffage . collectif',
-  'divers . animaux domestiques . empreinte',
-  'alimentation . déjeuner et dîner . par semaine',
-  'alimentation . local . consommation',
-  'transport . avion . vols annuels',
-  'transport . avion . vols amortis',
-  'profil . âge',
-])
-
-export const NUMBER_MOSAIC_WITHOUT_BUTTONS = new Set<DottedName>([
-  'transport . avion . vols annuels',
-  'transport . avion . vols amortis',
-])

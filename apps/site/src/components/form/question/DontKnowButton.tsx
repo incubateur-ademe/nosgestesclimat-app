@@ -1,19 +1,14 @@
 'use client'
 
+import { useOptionalSimulationMeta } from '@/components/providers/SimulationMetaProvider'
 import Trans from '@/components/translation/trans/TransClient'
 import { captureClickFormNav } from '@/constants/tracking/trackers'
 import Button from '@/design-system/buttons/Button'
 import { getSimulationMode } from '@/helpers/server/model/simulations'
 import { useClientTranslation } from '@/hooks/useClientTranslation'
-import {
-  useFormState,
-  useOptionalSimulation,
-  useRule,
-  useSimulator,
-} from '@/publicodes-state'
+import { useFormFlow, useRule } from '@/publicodes-state'
 import { trackEvent } from '@/utils/analytics/trackEvent'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
-import { useCallback } from 'react'
 
 interface Props {
   question: DottedName
@@ -21,18 +16,13 @@ interface Props {
 
 export default function DontKnowButton({ question }: Props) {
   const { t } = useClientTranslation()
-  const { gotoNextQuestion } = useFormState()
-  const { foldQuestions } = useSimulator()
-  const maybeSimulation = useOptionalSimulation()
+  const { skip } = useFormFlow()
+  const simulationMeta = useOptionalSimulationMeta()
 
-  const simulationMode = getSimulationMode(maybeSimulation)
+  const simulationMode = getSimulationMode(simulationMeta)
   const isSchoolMode = simulationMode === 'scolaire'
 
   const { isMissing, value } = useRule(question)
-
-  const handleFoldWithDefaultValue = useCallback(() => {
-    foldQuestions([question])
-  }, [foldQuestions, question])
 
   const handleClick = () => {
     trackEvent(
@@ -45,10 +35,7 @@ export default function DontKnowButton({ question }: Props) {
       })
     )
 
-    // Fold the step with the default value (skip behavior)
-    handleFoldWithDefaultValue()
-
-    gotoNextQuestion()
+    skip()
   }
 
   return (

@@ -5,7 +5,7 @@ import {
 } from '@/constants/urls/paths'
 import GoBackLink from '@/design-system/inputs/GoBackLink'
 import { getCachedRules } from '@/helpers/modelFetching/getCachedRules'
-import { EngineProvider, UserProvider } from '@/publicodes-state'
+import { SimulatorProvider, UserProvider } from '@/publicodes-state'
 import type { DefaultPageProps } from '@/types'
 import GroupPage from './_components/GroupPage'
 import { groupResultsGuard } from './guard'
@@ -28,19 +28,16 @@ export default async function GroupResultsPage({
 
   return (
     /*
-      The engine seeds its situation from the provider's simulation, so the
-      provider must hold the simulation the group actually uses — not the
+      The engine seeds its situation from the group's simulation — not the
       user's newest one — otherwise the chart and the accordion below would
-      describe two different tests.
-
-      Keyed by its id so that updating the participation to a newer simulation
-      re-seeds both the provider and the engine, which only read it at mount.
+      describe two different tests. Keyed by its id so updating the
+      participation to a newer simulation remounts the engine.
     */
-    <UserProvider
-      key={userSimulation.id}
-      simulation={userSimulation}
-      userSession={user}>
-      <EngineProvider rules={rules}>
+    <UserProvider userSession={user}>
+      <SimulatorProvider
+        key={userSimulation.id}
+        rules={rules}
+        initialState={{ situation: userSimulation.situation }}>
         <div className="pb-8">
           <GoBackLink
             className="mb-4 font-bold"
@@ -54,7 +51,7 @@ export default async function GroupResultsPage({
             userSimulation={userSimulation}
           />
         </div>
-      </EngineProvider>
+      </SimulatorProvider>
     </UserProvider>
   )
 }
