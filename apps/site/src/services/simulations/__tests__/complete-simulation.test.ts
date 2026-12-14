@@ -113,7 +113,7 @@ describe('completeSimulation', () => {
     // the core keeps its own check for the callers that do not come through an
     // action.
     const result = await completeSimulation(
-      aPayload({ progression: 0.5, status: 'answering_major_questions' })
+      aPayload({ status: 'answering_major_questions' })
     )
 
     expect(result).toMatchObject({
@@ -137,7 +137,6 @@ describe('completeSimulation', () => {
       userSession: session,
       simulationId: payload.id,
       model: payload.model,
-      progression: 1,
       status: 'full_result_seen',
       situation: payload.situation,
       foldedSteps: payload.foldedSteps,
@@ -252,7 +251,7 @@ const aPayload = (
 ): CompleteSimulationPayload => {
   const simulation = toSimulationDto(
     simulationFactory
-      .completed()
+      .withStatus('full_result_seen')
       .params({ foldedSteps: ['transport . voiture . km'] })
       .build()
   )
@@ -263,7 +262,6 @@ const aPayload = (
   return {
     id,
     model,
-    progression: 1,
     status,
     situation: situation as CompleteSimulationPayload['situation'],
     foldedSteps,

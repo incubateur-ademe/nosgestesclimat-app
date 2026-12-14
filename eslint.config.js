@@ -38,6 +38,7 @@ export default defineConfig([
     'apps/e2e/blob-report/**',
     'apps/e2e/test-results/**',
     '.github/scripts/**/*',
+    'infra/**',
   ]),
   {
     name: 'ngc/TypeScript configuration',

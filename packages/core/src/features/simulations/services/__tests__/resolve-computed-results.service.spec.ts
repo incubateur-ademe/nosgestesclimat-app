@@ -28,7 +28,7 @@ describe('resolveComputedResults', () => {
 
   it('warns and returns the stored column when the simulation has no rule evaluations and no computation row', async () => {
     const simulation = await simulationFactory
-      .completed()
+      .withStatus('full_result_seen')
       .withValidComputedResults()
       .create()
 
@@ -48,7 +48,7 @@ describe('resolveComputedResults', () => {
 
   it('includes the computation status in the warning when a computation row exists', async () => {
     const simulation = await simulationFactory
-      .completed()
+      .withStatus('full_result_seen')
       .withFailedComputation()
       .withValidComputedResults()
       .create()
@@ -78,7 +78,7 @@ describe('resolveComputedResults', () => {
         },
       })
     const simulation = await simulationFactory
-      .completed()
+      .withStatus('full_result_seen')
       .withCompletedComputation()
       .params({ computedResults: column })
       .create()
@@ -112,7 +112,7 @@ describe('resolveComputedResults', () => {
       .empty({ withZeroedSubcategories: true })
       .build({ carbone: { bilan: 1000 } })
     const simulation = await simulationFactory
-      .completed()
+      .withStatus('full_result_seen')
       .withCompletedComputation()
       .params({ computedResults: column })
       .create()
@@ -148,7 +148,7 @@ describe('resolveComputedResults', () => {
     // A region without trains, such as GF.
     delete column.carbone.subcategories['transport . train']
     const simulation = await simulationFactory
-      .completed()
+      .withStatus('full_result_seen')
       .withCompletedComputation()
       .params({ computedResults: column })
       .create()
@@ -186,7 +186,7 @@ describe('resolveComputedResults', () => {
         eau: { bilan: 500, categories: { transport: 5 } },
       })
     const simulation = await simulationFactory
-      .completed()
+      .withStatus('full_result_seen')
       .withCompletedComputation()
       .params({ computedResults: stored })
       .create()
@@ -249,7 +249,7 @@ describe('resolveComputedResults with useRuleEvaluations: false', () => {
       .empty({ withZeroedSubcategories: true })
       .build({ carbone: { bilan: 999 } })
     const simulation = await simulationFactory
-      .completed()
+      .withStatus('full_result_seen')
       .withCompletedComputation()
       .params({ computedResults: stored })
       .create()

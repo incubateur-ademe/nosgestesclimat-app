@@ -22,7 +22,7 @@
   },
   "devDependencies": {
     "@faker-js/faker": "^10.6.0",
-    "@playwright/test": "^1.65.1",
+    "@playwright/test": "^1.65.2",
     "@types/pg": "^8.23.1",
     "dotenv": "^18.0.10",
     "pg": "^8.23.1",

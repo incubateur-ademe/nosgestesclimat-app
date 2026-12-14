@@ -60,18 +60,18 @@
     "@publicodes/tools": "1.8.0",
     "dotenv": "^18.0.10",
     "fishery": "^2.4.0",
-    "jose": "^6.2.18",
+    "jose": "^6.3.0",
     "jsonwebtoken": "^9.0.2",
-    "posthog-node": "^6.2.1",
+    "posthog-node": "^6.7.0",
     "prisma": "^7.10.1",
     "publicodes": "^1.10.4",
     "schema-dts": "^2.1.0",
     "ts-pattern": "^5.9.2",
-    "valibot": "^1.5.0",
+    "valibot": "^1.6.0",
     "vitest": "^4.1.4"
   },
   "devDependencies": {
-    "@electric-sql/pglite": "^0.6.1",
+    "@electric-sql/pglite": "^0.6.2",
     "@types/jsonwebtoken": "^9.0.9",
     "pglite-prisma-adapter": "^0.7.2",
     "typescript": "^6.0.3"
