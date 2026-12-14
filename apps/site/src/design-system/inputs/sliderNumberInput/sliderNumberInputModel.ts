@@ -1,5 +1,6 @@
 import type { Slider as SliderPrimitive } from 'radix-ui'
 import type { ComponentProps } from 'react'
+import * as v from 'valibot'
 
 const LARGE_VALUE_THRESHOLD = 100
 
@@ -131,7 +132,7 @@ function formatDefaultError(
   return `Saisissez un nombre entier entre ${bounds}.`
 }
 
-export function formatBoundLabel({
+function formatBoundLabel({
   label,
   bound,
   unit,
@@ -144,11 +145,11 @@ export function formatBoundLabel({
   return formatValue(bound, unit)
 }
 
-export function formatValue(value: number, unit?: string): string {
+function formatValue(value: number, unit?: string): string {
   return unit ? `${value} ${unit}` : String(value)
 }
 
-export function formatValueText({
+function formatValueText({
   value,
   unit,
   hint,
@@ -160,18 +161,26 @@ export function formatValueText({
   return [formatValue(value, unit), hint].filter(Boolean).join(', ')
 }
 
+const draftValueSchema = (min: number, max: number) =>
+  v.pipe(
+    v.string(),
+    v.regex(/^\d+$/),
+    v.transform(Number),
+    v.minValue(min),
+    v.maxValue(max)
+  )
+
 /**
  * Returns the integer value only when the whole draft is a valid number
  * within the slider bounds. The draft itself is never modified.
+ * The accepted format and the bounds live in `draftValueSchema`.
  */
 export function parseDraftValue(
   draft: string,
   min: number,
   max: number
 ): number | null {
-  if (!/^\d+$/.test(draft)) return null
+  const parsed = v.safeParse(draftValueSchema(min, max), draft)
 
-  const value = Number(draft)
-
-  return value >= min && value <= max ? value : null
+  return parsed.success ? parsed.output : null
 }
