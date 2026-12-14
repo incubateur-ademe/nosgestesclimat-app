@@ -7,7 +7,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import {
   getAirportLabel,
   getSearchQuery,
-  toAirportOption,
+  mapToAirportOption,
   type AirportOption,
 } from './airportHelpers'
 
@@ -234,7 +234,7 @@ function useAirportSearch({
       .search(searchQuery, { limit })
       .then((airports) => {
         if (cancelled) return
-        setResults(airports.map(toAirportOption))
+        setResults(airports.map(mapToAirportOption))
         setIsSearching(false)
       })
       .catch(() => {
@@ -296,7 +296,7 @@ function useAirportCityFallback({
           airports = await airportData.getAirportsByCityCode(airport.city_code)
         }
 
-        const cityResults = airports.map(toAirportOption)
+        const cityResults = airports.map(mapToAirportOption)
         const withSelected = cityResults.some(
           (result) => result.iata === airport.iata
         )
