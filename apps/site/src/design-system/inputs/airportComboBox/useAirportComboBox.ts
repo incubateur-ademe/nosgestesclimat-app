@@ -39,7 +39,9 @@ export function useAirportComboBox({
   const inputValueRef = useRef(
     defaultValue ? getAirportLabel(defaultValue) : ''
   )
+
   const resultsCacheRef = useRef(new Map<string, AirportOption[]>())
+
   const contextRequestIdRef = useRef(0)
 
   const handleLoadError = useCallback(() => {
