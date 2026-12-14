@@ -1,5 +1,6 @@
 import type {
   DottedName,
+  NGCRuleNode,
   NodeValue,
   Suggestions,
 } from '@incubateur-ademe/nosgestesclimat'
@@ -13,9 +14,14 @@ import { getDisplayValue } from './getDisplayValue.ts'
 import { getMosaicChildren } from './getMosaicChildren.ts'
 import { getNotifications } from './getNotifications.ts'
 import { getQuestionKind } from './getQuestionKind.ts'
-import { getRawSuggestions } from './getRuleContent.ts'
-import { buildRuleProjection } from './getRuleProjection.ts'
 import { isMissing } from './isMissing.ts'
+
+export function getRawSuggestions(
+  rule: NGCRuleNode | undefined
+): Suggestions | undefined {
+  return (rule?.rawNode.mosaique?.suggestions ?? rule?.rawNode.suggestions) as
+    Suggestions | undefined
+}
 
 export interface Suggestion {
   label: string
@@ -37,8 +43,8 @@ export function getQuestionProjection({
   foldedSteps,
 }: Props) {
   const evaluation = model.evaluate(dottedName, CARBONE)
-  const rule = model.getRule(dottedName)
-  const ruleProjection = buildRuleProjection(dottedName, rule)
+  const rule = model.getRuleNode(dottedName)
+  const ruleMetadata = model.getRule(dottedName)
   const value = evaluation?.nodeValue as NodeValue
   const numericValue = toNumericValue(evaluation?.nodeValue)
   const kind = getQuestionKind({ dottedName, rule, evaluation })
@@ -78,14 +84,14 @@ export function getQuestionProjection({
       ? answerFromSituation(kind, situation, dottedName, mosaicChildren)
       : undefined
   const outOfBoundsQuestions = getOutOfBoundsQuestions({
-    getBounds: (name) => getRuleBounds(model.getRule(name)),
+    getBounds: (name) => getRuleBounds(model.getRuleNode(name)),
     dottedName,
     answer,
     mosaicChildren,
   })
 
   return {
-    ...ruleProjection,
+    ...ruleMetadata,
     value,
     numericValue,
     /** `rawNode.question`: the question wording. */

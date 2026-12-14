@@ -16,6 +16,7 @@ import {
   type Situation,
 } from '../types.ts'
 import { orderedCategories } from './categories.ts'
+import { getRuleMetadata, type RuleMetadata } from './getRule.ts'
 import { getSubcategories } from './getSubcategories.ts'
 import { indexRules } from './indexRules.ts'
 import { safeEvaluate } from './safeEvaluate.ts'
@@ -32,7 +33,8 @@ export interface SimulatorModel {
   root: DottedName
   engine: Engine<DottedName>
   evaluate: SafeEvaluate
-  getRule: (rule: DottedName) => NGCRuleNode | undefined
+  getRule: (rule: DottedName) => RuleMetadata
+  getRuleNode: (rule: DottedName) => NGCRuleNode | undefined
   setSituation: (situation: Situation) => void
   parsedRules: ParsedRules | undefined
   everyQuestions: DottedName[]
@@ -78,8 +80,11 @@ export function createModel({
       logger
     ) as EvaluatedNode<NodeKind, T> | null
 
-  const getRule = (rule: DottedName): NGCRuleNode | undefined =>
+  const getRuleNode = (rule: DottedName): NGCRuleNode | undefined =>
     safeGetRule(rule, engine, logger) ?? undefined
+
+  const getRule = (rule: DottedName): RuleMetadata =>
+    getRuleMetadata(rule, getRuleNode(rule))
 
   // Empty situation: the index lists every question, not only those still missing.
   const index = indexRules({
@@ -90,7 +95,7 @@ export function createModel({
     categories: orderedCategories,
     everyRules: index.everyRules,
     parsedRules: index.parsedRules,
-    safeGetRule: getRule,
+    safeGetRule: getRuleNode,
     logger,
   })
 
@@ -107,6 +112,7 @@ export function createModel({
     engine,
     evaluate,
     getRule,
+    getRuleNode,
     setSituation,
     parsedRules: index.parsedRules,
     everyQuestions: index.everyQuestions,

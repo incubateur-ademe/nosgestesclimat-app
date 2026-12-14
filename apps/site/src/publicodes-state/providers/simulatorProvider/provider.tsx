@@ -8,7 +8,6 @@ import {
   createAnswerDrafts,
   createModel,
   createSimulator,
-  getRule,
   type AnswerDraftMap,
   type AnswerDrafts,
   type SimulationState,
@@ -39,7 +38,7 @@ export function useRule(dottedName: DottedName) {
     model,
     'useRule() requires a loaded model inside SimulatorProvider.'
   )
-  return useMemo(() => getRule(model, dottedName), [model, dottedName])
+  return useMemo(() => model.getRule(dottedName), [model, dottedName])
 }
 
 /** The simulator loaded by SimulatorProvider. Throws when absent. */

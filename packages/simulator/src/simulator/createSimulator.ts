@@ -20,7 +20,6 @@ import {
   type QuestionModel,
 } from './questions/getQuestions.ts'
 import { getQuestionProjection } from './rule/getQuestionProjection.ts'
-import { getRule as readRule } from './rule/getRuleProjection.ts'
 import {
   deriveSimulationStatus,
   isCompletedSimulationStatus,
@@ -108,8 +107,6 @@ export function createSimulator({
     })
   }
 
-  const getRule = (name: DottedName) => readRule(model, name)
-
   const getQuestion = (name: DottedName) => {
     model.setSituation(state.situation)
     return getQuestionProjection({
@@ -135,14 +132,14 @@ export function createSimulator({
         ? state.status
         : deriveSimulationStatus(state.status, getQuestions())
     },
-    getRule,
     getQuestion,
     getQuestions,
     getNumericValue: (name: DottedName, metric?: Metric): number => {
       model.setSituation(state.situation)
       return toNumericValue(model.evaluate(name, metric)?.nodeValue)
     },
-    hasRule: (name: DottedName): boolean => model.getRule(name) !== undefined,
+    hasRule: (name: DottedName): boolean =>
+      model.getRuleNode(name) !== undefined,
     isNotApplicable: (name: DottedName): boolean => {
       model.setSituation(state.situation)
       return model.evaluate({ 'est non applicable': name })?.nodeValue === true

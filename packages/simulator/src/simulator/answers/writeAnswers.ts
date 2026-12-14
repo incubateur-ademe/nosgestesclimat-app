@@ -3,7 +3,7 @@ import { utils } from 'publicodes'
 import type { SimulatorModel } from '../../model/createModel.ts'
 import type { Situation } from '../../types.ts'
 import { getQuestionKind } from '../rule/getQuestionKind.ts'
-import { getRawSuggestions } from '../rule/getRuleContent.ts'
+import { getRawSuggestions } from '../rule/getQuestionProjection.ts'
 import {
   answerToSituation,
   clearedSituation,
@@ -32,7 +32,7 @@ const getAnswerKind = (
 ): AnswerKind | undefined => {
   const kind = getQuestionKind({
     dottedName: question,
-    rule: model.getRule(question),
+    rule: model.getRuleNode(question),
     evaluation: model.evaluate(question),
   })
   return kind && kind !== 'notQuestion' ? kind : undefined
@@ -154,7 +154,7 @@ export function applySuggestion(
   label: string
 ): SimulationUpdate {
   model.setSituation(baseSituation)
-  const rule = model.getRule(question)
+  const rule = model.getRuleNode(question)
   const value = getRawSuggestions(rule)?.[label]
   if (value === undefined) {
     throw new Error(`Unknown suggestion "${label}" for ${question}`)
