@@ -138,8 +138,7 @@ export function createSimulator({
       model.setSituation(state.situation)
       return toNumericValue(model.evaluate(name, metric)?.nodeValue)
     },
-    hasRule: (name: DottedName): boolean =>
-      model.getRuleNode(name) !== undefined,
+    hasRule: model.hasRule,
     isNotApplicable: (name: DottedName): boolean => {
       model.setSituation(state.situation)
       return model.evaluate({ 'est non applicable': name })?.nodeValue === true

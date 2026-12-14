@@ -1,9 +1,10 @@
-import type { DottedName, NGCRuleNode } from '@incubateur-ademe/nosgestesclimat'
+import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import type { EvaluatedNode } from 'publicodes'
+import type { Rule } from '../../model/getRule.ts'
 
 interface Props {
   dottedName: DottedName
-  rule: NGCRuleNode | undefined
+  rule: Rule | undefined
   evaluation: EvaluatedNode | null
 }
 
@@ -24,30 +25,23 @@ export function getQuestionKind({
 }: Props): QuestionKind | undefined {
   if (!rule || !evaluation) return undefined
 
-  if (!rule.rawNode.question) {
+  if (!rule.label) {
     return 'notQuestion'
   }
 
-  if (rule.rawNode.mosaique?.type === 'selection') {
+  if (rule.mosaic?.type === 'selection') {
     return 'selectMosaic'
   }
 
-  if (rule.rawNode.mosaique?.type === 'nombre') {
+  if (rule.mosaic?.type === 'nombre') {
     return 'numberMosaic'
   }
 
   if (
-    (rule.rawNode['unité'] === undefined &&
-      typeof evaluation.nodeValue !== 'number') ||
+    (rule.unit === undefined && typeof evaluation.nodeValue !== 'number') ||
     booleanSecureTypes.some((key) => dottedName.includes(key))
   ) {
-    const unePossibilite = rule.rawNode['une possibilité']
-
-    if (unePossibilite) {
-      return 'choices'
-    } else {
-      return 'boolean'
-    }
+    return rule.hasChoices ? 'choices' : 'boolean'
   }
 
   return 'number'

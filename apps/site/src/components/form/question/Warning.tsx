@@ -3,7 +3,7 @@
 import Trans from '@/components/translation/trans/TransClient'
 import Markdown from '@/design-system/utils/Markdown'
 import { useLocale } from '@/hooks/useLocale'
-import { useQuestion } from '@/publicodes-state'
+import { useRule } from '@/publicodes-state'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import { motion } from 'framer-motion'
 
@@ -14,7 +14,7 @@ interface Props {
 export default function Warning({ question, id }: Props) {
   const locale = useLocale()
 
-  const { floor, ceiling, warning, unit } = useQuestion(question)
+  const { floor, ceiling, warning, unit } = useRule(question)
 
   return (
     <motion.div

@@ -32,6 +32,7 @@ export {
   type SimulatorModel,
 } from './model/createModel.ts'
 export { getNamespace } from './model/getNamespace.ts'
+export type { Suggestion } from './model/getRule.ts'
 export { getSomme } from './model/getSomme.ts'
 export type { Answer } from './simulator/answers/answer.ts'
 export {
@@ -41,7 +42,6 @@ export {
   type SimulatorOptions,
 } from './simulator/createSimulator.ts'
 export type { QuestionKind } from './simulator/rule/getQuestionKind.ts'
-export type { Suggestion } from './simulator/rule/getQuestionProjection.ts'
 export {
   COMPLETED_SIMULATION_STATUSES,
   SIMULATION_STATUSES,

@@ -16,7 +16,7 @@ import {
   type Situation,
 } from '../types.ts'
 import { orderedCategories } from './categories.ts'
-import { getRuleMetadata, type RuleMetadata } from './getRule.ts'
+import { getRuleMetadata, type Rule } from './getRule.ts'
 import { getSubcategories } from './getSubcategories.ts'
 import { indexRules } from './indexRules.ts'
 import { safeEvaluate } from './safeEvaluate.ts'
@@ -33,8 +33,8 @@ export interface SimulatorModel {
   root: DottedName
   engine: Engine<DottedName>
   evaluate: SafeEvaluate
-  getRule: (rule: DottedName) => RuleMetadata
-  getRuleNode: (rule: DottedName) => NGCRuleNode | undefined
+  getRule: (rule: DottedName) => Rule
+  hasRule: (rule: DottedName) => boolean
   setSituation: (situation: Situation) => void
   parsedRules: ParsedRules | undefined
   everyQuestions: DottedName[]
@@ -83,9 +83,6 @@ export function createModel({
   const getRuleNode = (rule: DottedName): NGCRuleNode | undefined =>
     safeGetRule(rule, engine, logger) ?? undefined
 
-  const getRule = (rule: DottedName): RuleMetadata =>
-    getRuleMetadata(rule, getRuleNode(rule))
-
   // Empty situation: the index lists every question, not only those still missing.
   const index = indexRules({
     engine: engine.shallowCopy().setSituation({}),
@@ -98,6 +95,15 @@ export function createModel({
     safeGetRule: getRuleNode,
     logger,
   })
+
+  const getRule = (rule: DottedName): Rule =>
+    getRuleMetadata(
+      rule,
+      getRuleNode(rule),
+      index.everyMosaicChildrenWithParent
+    )
+
+  const hasRule = (rule: DottedName): boolean => getRuleNode(rule) !== undefined
 
   let currentSituation: Situation | undefined
 
@@ -112,7 +118,7 @@ export function createModel({
     engine,
     evaluate,
     getRule,
-    getRuleNode,
+    hasRule,
     setSituation,
     parsedRules: index.parsedRules,
     everyQuestions: index.everyQuestions,

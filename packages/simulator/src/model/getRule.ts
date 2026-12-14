@@ -1,12 +1,32 @@
-import type { DottedName, NGCRuleNode } from '@incubateur-ademe/nosgestesclimat'
+import type {
+  DottedName,
+  MosaiqueNode,
+  NGCRuleNode,
+  Suggestions,
+} from '@incubateur-ademe/nosgestesclimat'
 import { utils } from 'publicodes'
 import { toTestCategory, type TestCategory } from './categories.ts'
 import { getNamespace } from './getNamespace.ts'
 
+const DEFAULT_FLOOR = 0
+const DEFAULT_CEILING = 1_000_000
+
+export interface Suggestion {
+  label: string
+  value: Suggestions[string]
+}
+
+export interface MosaicRule {
+  type: MosaiqueNode['type']
+  children: DottedName[]
+  noneOption: MosaiqueNode['option aucun']
+}
+
 /** Project static metadata for one rule from its compiled Publicodes node. */
 export function getRuleMetadata(
   dottedName: DottedName,
-  rule: NGCRuleNode | undefined
+  rule: NGCRuleNode | undefined,
+  everyMosaicChildrenWithParent: Record<DottedName, DottedName[]>
 ) {
   const category = ((): TestCategory | null => {
     const namespace = getNamespace(dottedName)
@@ -18,28 +38,52 @@ export function getRuleMetadata(
   })()
 
   const parent = utils.ruleParent(dottedName) as DottedName
-  const title: string | undefined = rule?.title
-  const abbreviatedTitle: string | undefined = rule?.rawNode.abréviation
-  const description: string | undefined = rule?.rawNode.description
-  const icons: string | undefined = rule?.rawNode['icônes']
-  const unit: string | undefined = rule?.rawNode['unité']
-  const isInactive: boolean = rule?.rawNode.inactif === 'oui'
+  const rawNode = rule?.rawNode
+  const rawFloor = rawNode?.plancher
+  const rawCeiling = rawNode?.plafond
+  const rawSuggestions = (rawNode?.mosaique?.suggestions ??
+    rawNode?.suggestions) as Suggestions | undefined
+  const suggestions: Suggestion[] = rawSuggestions
+    ? Object.keys(rawSuggestions).map((key) => ({
+        label: key,
+        value: rawSuggestions[key],
+      }))
+    : []
+  const mosaicNode = rawNode?.mosaique
+  const mosaic: MosaicRule | undefined = mosaicNode
+    ? {
+        type: mosaicNode.type,
+        children: everyMosaicChildrenWithParent[dottedName] ?? [],
+        noneOption: mosaicNode['option aucun'],
+      }
+    : undefined
 
   return {
     /** The rule's category; for `ui . organisations`, the segment after it. */
     category,
     parent,
-    title,
+    title: rule?.title as string | undefined,
     /** `rawNode.abréviation`. */
-    abbreviatedTitle,
-    description,
+    abbreviatedTitle: rawNode?.abréviation as string | undefined,
+    description: rawNode?.description as string | undefined,
     /** `rawNode.icônes`. */
-    icons,
+    icons: rawNode?.['icônes'] as string | undefined,
     /** `rawNode.unité`. */
-    unit,
+    unit: rawNode?.['unité'] as string | undefined,
     /** `rawNode.inactif === 'oui'`: the rule is not yet active. */
-    isInactive,
+    isInactive: rawNode?.inactif === 'oui',
+    /** `rawNode.question`: the question wording. */
+    label: rawNode?.question as string | undefined,
+    /** `rawNode.avertissement`: shown when the value is out of bounds. */
+    warning: rawNode?.avertissement as string | undefined,
+    /** Minimum value (`rawNode.plancher`, default 0). */
+    floor: typeof rawFloor === 'number' ? rawFloor : DEFAULT_FLOOR,
+    /** Maximum value (`rawNode.plafond`, default 1e6). */
+    ceiling: typeof rawCeiling === 'number' ? rawCeiling : DEFAULT_CEILING,
+    suggestions,
+    hasChoices: Boolean(rawNode?.['une possibilité']),
+    mosaic,
   }
 }
 
-export type RuleMetadata = ReturnType<typeof getRuleMetadata>
+export type Rule = ReturnType<typeof getRuleMetadata>
