@@ -4,21 +4,15 @@ This internal library contains context/providers and hooks to manage the publico
 
 ## Providers
 
-- The [UserProvider](./providers/userProvider/provider.tsx) encapsulates the app code and exposes user session and tutorial state via `useUser`.
+- [UserProvider](./providers/userProvider/provider.tsx) encapsulates the app code and exposes user session and tutorial state via `useUser`.
 
-- The [SimulatorProvider](./providers/simulatorProvider/provider.tsx) holds the simulation state (`situation`, `foldedSteps`, `status`) and exposes the simulator and answer drafts to its children (`useSimulator`, `useAnswerDrafts`).
+- [SimulatorProvider](./providers/simulatorProvider/provider.tsx) holds the simulation state (`situation`, `foldedSteps`, `status`) and co-locates `useSimulator`, `useOptionalSimulator`, and `useAnswerDrafts`.
 
-- The [FormFlowProvider](./providers/formProvider/provider.tsx) should be encapsulated inside the `SimulatorProvider`. This provider coordinates the URL-driven form flow (current question, remaining/forgotten questions, navigation actions). It allows its children to call `useFormFlow` (or `useOptionalFormFlow` where the provider may be absent).
+- [FormFlowProvider](./providers/formProvider/provider.tsx) sits inside `SimulatorProvider`, coordinates the URL-driven form flow, and co-locates `useFormFlow` and `useOptionalFormFlow`.
 
 ## Hooks
 
 - [useUser](./hooks/useUser/useUser.ts)
-
-- [useSimulator](./hooks/useSimulator/useSimulator.ts)
-
-- [useAnswerDrafts](./hooks/useAnswerDrafts/useAnswerDrafts.ts)
-
-- [useFormFlow](./hooks/useFormFlow/useFormFlow.ts)
 
 - [useRule](./hooks/useRule/useRule.ts)
 

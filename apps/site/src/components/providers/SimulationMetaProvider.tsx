@@ -1,6 +1,7 @@
 'use client'
 
 import type { Simulation } from '@/helpers/server/model/simulations'
+import { invariant } from '@nosgestesclimat/core/lib/invariant'
 import { createContext, useContext, useMemo, type PropsWithChildren } from 'react'
 
 export type SimulationMeta = Pick<Simulation, 'id' | 'model'>
@@ -29,10 +30,9 @@ export function useOptionalSimulationMeta(): SimulationMeta | undefined {
 
 export function useSimulationMeta(): SimulationMeta {
   const meta = useOptionalSimulationMeta()
-  if (!meta) {
-    throw new Error(
-      'useSimulationMeta() requires a SimulationMetaProvider in the simulator flow.'
-    )
-  }
+  invariant(
+    meta,
+    'useSimulationMeta() requires a SimulationMetaProvider in the simulator flow.'
+  )
   return meta
 }

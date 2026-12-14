@@ -5,8 +5,7 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import useQuestion from '../../../hooks/useQuestion/useQuestion'
 import useRule from '../../../hooks/useRule/useRule'
-import useSimulator from '../../../hooks/useSimulator/useSimulator'
-import SimulatorProvider from '../provider'
+import SimulatorProvider, { useSimulator } from '../provider'
 
 const CAR_USER_QUESTION =
   'transport . voiture . utilisateur' satisfies DottedName

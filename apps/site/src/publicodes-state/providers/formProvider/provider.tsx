@@ -2,8 +2,8 @@
 
 import { useDebug } from '@/hooks/useDebug'
 import { useIsClient } from '@/hooks/useIsClient'
-import { useOptionalSimulator } from '@/publicodes-state'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
+import { invariant } from '@nosgestesclimat/core/lib/invariant'
 import {
   getFormFlow,
   type FormFlow,
@@ -12,14 +12,30 @@ import {
 import { useSearchParams } from 'next/navigation'
 import type { PropsWithChildren } from 'react'
 import {
+  createContext,
   startTransition,
   useCallback,
+  useContext,
   useEffect,
   useMemo,
   useOptimistic,
   useState,
 } from 'react'
-import { FormFlowContext } from './context'
+import { useOptionalSimulator } from '../simulatorProvider/provider'
+
+const FormFlowContext = createContext<FormFlow | undefined>(undefined)
+
+/** The active URL-driven form flow, or undefined when outside FormFlowProvider or during SSR. */
+export function useOptionalFormFlow(): FormFlow | undefined {
+  return useContext(FormFlowContext)
+}
+
+/** The active URL-driven form flow. Throws when used outside an active FormFlowProvider. */
+export function useFormFlow(): FormFlow {
+  const flow = useContext(FormFlowContext)
+  invariant(flow, 'useFormFlow() requires an active FormFlowProvider.')
+  return flow
+}
 
 function decodeQuestionParam(param: string | null): DottedName | null {
   if (!param) return null

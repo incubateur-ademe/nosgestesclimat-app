@@ -3,6 +3,7 @@
 import _logger from '@/logger/logger.browser'
 import { isServerSide } from '@/utils/nextjs/isServerSide'
 import type { DottedName, NGCRules } from '@incubateur-ademe/nosgestesclimat'
+import { invariant } from '@nosgestesclimat/core/lib/invariant'
 import {
   createAnswerDrafts,
   createModel,
@@ -13,10 +14,44 @@ import {
   type Simulator,
 } from '@nosgestesclimat/simulator'
 import { notFound } from 'next/navigation'
-import { type PropsWithChildren, useMemo, useState } from 'react'
-import { AnswerDraftsContext, SimulatorContext } from './context'
+import {
+  createContext,
+  type PropsWithChildren,
+  useContext,
+  useMemo,
+  useState,
+} from 'react'
 
 const logger = _logger.child({ scope: 'site.engine.simulator' })
+
+const SimulatorContext = createContext<Simulator | undefined>(undefined)
+
+const AnswerDraftsContext = createContext<AnswerDrafts | undefined>(undefined)
+
+/** The simulator loaded by SimulatorProvider. Throws when absent. */
+export function useSimulator(): Simulator {
+  const simulator = useContext(SimulatorContext)
+  invariant(
+    simulator,
+    'useSimulator() requires a loaded simulator. Use useOptionalSimulator() where it may be absent, e.g. during server rendering.'
+  )
+  return simulator
+}
+
+/** The simulator, or undefined during server rendering. */
+export function useOptionalSimulator(): Simulator | undefined {
+  return useContext(SimulatorContext)
+}
+
+/** The answer drafts controller loaded by SimulatorProvider. */
+export function useAnswerDrafts(): AnswerDrafts {
+  const answerDrafts = useContext(AnswerDraftsContext)
+  invariant(
+    answerDrafts,
+    'useAnswerDrafts() requires a loaded simulator inside SimulatorProvider.'
+  )
+  return answerDrafts
+}
 
 interface Props {
   rules: Partial<NGCRules>
