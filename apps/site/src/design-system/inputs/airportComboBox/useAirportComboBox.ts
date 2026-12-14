@@ -2,7 +2,9 @@
 
 import type * as AirportData from 'airport-data-js/lite'
 import type { Dispatch, RefObject, SetStateAction } from 'react'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useId, useRef, useState } from 'react'
+
+import { useClientTranslation } from '@/hooks/useClientTranslation'
 
 import {
   getAirportLabel,
@@ -19,13 +21,27 @@ interface UseAirportComboBoxOptions {
   defaultValue?: AirportOption | null
   onChange?: (airport: AirportOption) => void
   limit?: number
+  placeholder?: string
+  helperText?: string
+  error?: string
 }
 
 export function useAirportComboBox({
   defaultValue = null,
   onChange,
   limit = 10,
+  placeholder,
+  helperText,
+  error,
 }: UseAirportComboBoxOptions = {}) {
+  const { t } = useClientTranslation()
+  const id = useId()
+  const inputId = `airport-combobox-${id}`
+  const labelId = `airport-combobox-label-${id}`
+  const helperTextId = `airport-combobox-helper-${id}`
+  const errorId = `airport-combobox-error-${id}`
+  const loadErrorId = `airport-combobox-load-error-${id}`
+
   const [selectedAirport, setSelectedAirport] = useState<AirportOption | null>(
     defaultValue
   )
@@ -148,10 +164,51 @@ export function useAirportComboBox({
     reload()
   }, [reload, setResults, setIsSearching])
 
+  const isBusy = status === 'loading' || isSearching
+  const canSearch = getSearchQuery(inputValue, selectedAirport) !== ''
+
+  const describedBy =
+    [
+      helperText ? helperTextId : null,
+      error ? errorId : null,
+      status === 'error' ? loadErrorId : null,
+    ]
+      .filter(Boolean)
+      .join(' ') || undefined
+
+  const emptyMessage = (() => {
+    if (status === 'error') return null
+
+    if (isBusy) {
+      return t('airportComboBox.searching', 'Recherche…')
+    }
+
+    if (!canSearch) {
+      return t(
+        'airportComboBox.hint',
+        'Saisir au moins 2 caractères pour rechercher un aéroport'
+      )
+    }
+
+    return t('airportComboBox.noResults', 'Aucun aéroport trouvé')
+  })()
+
+  const placeholderText =
+    placeholder ??
+    t(
+      'airportComboBox.placeholder',
+      'Tapez une ville ou un code (ex. Paris, CDG)'
+    )
+  const loadErrorMessage = t(
+    'airportComboBox.loadError',
+    'Impossible de charger la liste des aéroports'
+  )
+  const retryLabel = t('airportComboBox.retry', 'Réessayer')
+
   return {
     status,
-    isBusy: status === 'loading' || isSearching,
-    canSearch: getSearchQuery(inputValue, selectedAirport) !== '',
+    isBusy,
+    canSearch,
     inputValue,
     results,
     selectedAirport,
@@ -161,6 +218,16 @@ export function useAirportComboBox({
     handleValueChange,
     handleInputBlur: restoreSelectedLabel,
     retry,
+    inputId,
+    labelId,
+    helperTextId,
+    errorId,
+    loadErrorId,
+    describedBy,
+    emptyMessage,
+    placeholderText,
+    loadErrorMessage,
+    retryLabel,
   }
 }
 

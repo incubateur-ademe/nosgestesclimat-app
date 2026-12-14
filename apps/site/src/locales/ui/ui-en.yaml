@@ -2318,7 +2318,7 @@ entries:
   stats.impact_matrix.description.lock: Consultez notre <2>matrice d'impact</2> afin de prendre connaissance de <5>nos indicateurs d’usage et d’impact</5>.
   Le saviez-vous ?: Did you know?
   airportComboBox.hint: Enter at least 2 characters to search for an airport
-  airportComboBox.hint.lock: Saisissez au moins 2 caractères pour rechercher un aéroport
+  airportComboBox.hint.lock: Saisir au moins 2 caractères pour rechercher un aéroport
   airportComboBox.loadError: Unable to load the airport list
   airportComboBox.loadError.lock: Impossible de charger la liste des aéroports
   airportComboBox.noResults: No airports found
@@ -2329,3 +2329,4 @@ entries:
   airportComboBox.retry.lock: Réessayer
   airportComboBox.searching: Searching…
   airportComboBox.searching.lock: Recherche…
+  Le saviez-vous ?: Did you know?
