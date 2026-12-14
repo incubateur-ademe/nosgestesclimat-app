@@ -120,7 +120,7 @@
     "@mdx-js/loader": "^3.1.1",
     "@mdx-js/react": "^3.1.1",
     "@storybook/addon-docs": "^10.6.9",
-    "@storybook/addon-onboarding": "^10.6.9",
+    "@storybook/addon-onboarding": "^11.0.2",
     "@storybook/addon-vitest": "^10.6.9",
     "@storybook/nextjs": "^11.0.2",
     "@storybook/nextjs-vite": "^10.6.9",
