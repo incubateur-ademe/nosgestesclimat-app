@@ -23,14 +23,13 @@ const SURFACE_THRESHOLDS = {
 export function useHousingSurfaceSlider(question: DottedName) {
   const { t } = useClientTranslation()
 
-  const {
-    rule: { situationValue, value: ruleValue },
-    answer,
-  } = useQuestion(question)
+  const questionView = useQuestion(question)
 
   const [surface, setSurface] = useState<number | null>(() => {
     const initialSurface =
-      typeof situationValue === 'number' ? situationValue : ruleValue
+      questionView.kind === 'number' && questionView.answer !== undefined
+        ? questionView.answer
+        : questionView.value
 
     return typeof initialSurface === 'number'
       ? clampSurface(initialSurface)
@@ -40,7 +39,9 @@ export function useHousingSurfaceSlider(question: DottedName) {
   const handleValueCommit = useCallback(
     (nextSurface: number, source: SliderNumberInputSource) => {
       setSurface(nextSurface)
-      answer({ kind: 'number', value: nextSurface })
+      if (questionView.kind === 'number') {
+        questionView.onChange(nextSurface)
+      }
       trackEvent(
         captureHousingSurfaceAnswer({
           question,
@@ -49,7 +50,7 @@ export function useHousingSurfaceSlider(question: DottedName) {
         })
       )
     },
-    [answer, question]
+    [question, questionView]
   )
 
   const hintLabels: Record<HintKey, string> = {

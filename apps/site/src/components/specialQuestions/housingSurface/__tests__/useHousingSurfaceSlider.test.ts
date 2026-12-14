@@ -15,16 +15,17 @@ vi.mock('@/hooks/useClientTranslation', () => ({
 }))
 
 function mockQuestion({
-  situationValue,
+  answer,
   value,
 }: {
-  situationValue?: unknown
+  answer?: number
   value?: unknown
 }) {
   useQuestionMock.mockReturnValue({
-    rule: { situationValue, value },
-    answer: vi.fn(),
-    clear: vi.fn(),
+    kind: 'number',
+    answer,
+    value,
+    onChange: vi.fn(),
   })
 }
 
@@ -34,7 +35,7 @@ describe('useHousingSurfaceSlider', () => {
   })
 
   it('uses the situation value when the question is answered', () => {
-    mockQuestion({ situationValue: 45, value: 45 })
+    mockQuestion({ answer: 45, value: 45 })
 
     const { result } = renderHook(() =>
       useHousingSurfaceSlider('logement . surface')
@@ -44,7 +45,7 @@ describe('useHousingSurfaceSlider', () => {
   })
 
   it('displays the rounded default value when the question is unanswered', () => {
-    mockQuestion({ situationValue: undefined, value: 91.5 })
+    mockQuestion({ answer: undefined, value: 91.5 })
 
     const { result } = renderHook(() =>
       useHousingSurfaceSlider('logement . surface')
@@ -54,7 +55,7 @@ describe('useHousingSurfaceSlider', () => {
   })
 
   it('falls back to null when no value is available', () => {
-    mockQuestion({ situationValue: undefined, value: undefined })
+    mockQuestion({ answer: undefined, value: undefined })
 
     const { result } = renderHook(() =>
       useHousingSurfaceSlider('logement . surface')
@@ -64,7 +65,7 @@ describe('useHousingSurfaceSlider', () => {
   })
 
   it('keeps a value above the slider maximum and exposes the input maximum', () => {
-    mockQuestion({ situationValue: 450, value: 450 })
+    mockQuestion({ answer: 450, value: 450 })
 
     const { result } = renderHook(() =>
       useHousingSurfaceSlider('logement . surface')

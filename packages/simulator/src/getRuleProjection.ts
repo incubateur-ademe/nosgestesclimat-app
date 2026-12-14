@@ -1,80 +1,82 @@
 import type { DottedName, NodeValue } from '@incubateur-ademe/nosgestesclimat'
 import { utils } from 'publicodes'
+import { answerFromSituation } from './answer.ts'
+import { getOutOfBoundsQuestions, getRuleBounds } from './bounds.ts'
+import type { SimulatorModel } from './createModel.ts'
 import { getChoices } from './getChoices.ts'
 import { getDisplayValue } from './getDisplayValue.ts'
-import { getIsMissing } from './getIsMissing.ts'
+import { isMissing } from './getIsMissing.ts'
 import { getNotifications } from './getNotifications.ts'
 import { getQuestionKind } from './getQuestionKind.ts'
-import { getQuestionsOfMosaic } from './getQuestionsOfMosaic.ts'
+import { getMosaicChildren } from './getQuestionsOfMosaic.ts'
 import { getRuleContent } from './getRuleContent.ts'
-import type { Simulator } from './simulator.ts'
-import { CARBONE } from './simulator.ts'
-import { suggestionAnswer } from './suggestionAnswer.ts'
-import type { Metric, PublicodesValue, Situation } from './types.ts'
+import { toNumericValue } from './safeEvaluate.ts'
+import {
+  CARBONE,
+  type Metric,
+  type PublicodesValue,
+  type Situation,
+} from './types.ts'
 
 interface Props {
-  simulator: Simulator
+  model: SimulatorModel
   dottedName: DottedName
   situation: Situation
   foldedSteps: DottedName[]
   metric?: Metric
 }
 
-/** Everything the form reads about one rule, as the model gives it. */
+/** Everything the form reads about one rule for the committed simulation state. */
 export function getRuleProjection<T extends PublicodesValue = PublicodesValue>({
-  simulator,
+  model,
   dottedName,
   situation,
   foldedSteps,
   metric = CARBONE,
 }: Props) {
-  const evaluation = simulator.evaluate<T>(dottedName, metric)
-  const rule = simulator.getRule(dottedName)
+  const evaluation = model.evaluate<T>(dottedName, metric)
+  const rule = model.getRule(dottedName)
   const kind = getQuestionKind({ dottedName, rule, evaluation })
   const { activeNotifications } = getNotifications({
     dottedName,
-    everyNotifications: simulator.everyNotifications,
-    safeEvaluate: simulator.evaluate,
+    everyNotifications: model.everyNotifications,
+    safeEvaluate: model.evaluate,
   })
   const parent = utils.ruleParent(dottedName) as DottedName
-  const {
-    category,
-    suggestions: rawSuggestions,
-    ...content
-  } = getRuleContent({ dottedName, rule })
-  const suggestions = rawSuggestions.map((suggestion) => ({
-    ...suggestion,
-    answer: suggestionAnswer({
-      question: dottedName,
-      kind,
-      value: suggestion.value,
-      parsedRules: simulator.parsedRules,
-    }),
-  }))
-  const { questionsOfMosaicFromParent, aucunOption } = getQuestionsOfMosaic({
+  const { category, suggestions, ...content } = getRuleContent({
+    dottedName,
+    rule,
+  })
+  const { mosaicChildren, noneOption } = getMosaicChildren({
     mosaicNode: rule?.rawNode.mosaique,
-    everyMosaicChildrenWithParent: simulator.everyMosaicChildrenWithParent,
+    everyMosaicChildrenWithParent: model.everyMosaicChildrenWithParent,
     dottedName,
   })
   const choices = getChoices({
     rule,
     kind,
-    engine: simulator.engine,
-    safeEvaluate: simulator.evaluate,
+    engine: model.engine,
+    safeEvaluate: model.evaluate,
   })
-  const isMissing = getIsMissing({
+  const missing = isMissing({
     dottedName,
     situation,
-    questionsOfMosaicFromParent,
+    mosaicChildren,
   })
   const isFolded = foldedSteps.includes(dottedName)
-  const value = simulator.getValue(dottedName) as NodeValue
-  const numericValue = simulator.getNumericValue(dottedName, metric)
+  const value = evaluation?.nodeValue as NodeValue
+  const numericValue = toNumericValue(evaluation?.nodeValue)
   const displayValue = getDisplayValue({ value, kind })
-  const situationValue =
-    situation[dottedName] !== undefined
-      ? simulator.evaluate<T>(situation[dottedName])?.nodeValue
+  const answer =
+    kind && kind !== 'notQuestion'
+      ? answerFromSituation(kind, situation, dottedName, mosaicChildren)
       : undefined
+  const outOfBoundsQuestions = getOutOfBoundsQuestions({
+    getBounds: (name) => getRuleBounds(model.getRule(name)),
+    dottedName,
+    answer,
+    mosaicChildren,
+  })
 
   return {
     ...content,
@@ -83,26 +85,23 @@ export function getRuleProjection<T extends PublicodesValue = PublicodesValue>({
     /** `'notQuestion'` when the rule is not a question. */
     kind,
     activeNotifications,
-    /** Each suggestion with the answer it gives. */
     suggestions,
-    /** Possible values, as partial dottedNames. */
     choices,
-    /** The mosaic's child questions; empty for a non-mosaic. */
-    questionsOfMosaicFromParent,
-    /** The mosaic's « aucun » option; undefined for a non-mosaic. */
-    aucunOption,
+    mosaicChildren,
+    /** The mosaic's none option label kind; undefined for a non-mosaic. */
+    noneOption,
     parent,
-    /** The rule's evaluated `nodeValue`. */
     value,
-    /** Value as a display string (`true` → oui), without unit. */
     displayValue,
-    /** Value as a number; 0 when not numeric. */
     numericValue,
-    /** The answer as written, before plafond/arrondi mechanisms. */
-    situationValue,
-    /** True when the question has no answer. */
-    isMissing,
+    isMissing: missing,
     /** True when in `foldedSteps`, answered or not. */
     isFolded,
+    /** Committed answer for this question. */
+    answer,
+    /** This question (or mosaic children) whose current numeric value is outside bounds. */
+    outOfBoundsQuestions,
   }
 }
+
+export type RuleProjection = ReturnType<typeof getRuleProjection>

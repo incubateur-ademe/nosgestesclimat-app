@@ -1,125 +1,114 @@
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import { describe, expect, it } from 'vitest'
-import { getExtendedFoldedSteps } from '../getExtendedFoldedSteps.ts'
-import {
-  getMissingVariables,
-  getQuestionsByCategories,
-  getRelevantAnsweredQuestions,
-  getRemainingQuestions,
-} from '../getQuestions.ts'
-import { getRules } from '../getRules.ts'
-import { MUST_ASK_QUESTIONS, MUST_NOT_ASK_QUESTIONS } from '../questions.ts'
-import type { SafeEvaluate } from '../types.ts'
-import { engine } from './engine.ts'
-
-const safeEvaluate = ((expr: never) => engine.evaluate(expr)) as SafeEvaluate
-const { everyQuestions, everyMosaicChildrenWithParent } = getRules({
-  engine,
-  root: 'bilan',
-})
-const everyMosaicChild = Object.values(everyMosaicChildrenWithParent).flat()
-const categories = [
-  'transport',
-  'alimentation',
-  'logement',
-  'divers',
-  'services sociétaux',
-] as DottedName[]
+import { createTestSimulator } from './testSimulator.ts'
 
 const HOT_DRINKS = 'alimentation . boisson . chaude' satisfies DottedName
+const CAR_USER = 'transport . voiture . utilisateur' satisfies DottedName
 const CAR_KM = 'transport . voiture . km' satisfies DottedName
 const HOUSING_TYPE = 'logement . type' satisfies DottedName
+const SURFACE = 'logement . surface' satisfies DottedName
+const AGE = 'profil . âge' satisfies DottedName
+const LIVING_PLACE = 'logement . lieu de vie' satisfies DottedName
+const HIDDEN_FURNITURE = 'divers . ameublement . meubles' satisfies DottedName
+const CAR_NOTIF = 'transport . voiture . notif carburant' satisfies DottedName
 
-const missingVariables = getMissingVariables({
-  root: 'bilan',
-  safeEvaluate,
-  everyQuestions,
-  everyMosaicChildrenWithParent,
-})
-
-describe('getMissingVariables', () => {
+describe('getQuestions', () => {
   it('scores a mosaic through its parent, never its children', () => {
-    expect(missingVariables[HOT_DRINKS]).toBeGreaterThan(0)
-    expect(
-      everyMosaicChild.filter((child) => child in missingVariables)
-    ).toEqual([])
-  })
+    const simulator = createTestSimulator()
+    const { missingVariables, remainingQuestions } = simulator.getQuestions()
+    const children = simulator.getRule(HOT_DRINKS).mosaicChildren
 
-  it('always asks the questions that must be asked', () => {
-    for (const question of MUST_ASK_QUESTIONS) {
-      expect(missingVariables).toHaveProperty([question])
+    expect(missingVariables[HOT_DRINKS]).toBeGreaterThan(0)
+    expect(remainingQuestions).toContain(HOT_DRINKS)
+    for (const child of children) {
+      expect(child in missingVariables).toBe(false)
+      expect(remainingQuestions).not.toContain(child)
     }
   })
 
-  it('puts priority questions first', () => {
-    expect(missingVariables[HOUSING_TYPE]).toBeGreaterThan(100000)
-  })
-})
+  it('includes must-ask questions and excludes hidden questions and notifications', () => {
+    const simulator = createTestSimulator()
+    const { missingVariables, remainingQuestions } = simulator.getQuestions()
 
-describe('getRemainingQuestions', () => {
-  const remaining = (foldedSteps: DottedName[]) =>
-    getRemainingQuestions({
-      everyQuestions,
-      everyMosaicChildrenWithParent,
-      foldedSteps,
-      missingVariables,
-      categories,
-      subcategories: [],
+    expect(missingVariables).toHaveProperty([LIVING_PLACE])
+    expect(missingVariables).toHaveProperty([AGE])
+    expect(remainingQuestions).not.toContain(HIDDEN_FURNITURE)
+    expect(simulator.everyQuestions).not.toContain(CAR_NOTIF)
+  })
+
+  it('gives priority questions a high score and excludes conditional questions until unlocked', () => {
+    const simulator = createTestSimulator()
+    const { missingVariables } = simulator.getQuestions()
+
+    expect(missingVariables[HOUSING_TYPE]).toBeGreaterThan(100_000)
+    expect(missingVariables).not.toHaveProperty([CAR_KM])
+
+    simulator.answerQuestion(CAR_USER, {
+      kind: 'choices',
+      value: 'propriétaire',
     })
-
-  it('leaves out mosaic children and questions never to ask', () => {
-    const questions = remaining([])
-    expect(questions).toContain(HOT_DRINKS)
-    expect(questions.filter((q) => everyMosaicChild.includes(q))).toEqual([])
-    expect(questions.filter((q) => MUST_NOT_ASK_QUESTIONS.has(q))).toEqual([])
+    expect(simulator.getQuestions().missingVariables).toHaveProperty([CAR_KM])
   })
 
-  it('leaves out folded questions', () => {
-    expect(remaining([])).toContain(HOUSING_TYPE)
-    expect(remaining([HOUSING_TYPE])).not.toContain(HOUSING_TYPE)
-  })
+  it('orders remaining questions by category and groups them under questionsByCategories', () => {
+    const simulator = createTestSimulator()
+    const { remainingQuestions, questionsByCategories } =
+      simulator.getQuestions()
 
-  it('sorts by category', () => {
-    const questions = remaining([])
-    const lastTransport = questions.findLastIndex((q) =>
-      q.startsWith('transport . ')
+    const lastHousing = remainingQuestions.findLastIndex((q) =>
+      q.startsWith('logement . ')
     )
-    const firstFood = questions.findIndex((q) =>
+    const firstFood = remainingQuestions.findIndex((q) =>
       q.startsWith('alimentation . ')
     )
-    expect(lastTransport).toBeLessThan(firstFood)
+    const lastFood = remainingQuestions.findLastIndex((q) =>
+      q.startsWith('alimentation . ')
+    )
+    const firstTransport = remainingQuestions.findIndex((q) =>
+      q.startsWith('transport . ')
+    )
+    expect(lastHousing).toBeLessThan(firstFood)
+    expect(lastFood).toBeLessThan(firstTransport)
+    expect(questionsByCategories.transport).toContain(CAR_USER)
+    expect(questionsByCategories.profil).toContain(AGE)
   })
-})
 
-describe('getRelevantAnsweredQuestions', () => {
-  it('drops folded steps that are no longer questions', () => {
+  it('removes folded and answered questions from remainingQuestions', () => {
+    const simulator = createTestSimulator()
+    expect(simulator.getQuestions().remainingQuestions).toContain(SURFACE)
+
+    simulator.answerQuestion(SURFACE, { kind: 'number', value: 45 })
+    expect(simulator.getQuestions().remainingQuestions).not.toContain(SURFACE)
     expect(
-      getRelevantAnsweredQuestions({
-        foldedSteps: [CAR_KM, 'transport . ancienne question' as DottedName],
-        everyQuestions,
-      })
-    ).toEqual([CAR_KM])
+      simulator.getQuestions().remainingQuestionsByCategories.logement
+    ).not.toContain(SURFACE)
   })
-})
 
-describe('getQuestionsByCategories', () => {
-  it('groups questions under their category', () => {
-    expect(
-      getQuestionsByCategories({
-        categories: ['transport', 'alimentation'] as DottedName[],
-        sortedRelevantQuestions: [CAR_KM, HOT_DRINKS],
-      })
-    ).toEqual({ transport: [CAR_KM], alimentation: [HOT_DRINKS] })
+  it('drops folded steps that are no longer questions in the model', () => {
+    const simulator = createTestSimulator({
+      foldedSteps: [CAR_KM, 'transport . ancienne question' as DottedName],
+    })
+
+    expect(simulator.getQuestions().relevantAnsweredQuestions).toEqual([CAR_KM])
   })
-})
 
-describe('getExtendedFoldedSteps', () => {
-  it('replaces a folded mosaic with its children', () => {
-    expect(
-      getExtendedFoldedSteps({
-        foldedSteps: [CAR_KM, HOT_DRINKS],
-        everyMosaicChildrenWithParent,
-      })
-    ).toEqual([CAR_KM, ...everyMosaicChildrenWithParent[HOT_DRINKS]])
+  it('reuses the cached result across reads and invalidates on each committed write', () => {
+    const simulator = createTestSimulator()
+    const initial = simulator.getQuestions()
+
+    expect(simulator.getQuestions()).toBe(initial)
+
+    simulator.answerQuestion(SURFACE, { kind: 'number', value: 85 })
+    const afterSurface = simulator.getQuestions()
+    expect(afterSurface).not.toBe(initial)
+    expect(afterSurface.remainingQuestions).not.toContain(SURFACE)
+
+    simulator.answerQuestion(CAR_USER, {
+      kind: 'choices',
+      value: 'propriétaire',
+    })
+    const afterCar = simulator.getQuestions()
+    expect(afterCar).not.toBe(afterSurface)
+    expect(afterCar.remainingQuestions).toContain(CAR_KM)
   })
 })
