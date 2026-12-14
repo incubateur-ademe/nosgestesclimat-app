@@ -28,7 +28,7 @@ pnpm -F site dev
 ## Storybook des review apps
 
 Les review apps construisent Storybook avant Next et servent le résultat sur `/storybook`.
-Le build Storybook est lancé par `scripts/build-storybook.sh` lorsque le nom d'application Scalingo (`APP`) se termine par `-pr<numéro>`.
+Le build Storybook est lancé par `scripts/build-storybook.sh` uniquement lorsque la variable d'environnement `DEPLOY_STORYBOOK_ON_REVIEW_APP=true` est définie sur la review app.
 
 Un échec du build Storybook n'empêche pas le déploiement : l'erreur est affichée dans les logs et `/storybook` renvoie 404.
 

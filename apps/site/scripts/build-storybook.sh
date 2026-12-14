@@ -2,10 +2,9 @@
 # Review apps serve Storybook under /storybook; other builds skip it.
 set -eu
 
-case "${APP:-}" in
-  *-pr[0-9]*) ;;
-  *) exit 0 ;;
-esac
+if [ "${DEPLOY_STORYBOOK_ON_REVIEW_APP:-}" != "true" ]; then
+  exit 0
+fi
 
 rm -rf public/storybook storybook-static
 
