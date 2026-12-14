@@ -136,7 +136,7 @@ describe('SimulatorProvider', { timeout: 30_000 }, () => {
       return (
         <button
           onClick={() => {
-            if (surface.answer?.kind === 'number') surface.answer.onChange(120)
+            if (surface?.kind === 'number') surface.onChange(120)
           }}>
           type surface
         </button>
@@ -193,7 +193,7 @@ describe('SimulatorProvider', { timeout: 30_000 }, () => {
       return (
         <button
           onClick={() => {
-            if (surface.answer?.kind === 'number') surface.answer.onChange(85)
+            if (surface?.kind === 'number') surface.onChange(85)
           }}>
           type surface
         </button>

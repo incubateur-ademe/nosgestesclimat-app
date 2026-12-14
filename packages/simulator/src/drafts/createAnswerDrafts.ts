@@ -3,8 +3,8 @@ import type { Answer } from '../simulator/answers/answer.ts'
 import type { Simulator } from '../simulator/createSimulator.ts'
 import {
   getAnswerView,
+  type AnswerView,
   type CommitScheduler,
-  type QuestionAnswer,
 } from './getAnswerView.ts'
 
 export type AnswerDraftMap = Partial<Record<DottedName, Answer>>
@@ -70,7 +70,7 @@ export function createAnswerDrafts({
   const getAnswer = (
     name: DottedName,
     commitScheduler?: CommitScheduler
-  ): QuestionAnswer =>
+  ): AnswerView | undefined =>
     getAnswerView({
       simulator,
       name,

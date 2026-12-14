@@ -36,8 +36,8 @@ export type MosaicChildView<K extends MosaicKind = MosaicKind> = {
   [P in K]: { kind: P; dottedName: DottedName } & MosaicChildShapes[P]
 }[K]
 
-/** Typed answer value and write handlers for a question, discriminated by `kind`. */
-export type AnswerView =
+/** Typed answer value, live bounds, and write handlers for a question, discriminated by `kind`. */
+export type AnswerView = (
   | {
       kind: 'boolean'
       value: boolean | undefined
@@ -67,10 +67,7 @@ export type AnswerView =
       children: MosaicChildView<'numberMosaic'>[]
       onNoneChange: (selected: boolean) => void
     }
-
-/** Interactive answer state and live bounds for one question. */
-export interface QuestionAnswer {
-  answer: AnswerView | undefined
+) & {
   outOfBoundsQuestions: DottedName[]
 }
 
@@ -91,6 +88,7 @@ function buildAnswerView(
   answer: Answer,
   mosaicChildren: DottedName[],
   noneOption: MosaiqueNode['option aucun'],
+  outOfBoundsQuestions: DottedName[],
   stageOrCommit: (value: Answer, delay?: number) => void
 ): AnswerView {
   switch (answer.kind) {
@@ -99,18 +97,21 @@ function buildAnswerView(
         kind: 'boolean',
         value: answer.value,
         onChange: (value) => stageOrCommit({ kind: 'boolean', value }),
+        outOfBoundsQuestions,
       }
     case 'number':
       return {
         kind: 'number',
         value: answer.value,
         onChange: (value) => stageOrCommit({ kind: 'number', value }),
+        outOfBoundsQuestions,
       }
     case 'choices':
       return {
         kind: 'choices',
         value: answer.value,
         onChange: (value) => stageOrCommit({ kind: 'choices', value }),
+        outOfBoundsQuestions,
       }
     case 'selectMosaic':
       return {
@@ -126,6 +127,7 @@ function buildAnswerView(
         })),
         onNoneChange: (selected) =>
           stageOrCommit(setNone('selectMosaic', selected)),
+        outOfBoundsQuestions,
       }
     case 'numberMosaic':
       return {
@@ -141,6 +143,7 @@ function buildAnswerView(
         })),
         onNoneChange: (selected) =>
           stageOrCommit(setNone('numberMosaic', selected), 0),
+        outOfBoundsQuestions,
       }
   }
 }
@@ -152,13 +155,15 @@ export function getAnswerView({
   draft,
   actions,
   commitScheduler,
-}: GetAnswerViewOptions): QuestionAnswer {
+}: GetAnswerViewOptions): AnswerView | undefined {
   const baseProjection = simulator.getQuestion(name)
   const hasDraft =
     draft !== undefined &&
     baseProjection.kind !== undefined &&
     baseProjection.kind !== 'notQuestion'
   const answer = hasDraft ? draft : baseProjection.answer
+  if (!answer) return undefined
+
   const outOfBoundsQuestions = hasDraft
     ? getOutOfBoundsQuestions({
         getBounds: (dottedName) =>
@@ -182,15 +187,11 @@ export function getAnswerView({
     commitScheduler.schedule(delay)
   }
 
-  return {
-    answer: answer
-      ? buildAnswerView(
-          answer,
-          baseProjection.mosaicChildren,
-          baseProjection.noneOption,
-          stageOrCommit
-        )
-      : undefined,
+  return buildAnswerView(
+    answer,
+    baseProjection.mosaicChildren,
+    baseProjection.noneOption,
     outOfBoundsQuestions,
-  }
+    stageOrCommit
+  )
 }

@@ -9,7 +9,6 @@ export type {
   AnswerView,
   CommitScheduler,
   MosaicChildView,
-  QuestionAnswer,
 } from './drafts/getAnswerView.ts'
 export {
   getFormFlow,

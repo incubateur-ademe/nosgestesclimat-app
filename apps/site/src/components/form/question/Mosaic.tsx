@@ -15,7 +15,6 @@ interface Props {
   firstInputId: string
   mosaic: MosaicAnswerView
   label?: string
-  outOfBoundsQuestions: DottedName[]
 }
 
 export default function Mosaic({
@@ -23,10 +22,9 @@ export default function Mosaic({
   firstInputId,
   mosaic,
   label,
-  outOfBoundsQuestions,
 }: Props) {
   const { t } = useClientTranslation()
-  const { children, noneOption } = mosaic
+  const { children, noneOption, outOfBoundsQuestions } = mosaic
 
   return (
     <fieldset

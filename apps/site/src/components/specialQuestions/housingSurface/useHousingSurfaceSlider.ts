@@ -21,7 +21,7 @@ export function useHousingSurfaceSlider(question: DottedName) {
   const { t } = useClientTranslation()
 
   const { value } = useQuestion(question)
-  const { answer } = useAnswer(question)
+  const answer = useAnswer(question)
 
   const [surface, setSurface] = useState<number | null>(() => {
     const initialSurface =

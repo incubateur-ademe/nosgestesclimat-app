@@ -34,14 +34,16 @@ export function getFormNavigation(
     hasNext,
     goPrev,
   } = flow
-  const draft = currentQuestion ? answerDrafts.getAnswer(currentQuestion) : null
+  const answer = currentQuestion
+    ? answerDrafts.getAnswer(currentQuestion)
+    : undefined
 
   const canGoNext =
     currentQuestion !== null &&
-    draft !== null &&
-    draft.outOfBoundsQuestions.length === 0 &&
+    answer !== undefined &&
+    answer.outOfBoundsQuestions.length === 0 &&
     (foldedQuestions.includes(currentQuestion) ||
-      (forgottenQuestions.includes(currentQuestion) && hasAnswer(draft.answer)))
+      (forgottenQuestions.includes(currentQuestion) && hasAnswer(answer)))
 
   const goNext = (): Step => {
     if (flow.currentQuestion) {

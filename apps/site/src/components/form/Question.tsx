@@ -54,7 +54,7 @@ export default function Question({
     choices,
     activeNotifications,
   } = useQuestion(question)
-  const { answer, outOfBoundsQuestions } = useAnswer(question)
+  const answer = useAnswer(question)
 
   const { questionsByCategories } = useFormFlow()
 
@@ -157,7 +157,6 @@ export default function Question({
                   firstInputId={DEFAULT_FOCUS_ELEMENT_ID}
                   mosaic={answer}
                   label={label}
-                  outOfBoundsQuestions={outOfBoundsQuestions}
                 />
               )}
             </>
@@ -166,7 +165,7 @@ export default function Question({
 
       {/* AnimatePresence stays mounted so exit animations play when a warning is removed */}
       <AnimatePresence>
-        {outOfBoundsQuestions.map((outOfBoundsQuestion) => (
+        {(answer?.outOfBoundsQuestions ?? []).map((outOfBoundsQuestion) => (
           <Warning
             key={outOfBoundsQuestion}
             question={outOfBoundsQuestion}
