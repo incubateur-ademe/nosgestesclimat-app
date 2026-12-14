@@ -38,7 +38,7 @@ describe('createSimulator', () => {
 
     state = { situation: {}, foldedSteps: [], status: 'not_started' }
     const sim3 = createSimulator({ model: testModel, state, setState })
-    expect(sim3.getRule(CAR_KM).answer).toEqual({
+    expect(sim3.getQuestion(CAR_KM).answer).toEqual({
       kind: 'number',
       value: undefined,
     })
@@ -55,7 +55,7 @@ describe('createSimulator', () => {
     expect(simA.situation).toEqual({ [CAR_USER]: "'propriétaire'" })
     expect(simB.situation).toEqual({ [SURFACE]: 120 })
     expect(simA.isNotApplicable(CAR_KM)).toBe(false)
-    expect(simB.getRule(SURFACE).value).toBe(120)
+    expect(simB.getQuestion(SURFACE).value).toBe(120)
     expect(simA.getNumericValue('bilan')).not.toBe(
       simB.getNumericValue('bilan')
     )

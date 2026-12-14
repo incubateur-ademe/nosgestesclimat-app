@@ -1,24 +1,30 @@
 import { getWarningId } from '@/helpers/question/getWarningId'
 import { useClientTranslation } from '@/hooks/useClientTranslation'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
-import type { QuestionView } from '@nosgestesclimat/simulator'
+import type { AnswerView } from '@nosgestesclimat/simulator'
 import MosaicQuestion from './mosaic/MosaicQuestion'
 import MosaicBooleanInput from './mosaic/mosaicQuestion/MosaicBooleanInput'
 
-type MosaicView = Extract<
-  QuestionView,
+type MosaicAnswerView = Extract<
+  AnswerView,
   { kind: 'selectMosaic' | 'numberMosaic' }
 >
 
 interface Props {
   question: DottedName
   firstInputId: string
-  mosaic: MosaicView
+  mosaic: MosaicAnswerView
+  label?: string
 }
 
-export default function Mosaic({ question, firstInputId, mosaic }: Props) {
+export default function Mosaic({
+  question,
+  firstInputId,
+  mosaic,
+  label,
+}: Props) {
   const { t } = useClientTranslation()
-  const { children, outOfBoundsQuestions, label } = mosaic
+  const { children, noneOption, outOfBoundsQuestions } = mosaic
 
   return (
     <fieldset
@@ -38,11 +44,11 @@ export default function Mosaic({ question, firstInputId, mosaic }: Props) {
           }
         />
       ))}
-      {mosaic.noneOption && (
+      {noneOption && (
         <MosaicBooleanInput
           question={`${question} . aucun` as DottedName}
           title={
-            mosaic.noneOption === 'non concerné'
+            noneOption === 'non concerné'
               ? t('simulator.mosaic.notConcerned', 'Je ne suis pas concerné·e')
               : t('simulator.mosaic.noneOfTheseOptions', 'Aucun')
           }

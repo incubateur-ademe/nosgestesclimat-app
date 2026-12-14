@@ -11,18 +11,19 @@ import {
   getHoverBorderCategoryColor,
   getTextCategoryColor,
 } from '@/helpers/getCategoryColorClass'
-import { useAnswerDrafts, useFormFlow, useRule } from '@/publicodes-state'
+import { useAnswerDrafts, useFormFlow } from '@/publicodes-state'
 import { trackEvent } from '@/utils/analytics/trackEvent'
 import { capitalizeString } from '@/utils/capitalizeString'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
+import type { Suggestion } from '@nosgestesclimat/simulator'
 import { cn } from 'cn'
 
 interface Props {
   question: DottedName
+  suggestions: Suggestion[]
 }
 
-export default function Suggestions({ question }: Props) {
-  const { suggestions } = useRule(question)
+export default function Suggestions({ question, suggestions }: Props) {
   const { applySuggestion } = useAnswerDrafts()
 
   const { currentCategory } = useFormFlow()

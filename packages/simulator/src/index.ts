@@ -6,10 +6,10 @@ export {
   type AnswerDraftsOptions,
 } from './drafts/createAnswerDrafts.ts'
 export type {
+  AnswerView,
   CommitScheduler,
   MosaicChildView,
-  QuestionView,
-} from './drafts/getQuestionView.ts'
+} from './drafts/getAnswerView.ts'
 export {
   getFormFlow,
   type FormFlow,
@@ -32,6 +32,7 @@ export {
   type SimulatorModel,
 } from './model/createModel.ts'
 export { getNamespace } from './model/getNamespace.ts'
+export type { Suggestion } from './model/getRule.ts'
 export { getSomme } from './model/getSomme.ts'
 export type { Answer } from './simulator/answers/answer.ts'
 export {

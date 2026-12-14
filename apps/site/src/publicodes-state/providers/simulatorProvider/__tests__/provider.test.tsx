@@ -3,9 +3,9 @@ import rules from '@incubateur-ademe/nosgestesclimat/public/co2-model.FR-lang.fr
 import { act, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import useAnswer from '../../../hooks/useAnswer/useAnswer'
 import useQuestion from '../../../hooks/useQuestion/useQuestion'
-import useRule from '../../../hooks/useRule/useRule'
-import SimulatorProvider, { useSimulator } from '../provider'
+import SimulatorProvider, { useRule, useSimulator } from '../provider'
 
 const CAR_USER_QUESTION =
   'transport . voiture . utilisateur' satisfies DottedName
@@ -16,8 +16,9 @@ const CAR_CONSUMPTION_QUESTION =
 const SURFACE_QUESTION = 'logement . surface' satisfies DottedName
 
 function Probe() {
-  const { numericValue } = useRule('bilan')
-  const { answerQuestion, situation, foldedSteps, status } = useSimulator()
+  const { answerQuestion, getNumericValue, situation, foldedSteps, status } =
+    useSimulator()
+  const numericValue = getNumericValue('bilan')
   const answerCarUser = () =>
     answerQuestion(CAR_USER_QUESTION, {
       kind: 'choices',
@@ -25,7 +26,7 @@ function Probe() {
     })
   const answerCarKm = () =>
     answerQuestion(CAR_KM_QUESTION, { kind: 'number', value: 60_000 })
-  const { value: carConsumption } = useRule(CAR_CONSUMPTION_QUESTION)
+  const { value: carConsumption } = useQuestion(CAR_CONSUMPTION_QUESTION)
 
   return (
     <>
@@ -132,11 +133,11 @@ describe('SimulatorProvider', { timeout: 30_000 }, () => {
     vi.useFakeTimers()
 
     function SurfaceField() {
-      const surface = useQuestion(SURFACE_QUESTION)
+      const surface = useAnswer(SURFACE_QUESTION)
       return (
         <button
           onClick={() => {
-            if (surface.kind === 'number') surface.onChange(120)
+            if (surface?.kind === 'number') surface.onChange(120)
           }}>
           type surface
         </button>
@@ -189,11 +190,11 @@ describe('SimulatorProvider', { timeout: 30_000 }, () => {
     }
 
     function DraftInput() {
-      const surface = useQuestion(SURFACE_QUESTION)
+      const surface = useAnswer(SURFACE_QUESTION)
       return (
         <button
           onClick={() => {
-            if (surface.kind === 'number') surface.onChange(85)
+            if (surface?.kind === 'number') surface.onChange(85)
           }}>
           type surface
         </button>
@@ -223,5 +224,43 @@ describe('SimulatorProvider', { timeout: 30_000 }, () => {
 
     expect(renderCount).toHaveBeenCalledTimes(2)
     expect(seenSimulators.size).toBe(2)
+  })
+
+  it('should not rerender useRule consumers when simulation state changes', () => {
+    const renderCount = vi.fn()
+
+    function RuleConsumer() {
+      const { title } = useRule(SURFACE_QUESTION)
+      renderCount()
+      return <span data-testid="rule-title">{title}</span>
+    }
+
+    function Writer() {
+      const { answerQuestion } = useSimulator()
+      return (
+        <button
+          onClick={() =>
+            answerQuestion(SURFACE_QUESTION, { kind: 'number', value: 120 })
+          }>
+          answer surface
+        </button>
+      )
+    }
+
+    render(
+      <SimulatorProvider rules={rules as unknown as NGCRules}>
+        <RuleConsumer />
+        <Writer />
+      </SimulatorProvider>
+    )
+
+    expect(renderCount).toHaveBeenCalledTimes(1)
+    expect(screen.getByTestId('rule-title').textContent).toBeTruthy()
+
+    act(() => {
+      screen.getByRole('button', { name: 'answer surface' }).click()
+    })
+
+    expect(renderCount).toHaveBeenCalledTimes(1)
   })
 })

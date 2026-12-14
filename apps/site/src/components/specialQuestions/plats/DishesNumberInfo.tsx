@@ -2,25 +2,26 @@
 
 import Trans from '@/components/translation/trans/TransClient'
 import Emoji from '@/design-system/utils/Emoji'
-import { useRule } from '@/publicodes-state'
+import { useSimulator } from '@/publicodes-state'
 
 export default function DishesNumberInfo() {
-  const { numericValue: numberRepasVegetalien } = useRule(
+  const { getNumericValue } = useSimulator()
+  const numberRepasVegetalien = getNumericValue(
     'alimentation . déjeuner et dîner . végétalien . nombre'
   )
-  const { numericValue: numberRepasVegetarien } = useRule(
+  const numberRepasVegetarien = getNumericValue(
     'alimentation . déjeuner et dîner . végétarien . nombre'
   )
-  const { numericValue: numberRepasViandeRouge } = useRule(
+  const numberRepasViandeRouge = getNumericValue(
     'alimentation . déjeuner et dîner . viande rouge . nombre'
   )
-  const { numericValue: numberRepasViandeBlanche } = useRule(
+  const numberRepasViandeBlanche = getNumericValue(
     'alimentation . déjeuner et dîner . viande blanche . nombre'
   )
-  const { numericValue: numberRepasPoissonGras } = useRule(
+  const numberRepasPoissonGras = getNumericValue(
     'alimentation . déjeuner et dîner . poisson gras . nombre'
   )
-  const { numericValue: numberRepasPoissonBlanc } = useRule(
+  const numberRepasPoissonBlanc = getNumericValue(
     'alimentation . déjeuner et dîner . poisson blanc . nombre'
   )
 

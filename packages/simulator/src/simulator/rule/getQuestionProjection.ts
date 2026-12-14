@@ -1,21 +1,13 @@
 import type { DottedName, NodeValue } from '@incubateur-ademe/nosgestesclimat'
-import { utils } from 'publicodes'
 import type { SimulatorModel } from '../../model/createModel.ts'
 import { toNumericValue } from '../../model/safeEvaluate.ts'
-import {
-  CARBONE,
-  type Metric,
-  type PublicodesValue,
-  type Situation,
-} from '../../types.ts'
+import { CARBONE, type Situation } from '../../types.ts'
 import { answerFromSituation } from '../answers/answer.ts'
-import { getOutOfBoundsQuestions, getRuleBounds } from './bounds.ts'
+import { getOutOfBoundsQuestions } from './bounds.ts'
 import { getChoices } from './getChoices.ts'
 import { getDisplayValue } from './getDisplayValue.ts'
-import { getMosaicChildren } from './getMosaicChildren.ts'
 import { getNotifications } from './getNotifications.ts'
 import { getQuestionKind } from './getQuestionKind.ts'
-import { getRuleContent } from './getRuleContent.ts'
 import { isMissing } from './isMissing.ts'
 
 interface Props {
@@ -23,37 +15,34 @@ interface Props {
   dottedName: DottedName
   situation: Situation
   foldedSteps: DottedName[]
-  metric?: Metric
 }
 
-/** Everything the form reads about one rule for the committed simulation state. */
-export function getRuleProjection<T extends PublicodesValue = PublicodesValue>({
+/** Committed question state and form metadata for one rule. */
+export function getQuestionProjection({
   model,
   dottedName,
   situation,
   foldedSteps,
-  metric = CARBONE,
 }: Props) {
-  const evaluation = model.evaluate<T>(dottedName, metric)
+  const exists = model.hasRule(dottedName)
   const rule = model.getRule(dottedName)
-  const kind = getQuestionKind({ dottedName, rule, evaluation })
+  const evaluation = model.evaluate(dottedName, CARBONE)
+  const value = evaluation?.nodeValue as NodeValue
+  const numericValue = toNumericValue(evaluation?.nodeValue)
+  const kind = getQuestionKind({
+    dottedName,
+    rule: exists ? rule : undefined,
+    evaluation,
+  })
   const { activeNotifications } = getNotifications({
     dottedName,
     everyNotifications: model.everyNotifications,
     safeEvaluate: model.evaluate,
   })
-  const parent = utils.ruleParent(dottedName) as DottedName
-  const { category, suggestions, ...content } = getRuleContent({
-    dottedName,
-    rule,
-  })
-  const { mosaicChildren, noneOption } = getMosaicChildren({
-    mosaicNode: rule?.rawNode.mosaique,
-    everyMosaicChildrenWithParent: model.everyMosaicChildrenWithParent,
-    dottedName,
-  })
+  const mosaicChildren = rule.mosaic?.children ?? []
+  const noneOption = rule.mosaic?.noneOption
   const choices = getChoices({
-    rule,
+    dottedName,
     kind,
     engine: model.engine,
     safeEvaluate: model.evaluate,
@@ -64,36 +53,30 @@ export function getRuleProjection<T extends PublicodesValue = PublicodesValue>({
     mosaicChildren,
   })
   const isFolded = foldedSteps.includes(dottedName)
-  const value = evaluation?.nodeValue as NodeValue
-  const numericValue = toNumericValue(evaluation?.nodeValue)
   const displayValue = getDisplayValue({ value, kind })
   const answer =
     kind && kind !== 'notQuestion'
       ? answerFromSituation(kind, situation, dottedName, mosaicChildren)
       : undefined
   const outOfBoundsQuestions = getOutOfBoundsQuestions({
-    getBounds: (name) => getRuleBounds(model.getRule(name)),
+    getBounds: (name) => model.getRule(name),
     dottedName,
     answer,
     mosaicChildren,
   })
 
   return {
-    ...content,
-    /** The rule's category; for `ui . organisations`, the segment after it. */
-    category,
+    ...rule,
+    value,
+    numericValue,
     /** `'notQuestion'` when the rule is not a question. */
     kind,
     activeNotifications,
-    suggestions,
     choices,
     mosaicChildren,
     /** The mosaic's none option label kind; undefined for a non-mosaic. */
     noneOption,
-    parent,
-    value,
     displayValue,
-    numericValue,
     isMissing: missing,
     /** True when in `foldedSteps`, answered or not. */
     isFolded,
@@ -104,4 +87,4 @@ export function getRuleProjection<T extends PublicodesValue = PublicodesValue>({
   }
 }
 
-export type RuleProjection = ReturnType<typeof getRuleProjection>
+export type QuestionProjection = ReturnType<typeof getQuestionProjection>

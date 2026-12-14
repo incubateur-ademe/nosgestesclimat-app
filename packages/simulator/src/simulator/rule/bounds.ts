@@ -1,21 +1,5 @@
-import type { DottedName, NGCRuleNode } from '@incubateur-ademe/nosgestesclimat'
+import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import type { Answer } from '../answers/answer.ts'
-
-export const DEFAULT_FLOOR = 0
-export const DEFAULT_CEILING = 1_000_000
-
-/** A rule's floor and ceiling. A bound the model computes is not read yet. */
-export function getRuleBounds(rule: NGCRuleNode | undefined): {
-  floor: number
-  ceiling: number
-} {
-  const floor = rule?.rawNode.plancher
-  const ceiling = rule?.rawNode.plafond
-  return {
-    floor: typeof floor === 'number' ? floor : DEFAULT_FLOOR,
-    ceiling: typeof ceiling === 'number' ? ceiling : DEFAULT_CEILING,
-  }
-}
 
 export function isOutOfBounds(
   value: number,

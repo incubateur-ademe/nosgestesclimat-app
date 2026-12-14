@@ -3,7 +3,7 @@
 import VerticalBarChartItem from '@/components/charts/verticalBarChart/VerticalBarChartItem'
 import { getBackgroundColor } from '@/helpers/getCategoryColorClass'
 import { useClientTranslation } from '@/hooks/useClientTranslation'
-import { useRule } from '@/publicodes-state'
+import { useRule, useSimulator } from '@/publicodes-state'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import { formatValue } from 'publicodes'
 
@@ -18,7 +18,9 @@ export default function CategoryChartItem({
 }) {
   const { t } = useClientTranslation()
 
-  const { numericValue, icons, title } = useRule(category)
+  const { getNumericValue } = useSimulator()
+  const { icons, title } = useRule(category)
+  const numericValue = getNumericValue(category)
 
   const percentageOfMaxValue = 1 - (maxValue - numericValue) / maxValue
 

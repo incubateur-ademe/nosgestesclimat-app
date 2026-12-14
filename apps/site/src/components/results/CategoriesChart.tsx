@@ -3,7 +3,7 @@
 import VerticalBarChart from '@/components/charts/VerticalBarChart'
 import { useIsClient } from '@/hooks/useIsClient'
 import { useSortedCategoriesByFootprint } from '@/hooks/useSortedCategoriesByFootprint'
-import { useRule } from '@/publicodes-state'
+import { useSimulator } from '@/publicodes-state'
 import { cn } from 'cn'
 import CategoryChartItem from './categoriesChart/CategoryChartItem'
 
@@ -18,9 +18,8 @@ export default function CategoriesChart({ className }: Props) {
   const isClient = useIsClient()
 
   const { sortedCategories } = useSortedCategoriesByFootprint()
-  const { numericValue: firstCategoryValue } = useRule(
-    sortedCategories[0] ?? 'logement'
-  )
+  const { getNumericValue } = useSimulator()
+  const firstCategoryValue = getNumericValue(sortedCategories[0] ?? 'logement')
 
   if (!isClient) {
     return null

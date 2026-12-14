@@ -6,7 +6,7 @@ This internal library contains context/providers and hooks to manage the publico
 
 - [UserProvider](./providers/userProvider/provider.tsx) encapsulates the app code and exposes user session and tutorial state via `useUser`.
 
-- [SimulatorProvider](./providers/simulatorProvider/provider.tsx) holds the simulation state (`situation`, `foldedSteps`, `status`) and co-locates `useSimulator`, `useOptionalSimulator`, and `useAnswerDrafts`.
+- [SimulatorProvider](./providers/simulatorProvider/provider.tsx) holds the compiled model and simulation state (`situation`, `foldedSteps`, `status`) and co-locates `useRule`, `useSimulator`, `useOptionalSimulator`, and `useAnswerDrafts`.
 
 - [FormFlowProvider](./providers/formProvider/provider.tsx) sits inside `SimulatorProvider`, coordinates the URL-driven form flow, and co-locates `useFormFlow` and `useOptionalFormFlow`.
 
@@ -14,6 +14,6 @@ This internal library contains context/providers and hooks to manage the publico
 
 - [useUser](./hooks/useUser/useUser.ts)
 
-- [useRule](./hooks/useRule/useRule.ts)
-
 - [useQuestion](./hooks/useQuestion/useQuestion.ts)
+
+- [useAnswer](./hooks/useAnswer/useAnswer.ts)
