@@ -1,8 +1,6 @@
 'use client'
 
-import type { Categories } from '@incubateur-ademe/nosgestesclimat'
-import { orderedTestCategoriesWithProfile } from '@nosgestesclimat/simulator'
-import { useContext, useMemo } from 'react'
+import { useContext } from 'react'
 import formContext from '../../providers/formProvider/context'
 import useNavigation from './hooks/useNavigation'
 
@@ -37,14 +35,6 @@ export default function useFormState() {
     currentQuestion,
     setCurrentQuestion,
   })
-
-  const remainingCategories = useMemo(() => {
-    return (
-      orderedTestCategoriesWithProfile.length -
-      orderedTestCategoriesWithProfile.indexOf(currentCategory as Categories) -
-      1
-    )
-  }, [currentCategory])
 
   return {
     /**
@@ -104,10 +94,6 @@ export default function useFormState() {
      */
     relevantAnsweredQuestions,
     /**
-     * The number of remaining categories to complete the form
-     */
-    remainingCategories,
-    /**
      * Every missing questions needed to complete the form sorted by category
      */
     remainingQuestionsByCategories,
@@ -123,10 +109,6 @@ export default function useFormState() {
      * Missing variables and score with the current situation
      */
     missingVariables,
-    /**
-     * Is true if the next question has already been seen in the current session
-     */
-    nextQuestionAlreadySeen: relevantAnsweredQuestions.includes(nextQuestion),
     /**
      * Is true if the form provider has been initialized
      */
