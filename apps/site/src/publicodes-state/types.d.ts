@@ -4,19 +4,18 @@ import type {
   SuggestionValue,
 } from '@incubateur-ademe/nosgestesclimat'
 import type { UserSession } from '@nosgestesclimat/core/features/auth/types/user-session'
-import type { SimulationStatus } from '@nosgestesclimat/core/features/simulations/validators/simulation.schema'
-import type { Metric, Situation } from '@nosgestesclimat/simulator'
+import type { Metric } from '@nosgestesclimat/simulator'
 
 export type {
-  Engine,
-  Entries,
   Metric,
   MissingVariables,
-  ParsedRules,
   PublicodesValue,
-  SafeEvaluate,
   Situation,
 } from '@nosgestesclimat/simulator'
+
+export type Entries<T> = {
+  [K in keyof T]-?: [K, T[K]]
+}[keyof T][]
 
 // User and simulation types
 
@@ -52,18 +51,6 @@ export interface ComputedResultsFootprint {
 }
 export type ComputedResults = Record<Metric, ComputedResultsFootprint>
 
-export interface UpdateCurrentSimulationProps {
-  situation?: Situation
-  /**
-   * Receives the current list: a list computed during a render would drop the
-   * folds added since.
-   */
-  foldedSteps?: (foldedSteps: DottedName[]) => DottedName[]
-  defaultAdditionalQuestionsAnswers?: Record<string, string>
-  customAdditionalQuestionsAnswers?: Record<string, string>
-  computedResults?: ComputedResults
-  status?: SimulationStatus
-}
 export interface LocalStorage {
   user: User
   tutorials: Tutorials

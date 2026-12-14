@@ -9,7 +9,7 @@ import { useIframe } from '@/hooks/useIframe'
 
 import CategoryIllustration from '@/app/[locale]/simulateur/(simulator-flow)/(root)/bilan/_components/summary/CategoryIllustration'
 import { useIsClient } from '@/hooks/useIsClient'
-import { useFormState } from '@/publicodes-state'
+import { useFormFlow } from '@/publicodes-state'
 import { cn } from 'cn'
 import { useEffect } from 'react'
 import { useCompleteSimulation } from '../_hooks/useCompleteSimulation'
@@ -17,8 +17,7 @@ import ResultsBlocksDesktop from './form/ResultsBlockDesktop'
 import ResultsBlockMobile from './form/ResultsBlockMobile'
 
 export default function Form() {
-  const { remainingQuestions, currentQuestion, currentCategory } =
-    useFormState()
+  const { currentQuestion, currentCategory } = useFormFlow()
 
   const { completeSimulation, isPending } = useCompleteSimulation()
 
@@ -55,8 +54,6 @@ export default function Form() {
             {isIframe && (
               <Navigation
                 key="iframe-navigation"
-                question={currentQuestion}
-                remainingQuestions={remainingQuestions}
                 onComplete={completeSimulation}
                 isPending={isPending}
               />
@@ -81,8 +78,6 @@ export default function Form() {
       {!isIframe && (
         <Navigation
           key="default-navigation"
-          question={currentQuestion}
-          remainingQuestions={remainingQuestions}
           onComplete={completeSimulation}
           isPending={isPending}
         />

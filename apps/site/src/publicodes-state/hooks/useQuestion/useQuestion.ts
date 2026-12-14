@@ -3,7 +3,7 @@
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import type { CommitScheduler, QuestionView } from '@nosgestesclimat/simulator'
 import { useEffect, useMemo } from 'react'
-import useAnswerDrafts from '../useAnswerDrafts/useAnswerDrafts'
+import { useAnswerDrafts } from '../../providers/simulatorProvider/provider'
 
 interface QuestionCommitScheduler extends CommitScheduler {
   flush: () => void

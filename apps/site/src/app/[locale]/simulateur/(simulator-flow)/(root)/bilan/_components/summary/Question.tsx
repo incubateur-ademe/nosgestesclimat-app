@@ -9,12 +9,7 @@ import {
   getTextDarkColor,
 } from '@/helpers/getCategoryColorClass'
 import { useDebug } from '@/hooks/useDebug'
-import {
-  useCurrentSimulation,
-  useFormState,
-  useRule,
-  useSimulator,
-} from '@/publicodes-state'
+import { useFormFlow, useRule, useSimulator } from '@/publicodes-state'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import { cn } from 'cn'
 
@@ -38,15 +33,10 @@ export default function Question({
     category,
   } = useRule(question)
 
-  const { foldedSteps } = useCurrentSimulation()
-  const { foldQuestions } = useSimulator()
+  const { foldedSteps, foldQuestions } = useSimulator()
 
-  const {
-    currentQuestion,
-    setCurrentQuestion,
-    relevantQuestions,
-    missingVariables,
-  } = useFormState()
+  const { currentQuestion, goTo, relevantQuestions, missingVariables } =
+    useFormFlow()
 
   const isDebug = useDebug()
 
@@ -78,7 +68,7 @@ export default function Question({
             relevantQuestions.slice(0, relevantQuestions.indexOf(question))
           )
         }
-        setCurrentQuestion(question)
+        goTo(question)
 
         // Reset the scroll position to the top of the page
         window.scrollTo({ top: 0, behavior: 'instant' })

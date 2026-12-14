@@ -1,4 +1,5 @@
 import { useCookieManagement } from '@/components/cookies/useCookieManagement'
+import { useSimulationMeta } from '@/components/providers/SimulationMetaProvider'
 import {
   gtmSimulationCompleted,
   gtmSimulationStarted,
@@ -8,11 +9,7 @@ import {
   captureSimulationFirstQuestionSeen,
   captureSimulationStarted,
 } from '@/constants/tracking/trackers'
-import {
-  useCurrentSimulation,
-  useFormState,
-  useSimulator,
-} from '@/publicodes-state'
+import { useFormFlow, useSimulator } from '@/publicodes-state'
 import { trackEvent } from '@/utils/analytics/trackEvent'
 import { trackGTMEvent } from '@/utils/analytics/trackGTMEvent'
 import {
@@ -28,16 +25,13 @@ const FIRST_QUESTION_ANSWERED = 'first_question_answered'
 const TEST_COMPLETED = 'test_completed'
 
 export function useTrackSimulator() {
-  const currentSimulation = useCurrentSimulation()
-  const simulationId = currentSimulation.id
+  const { id: simulationId } = useSimulationMeta()
 
-  const { relevantAnsweredQuestions, remainingQuestions } = useFormState()
+  const { foldedQuestions, remainingQuestions } = useFormFlow()
 
-  const { status, foldedSteps, situation } = currentSimulation
+  const { status, foldedSteps, situation, getNumericValue } = useSimulator()
 
   const { cookieState } = useCookieManagement()
-
-  const { getNumericValue } = useSimulator()
 
   const { trackTimeOnSimulation } = useTrackTimeOnSimulation()
 
@@ -72,25 +66,17 @@ export function useTrackSimulator() {
 
       trackEvent(
         captureSimulationStarted({
-          question:
-            relevantAnsweredQuestions[relevantAnsweredQuestions.length - 1],
+          question: foldedQuestions[foldedQuestions.length - 1],
         })
       )
 
       markAsEventTracked(FIRST_QUESTION_ANSWERED, simulationId)
     }
-  }, [
-    relevantAnsweredQuestions,
-    status,
-    foldedSteps,
-    simulationId,
-    currentSimulation,
-    cookieState,
-  ])
+  }, [foldedQuestions, status, foldedSteps, simulationId, cookieState])
 
   useEffect(() => {
     if (
-      isSimulationCompleted(currentSimulation) &&
+      isSimulationCompleted({ status }) &&
       !getIsEventTracked(TEST_COMPLETED, simulationId)
     ) {
       const timeSpentOnSimulation = trackTimeOnSimulation()
@@ -122,7 +108,6 @@ export function useTrackSimulator() {
     trackTimeOnSimulation,
     getNumericValue,
     simulationId,
-    currentSimulation,
     cookieState,
     situation,
   ])

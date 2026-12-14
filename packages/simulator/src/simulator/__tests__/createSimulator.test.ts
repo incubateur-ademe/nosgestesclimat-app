@@ -13,7 +13,11 @@ const HOUSING_TYPE = 'logement . type' satisfies DottedName
 
 describe('createSimulator', () => {
   it('binds external state/setState, merges writes in one tick, and resyncs on external reset', () => {
-    let state: SimulationState = { situation: {}, foldedSteps: [] }
+    let state: SimulationState = {
+      situation: {},
+      foldedSteps: [],
+      status: 'not_started',
+    }
     const setState = (updater: (prev: SimulationState) => SimulationState) => {
       state = updater(state)
     }
@@ -27,11 +31,12 @@ describe('createSimulator', () => {
       [CAR_KM]: 20_000,
     })
     expect(state.foldedSteps).toEqual([CAR_USER, CAR_KM])
+    expect(state.status).toBe('answering_major_questions')
 
     const sim2 = createSimulator({ model: testModel, state, setState })
     const footprintWithCar = sim2.getNumericValue('bilan')
 
-    state = { situation: {}, foldedSteps: [] }
+    state = { situation: {}, foldedSteps: [], status: 'not_started' }
     const sim3 = createSimulator({ model: testModel, state, setState })
     expect(sim3.getRule(CAR_KM).answer).toEqual({
       kind: 'number',
@@ -92,5 +97,46 @@ describe('createSimulator', () => {
 
     expect(simulator.foldedSteps).toEqual([CAR_USER, CAR_KM])
     expect(simulator.situation).toEqual({})
+  })
+
+  it('derives and synchronously updates lifecycle status without retrograding completed simulations', () => {
+    let state: SimulationState = {
+      situation: {},
+      foldedSteps: [],
+      status: 'not_started',
+    }
+    const setState = (updater: (prev: SimulationState) => SimulationState) => {
+      state = updater(state)
+    }
+
+    const simulator = createSimulator({ model: testModel, state, setState })
+    expect(simulator.status).toBe('not_started')
+
+    const allQuestions = simulator.getQuestions().relevantQuestions
+    const lastQuestion = allQuestions.at(-1)!
+
+    simulator.foldQuestions(allQuestions.slice(0, -1))
+    expect(simulator.status).toBe('answering_major_questions')
+    expect(state.status).toBe('answering_major_questions')
+
+    simulator.foldQuestions([lastQuestion])
+    expect(simulator.status).toBe('full_result_seen')
+    expect(state.status).toBe('full_result_seen')
+
+    simulator.answerQuestion(CAR_USER, {
+      kind: 'choices',
+      value: 'propriétaire',
+    })
+    expect(simulator.getQuestions().remainingQuestions.length).toBeGreaterThan(
+      0
+    )
+    expect(simulator.status).toBe('full_result_seen')
+    expect(state.status).toBe('full_result_seen')
+
+    const reopened = createSimulator({
+      model: testModel,
+      state: { situation: {}, foldedSteps: [], status: 'full_result_seen' },
+    })
+    expect(reopened.status).toBe('full_result_seen')
   })
 })

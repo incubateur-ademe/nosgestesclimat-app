@@ -4,8 +4,11 @@ import Emoji from '@/design-system/utils/Emoji'
 import { useClientTranslation } from '@/hooks/useClientTranslation'
 import { useRule } from '@/publicodes-state'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
-import { NUMBER_MOSAIC_WITHOUT_BUTTONS } from '@nosgestesclimat/simulator'
 import RawNumberInput from '../../numberInput/RawNumberInput'
+
+const NUMBER_MOSAIC_WITHOUT_BUTTONS = new Set<DottedName>([
+  'transport . avion . vols annuels',
+])
 
 interface Props {
   question: DottedName
