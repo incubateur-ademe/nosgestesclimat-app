@@ -1,16 +1,13 @@
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
+import rules from '@incubateur-ademe/nosgestesclimat/public/co2-model.FR-lang.fr.json' with { type: 'json' }
 import { beforeEach, describe, expect, it } from 'vitest'
-import { getRules } from '../getRules.ts'
-import type { SafeEvaluate } from '../types.ts'
 import {
   answerQuestions,
   clearAnswer,
   commitAnswers,
   dismissNotification,
   foldQuestions,
-  type WriteContext,
 } from '../writeAnswers.ts'
-import { engine as modelEngine } from './engine.ts'
 
 const CAR_USER = 'transport . voiture . utilisateur' satisfies DottedName
 const CAR_KM = 'transport . voiture . km' satisfies DottedName
@@ -20,26 +17,21 @@ const BUS = 'transport . transports commun . bus . présent' satisfies DottedNam
 const NOTIFICATION =
   'transport . voiture . notif carburant' satisfies DottedName
 
-const { rawMissingVariables, everyMosaicChildrenWithParent } = getRules({
-  engine: modelEngine,
-  root: 'bilan',
-})
+import { createSimulator, type Simulator } from '../simulator.ts'
 
-let ctx: WriteContext
+let simulator: Simulator
 
 beforeEach(() => {
-  const engine = modelEngine.shallowCopy().setSituation({})
-  ctx = {
-    engine,
-    safeEvaluate: ((expression) => engine.evaluate(expression)) as SafeEvaluate,
-    rawMissingVariables,
-    everyMosaicChildrenWithParent,
-  }
+  simulator = createSimulator({
+    rules: rules as never,
+    situation: {},
+    logger: { debug() {}, warn() {}, error() {} },
+  })
 })
 
 describe('answerQuestions', () => {
   it('commits the answers and folds their questions', () => {
-    const update = answerQuestions(ctx, {
+    const update = answerQuestions(simulator, {
       [CAR_USER]: { kind: 'choices', value: 'propriétaire' },
     })
 
@@ -51,10 +43,10 @@ describe('answerQuestions', () => {
   })
 
   it('keeps the answers committed before', () => {
-    answerQuestions(ctx, {
+    answerQuestions(simulator, {
       [CAR_USER]: { kind: 'choices', value: 'propriétaire' },
     })
-    const update = answerQuestions(ctx, {
+    const update = answerQuestions(simulator, {
       [CAR_KM]: { kind: 'number', value: 1000 },
     })
 
@@ -65,11 +57,11 @@ describe('answerQuestions', () => {
   })
 
   it('drops the answers and the folds an answer makes inapplicable', () => {
-    answerQuestions(ctx, {
+    answerQuestions(simulator, {
       [CAR_USER]: { kind: 'choices', value: 'propriétaire' },
       [CAR_KM]: { kind: 'number', value: 1000 },
     })
-    const update = answerQuestions(ctx, {
+    const update = answerQuestions(simulator, {
       [CAR_USER]: { kind: 'choices', value: 'jamais' },
     })
 
@@ -78,7 +70,7 @@ describe('answerQuestions', () => {
   })
 
   it('folds a mosaic, not its parts', () => {
-    const update = answerQuestions(ctx, {
+    const update = answerQuestions(simulator, {
       [PUBLIC_TRANSPORT]: { kind: 'selectMosaic', selected: [BUS] },
     })
 
@@ -92,10 +84,10 @@ describe('answerQuestions', () => {
 
 describe('commitAnswers', () => {
   it('commits the answers without folding their questions', () => {
-    answerQuestions(ctx, {
+    answerQuestions(simulator, {
       [CAR_USER]: { kind: 'choices', value: 'propriétaire' },
     })
-    const update = commitAnswers(ctx, {
+    const update = commitAnswers(simulator, {
       [CAR_PASSENGERS]: { kind: 'number', value: 2 },
     })
 
@@ -106,23 +98,23 @@ describe('commitAnswers', () => {
 
 describe('clearAnswer', () => {
   it('withdraws the answer and keeps the question folded', () => {
-    answerQuestions(ctx, {
+    answerQuestions(simulator, {
       [CAR_USER]: { kind: 'choices', value: 'propriétaire' },
       [CAR_KM]: { kind: 'number', value: 1000 },
     })
-    const update = clearAnswer(ctx, { question: CAR_KM, kind: 'number' })
+    const update = clearAnswer(simulator, { question: CAR_KM, kind: 'number' })
 
     expect(update.situation).toEqual({ [CAR_USER]: "'propriétaire'" })
     expect(update.foldedSteps?.([CAR_USER, CAR_KM])).toEqual([CAR_USER, CAR_KM])
   })
 
   it('withdraws a choice like any answer', () => {
-    answerQuestions(ctx, {
+    answerQuestions(simulator, {
       [CAR_USER]: { kind: 'choices', value: 'propriétaire' },
     })
 
     expect(
-      clearAnswer(ctx, { question: CAR_USER, kind: 'choices' }).situation
+      clearAnswer(simulator, { question: CAR_USER, kind: 'choices' }).situation
     ).toEqual({})
   })
 })
@@ -137,7 +129,7 @@ describe('foldQuestions', () => {
 
 describe('dismissNotification', () => {
   it('silences the notification without folding it', () => {
-    const update = dismissNotification(ctx, NOTIFICATION)
+    const update = dismissNotification(simulator, NOTIFICATION)
 
     expect(update.situation).toEqual({ [NOTIFICATION]: 0 })
     expect(update.foldedSteps?.([CAR_USER])).toEqual([CAR_USER])

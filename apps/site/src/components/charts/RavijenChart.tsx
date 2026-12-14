@@ -2,7 +2,7 @@
 
 import Trans from '@/components/translation/trans/TransClient'
 import Button from '@/design-system/buttons/Button'
-import { useEngine } from '@/publicodes-state'
+import { useSimulator } from '@/publicodes-state'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import { getSubcatsOfCategory } from '@nosgestesclimat/simulator'
 import { toPng } from 'html-to-image'
@@ -23,10 +23,10 @@ export default function RavijenChart({
   isInverted = false,
   shouldAlwaysDisplayValue,
 }: Props) {
-  const { getNumericValue } = useEngine()
+  const { getNumericValue } = useSimulator()
 
   const worstFootprintCategoryValue = categories
-    ?.map((category) => getNumericValue(category) ?? 0)
+    ?.map((category) => getNumericValue(category))
     ?.sort((a, b) => b - a)[0]
 
   if (!categories) return null

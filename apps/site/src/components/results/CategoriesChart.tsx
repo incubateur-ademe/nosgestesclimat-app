@@ -11,7 +11,7 @@ interface Props {
   className?: string
 }
 export default function CategoriesChart({ className }: Props) {
-  // The engine only exists on the client (see `useEngine`): rendered during
+  // The engine only exists on the client (see `useSimulator`): rendered during
   // hydration, the chart would show its categories where the server rendered an
   // empty list, and React would regenerate the whole tree. Waiting for the
   // mount keeps both renders identical.

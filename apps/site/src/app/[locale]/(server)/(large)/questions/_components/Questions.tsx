@@ -1,20 +1,24 @@
 'use client'
 
-import { useEngine } from '@/publicodes-state'
+import { useOptionalSimulator } from '@/publicodes-state'
+import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
+import { getNamespace } from '@nosgestesclimat/simulator'
 import { useMemo } from 'react'
 import Question from './questions/Question'
 
 export default function Questions() {
-  const { getCategory, categories, everyQuestions } = useEngine()
+  const simulator = useOptionalSimulator()
+  const categories: DottedName[] = simulator?.categories ?? []
+  const everyQuestions = simulator?.everyQuestions ?? []
 
   const orderedQuestions = useMemo(
     () =>
       everyQuestions.sort(
         (a, b) =>
-          categories.indexOf(getCategory(a)) -
-          categories.indexOf(getCategory(b))
+          categories.indexOf((getNamespace(a, 1) ?? '') as DottedName) -
+          categories.indexOf((getNamespace(b, 1) ?? '') as DottedName)
       ),
-    [everyQuestions, categories, getCategory]
+    [everyQuestions, categories]
   )
 
   return (

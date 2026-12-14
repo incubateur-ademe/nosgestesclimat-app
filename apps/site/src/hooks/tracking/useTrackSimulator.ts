@@ -10,8 +10,8 @@ import {
 } from '@/constants/tracking/trackers'
 import {
   useCurrentSimulation,
-  useEngine,
   useFormState,
+  useSimulator,
 } from '@/publicodes-state'
 import { trackEvent } from '@/utils/analytics/trackEvent'
 import { trackGTMEvent } from '@/utils/analytics/trackGTMEvent'
@@ -37,7 +37,7 @@ export function useTrackSimulator() {
 
   const { cookieState } = useCookieManagement()
 
-  const { getNumericValue } = useEngine()
+  const { getNumericValue } = useSimulator()
 
   const { trackTimeOnSimulation } = useTrackTimeOnSimulation()
 
