@@ -12,6 +12,7 @@ import {
   type AnswerDrafts,
   type SimulationState,
   type Simulator,
+  type SimulatorModel,
 } from '@nosgestesclimat/simulator'
 import { notFound } from 'next/navigation'
 import {
@@ -24,9 +25,21 @@ import {
 
 const logger = _logger.child({ scope: 'site.engine.simulator' })
 
+const ModelContext = createContext<SimulatorModel | undefined>(undefined)
+
 const SimulatorContext = createContext<Simulator | undefined>(undefined)
 
 const AnswerDraftsContext = createContext<AnswerDrafts | undefined>(undefined)
+
+/** The compiled model loaded by SimulatorProvider. Throws when absent. */
+export function useModel(): SimulatorModel {
+  const model = useContext(ModelContext)
+  invariant(
+    model,
+    'useModel() requires a loaded model inside SimulatorProvider.'
+  )
+  return model
+}
 
 /** The simulator loaded by SimulatorProvider. Throws when absent. */
 export function useSimulator(): Simulator {
@@ -104,10 +117,12 @@ export default function SimulatorProvider({
   }
 
   return (
-    <SimulatorContext.Provider value={simulator}>
-      <AnswerDraftsContext.Provider value={answerDrafts}>
-        {children}
-      </AnswerDraftsContext.Provider>
-    </SimulatorContext.Provider>
+    <ModelContext.Provider value={model}>
+      <SimulatorContext.Provider value={simulator}>
+        <AnswerDraftsContext.Provider value={answerDrafts}>
+          {children}
+        </AnswerDraftsContext.Provider>
+      </SimulatorContext.Provider>
+    </ModelContext.Provider>
   )
 }

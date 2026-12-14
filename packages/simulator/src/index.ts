@@ -42,6 +42,7 @@ export {
 } from './simulator/createSimulator.ts'
 export type { QuestionKind } from './simulator/rule/getQuestionKind.ts'
 export type { Suggestion } from './simulator/rule/getQuestionProjection.ts'
+export { getRule } from './simulator/rule/getRuleProjection.ts'
 export {
   COMPLETED_SIMULATION_STATUSES,
   SIMULATION_STATUSES,

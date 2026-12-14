@@ -5,6 +5,7 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import useAnswer from '../../../hooks/useAnswer/useAnswer'
 import useQuestion from '../../../hooks/useQuestion/useQuestion'
+import useRule from '../../../hooks/useRule/useRule'
 import SimulatorProvider, { useSimulator } from '../provider'
 
 const CAR_USER_QUESTION =
@@ -224,5 +225,43 @@ describe('SimulatorProvider', { timeout: 30_000 }, () => {
 
     expect(renderCount).toHaveBeenCalledTimes(2)
     expect(seenSimulators.size).toBe(2)
+  })
+
+  it('should not rerender useRule consumers when simulation state changes', () => {
+    const renderCount = vi.fn()
+
+    function RuleConsumer() {
+      const { title } = useRule(SURFACE_QUESTION)
+      renderCount()
+      return <span data-testid="rule-title">{title}</span>
+    }
+
+    function Writer() {
+      const { answerQuestion } = useSimulator()
+      return (
+        <button
+          onClick={() =>
+            answerQuestion(SURFACE_QUESTION, { kind: 'number', value: 120 })
+          }>
+          answer surface
+        </button>
+      )
+    }
+
+    render(
+      <SimulatorProvider rules={rules as unknown as NGCRules}>
+        <RuleConsumer />
+        <Writer />
+      </SimulatorProvider>
+    )
+
+    expect(renderCount).toHaveBeenCalledTimes(1)
+    expect(screen.getByTestId('rule-title').textContent).toBeTruthy()
+
+    act(() => {
+      screen.getByRole('button', { name: 'answer surface' }).click()
+    })
+
+    expect(renderCount).toHaveBeenCalledTimes(1)
   })
 })

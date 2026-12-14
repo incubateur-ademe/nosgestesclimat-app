@@ -20,7 +20,7 @@ import {
   type QuestionModel,
 } from './questions/getQuestions.ts'
 import { getQuestionProjection } from './rule/getQuestionProjection.ts'
-import { getRuleProjection } from './rule/getRuleProjection.ts'
+import { getRule as readRule } from './rule/getRuleProjection.ts'
 import {
   deriveSimulationStatus,
   isCompletedSimulationStatus,
@@ -108,11 +108,7 @@ export function createSimulator({
     })
   }
 
-  const getRule = (name: DottedName) =>
-    getRuleProjection({
-      model,
-      dottedName: name,
-    })
+  const getRule = (name: DottedName) => readRule(model, name)
 
   const getQuestion = (name: DottedName) => {
     model.setSituation(state.situation)

@@ -3,11 +3,6 @@ import { utils } from 'publicodes'
 import type { SimulatorModel } from '../../model/createModel.ts'
 import { getRuleContent } from './getRuleContent.ts'
 
-interface Props {
-  model: SimulatorModel
-  dottedName: DottedName
-}
-
 /** Project static metadata from an already-fetched rule. */
 export function buildRuleProjection(
   dottedName: DottedName,
@@ -23,8 +18,8 @@ export function buildRuleProjection(
 }
 
 /** Static metadata for one rule. */
-export function getRuleProjection({ model, dottedName }: Props) {
+export function getRule(model: SimulatorModel, dottedName: DottedName) {
   return buildRuleProjection(dottedName, model.getRule(dottedName))
 }
 
-export type RuleProjection = ReturnType<typeof getRuleProjection>
+export type RuleProjection = ReturnType<typeof getRule>
