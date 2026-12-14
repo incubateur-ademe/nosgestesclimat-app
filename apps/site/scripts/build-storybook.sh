@@ -2,7 +2,7 @@
 # Review apps serve Storybook under /storybook; other builds skip it.
 set -eu
 
-if [ "${DEPLOY_STORYBOOK_ON_REVIEW_APP:-}" != "true" ]; then
+if [ "${BUILD_STORYBOOK_ON_REVIEW_APP:-}" != "true" ]; then
   exit 0
 fi
 
