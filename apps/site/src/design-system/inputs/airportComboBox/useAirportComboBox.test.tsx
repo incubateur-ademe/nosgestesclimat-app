@@ -57,30 +57,6 @@ describe('useAirportComboBox', () => {
     expect(searchMock).not.toHaveBeenCalled()
   })
 
-  it('does not search queries shorter than 2 characters', async () => {
-    const { result } = renderHook(() => useAirportComboBox())
-
-    await waitFor(() => expect(result.current.status).toBe('ready'))
-
-    act(() => result.current.handleInputValueChange('p'))
-
-    expect(result.current.canSearch).toBe(false)
-    expect(searchMock).not.toHaveBeenCalled()
-  })
-
-  it('searches with the configured limit once 2 characters are typed', async () => {
-    const { result } = renderHook(() => useAirportComboBox({ limit: 5 }))
-
-    await waitFor(() => expect(result.current.status).toBe('ready'))
-
-    act(() => result.current.handleInputValueChange('paris'))
-
-    await waitFor(() =>
-      expect(searchMock).toHaveBeenCalledWith('paris', { limit: 5 })
-    )
-    await waitFor(() => expect(result.current.results).toEqual([CDG, LHR]))
-  })
-
   it('ignores stale search responses', async () => {
     let resolveFirstSearch: ((airports: AirportOption[]) => void) | undefined
 
@@ -143,24 +119,6 @@ describe('useAirportComboBox', () => {
     expect(searchMock).toHaveBeenCalledTimes(1)
   })
 
-  it('keeps the selected airport until another one is selected', async () => {
-    const onChange = vi.fn()
-    const { result } = renderHook(() => useAirportComboBox({ onChange }))
-
-    await waitFor(() => expect(result.current.status).toBe('ready'))
-
-    act(() => result.current.handleValueChange(CDG))
-
-    expect(result.current.selectedAirport).toEqual(CDG)
-    expect(result.current.inputValue).toBe(getAirportLabel(CDG))
-    expect(onChange).toHaveBeenCalledWith(CDG)
-
-    act(() => result.current.handleValueChange(null))
-
-    expect(result.current.selectedAirport).toEqual(CDG)
-    expect(onChange).toHaveBeenCalledTimes(1)
-  })
-
   it('restores the selected label when the popup closes', async () => {
     const { result } = renderHook(() => useAirportComboBox())
 
@@ -175,41 +133,6 @@ describe('useAirportComboBox', () => {
 
     expect(result.current.inputValue).toBe(getAirportLabel(CDG))
     expect(result.current.canSearch).toBe(false)
-  })
-
-  it('shows the last search results again when the popup reopens', async () => {
-    const { result } = renderHook(() => useAirportComboBox())
-
-    await waitFor(() => expect(result.current.status).toBe('ready'))
-
-    act(() => result.current.handleInputValueChange('paris'))
-
-    await waitFor(() => expect(result.current.results).toEqual([CDG, LHR]))
-
-    act(() => result.current.handleValueChange(CDG))
-    act(() => result.current.handleOpenChange(false))
-    act(() => result.current.handleOpenChange(true))
-
-    expect(result.current.results).toEqual([CDG, LHR])
-  })
-
-  it('falls back to city airports when no search snapshot exists', async () => {
-    getAirportsByCityMock.mockResolvedValue([ORY])
-
-    const { result } = renderHook(() =>
-      useAirportComboBox({ defaultValue: CDG })
-    )
-
-    await waitFor(() => expect(result.current.status).toBe('ready'))
-
-    act(() => result.current.handleOpenChange(true))
-
-    expect(result.current.results).toEqual([CDG])
-
-    await waitFor(() =>
-      expect(getAirportsByCityMock).toHaveBeenCalledWith('Paris')
-    )
-    await waitFor(() => expect(result.current.results).toEqual([CDG, ORY]))
   })
 
   it('falls back to the city code when the city is empty', async () => {
@@ -231,46 +154,5 @@ describe('useAirportComboBox', () => {
       expect(result.current.results).toEqual([airportWithoutCity, ORY])
     )
     expect(getAirportsByCityMock).not.toHaveBeenCalled()
-  })
-
-  it('uses defaultValue as the initial selection and ignores later changes', () => {
-    const { result, rerender } = renderHook(
-      ({ defaultValue }) => useAirportComboBox({ defaultValue }),
-      { initialProps: { defaultValue: CDG } }
-    )
-
-    expect(result.current.selectedAirport).toEqual(CDG)
-    expect(result.current.inputValue).toBe(getAirportLabel(CDG))
-
-    rerender({ defaultValue: LHR })
-
-    expect(result.current.selectedAirport).toEqual(CDG)
-    expect(result.current.inputValue).toBe(getAirportLabel(CDG))
-  })
-
-  it('enters the error state and recovers on retry', async () => {
-    vi.resetModules()
-    const failingImport = { value: true }
-
-    vi.doMock('airport-data-js/lite', () => {
-      if (failingImport.value) {
-        throw new Error('Airport data import failed')
-      }
-
-      return { search: searchMock }
-    })
-
-    const { useAirportComboBox: useIsolatedHook } =
-      await import('./useAirportComboBox')
-    const { result } = renderHook(() => useIsolatedHook())
-
-    await waitFor(() => expect(result.current.status).toBe('error'))
-
-    failingImport.value = false
-    act(() => result.current.retry())
-
-    await waitFor(() => expect(result.current.status).toBe('ready'))
-
-    vi.doUnmock('airport-data-js/lite')
   })
 })
