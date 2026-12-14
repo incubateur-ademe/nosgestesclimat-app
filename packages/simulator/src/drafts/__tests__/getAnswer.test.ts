@@ -34,7 +34,7 @@ const editNumber = (
   value: number | undefined,
   scheduler?: CommitScheduler
 ) => {
-  const view = answerDrafts.getQuestion(question, scheduler)
+  const view = answerDrafts.getAnswer(question, scheduler)
   if (view.answer?.kind !== 'number') {
     throw new Error(`Expected number for ${question}`)
   }
@@ -46,7 +46,7 @@ const editMosaicNumber = (
   value: number | undefined,
   scheduler?: CommitScheduler
 ) => {
-  const view = answerDrafts.getQuestion(DEVICES, scheduler)
+  const view = answerDrafts.getAnswer(DEVICES, scheduler)
   if (view.answer?.kind !== 'numberMosaic') {
     throw new Error('Expected numberMosaic')
   }
@@ -60,17 +60,15 @@ beforeEach(() => {
   answerDrafts = createAnswerDrafts({ simulator })
 })
 
-describe('getQuestion', () => {
-  it('returns undefined kind for an unknown rule and notQuestion for a non-question rule', () => {
-    const unknown = answerDrafts.getQuestion('nope' as DottedName)
-    expect(unknown.kind).toBeUndefined()
-    expect(unknown.category).toBeNull()
+describe('getAnswer', () => {
+  it('returns undefined answer for an unknown rule and a non-question rule', () => {
+    const unknown = answerDrafts.getAnswer('nope' as DottedName)
+    expect(unknown.answer).toBeUndefined()
     expect(unknown.outOfBoundsQuestions).toEqual([])
 
-    const bilan = answerDrafts.getQuestion('bilan')
-    expect(bilan.kind).toBe('notQuestion')
-    expect(bilan.category).toBeNull()
-    expect(answerDrafts.getQuestion(SURFACE).category).toBe('logement')
+    const bilan = answerDrafts.getAnswer('bilan')
+    expect(bilan.answer).toBeUndefined()
+    expect(bilan.outOfBoundsQuestions).toEqual([])
   })
 
   it('stages a number edit with a 300ms delay when scheduled, and commits it on commitDraft', () => {
@@ -80,9 +78,9 @@ describe('getQuestion', () => {
     expect(scheduler.schedule).toHaveBeenCalledWith(300)
     expect(simulator.situation).toEqual({})
     expect(simulator.foldedSteps).toEqual([])
-    expect(answerDrafts.getQuestion(SURFACE)).toMatchObject({
+    expect(answerDrafts.getAnswer(SURFACE).answer).toMatchObject({
       kind: 'number',
-      answer: { kind: 'number', value: 85 },
+      value: 85,
     })
 
     answerDrafts.commitDraft(SURFACE)
@@ -94,7 +92,7 @@ describe('getQuestion', () => {
 
   it('stages numberMosaic child edits with an 800ms delay while onNoneChange schedules with 0ms', () => {
     const scheduler = createSchedulerSpy()
-    const view = answerDrafts.getQuestion(DEVICES, scheduler)
+    const view = answerDrafts.getAnswer(DEVICES, scheduler)
     if (view.answer?.kind !== 'numberMosaic') {
       throw new Error('Expected numberMosaic')
     }
@@ -120,17 +118,17 @@ describe('getQuestion', () => {
   it('stages non-numeric questions with a 0ms delay when scheduled, and commits them on commitDraft', () => {
     const scheduler = createSchedulerSpy()
 
-    const boolView = answerDrafts.getQuestion(TWO_WHEELER_USER, scheduler)
+    const boolView = answerDrafts.getAnswer(TWO_WHEELER_USER, scheduler)
     if (boolView.answer?.kind !== 'boolean') throw new Error('Expected boolean')
     boolView.answer.onChange(true)
 
-    const choicesView = answerDrafts.getQuestion(HOUSING_TYPE, scheduler)
+    const choicesView = answerDrafts.getAnswer(HOUSING_TYPE, scheduler)
     if (choicesView.answer?.kind !== 'choices') {
       throw new Error('Expected choices')
     }
     choicesView.answer.onChange('maison')
 
-    const mosaicView = answerDrafts.getQuestion(PUBLIC_TRANSPORT, scheduler)
+    const mosaicView = answerDrafts.getAnswer(PUBLIC_TRANSPORT, scheduler)
     if (mosaicView.answer?.kind !== 'selectMosaic') {
       throw new Error('Expected selectMosaic')
     }
@@ -167,22 +165,22 @@ describe('getQuestion', () => {
 
   it('reports outOfBoundsQuestions on staged numeric drafts before commit', () => {
     editNumber(CAR_PASSENGERS, 0, noopScheduler)
-    expect(
-      answerDrafts.getQuestion(CAR_PASSENGERS).outOfBoundsQuestions
-    ).toEqual([CAR_PASSENGERS])
+    expect(answerDrafts.getAnswer(CAR_PASSENGERS).outOfBoundsQuestions).toEqual(
+      [CAR_PASSENGERS]
+    )
     expect(simulator.getQuestion(CAR_PASSENGERS).outOfBoundsQuestions).toEqual(
       []
     )
 
     editNumber(CAR_PASSENGERS, 5, noopScheduler)
-    expect(
-      answerDrafts.getQuestion(CAR_PASSENGERS).outOfBoundsQuestions
-    ).toEqual([])
+    expect(answerDrafts.getAnswer(CAR_PASSENGERS).outOfBoundsQuestions).toEqual(
+      []
+    )
 
     editNumber(CAR_PASSENGERS, 10, noopScheduler)
-    expect(
-      answerDrafts.getQuestion(CAR_PASSENGERS).outOfBoundsQuestions
-    ).toEqual([CAR_PASSENGERS])
+    expect(answerDrafts.getAnswer(CAR_PASSENGERS).outOfBoundsQuestions).toEqual(
+      [CAR_PASSENGERS]
+    )
 
     answerDrafts.commitDraft(CAR_PASSENGERS)
     expect(simulator.getQuestion(CAR_PASSENGERS).outOfBoundsQuestions).toEqual([
@@ -193,19 +191,19 @@ describe('getQuestion', () => {
   it('reports outOfBoundsQuestions on staged numberMosaic drafts per child', () => {
     editMosaicNumber(PHONE, 7, noopScheduler)
     editMosaicNumber(TV, 7, noopScheduler)
-    expect(answerDrafts.getQuestion(DEVICES).outOfBoundsQuestions).toEqual([
+    expect(answerDrafts.getAnswer(DEVICES).outOfBoundsQuestions).toEqual([
       PHONE,
     ])
 
     editMosaicNumber(PHONE, -1, noopScheduler)
     editMosaicNumber(TV, 11, noopScheduler)
-    expect(answerDrafts.getQuestion(DEVICES).outOfBoundsQuestions).toEqual([
+    expect(answerDrafts.getAnswer(DEVICES).outOfBoundsQuestions).toEqual([
       PHONE,
       TV,
     ])
 
     editMosaicNumber(PHONE, 2, noopScheduler)
     editMosaicNumber(TV, 2, noopScheduler)
-    expect(answerDrafts.getQuestion(DEVICES).outOfBoundsQuestions).toEqual([])
+    expect(answerDrafts.getAnswer(DEVICES).outOfBoundsQuestions).toEqual([])
   })
 })

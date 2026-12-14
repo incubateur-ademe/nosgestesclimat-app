@@ -3,7 +3,7 @@ import rules from '@incubateur-ademe/nosgestesclimat/public/co2-model.FR-lang.fr
 import { act, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import useQuestionWrite from '../../../hooks/useQuestionWrite/useQuestionWrite'
+import useAnswer from '../../../hooks/useAnswer/useAnswer'
 import useRule from '../../../hooks/useRule/useRule'
 import SimulatorProvider, { useSimulator } from '../provider'
 
@@ -132,7 +132,7 @@ describe('SimulatorProvider', { timeout: 30_000 }, () => {
     vi.useFakeTimers()
 
     function SurfaceField() {
-      const surface = useQuestionWrite(SURFACE_QUESTION)
+      const surface = useAnswer(SURFACE_QUESTION)
       return (
         <button
           onClick={() => {
@@ -189,7 +189,7 @@ describe('SimulatorProvider', { timeout: 30_000 }, () => {
     }
 
     function DraftInput() {
-      const surface = useQuestionWrite(SURFACE_QUESTION)
+      const surface = useAnswer(SURFACE_QUESTION)
       return (
         <button
           onClick={() => {

@@ -11,7 +11,7 @@ export {
 } from './providers/simulatorProvider/provider'
 export { default as UserProvider } from './providers/userProvider/provider'
 
+export { default as useAnswer } from './hooks/useAnswer/useAnswer'
 export { default as useQuestion } from './hooks/useQuestion/useQuestion'
-export { default as useQuestionWrite } from './hooks/useQuestionWrite/useQuestionWrite'
 export { default as useRule } from './hooks/useRule/useRule'
 export { default as useUser } from './hooks/useUser/useUser'

@@ -1,7 +1,7 @@
 import { getWarningId } from '@/helpers/question/getWarningId'
 import { useClientTranslation } from '@/hooks/useClientTranslation'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
-import type { AnswerView, QuestionView } from '@nosgestesclimat/simulator'
+import type { AnswerView, Simulator } from '@nosgestesclimat/simulator'
 import MosaicQuestion from './mosaic/MosaicQuestion'
 import MosaicBooleanInput from './mosaic/mosaicQuestion/MosaicBooleanInput'
 
@@ -10,13 +10,15 @@ type MosaicAnswerView = Extract<
   { kind: 'selectMosaic' | 'numberMosaic' }
 >
 
+type Question = ReturnType<Simulator['getQuestion']>
+
 interface Props {
   question: DottedName
   firstInputId: string
   mosaic: MosaicAnswerView
-  label: QuestionView['label']
-  noneOption: QuestionView['noneOption']
-  outOfBoundsQuestions: QuestionView['outOfBoundsQuestions']
+  label: Question['label']
+  noneOption: Question['noneOption']
+  outOfBoundsQuestions: DottedName[]
 }
 
 export default function Mosaic({

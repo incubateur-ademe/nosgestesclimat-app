@@ -3,7 +3,6 @@ import type { Answer, MosaicKind } from '../simulator/answers/answer.ts'
 import type { Simulator } from '../simulator/createSimulator.ts'
 import { getOutOfBoundsQuestions } from '../simulator/rule/bounds.ts'
 import type { QuestionKind } from '../simulator/rule/getQuestionKind.ts'
-import type { QuestionProjection } from '../simulator/rule/getQuestionProjection.ts'
 import { setChild, setNone } from './editMosaic.ts'
 
 /** Delay (ms) before staged edits commit, so rapid typing does not write on every keystroke. */
@@ -64,21 +63,22 @@ export type AnswerView =
       onNoneChange: (selected: boolean) => void
     }
 
-/** Committed question projection with its `answer` upgraded to an interactive `AnswerView`. */
-export type QuestionView = Omit<QuestionProjection, 'answer'> & {
+/** Interactive answer state and live bounds for one question. */
+export interface QuestionAnswer {
   answer: AnswerView | undefined
+  outOfBoundsQuestions: DottedName[]
 }
 
-interface QuestionActions {
+interface AnswerActions {
   stage: (answer: Answer) => void
   commit: (answer: Answer) => void
 }
 
-interface GetQuestionViewOptions {
+interface GetAnswerViewOptions {
   simulator: Simulator
   name: DottedName
   draft?: Answer
-  actions: QuestionActions
+  actions: AnswerActions
   commitScheduler?: CommitScheduler
 }
 
@@ -137,33 +137,33 @@ function buildAnswerView(
   }
 }
 
-/** Build the question view, overlaying any staged draft and its bounds. */
-export function getQuestionView({
+/** Build the interactive answer view and live bounds, overlaying any staged draft. */
+export function getAnswerView({
   simulator,
   name,
   draft,
   actions,
   commitScheduler,
-}: GetQuestionViewOptions): QuestionView {
+}: GetAnswerViewOptions): QuestionAnswer {
   const baseProjection = simulator.getQuestion(name)
-  const projection =
-    draft && baseProjection.kind && baseProjection.kind !== 'notQuestion'
-      ? {
-          ...baseProjection,
-          answer: draft,
-          outOfBoundsQuestions: getOutOfBoundsQuestions({
-            getBounds: (dottedName) =>
-              dottedName === name
-                ? baseProjection
-                : simulator.getQuestion(dottedName),
-            dottedName: name,
-            answer: draft,
-            mosaicChildren: baseProjection.mosaicChildren,
-          }),
-        }
-      : baseProjection
-  const { answer, ...questionInfo } = projection
-  const commitDelay = getCommitDelay(questionInfo.kind)
+  const hasDraft =
+    draft !== undefined &&
+    baseProjection.kind !== undefined &&
+    baseProjection.kind !== 'notQuestion'
+  const answer = hasDraft ? draft : baseProjection.answer
+  const outOfBoundsQuestions = hasDraft
+    ? getOutOfBoundsQuestions({
+        getBounds: (dottedName) =>
+          dottedName === name
+            ? baseProjection
+            : simulator.getQuestion(dottedName),
+        dottedName: name,
+        answer: draft,
+        mosaicChildren: baseProjection.mosaicChildren,
+      })
+    : baseProjection.outOfBoundsQuestions
+
+  const commitDelay = getCommitDelay(baseProjection.kind)
 
   const stageOrCommit = (value: Answer, delay = commitDelay) => {
     if (!commitScheduler) {
@@ -175,9 +175,9 @@ export function getQuestionView({
   }
 
   return {
-    ...questionInfo,
     answer: answer
-      ? buildAnswerView(answer, questionInfo.mosaicChildren, stageOrCommit)
+      ? buildAnswerView(answer, baseProjection.mosaicChildren, stageOrCommit)
       : undefined,
+    outOfBoundsQuestions,
   }
 }

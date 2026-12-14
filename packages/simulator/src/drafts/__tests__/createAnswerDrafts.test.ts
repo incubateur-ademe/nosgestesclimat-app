@@ -39,7 +39,7 @@ describe('createAnswerDrafts', () => {
       drafts: draftMap,
       setDrafts,
     })
-    const surface = drafts1.getQuestion(SURFACE, noopScheduler)
+    const surface = drafts1.getAnswer(SURFACE, noopScheduler)
     if (surface.answer?.kind !== 'number') throw new Error('Expected number')
     surface.answer.onChange(85)
 
@@ -51,9 +51,9 @@ describe('createAnswerDrafts', () => {
       drafts: draftMap,
       setDrafts,
     })
-    expect(drafts2.getQuestion(SURFACE)).toMatchObject({
+    expect(drafts2.getAnswer(SURFACE).answer).toMatchObject({
       kind: 'number',
-      answer: { kind: 'number', value: 85 },
+      value: 85,
     })
     expect(sim1.getQuestion(SURFACE).answer).toEqual({
       kind: 'number',
@@ -71,13 +71,13 @@ describe('createAnswerDrafts', () => {
     const simulator = createSimulator({ model: testModel })
     const answerDrafts = createAnswerDrafts({ simulator })
 
-    const surface = answerDrafts.getQuestion(SURFACE, noopScheduler)
+    const surface = answerDrafts.getAnswer(SURFACE, noopScheduler)
     if (surface.answer?.kind !== 'number') throw new Error('Expected number')
     surface.answer.onChange(50)
     expect(simulator.situation).toEqual({})
-    expect(answerDrafts.getQuestion(SURFACE)).toMatchObject({
+    expect(answerDrafts.getAnswer(SURFACE).answer).toMatchObject({
       kind: 'number',
-      answer: { kind: 'number', value: 50 },
+      value: 50,
     })
 
     answerDrafts.commitDraft(SURFACE)
@@ -95,7 +95,7 @@ describe('createAnswerDrafts', () => {
     })
 
     const stage = (value: number) => {
-      const view = answerDrafts.getQuestion(CAR_KM, noopScheduler)
+      const view = answerDrafts.getAnswer(CAR_KM, noopScheduler)
       if (view.answer?.kind !== 'number') throw new Error('Expected number')
       view.answer.onChange(value)
     }
@@ -122,7 +122,7 @@ describe('createAnswerDrafts', () => {
   it('keeps drafts on other questions when answering or folding another question', () => {
     const simulator = createTestSimulator()
     const answerDrafts = createAnswerDrafts({ simulator })
-    const surface = answerDrafts.getQuestion(SURFACE, noopScheduler)
+    const surface = answerDrafts.getAnswer(SURFACE, noopScheduler)
     if (surface.answer?.kind !== 'number') throw new Error('Expected number')
     surface.answer.onChange(85)
 
@@ -146,7 +146,7 @@ describe('createAnswerDrafts', () => {
     const answerDrafts = createAnswerDrafts({ simulator })
     const initial = simulator.getQuestions()
 
-    const surface = answerDrafts.getQuestion(SURFACE, noopScheduler)
+    const surface = answerDrafts.getAnswer(SURFACE, noopScheduler)
     if (surface.answer?.kind !== 'number') throw new Error('Expected number')
     surface.answer.onChange(85)
 

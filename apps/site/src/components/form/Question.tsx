@@ -15,7 +15,7 @@ import Button from '@/design-system/buttons/Button'
 import { getWarningId } from '@/helpers/question/getWarningId'
 import { useUpdatePageTitle } from '@/hooks/simulation/useUpdatePageTitle'
 import { useLocale } from '@/hooks/useLocale'
-import { useFormFlow, useQuestionWrite } from '@/publicodes-state'
+import { useAnswer, useFormFlow, useQuestion } from '@/publicodes-state'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import { cn } from 'cn'
 import { AnimatePresence } from 'framer-motion'
@@ -53,10 +53,9 @@ export default function Question({
     value,
     choices,
     noneOption,
-    outOfBoundsQuestions,
     activeNotifications,
-    answer,
-  } = useQuestionWrite(question)
+  } = useQuestion(question)
+  const { answer, outOfBoundsQuestions } = useAnswer(question)
 
   const { questionsByCategories } = useFormFlow()
 

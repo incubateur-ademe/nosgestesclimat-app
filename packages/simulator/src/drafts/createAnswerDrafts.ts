@@ -2,10 +2,10 @@ import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import type { Answer } from '../simulator/answers/answer.ts'
 import type { Simulator } from '../simulator/createSimulator.ts'
 import {
-  getQuestionView,
+  getAnswerView,
   type CommitScheduler,
-  type QuestionView,
-} from './getQuestionView.ts'
+  type QuestionAnswer,
+} from './getAnswerView.ts'
 
 export type AnswerDraftMap = Partial<Record<DottedName, Answer>>
 
@@ -67,11 +67,11 @@ export function createAnswerDrafts({
     simulator.answerQuestion(name, draft, options)
   }
 
-  const getQuestion = (
+  const getAnswer = (
     name: DottedName,
     commitScheduler?: CommitScheduler
-  ): QuestionView =>
-    getQuestionView({
+  ): QuestionAnswer =>
+    getAnswerView({
       simulator,
       name,
       draft: drafts[name],
@@ -86,7 +86,7 @@ export function createAnswerDrafts({
     get drafts(): AnswerDraftMap {
       return drafts
     },
-    getQuestion,
+    getAnswer,
     commitDraft,
     answerQuestion,
     applySuggestion,

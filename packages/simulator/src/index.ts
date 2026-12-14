@@ -9,8 +9,8 @@ export type {
   AnswerView,
   CommitScheduler,
   MosaicChildView,
-  QuestionView,
-} from './drafts/getQuestionView.ts'
+  QuestionAnswer,
+} from './drafts/getAnswerView.ts'
 export {
   getFormFlow,
   type FormFlow,

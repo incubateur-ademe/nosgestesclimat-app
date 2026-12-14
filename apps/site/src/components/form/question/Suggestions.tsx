@@ -15,12 +15,12 @@ import { useAnswerDrafts, useFormFlow } from '@/publicodes-state'
 import { trackEvent } from '@/utils/analytics/trackEvent'
 import { capitalizeString } from '@/utils/capitalizeString'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
-import type { QuestionView } from '@nosgestesclimat/simulator'
+import type { Simulator } from '@nosgestesclimat/simulator'
 import { cn } from 'cn'
 
 interface Props {
   question: DottedName
-  suggestions: QuestionView['suggestions']
+  suggestions: ReturnType<Simulator['getQuestion']>['suggestions']
 }
 
 export default function Suggestions({ question, suggestions }: Props) {

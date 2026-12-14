@@ -2,10 +2,14 @@ import { renderHook } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { useHousingSurfaceSlider } from '../useHousingSurfaceSlider'
 
-const { useQuestionMock } = vi.hoisted(() => ({ useQuestionMock: vi.fn() }))
+const { useAnswerMock, useQuestionMock } = vi.hoisted(() => ({
+  useAnswerMock: vi.fn(),
+  useQuestionMock: vi.fn(),
+}))
 
 vi.mock('@/publicodes-state', () => ({
-  useQuestionWrite: useQuestionMock,
+  useAnswer: useAnswerMock,
+  useQuestion: useQuestionMock,
 }))
 
 vi.mock('@/hooks/useClientTranslation', () => ({
@@ -15,19 +19,20 @@ vi.mock('@/hooks/useClientTranslation', () => ({
 }))
 
 function mockQuestion({ answer, value }: { answer?: number; value?: unknown }) {
-  useQuestionMock.mockReturnValue({
-    kind: 'number',
+  useQuestionMock.mockReturnValue({ value })
+  useAnswerMock.mockReturnValue({
     answer: {
       kind: 'number',
       value: answer,
       onChange: vi.fn(),
     },
-    value,
+    outOfBoundsQuestions: [],
   })
 }
 
 describe('useHousingSurfaceSlider', () => {
   beforeEach(() => {
+    useAnswerMock.mockReset()
     useQuestionMock.mockReset()
   })
 

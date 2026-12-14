@@ -21,19 +21,25 @@ beforeEach(() => {
 })
 
 const selectMosaic = (question: DottedName) => {
-  const view = answerDrafts.getQuestion(question)
-  if (view.answer?.kind !== 'selectMosaic') {
-    throw new Error(`Expected selectMosaic for ${question}, got ${view.kind}`)
+  const { answer } = answerDrafts.getAnswer(question)
+  if (answer?.kind !== 'selectMosaic') {
+    throw new Error(
+      `Expected selectMosaic for ${question}, got ${answer?.kind}`
+    )
   }
-  return { ...view, ...view.answer }
+  const { isMissing, mosaicChildren } = simulator.getQuestion(question)
+  return { ...answer, isMissing, mosaicChildren }
 }
 
 const numberMosaic = (question: DottedName) => {
-  const view = answerDrafts.getQuestion(question)
-  if (view.answer?.kind !== 'numberMosaic') {
-    throw new Error(`Expected numberMosaic for ${question}, got ${view.kind}`)
+  const { answer } = answerDrafts.getAnswer(question)
+  if (answer?.kind !== 'numberMosaic') {
+    throw new Error(
+      `Expected numberMosaic for ${question}, got ${answer?.kind}`
+    )
   }
-  return { ...view, ...view.answer }
+  const { isMissing, mosaicChildren } = simulator.getQuestion(question)
+  return { ...answer, isMissing, mosaicChildren }
 }
 
 const childOf = <T extends { dottedName: DottedName }>(
@@ -192,7 +198,7 @@ describe('numberMosaic', () => {
 
     numberMosaic(DEVICES).onNoneChange(true)
     for (const child of children) {
-      const view = answerDrafts.getQuestion(DEVICES, scheduler)
+      const view = answerDrafts.getAnswer(DEVICES, scheduler)
       if (view.answer?.kind !== 'numberMosaic') {
         throw new Error('Expected numberMosaic')
       }

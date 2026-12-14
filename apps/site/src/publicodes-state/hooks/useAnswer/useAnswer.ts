@@ -1,7 +1,10 @@
 'use client'
 
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
-import type { CommitScheduler, QuestionView } from '@nosgestesclimat/simulator'
+import type {
+  CommitScheduler,
+  QuestionAnswer,
+} from '@nosgestesclimat/simulator'
 import { useEffect, useMemo } from 'react'
 import { useAnswerDrafts } from '../../providers/simulatorProvider/provider'
 
@@ -40,8 +43,8 @@ function createCommitScheduler(question: DottedName): QuestionCommitScheduler {
   return { schedule, cancel, flush, setCommit }
 }
 
-/** Binding: the editable question view with debounced draft commits flushed on unmount. */
-export default function useQuestionWrite(question: DottedName): QuestionView {
+/** Binding: the interactive answer state and live bounds with debounced commits flushed on unmount. */
+export default function useAnswer(question: DottedName): QuestionAnswer {
   const answerDrafts = useAnswerDrafts()
   const scheduler = useMemo(() => createCommitScheduler(question), [question])
 
@@ -52,7 +55,7 @@ export default function useQuestionWrite(question: DottedName): QuestionView {
   useEffect(() => () => scheduler.flush(), [scheduler])
 
   return useMemo(
-    () => answerDrafts.getQuestion(question, scheduler),
+    () => answerDrafts.getAnswer(question, scheduler),
     [answerDrafts, question, scheduler]
   )
 }
