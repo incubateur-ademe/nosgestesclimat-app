@@ -54,7 +54,7 @@
     "@nosgestesclimat/core": "workspace:*",
     "@opentelemetry/api": "^1.10.0",
     "@opentelemetry/api-logs": "^0.223.0",
-    "@opentelemetry/core": "^2.11.0",
+    "@opentelemetry/core": "^3.1.2",
     "@opentelemetry/exporter-logs-otlp-proto": "^0.302.0",
     "@opentelemetry/exporter-trace-otlp-proto": "^0.302.0",
     "@opentelemetry/instrumentation": "^0.302.0",
