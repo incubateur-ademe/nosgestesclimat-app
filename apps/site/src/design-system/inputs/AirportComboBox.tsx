@@ -1,7 +1,6 @@
 'use client'
 
 import type { ReactNode } from 'react'
-import { useId } from 'react'
 
 import {
   Combobox,
@@ -11,7 +10,6 @@ import {
   ComboboxItem,
   ComboboxList,
 } from '@/design-system/shadcn/combobox'
-import { useClientTranslation } from '@/hooks/useClientTranslation'
 import { cn } from '@/utils/cn'
 
 import { defaultInputStyleClassNames } from './TextInput'
@@ -54,18 +52,9 @@ export default function AirportComboBox({
   required = false,
   className,
 }: AirportComboBoxProps) {
-  const { t } = useClientTranslation()
-  const id = useId()
-  const inputId = `airport-combobox-${id}`
-  const labelId = `airport-combobox-label-${id}`
-  const helperTextId = `airport-combobox-helper-${id}`
-  const errorId = `airport-combobox-error-${id}`
-  const loadErrorId = `airport-combobox-load-error-${id}`
-
   const {
     status,
     isBusy,
-    canSearch,
     inputValue,
     results,
     selectedAirport,
@@ -75,33 +64,23 @@ export default function AirportComboBox({
     handleValueChange,
     handleInputBlur,
     retry,
-  } = useAirportComboBox({ defaultValue, onChange })
-
-  const describedBy =
-    [
-      helperText ? helperTextId : null,
-      error ? errorId : null,
-      status === 'error' ? loadErrorId : null,
-    ]
-      .filter(Boolean)
-      .join(' ') || undefined
-
-  const emptyMessage = (() => {
-    if (status === 'error') return null
-
-    if (isBusy) {
-      return t('airportComboBox.searching', 'Recherche…')
-    }
-
-    if (!canSearch) {
-      return t(
-        'airportComboBox.hint',
-        'Saisissez au moins 2 caractères pour rechercher un aéroport'
-      )
-    }
-
-    return t('airportComboBox.noResults', 'Aucun aéroport trouvé')
-  })()
+    inputId,
+    labelId,
+    helperTextId,
+    errorId,
+    loadErrorId,
+    describedBy,
+    emptyMessage,
+    placeholderText,
+    loadErrorMessage,
+    retryLabel,
+  } = useAirportComboBox({
+    defaultValue,
+    onChange,
+    placeholder,
+    helperText,
+    error,
+  })
 
   return (
     <div className={cn('flex w-full flex-col items-start', className)}>
@@ -141,13 +120,7 @@ export default function AirportComboBox({
         required={required}>
         <ComboboxInput
           id={inputId}
-          placeholder={
-            placeholder ??
-            t(
-              'airportComboBox.placeholder',
-              'Tapez une ville ou un code (ex. Paris, CDG)'
-            )
-          }
+          placeholder={placeholderText}
           showTrigger={false}
           disabled={disabled}
           required={required}
@@ -197,17 +170,12 @@ export default function AirportComboBox({
           id={loadErrorId}
           role="alert"
           className="mt-2 flex flex-wrap items-center gap-2 text-sm text-red-800">
-          <span>
-            {t(
-              'airportComboBox.loadError',
-              'Impossible de charger la liste des aéroports'
-            )}
-          </span>
+          <span>{loadErrorMessage}</span>
           <button
             type="button"
             className="text-primary-700 font-medium underline"
             onClick={retry}>
-            {t('airportComboBox.retry', 'Réessayer')}
+            {retryLabel}
           </button>
         </div>
       ) : null}
