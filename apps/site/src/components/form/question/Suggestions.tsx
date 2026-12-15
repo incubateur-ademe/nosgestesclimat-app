@@ -11,8 +11,10 @@ import {
   getHoverBorderCategoryColor,
   getTextCategoryColor,
 } from '@/helpers/getCategoryColorClass'
-import { useAnswerDrafts } from '@/providers/simulator/SimulatorProvider'
-import { useFormFlow } from '@/providers/form/FormFlowProvider'
+import {
+  useAnswerEditor,
+  useFormFlow,
+} from '@/providers/form/FormFlowProvider'
 import { trackEvent } from '@/utils/analytics/trackEvent'
 import { capitalizeString } from '@/utils/capitalizeString'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
@@ -25,7 +27,7 @@ interface Props {
 }
 
 export default function Suggestions({ question, suggestions }: Props) {
-  const { applySuggestion } = useAnswerDrafts()
+  const { applySuggestion } = useAnswerEditor()
 
   const { currentCategory } = useFormFlow()
 

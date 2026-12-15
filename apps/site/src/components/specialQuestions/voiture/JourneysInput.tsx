@@ -1,4 +1,4 @@
-import { useAnswerDrafts } from '@/providers/simulator/SimulatorProvider'
+import { useAnswerEditor } from '@/providers/form/FormFlowProvider'
 import type { Journey } from '@/types/journey'
 
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -30,7 +30,7 @@ export default function JourneysInput({
   setTempValue,
   setDisplayedValue,
 }: Props) {
-  const { answerQuestion } = useAnswerDrafts()
+  const { writeAnswer } = useAnswerEditor()
 
   const [isInitialized, setIsInitialized] = useState(false)
 
@@ -92,25 +92,25 @@ export default function JourneysInput({
     if (prevNumPassengers.current === averagePassengers) return
 
     // The passengers question is still asked, with this value.
-    answerQuestion(
+    writeAnswer(
       'transport . voiture . voyageurs',
       { kind: 'number', value: averagePassengers },
       { fold: false }
     )
     prevNumPassengers.current = averagePassengers
-  }, [averagePassengers, answerQuestion])
+  }, [averagePassengers, writeAnswer])
 
   useEffect(() => {
     if (prevTotal.current === total) return
 
     setTempValue?.(total)
     setDisplayedValue?.(String(total))
-    answerQuestion(question, { kind: 'number', value: total })
+    writeAnswer(question, { kind: 'number', value: total })
     prevTotal.current = total
   }, [
     total,
     averagePassengers,
-    answerQuestion,
+    writeAnswer,
     setTempValue,
     question,
     setDisplayedValue,

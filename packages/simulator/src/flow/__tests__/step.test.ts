@@ -1,5 +1,6 @@
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import { describe, expect, it } from 'vitest'
+import { one, q } from '../../__tests__/questions.ts'
 import {
   getNextStep,
   getPrevStep,
@@ -7,9 +8,6 @@ import {
   resolveStep,
   type Step,
 } from '../step.ts'
-
-const q = (...names: string[]) => names as DottedName[]
-const one = (name: string) => name as DottedName
 
 describe('resolveStep', () => {
   const baseQuestions = {

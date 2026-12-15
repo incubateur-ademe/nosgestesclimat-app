@@ -3,8 +3,9 @@ import rules from '@incubateur-ademe/nosgestesclimat/public/co2-model.FR-lang.fr
 import { act, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import useAnswer from '@/hooks/simulation/useAnswer'
+import useAnswerDraft from '@/hooks/simulation/useAnswerDraft'
 import useQuestion from '@/hooks/simulation/useQuestion'
+import FormFlowProvider from '@/providers/form/FormFlowProvider'
 import SimulatorProvider, { useRule, useSimulator } from '../SimulatorProvider'
 
 const CAR_USER_QUESTION =
@@ -133,7 +134,7 @@ describe('SimulatorProvider', { timeout: 30_000 }, () => {
     vi.useFakeTimers()
 
     function SurfaceField() {
-      const surface = useAnswer(SURFACE_QUESTION)
+      const surface = useAnswerDraft(SURFACE_QUESTION)
       return (
         <button
           onClick={() => {
@@ -156,7 +157,9 @@ describe('SimulatorProvider', { timeout: 30_000 }, () => {
 
     const { rerender } = render(
       <SimulatorProvider rules={rules as unknown as NGCRules}>
-        <UnmountProbe showInput />
+        <FormFlowProvider>
+          <UnmountProbe showInput />
+        </FormFlowProvider>
       </SimulatorProvider>
     )
 
@@ -167,7 +170,9 @@ describe('SimulatorProvider', { timeout: 30_000 }, () => {
 
     rerender(
       <SimulatorProvider rules={rules as unknown as NGCRules}>
-        <UnmountProbe showInput={false} />
+        <FormFlowProvider>
+          <UnmountProbe showInput={false} />
+        </FormFlowProvider>
       </SimulatorProvider>
     )
 
@@ -190,7 +195,7 @@ describe('SimulatorProvider', { timeout: 30_000 }, () => {
     }
 
     function DraftInput() {
-      const surface = useAnswer(SURFACE_QUESTION)
+      const surface = useAnswerDraft(SURFACE_QUESTION)
       return (
         <button
           onClick={() => {
@@ -203,8 +208,10 @@ describe('SimulatorProvider', { timeout: 30_000 }, () => {
 
     render(
       <SimulatorProvider rules={rules as unknown as NGCRules}>
-        <SimulatorConsumer />
-        <DraftInput />
+        <FormFlowProvider>
+          <SimulatorConsumer />
+          <DraftInput />
+        </FormFlowProvider>
       </SimulatorProvider>
     )
 

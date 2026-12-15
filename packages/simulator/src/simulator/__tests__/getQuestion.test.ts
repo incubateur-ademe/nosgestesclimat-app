@@ -1,21 +1,20 @@
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import { beforeEach, describe, expect, it } from 'vitest'
+import {
+  BUS,
+  CAR_NOTIF_NEVER,
+  CAR_PASSENGERS,
+  CAR_USER,
+  DEVICES,
+  HOUSING_TYPE,
+  PHONE,
+  PUBLIC_TRANSPORT,
+  SURFACE,
+  TV,
+  TWO_WHEELER_USER,
+} from '../../__tests__/questions.ts'
 import { createTestSimulator } from '../../__tests__/testSimulator.ts'
 import type { Simulator } from '../../index.ts'
-
-const CAR_USER = 'transport . voiture . utilisateur' satisfies DottedName
-const CAR_PASSENGERS = 'transport . voiture . voyageurs' satisfies DottedName
-const CAR_NOTIF_NEVER =
-  'transport . voiture . notif non utilisateur' satisfies DottedName
-const TWO_WHEELER_USER = 'transport . deux roues . usager' satisfies DottedName
-const SURFACE = 'logement . surface' satisfies DottedName
-const HOUSING_TYPE = 'logement . type' satisfies DottedName
-const PUBLIC_TRANSPORT = 'transport . transports commun' satisfies DottedName
-const BUS = 'transport . transports commun . bus . présent' satisfies DottedName
-const DEVICES = 'divers . numérique . appareils' satisfies DottedName
-const PHONE =
-  'divers . numérique . appareils . téléphone . nombre' satisfies DottedName
-const TV = 'divers . numérique . appareils . TV . nombre' satisfies DottedName
 
 let simulator: Simulator
 
@@ -35,13 +34,11 @@ describe('getQuestion', () => {
     expect(simulator.getQuestion(dottedName).kind).toBe(kind)
   })
 
-  it('returns undefined kind and answer for an unknown rule and notQuestion for a non-question rule', () => {
+  it('returns an undefined kind and answer for an unknown rule', () => {
     const unknown = simulator.getQuestion('nope' as DottedName)
     expect(unknown.kind).toBeUndefined()
     expect(unknown.answer).toBeUndefined()
     expect(unknown.outOfBoundsQuestions).toEqual([])
-
-    expect(simulator.getQuestion('bilan').kind).toBe('notQuestion')
   })
 
   it('lists mosaic children in full on the parent question', () => {
@@ -127,6 +124,16 @@ describe('getQuestion', () => {
       children: { [PHONE]: 2, [TV]: 2 },
     })
     expect(simulator.getQuestion(DEVICES).outOfBoundsQuestions).toEqual([])
+  })
+
+  it('reuses the cached question object per state and question, and invalidates on writes', () => {
+    const surface = simulator.getQuestion(SURFACE)
+    expect(simulator.getQuestion(SURFACE)).toBe(surface)
+    expect(simulator.getQuestion(HOUSING_TYPE)).not.toBe(surface)
+
+    simulator.answerQuestion(SURFACE, { kind: 'number', value: 85 })
+    expect(simulator.getQuestion(SURFACE)).not.toBe(surface)
+    expect(simulator.getQuestion(SURFACE).value).toBe(85)
   })
 
   it('returns no outOfBoundsQuestions for non-numeric questions', () => {

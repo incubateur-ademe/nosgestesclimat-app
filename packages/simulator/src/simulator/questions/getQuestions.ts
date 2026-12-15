@@ -1,6 +1,8 @@
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
-import type { TestCategory } from '../../model/categories.ts'
-import type { SafeEvaluate } from '../../types.ts'
+import { memoize } from '../../memoize.ts'
+import { orderedTestCategoriesWithProfile } from '../../model/categories.ts'
+import type { SimulatorModel } from '../../model/createModel.ts'
+import type { Situation } from '../../types.ts'
 import {
   getFoldedQuestions,
   getMissingVariables,
@@ -11,66 +13,70 @@ import {
 } from './questionLists.ts'
 
 interface Props {
-  root: DottedName
-  evaluate: SafeEvaluate
-  categories: TestCategory[]
-  subcategories: DottedName[]
+  model: SimulatorModel
+  situation: Situation
   foldedSteps: DottedName[]
-  everyQuestions: DottedName[]
-  everyMosaicChildrenWithParent: Record<DottedName, DottedName[]>
 }
+
+const computeQuestions = memoize(
+  (
+    model: SimulatorModel,
+    // Part of the memo key: evaluations read the engine's current situation.
+    _situation: Situation,
+    foldedSteps: DottedName[]
+  ) => {
+    const categories = orderedTestCategoriesWithProfile
+    const missingVariables = getMissingVariables({
+      root: model.root,
+      safeEvaluate: model.evaluate,
+      everyQuestions: model.everyQuestions,
+      everyMosaicChildrenWithParent: model.everyMosaicChildrenWithParent,
+    })
+    const remainingQuestions = getRemainingQuestions({
+      everyQuestions: model.everyQuestions,
+      everyMosaicChildrenWithParent: model.everyMosaicChildrenWithParent,
+      foldedSteps,
+      missingVariables,
+      categories,
+      subcategories: model.subcategories,
+    })
+    const foldedQuestions = getFoldedQuestions({
+      foldedSteps,
+      everyQuestions: model.everyQuestions,
+    })
+    const relevantQuestions = getRelevantQuestions({
+      foldedQuestions,
+      remainingQuestions,
+      categories,
+      subcategories: model.subcategories,
+      missingVariables,
+    })
+    const questionsByCategories = getQuestionsByCategories({
+      categories,
+      sortedRelevantQuestions: relevantQuestions,
+    })
+    const remainingQuestionsByCategories = getRemainingQuestionsByCategories({
+      questionsByCategories,
+      remainingQuestions,
+    })
+    return {
+      missingVariables,
+      remainingQuestions,
+      foldedQuestions,
+      relevantQuestions,
+      questionsByCategories,
+      remainingQuestionsByCategories,
+    }
+  }
+)
+
+export type QuestionModel = ReturnType<typeof computeQuestions>
 
 /** The form's question model: what to ask, in order, and what is left. */
 export function getQuestions({
-  root,
-  evaluate,
-  categories,
-  subcategories,
+  model,
+  situation,
   foldedSteps,
-  everyQuestions,
-  everyMosaicChildrenWithParent,
-}: Props) {
-  const missingVariables = getMissingVariables({
-    root,
-    safeEvaluate: evaluate,
-    everyQuestions,
-    everyMosaicChildrenWithParent,
-  })
-  const remainingQuestions = getRemainingQuestions({
-    everyQuestions,
-    everyMosaicChildrenWithParent,
-    foldedSteps,
-    missingVariables,
-    categories,
-    subcategories,
-  })
-  const foldedQuestions = getFoldedQuestions({
-    foldedSteps,
-    everyQuestions,
-  })
-  const relevantQuestions = getRelevantQuestions({
-    foldedQuestions,
-    remainingQuestions,
-    categories,
-    subcategories,
-    missingVariables,
-  })
-  const questionsByCategories = getQuestionsByCategories({
-    categories,
-    sortedRelevantQuestions: relevantQuestions,
-  })
-  const remainingQuestionsByCategories = getRemainingQuestionsByCategories({
-    questionsByCategories,
-    remainingQuestions,
-  })
-  return {
-    missingVariables,
-    remainingQuestions,
-    foldedQuestions,
-    relevantQuestions,
-    questionsByCategories,
-    remainingQuestionsByCategories,
-  }
+}: Props): QuestionModel {
+  return computeQuestions(model, situation, foldedSteps)
 }
-
-export type QuestionModel = ReturnType<typeof getQuestions>

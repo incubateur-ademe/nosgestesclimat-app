@@ -1,6 +1,6 @@
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import type { Situation } from '../../types.ts'
-import type { QuestionKind } from '../rule/getQuestionKind.ts'
+import type { QuestionKind } from '../questions/getQuestionKind.ts'
 
 export type AnswerKind = Exclude<QuestionKind, 'notQuestion'>
 
