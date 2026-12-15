@@ -234,6 +234,7 @@ describe('syncNotionActions', () => {
         slug: 'my-slug',
         trackingId: row.tracking_id,
         theme: validTheme,
+        ruleId: row.rule_id,
         ruleIdV2: defaultRule.id,
         targeted: row.targeted,
         title: row.front_title_fr,
