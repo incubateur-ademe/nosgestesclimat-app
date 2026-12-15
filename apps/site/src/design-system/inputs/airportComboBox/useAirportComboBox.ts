@@ -53,13 +53,13 @@ export function useAirportComboBox({
       // The request hooks expose failures as state; closing the popup and
       // raising the alert is the error policy owned by this hook.
       // eslint-disable-next-line react-hooks/set-state-in-effect
-      setOpen(false)
+      setIsOpen(false)
       setLoadError(true)
     }
   }, [searchError])
 
   const results = getDisplayedAirports({
-    open,
+    isOpen,
     inputValue,
     selectedAirport,
     searchResults,
