@@ -1,0 +1,109 @@
+import type { DottedName, Persona } from '@incubateur-ademe/nosgestesclimat'
+import personas from '@incubateur-ademe/nosgestesclimat/public/personas-fr.json' with { type: 'json' }
+import { describe, expect, it } from 'vitest'
+import type { Answer, Simulator } from '../index.ts'
+import {
+  createTestFlowController,
+  createTestSimulator,
+} from './testSimulator.ts'
+
+const unquote = (choice: string) =>
+  choice.startsWith("'") ? choice.slice(1, -1) : choice
+
+function getPersonaAnswer(
+  simulator: Simulator,
+  question: DottedName,
+  situation: Persona['situation']
+): Answer | undefined {
+  const { kind, mosaicChildren } = simulator.getQuestion(question)
+  const raw = situation[question]
+
+  switch (kind) {
+    case 'boolean':
+      return raw === 'oui'
+        ? { kind, value: true }
+        : raw === 'non'
+          ? { kind, value: false }
+          : undefined
+    case 'number':
+      return typeof raw === 'number' ? { kind, value: raw } : undefined
+    case 'choices':
+      return typeof raw === 'string' ? { kind, value: unquote(raw) } : undefined
+    case 'selectMosaic': {
+      // The UI only checks the children marked "oui"; an all-"non" mosaic is skipped.
+      if (!mosaicChildren.some((child) => situation[child] === 'oui')) {
+        return undefined
+      }
+      const children: Partial<Record<DottedName, boolean>> = Object.fromEntries(
+        mosaicChildren.map((child) => [child, situation[child] === 'oui'])
+      )
+      return { kind, none: false, children }
+    }
+    case 'numberMosaic': {
+      if (
+        !mosaicChildren.some((child) => typeof situation[child] === 'number')
+      ) {
+        return undefined
+      }
+      const children: Partial<Record<DottedName, number>> = Object.fromEntries(
+        mosaicChildren.map((child) => {
+          const value = situation[child]
+          return [child, typeof value === 'number' ? value : 0]
+        })
+      )
+      return { kind, none: false, children }
+    }
+    default:
+      return undefined
+  }
+}
+
+function playPersona(situation: Persona['situation']): Simulator {
+  const simulator = createTestSimulator()
+  const flow = createTestFlowController(simulator)
+
+  while (true) {
+    const currentFlow = flow.flow
+    const question = currentFlow.currentQuestion
+    if (!question) break
+    // The last folded question shows the end button instead of a Next button.
+    if (!currentFlow.hasNext && simulator.getQuestion(question).isFolded) {
+      break
+    }
+
+    const answer = getPersonaAnswer(simulator, question, situation)
+    if (!answer) {
+      currentFlow.skip()
+    } else {
+      simulator.answerQuestion(question, answer)
+      currentFlow.goNext()
+    }
+  }
+
+  // Clicking the end button runs goNext, which dismisses the last notification.
+  flow.flow.goNext()
+  return simulator
+}
+
+describe('personas', () => {
+  for (const [dottedName, persona] of Object.entries(personas)) {
+    it(`writes the expected situation and folded steps for persona « ${persona.nom} »`, async () => {
+      const simulator = playPersona(persona.situation)
+      const situation = Object.fromEntries(
+        Object.entries(simulator.situation).sort(([a], [b]) =>
+          a.localeCompare(b)
+        )
+      )
+      const snapshot = JSON.stringify(
+        { situation, foldedSteps: simulator.foldedSteps },
+        null,
+        2
+      )
+      const name = dottedName.replace('personas . ', '').replaceAll(' ', '-')
+
+      await expect(`${snapshot}\n`).toMatchFileSnapshot(
+        `./__snapshots__/personas.test.ts/${name}.json`
+      )
+    })
+  }
+})
