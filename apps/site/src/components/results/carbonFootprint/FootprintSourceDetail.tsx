@@ -74,8 +74,8 @@ function ImpactColumn({
             type="button"
             aria-expanded={isTextShown}
             aria-controls={textId}
-            onClick={() => setIsTextShown(!isTextShown)}
-            className="text-primary-700 focus-visible:ring-primary-700 self-start rounded-sm text-sm font-bold underline focus:outline-hidden focus-visible:ring-2 md:hidden">
+            onClick={() => setIsTextShown((prev) => !prev)}
+            className="text-primary-700 focus-visible:ring-primary-700 self-start text-sm font-bold underline focus:outline-hidden focus-visible:ring-2 md:hidden">
             {isTextShown
               ? t('results.footprintSources.impact.showLess', 'Voir moins')
               : t('results.footprintSources.impact.showMore', 'Voir plus')}
@@ -147,8 +147,8 @@ function SolutionsColumn({
           type="button"
           aria-controls={listId}
           aria-expanded={areAllActionsShown}
-          onClick={() => setAreAllActionsShown(!areAllActionsShown)}
-          className="text-primary-700 focus-visible:ring-primary-700 self-start rounded-full text-sm font-bold underline focus:outline-hidden focus-visible:ring-2">
+          onClick={() => setAreAllActionsShown((prev) => !prev)}
+          className="text-primary-700 focus-visible:ring-primary-700 self-start text-sm font-bold underline focus:outline-hidden focus-visible:ring-2">
           {areAllActionsShown
             ? t('results.footprintSources.solutions.hideActions', 'Masquer')
             : t(
