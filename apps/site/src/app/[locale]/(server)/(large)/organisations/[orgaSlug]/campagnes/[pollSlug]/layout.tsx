@@ -2,7 +2,7 @@ import { getServerTranslation } from '@/helpers/getServerTranslation'
 import { getMetadataObject } from '@/helpers/metadata/getMetadataObject'
 import { getCachedRules } from '@/helpers/modelFetching/getCachedRules'
 import type { Locale } from '@/i18nConfig'
-import { SimulatorProvider } from '@/publicodes-state'
+import SimulatorProvider from '@/providers/simulator/SimulatorProvider'
 import type { DefaultPageProps } from '@/types'
 export async function generateMetadata({
   params,

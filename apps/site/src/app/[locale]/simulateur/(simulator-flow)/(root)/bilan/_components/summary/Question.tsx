@@ -9,7 +9,9 @@ import {
   getTextDarkColor,
 } from '@/helpers/getCategoryColorClass'
 import { useDebug } from '@/hooks/useDebug'
-import { useFormFlow, useQuestion, useSimulator } from '@/publicodes-state'
+import { useFormFlow } from '@/providers/form/FormFlowProvider'
+import useQuestion from '@/hooks/simulation/useQuestion'
+import { useSimulator } from '@/providers/simulator/SimulatorProvider'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import { cn } from 'cn'
 

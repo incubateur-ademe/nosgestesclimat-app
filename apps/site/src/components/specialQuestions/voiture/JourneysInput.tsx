@@ -1,4 +1,4 @@
-import { useAnswerDrafts } from '@/publicodes-state'
+import { useAnswerDrafts } from '@/providers/simulator/SimulatorProvider'
 import type { Journey } from '@/types/journey'
 
 import { useEffect, useMemo, useRef, useState } from 'react'

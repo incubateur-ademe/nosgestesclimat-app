@@ -1,5 +1,5 @@
-import type { Metric } from '@/publicodes-state/types'
 import type { Participant } from '@/types/groups'
+import type { Metric } from '@/types/simulation'
 import type { Metrics } from '@incubateur-ademe/nosgestesclimat'
 import { isSimulationCompleted } from '@nosgestesclimat/core/features/simulations/helpers/simulation-guards'
 import { getParticipantFootprint } from './getParticipantFootprint'

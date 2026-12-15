@@ -3,11 +3,10 @@ import MainHooks from '@/app/[locale]/_components/mainLayoutProviders/MainHooks'
 import QueryClientProviderWrapper from '@/app/[locale]/_components/mainLayoutProviders/QueryClientProviderWrapper'
 import { CookieConsentProvider } from '@/components/cookies/useCookieManagement'
 import ErrorBoundary from '@/components/error/ErrorBoundary'
-import { SimulationMetaProvider } from '@/components/providers/SimulationMetaProvider'
-import PRNumberHook from '@/components/providers/simulationProviders/PRNumberHook'
+import { SimulationMetaProvider } from '@/providers/SimulationMetaProvider'
 import type { Simulation } from '@/helpers/server/model/simulations'
-import { SimulatorProvider } from '@/publicodes-state'
-import UserProvider from '@/publicodes-state/providers/userProvider/provider'
+import SimulatorProvider from '@/providers/simulator/SimulatorProvider'
+import UserProvider from '@/providers/user/UserProvider'
 import { faker } from '@faker-js/faker'
 import type { DottedName, NGCRules } from '@incubateur-ademe/nosgestesclimat'
 import rules from '@incubateur-ademe/nosgestesclimat/public/co2-model.FR-lang.fr.json'
@@ -91,7 +90,6 @@ interface ProviderConfig {
   iframeOptions?: boolean
   mainHooks?: boolean
   engine?: boolean
-  PRNumber?: boolean
   cookieConsent?: boolean
 }
 
@@ -158,12 +156,7 @@ const TestWrapper = ({
     wrapped = <ErrorBoundary>{wrapped}</ErrorBoundary>
   }
 
-  return (
-    <>
-      {providers.PRNumber && <PRNumberHook setPRNumber={() => {}} />}
-      {wrapped}
-    </>
-  )
+  return wrapped
 }
 
 export const renderWithWrapper = (

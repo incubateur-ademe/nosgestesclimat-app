@@ -2,7 +2,7 @@
 
 import Trans from '@/components/translation/trans/TransClient'
 import Button from '@/design-system/buttons/Button'
-import { useSimulator } from '@/publicodes-state'
+import { useSimulator } from '@/providers/simulator/SimulatorProvider'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import { toPng } from 'html-to-image'
 import CategoryChart from './ravijenChart/CategoryChart'

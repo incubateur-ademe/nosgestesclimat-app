@@ -1,4 +1,5 @@
-import { useFormFlow, useSimulator } from '@/publicodes-state'
+import { useFormFlow } from '@/providers/form/FormFlowProvider'
+import { useSimulator } from '@/providers/simulator/SimulatorProvider'
 import type { Metrics } from '@incubateur-ademe/nosgestesclimat'
 import { useEffect, useMemo, useRef, useState } from 'react'
 

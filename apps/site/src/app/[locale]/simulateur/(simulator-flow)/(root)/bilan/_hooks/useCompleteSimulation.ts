@@ -1,5 +1,5 @@
-import { useSimulationMeta } from '@/components/providers/SimulationMetaProvider'
-import { useSimulator } from '@/publicodes-state'
+import { useSimulationMeta } from '@/providers/SimulationMetaProvider'
+import { useSimulator } from '@/providers/simulator/SimulatorProvider'
 import { completeSimulation as completeSimulationAction } from '@/services/simulations/complete-simulation'
 import type { CompleteSimulationPayload } from '@/services/simulations/complete-simulation-payload.schema'
 import { getComputedResults } from '@nosgestesclimat/core/features/simulations/helpers/get-computed-results'

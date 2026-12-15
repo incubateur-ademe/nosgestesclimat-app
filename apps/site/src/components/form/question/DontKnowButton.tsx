@@ -1,12 +1,12 @@
 'use client'
 
-import { useOptionalSimulationMeta } from '@/components/providers/SimulationMetaProvider'
+import { useOptionalSimulationMeta } from '@/providers/SimulationMetaProvider'
 import Trans from '@/components/translation/trans/TransClient'
 import { captureClickFormNav } from '@/constants/tracking/trackers'
 import Button from '@/design-system/buttons/Button'
 import { getSimulationMode } from '@/helpers/server/model/simulations'
 import { useClientTranslation } from '@/hooks/useClientTranslation'
-import { useFormFlow } from '@/publicodes-state'
+import { useFormFlow } from '@/providers/form/FormFlowProvider'
 import { trackEvent } from '@/utils/analytics/trackEvent'
 import type { DottedName, NodeValue } from '@incubateur-ademe/nosgestesclimat'
 

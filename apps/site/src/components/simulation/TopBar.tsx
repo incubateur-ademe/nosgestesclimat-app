@@ -3,7 +3,7 @@
 import BlockSkeleton from '@/design-system/layout/BlockSkeleton'
 import Link from '@/design-system/links/Link'
 import { useIsClient } from '@/hooks/useIsClient'
-import { useOptionalFormFlow } from '@/publicodes-state'
+import { useOptionalFormFlow } from '@/providers/form/FormFlowProvider'
 import { cn } from 'cn'
 import Logo from '../misc/Logo'
 import TotalFootprintNumber from '../misc/TotalFootprintNumber'

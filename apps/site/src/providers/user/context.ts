@@ -1,8 +1,14 @@
 'use client'
 
+import type { UserSession } from '@nosgestesclimat/core/features/auth/types/user-session'
 import type { Dispatch, SetStateAction } from 'react'
 import { createContext } from 'react'
-import type { Tutorials, User } from '../../types'
+
+export type User = UserSession & {
+  name?: string
+}
+
+export type Tutorials = Record<string, boolean>
 
 interface UserContextType {
   user: User | null
