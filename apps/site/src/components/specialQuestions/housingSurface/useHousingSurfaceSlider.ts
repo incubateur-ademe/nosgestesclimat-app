@@ -2,7 +2,7 @@
 
 import { captureHousingSurfaceAnswer } from '@/constants/tracking/trackers'
 import type { SliderNumberInputSource } from '@/design-system/inputs/SliderNumberInput'
-import useAnswer from '@/hooks/simulation/useAnswer'
+import useAnswerDraft from '@/hooks/simulation/useAnswerDraft'
 import useQuestion from '@/hooks/simulation/useQuestion'
 import { useClientTranslation } from '@/hooks/useClientTranslation'
 import { trackEvent } from '@/utils/analytics/trackEvent'
@@ -25,12 +25,12 @@ export function useHousingSurfaceSlider(question: DottedName) {
   const { t } = useClientTranslation()
 
   const { value } = useQuestion(question)
-  const answer = useAnswer(question)
+  const answerDraft = useAnswerDraft(question)
 
   const [surface, setSurface] = useState<number | null>(() => {
     const initialSurface =
-      answer?.kind === 'number' && answer.value !== undefined
-        ? answer.value
+      answerDraft?.kind === 'number' && answerDraft.value !== undefined
+        ? answerDraft.value
         : value
 
     return typeof initialSurface === 'number'
@@ -41,8 +41,8 @@ export function useHousingSurfaceSlider(question: DottedName) {
   const handleValueCommit = useCallback(
     (nextSurface: number, source: SliderNumberInputSource) => {
       setSurface(nextSurface)
-      if (answer?.kind === 'number') {
-        answer.onChange(nextSurface)
+      if (answerDraft?.kind === 'number') {
+        answerDraft.onChange(nextSurface)
       }
       trackEvent(
         captureHousingSurfaceAnswer({
@@ -52,7 +52,7 @@ export function useHousingSurfaceSlider(question: DottedName) {
         })
       )
     },
-    [answer, question]
+    [answerDraft, question]
   )
 
   const hintLabels: Record<HintKey, string> = {

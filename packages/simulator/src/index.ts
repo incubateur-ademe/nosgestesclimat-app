@@ -1,15 +1,19 @@
 // Public API: what is not exported here stays private.
 export {
-  createAnswerDrafts,
-  type AnswerDraftMap,
-  type AnswerDrafts,
-  type AnswerDraftsOptions,
-} from './drafts/createAnswerDrafts.ts'
-export type {
-  AnswerView,
-  CommitScheduler,
-  MosaicChildView,
-} from './drafts/getAnswerView.ts'
+  createCommitScheduler,
+  type CommitScheduler,
+} from './drafts/commitScheduler.ts'
+export {
+  createAnswerEditor,
+  type AnswerDraft,
+  type AnswerEditor,
+  type AnswerEditorOptions,
+} from './drafts/createAnswerEditor.ts'
+export {
+  getAnswerDraftView,
+  type AnswerDraftView,
+  type MosaicChildView,
+} from './drafts/getAnswerDraftView.ts'
 export {
   getFormFlow,
   type FormFlow,
@@ -41,7 +45,7 @@ export {
   type Simulator,
   type SimulatorOptions,
 } from './simulator/createSimulator.ts'
-export type { QuestionKind } from './simulator/rule/getQuestionKind.ts'
+export type { QuestionKind } from './simulator/questions/getQuestionKind.ts'
 export {
   COMPLETED_SIMULATION_STATUSES,
   SIMULATION_STATUSES,

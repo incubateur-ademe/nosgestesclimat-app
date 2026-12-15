@@ -1,19 +1,16 @@
-import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import { beforeEach, describe, expect, it } from 'vitest'
+import {
+  BREAKFAST,
+  CAR_KM,
+  CAR_PASSENGERS,
+  CAR_USER,
+  HOT_DRINKS,
+  HOUSING_TYPE,
+  SURFACE,
+  TWO_WHEELER_USER,
+} from '../../__tests__/questions.ts'
 import { createTestSimulator } from '../../__tests__/testSimulator.ts'
 import type { Simulator } from '../../index.ts'
-
-const CAR_USER = 'transport . voiture . utilisateur' satisfies DottedName
-const CAR_KM = 'transport . voiture . km' satisfies DottedName
-const CAR_PASSENGERS = 'transport . voiture . voyageurs' satisfies DottedName
-const TWO_WHEELER_USER = 'transport . deux roues . usager' satisfies DottedName
-const SURFACE = 'logement . surface' satisfies DottedName
-const HOUSING_TYPE = 'logement . type' satisfies DottedName
-const PUBLIC_TRANSPORT = 'transport . transports commun' satisfies DottedName
-const BUS = 'transport . transports commun . bus . présent' satisfies DottedName
-const BREAKFAST =
-  'alimentation . petit déjeuner . par jour' satisfies DottedName
-const HOT_DRINKS = 'alimentation . boisson . chaude' satisfies DottedName
 
 let simulator: Simulator
 
@@ -145,43 +142,6 @@ describe('answerQuestion', () => {
 
     expect(simulator.situation).toMatchObject({ [CAR_PASSENGERS]: 2 })
     expect(simulator.foldedSteps).toEqual([CAR_USER])
-  })
-})
-
-describe('clearAnswer', () => {
-  it('withdraws a scalar answer and keeps the question folded', () => {
-    simulator.answerQuestion(CAR_USER, {
-      kind: 'choices',
-      value: 'propriétaire',
-    })
-    simulator.answerQuestion(CAR_KM, { kind: 'number', value: 1000 })
-    simulator.clearAnswer(CAR_KM)
-
-    expect(simulator.situation).toEqual({ [CAR_USER]: "'propriétaire'" })
-    expect(simulator.foldedSteps).toEqual([CAR_USER, CAR_KM])
-  })
-
-  it('withdraws a choice answer', () => {
-    simulator.answerQuestion(CAR_USER, {
-      kind: 'choices',
-      value: 'propriétaire',
-    })
-    simulator.clearAnswer(CAR_USER)
-
-    expect(simulator.situation).toEqual({})
-  })
-
-  it('withdraws every child of a mosaic and keeps the parent folded', () => {
-    simulator.answerQuestion(PUBLIC_TRANSPORT, {
-      kind: 'selectMosaic',
-      none: false,
-      children: { [BUS]: true },
-    })
-    simulator.clearAnswer(PUBLIC_TRANSPORT)
-
-    expect(simulator.situation).toEqual({})
-    expect(simulator.foldedSteps).toEqual([PUBLIC_TRANSPORT])
-    expect(simulator.getQuestion(PUBLIC_TRANSPORT).isMissing).toBe(true)
   })
 })
 

@@ -1,4 +1,5 @@
 import type { DottedName, NodeValue } from '@incubateur-ademe/nosgestesclimat'
+import { memoize } from '../../memoize.ts'
 import type { SimulatorModel } from '../../model/createModel.ts'
 import { toNumericValue } from '../../model/safeEvaluate.ts'
 import { CARBONE, type Situation } from '../../types.ts'
@@ -17,13 +18,12 @@ interface Props {
   foldedSteps: DottedName[]
 }
 
-/** Committed question state and form metadata for one rule. */
-export function getQuestionProjection({
-  model,
-  dottedName,
-  situation,
-  foldedSteps,
-}: Props) {
+function computeQuestion(
+  model: SimulatorModel,
+  situation: Situation,
+  foldedSteps: DottedName[],
+  dottedName: DottedName
+) {
   const exists = model.hasRule(dottedName)
   const rule = model.getRule(dottedName)
   const evaluation = model.evaluate(dottedName, CARBONE)
@@ -34,12 +34,23 @@ export function getQuestionProjection({
     rule: exists ? rule : undefined,
     evaluation,
   })
+  const mosaicChildren = rule.mosaic?.children ?? []
+  const mosaicChildrenBounds: Partial<
+    Record<DottedName, { floor: number; ceiling: number }>
+  > =
+    kind === 'numberMosaic'
+      ? (Object.fromEntries(
+          mosaicChildren.map((child) => {
+            const { floor, ceiling } = model.getRule(child)
+            return [child, { floor, ceiling }]
+          })
+        ) as Partial<Record<DottedName, { floor: number; ceiling: number }>>)
+      : {}
   const { activeNotifications } = getNotifications({
     dottedName,
     everyNotifications: model.everyNotifications,
     safeEvaluate: model.evaluate,
   })
-  const mosaicChildren = rule.mosaic?.children ?? []
   const noneOption = rule.mosaic?.noneOption
   const choices = getChoices({
     dottedName,
@@ -59,13 +70,15 @@ export function getQuestionProjection({
       ? answerFromSituation(kind, situation, dottedName, mosaicChildren)
       : undefined
   const outOfBoundsQuestions = getOutOfBoundsQuestions({
-    getBounds: (name) => model.getRule(name),
+    getBounds: (name) =>
+      name === dottedName ? rule : (mosaicChildrenBounds[name] ?? rule),
     dottedName,
     answer,
     mosaicChildren,
   })
 
   return {
+    dottedName,
     ...rule,
     value,
     numericValue,
@@ -77,6 +90,8 @@ export function getQuestionProjection({
     /** The mosaic's none option label kind; undefined for a non-mosaic. */
     noneOption,
     displayValue,
+    /** Bounds per mosaic child, used to validate live drafts. */
+    mosaicChildrenBounds,
     isMissing: missing,
     /** True when in `foldedSteps`, answered or not. */
     isFolded,
@@ -87,4 +102,16 @@ export function getQuestionProjection({
   }
 }
 
-export type QuestionProjection = ReturnType<typeof getQuestionProjection>
+export type Question = ReturnType<typeof computeQuestion>
+
+const memoizedQuestion = memoize(computeQuestion)
+
+/** Committed question state and form metadata for one rule. */
+export function getQuestion(props: Props): Question {
+  return memoizedQuestion(
+    props.model,
+    props.situation,
+    props.foldedSteps,
+    props.dottedName
+  )
+}

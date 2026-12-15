@@ -1,15 +1,10 @@
-import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import { describe, expect, it } from 'vitest'
+import { CAR_KM, CAR_USER, HOUSING_TYPE } from '../../__tests__/questions.ts'
 import {
   createTestSimulator,
   testModel,
 } from '../../__tests__/testSimulator.ts'
 import { createSimulator, type SimulationState } from '../../index.ts'
-
-const CAR_USER = 'transport . voiture . utilisateur' satisfies DottedName
-const CAR_KM = 'transport . voiture . km' satisfies DottedName
-const SURFACE = 'logement . surface' satisfies DottedName
-const HOUSING_TYPE = 'logement . type' satisfies DottedName
 
 describe('createSimulator', () => {
   it('binds external state/setState, merges writes in one tick, and resyncs on external reset', () => {
@@ -18,8 +13,8 @@ describe('createSimulator', () => {
       foldedSteps: [],
       status: 'not_started',
     }
-    const setState = (updater: (prev: SimulationState) => SimulationState) => {
-      state = updater(state)
+    const setState = (next: SimulationState) => {
+      state = next
     }
 
     const sim1 = createSimulator({ model: testModel, state, setState })
@@ -43,28 +38,6 @@ describe('createSimulator', () => {
       value: undefined,
     })
     expect(sim3.getNumericValue('bilan')).not.toBe(footprintWithCar)
-  })
-
-  it('isolates reads and writes between two simulators sharing the same compiled model', () => {
-    const simA = createSimulator({ model: testModel })
-    const simB = createSimulator({ model: testModel })
-
-    simA.answerQuestion(CAR_USER, { kind: 'choices', value: 'propriétaire' })
-    simB.answerQuestion(SURFACE, { kind: 'number', value: 120 })
-
-    expect(simA.situation).toEqual({ [CAR_USER]: "'propriétaire'" })
-    expect(simB.situation).toEqual({ [SURFACE]: 120 })
-    expect(simA.isNotApplicable(CAR_KM)).toBe(false)
-    expect(simB.getQuestion(SURFACE).value).toBe(120)
-    expect(simA.getNumericValue('bilan')).not.toBe(
-      simB.getNumericValue('bilan')
-    )
-  })
-
-  it('reports whether a rule exists via hasRule', () => {
-    const simulator = createTestSimulator()
-    expect(simulator.hasRule(SURFACE)).toBe(true)
-    expect(simulator.hasRule('nope' as DottedName)).toBe(false)
   })
 
   it('reports when a rule becomes not applicable via isNotApplicable', () => {
@@ -105,8 +78,8 @@ describe('createSimulator', () => {
       foldedSteps: [],
       status: 'not_started',
     }
-    const setState = (updater: (prev: SimulationState) => SimulationState) => {
-      state = updater(state)
+    const setState = (next: SimulationState) => {
+      state = next
     }
 
     const simulator = createSimulator({ model: testModel, state, setState })
@@ -136,6 +109,7 @@ describe('createSimulator', () => {
     const reopened = createSimulator({
       model: testModel,
       state: { situation: {}, foldedSteps: [], status: 'full_result_seen' },
+      setState: () => {},
     })
     expect(reopened.status).toBe('full_result_seen')
   })

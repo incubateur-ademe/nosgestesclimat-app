@@ -1,174 +1,128 @@
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
-import {
-  orderedCategories,
-  orderedTestCategoriesWithProfile,
-} from '../model/categories.ts'
+import { orderedCategories } from '../model/categories.ts'
 import type { SimulatorModel } from '../model/createModel.ts'
 import { toNumericValue } from '../model/safeEvaluate.ts'
-import type { Metric, Situation } from '../types.ts'
+import type { Metric } from '../types.ts'
 import type { Answer } from './answers/answer.ts'
 import {
   answerQuestion as writeAnswer,
-  clearAnswer as writeClearAnswer,
   dismissNotification as writeDismissNotification,
   foldQuestions as writeFoldQuestions,
   applySuggestion as writeSuggestion,
+  type SimulationBase,
   type SimulationUpdate,
 } from './answers/writeAnswers.ts'
-import {
-  getQuestions as computeQuestions,
-  type QuestionModel,
-} from './questions/getQuestions.ts'
-import { getQuestionProjection } from './rule/getQuestionProjection.ts'
+import { getQuestion } from './questions/getQuestion.ts'
+import { getQuestions } from './questions/getQuestions.ts'
 import {
   deriveSimulationStatus,
   isCompletedSimulationStatus,
   type SimulationStatus,
 } from './status.ts'
 
-export interface SimulationState {
-  situation: Situation
-  foldedSteps: DottedName[]
+export interface SimulationState extends SimulationBase {
   status: SimulationStatus
 }
 
 export interface SimulatorOptions {
   model: SimulatorModel
-  state?: Partial<SimulationState>
-  setState?: (updater: (prev: SimulationState) => SimulationState) => void
+  state: SimulationState
+  setState: (state: SimulationState) => void
 }
 
-/** Bind a compiled model to simulation state. */
-export function createSimulator({
-  model,
-  state: initialState,
-  setState: externalSetState,
-}: SimulatorOptions) {
-  let state: SimulationState = {
-    situation: initialState?.situation ?? {},
-    foldedSteps: initialState?.foldedSteps ?? [],
-    status: initialState?.status ?? 'not_started',
-  }
-  let cachedQuestions:
-    | {
-        situation: Situation
-        foldedSteps: DottedName[]
-        result: QuestionModel
-      }
-    | undefined
+/**
+ * Bind a compiled model to its controlled simulation state.
+ *
+ * @param options.model - Compiled model owned by this simulator; commits mutate its situation.
+ * @param options.state - Simulation state read and updated by the simulator.
+ * @param options.setState - Receives the next state after each effective commit.
+ */
+export function createSimulator(options: SimulatorOptions) {
+  const { model, state: initialState, setState } = options
+  let state = initialState
+  model.setSituation(state.situation)
 
-  const computeQuestionsFor = (
-    situation: Situation,
-    foldedSteps: DottedName[]
-  ): QuestionModel => {
-    if (
-      cachedQuestions &&
-      cachedQuestions.situation === situation &&
-      cachedQuestions.foldedSteps === foldedSteps
-    ) {
-      return cachedQuestions.result
+  const commit = (update: SimulationUpdate) => {
+    const situation = update.situation ?? state.situation
+    const foldedSteps = update.foldedSteps ?? state.foldedSteps
+    if (situation === state.situation && foldedSteps === state.foldedSteps) {
+      return
     }
     model.setSituation(situation)
-    const result = computeQuestions({
-      root: model.root,
-      evaluate: model.evaluate,
-      categories: orderedTestCategoriesWithProfile,
-      subcategories: model.subcategories,
-      foldedSteps,
-      everyQuestions: model.everyQuestions,
-      everyMosaicChildrenWithParent: model.everyMosaicChildrenWithParent,
-    })
-    cachedQuestions = {
-      situation,
-      foldedSteps,
-      result,
-    }
-    return result
+    const status = isCompletedSimulationStatus(state.status)
+      ? state.status
+      : deriveSimulationStatus(
+          state.status,
+          getQuestions({ model, situation, foldedSteps })
+        )
+    state = { situation, foldedSteps, status }
+    setState(state)
   }
-
-  const updateState = (updater: (prev: SimulationState) => SimulationState) => {
-    state = updater(state)
-    externalSetState?.(updater)
-  }
-
-  const apply = (update: SimulationUpdate) => {
-    updateState((prev) => {
-      const situation = update.situation ?? prev.situation
-      const foldedSteps = update.foldedSteps
-        ? update.foldedSteps(prev.foldedSteps)
-        : prev.foldedSteps
-      const status = isCompletedSimulationStatus(prev.status)
-        ? prev.status
-        : deriveSimulationStatus(
-            prev.status,
-            computeQuestionsFor(situation, foldedSteps)
-          )
-      return { situation, foldedSteps, status }
-    })
-  }
-
-  const getQuestion = (name: DottedName) => {
-    model.setSituation(state.situation)
-    return getQuestionProjection({
-      model,
-      dottedName: name,
-      situation: state.situation,
-      foldedSteps: state.foldedSteps,
-    })
-  }
-
-  const getQuestions = (): QuestionModel =>
-    computeQuestionsFor(state.situation, state.foldedSteps)
 
   return {
-    get situation(): Situation {
+    /** Situation values committed so far. */
+    get situation(): SimulationState['situation'] {
       return state.situation
     },
+    /** Questions answered or skipped, in fold order. */
     get foldedSteps(): DottedName[] {
       return state.foldedSteps
     },
+    /** Lifecycle status derived at commit time; a completed simulation never downgrades. */
     get status(): SimulationStatus {
-      return isCompletedSimulationStatus(state.status)
-        ? state.status
-        : deriveSimulationStatus(state.status, getQuestions())
+      return state.status
     },
-    getQuestion,
-    getQuestions,
-    getNumericValue: (name: DottedName, metric?: Metric): number => {
-      model.setSituation(state.situation)
-      return toNumericValue(model.evaluate(name, metric)?.nodeValue)
-    },
+    /** Committed state and metadata for one question. */
+    getQuestion: (name: DottedName) =>
+      getQuestion({
+        model,
+        dottedName: name,
+        situation: state.situation,
+        foldedSteps: state.foldedSteps,
+      }),
+    /** Question lists for the current state. */
+    getQuestions: () =>
+      getQuestions({
+        model,
+        situation: state.situation,
+        foldedSteps: state.foldedSteps,
+      }),
+    /** Numeric value for `name` under `metric` (carbone by default), 0 when non-numeric. */
+    getNumericValue: (name: DottedName, metric?: Metric): number =>
+      toNumericValue(model.evaluate(name, metric)?.nodeValue),
+    /** Whether the model defines `name`. */
     hasRule: model.hasRule,
-    isNotApplicable: (name: DottedName): boolean => {
-      model.setSituation(state.situation)
-      return model.evaluate({ 'est non applicable': name })?.nodeValue === true
-    },
+    /** Whether `name` is not applicable in the current situation. */
+    isNotApplicable: (name: DottedName): boolean =>
+      model.evaluate({ 'est non applicable': name })?.nodeValue === true,
+    /** Commit an answer; folds the question unless `fold` is false. */
     answerQuestion: (
       name: DottedName,
       answer: Answer,
       options?: { fold?: boolean }
     ) => {
-      apply(writeAnswer(model, state.situation, name, answer, options))
+      commit(writeAnswer(model, state, name, answer, options))
     },
+    /** Apply a named suggestion to the situation and fold its question. */
     applySuggestion: (name: DottedName, label: string) => {
-      apply(writeSuggestion(model, state.situation, name, label))
+      commit(writeSuggestion(model, state, name, label))
     },
-    clearAnswer: (name: DottedName) => {
-      const update = writeClearAnswer(model, state.situation, name)
-      if (update) apply(update)
-    },
+    /** Move past questions without answering them. */
     foldQuestions: (names: DottedName[]) => {
-      apply(writeFoldQuestions(names))
+      commit(writeFoldQuestions(state.foldedSteps, names))
     },
+    /** Silence a notification in the current situation without folding. */
     dismissNotification: (name: DottedName) => {
-      apply(writeDismissNotification(model, state.situation, name))
+      commit(writeDismissNotification(model, state, name))
     },
+    /** Categories in display order. */
     categories: orderedCategories,
+    /** Subcategory rules derived from the model. */
     subcategories: model.subcategories,
+    /** Every question rule in the model. */
     everyQuestions: model.everyQuestions,
-    // Still read by RulePage and getComputedResults.
+    /** Underlying Publicodes engine, still read by RulePage and getComputedResults. */
     get engine() {
-      model.setSituation(state.situation)
       return model.engine
     },
   }

@@ -2,13 +2,13 @@ import { renderHook } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { useHousingSurfaceSlider } from '../useHousingSurfaceSlider'
 
-const { useAnswerMock, useQuestionMock } = vi.hoisted(() => ({
-  useAnswerMock: vi.fn(),
+const { useAnswerDraftMock, useQuestionMock } = vi.hoisted(() => ({
+  useAnswerDraftMock: vi.fn(),
   useQuestionMock: vi.fn(),
 }))
 
-vi.mock('@/hooks/simulation/useAnswer', () => ({
-  default: useAnswerMock,
+vi.mock('@/hooks/simulation/useAnswerDraft', () => ({
+  default: useAnswerDraftMock,
 }))
 
 vi.mock('@/hooks/simulation/useQuestion', () => ({
@@ -23,7 +23,7 @@ vi.mock('@/hooks/useClientTranslation', () => ({
 
 function mockQuestion({ answer, value }: { answer?: number; value?: unknown }) {
   useQuestionMock.mockReturnValue({ value })
-  useAnswerMock.mockReturnValue({
+  useAnswerDraftMock.mockReturnValue({
     kind: 'number',
     value: answer,
     onChange: vi.fn(),
@@ -33,7 +33,7 @@ function mockQuestion({ answer, value }: { answer?: number; value?: unknown }) {
 
 describe('useHousingSurfaceSlider', () => {
   beforeEach(() => {
-    useAnswerMock.mockReset()
+    useAnswerDraftMock.mockReset()
     useQuestionMock.mockReset()
   })
 

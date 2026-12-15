@@ -5,11 +5,8 @@ import { isServerSide } from '@/utils/nextjs/isServerSide'
 import type { DottedName, NGCRules } from '@incubateur-ademe/nosgestesclimat'
 import { invariant } from '@nosgestesclimat/core/lib/invariant'
 import {
-  createAnswerDrafts,
   createModel,
   createSimulator,
-  type AnswerDraftMap,
-  type AnswerDrafts,
   type SimulationState,
   type Simulator,
   type SimulatorModel,
@@ -28,8 +25,6 @@ const logger = _logger.child({ scope: 'site.engine.simulator' })
 const ModelContext = createContext<SimulatorModel | undefined>(undefined)
 
 const SimulatorContext = createContext<Simulator | undefined>(undefined)
-
-const AnswerDraftsContext = createContext<AnswerDrafts | undefined>(undefined)
 
 /** Static metadata for one rule, bound to the compiled model so simulation updates do not trigger rerenders. */
 export function useRule(dottedName: DottedName) {
@@ -56,16 +51,6 @@ export function useOptionalSimulator(): Simulator | undefined {
   return useContext(SimulatorContext)
 }
 
-/** The answer drafts controller loaded by SimulatorProvider. */
-export function useAnswerDrafts(): AnswerDrafts {
-  const answerDrafts = useContext(AnswerDraftsContext)
-  invariant(
-    answerDrafts,
-    'useAnswerDrafts() requires a loaded simulator inside SimulatorProvider.'
-  )
-  return answerDrafts
-}
-
 interface Props {
   rules: Partial<NGCRules>
   root?: DottedName
@@ -83,8 +68,6 @@ export default function SimulatorProvider({
     foldedSteps: initialState?.foldedSteps ?? [],
     status: initialState?.status ?? 'not_started',
   }))
-  const [drafts, setDrafts] = useState<AnswerDraftMap>({})
-
   const model = useMemo(
     () => (isServerSide() ? undefined : createModel({ rules, root, logger })),
     [rules, root]
@@ -101,17 +84,6 @@ export default function SimulatorProvider({
     [model, state]
   )
 
-  const answerDrafts = useMemo<AnswerDrafts | undefined>(
-    () =>
-      simulator &&
-      createAnswerDrafts({
-        simulator,
-        drafts,
-        setDrafts,
-      }),
-    [simulator, drafts]
-  )
-
   if (simulator && !simulator.hasRule(root)) {
     notFound()
   }
@@ -119,9 +91,7 @@ export default function SimulatorProvider({
   return (
     <ModelContext.Provider value={model}>
       <SimulatorContext.Provider value={simulator}>
-        <AnswerDraftsContext.Provider value={answerDrafts}>
-          {children}
-        </AnswerDraftsContext.Provider>
+        {children}
       </SimulatorContext.Provider>
     </ModelContext.Provider>
   )
