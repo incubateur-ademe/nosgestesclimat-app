@@ -26,7 +26,7 @@ export default function HighestImpactActionsSection({
       className={cn('flex flex-col gap-4', className)}>
       <h2
         id={headingId}
-        className="mb-0 text-xl/normal font-medium md:text-2xl/normal">
+        className="mb-0 text-lg leading-tight font-bold">
         <Trans i18nKey="actions.components.highestImpactActionsSection.testWhiteBackground.title">
           Vos 3 actions clés
         </Trans>

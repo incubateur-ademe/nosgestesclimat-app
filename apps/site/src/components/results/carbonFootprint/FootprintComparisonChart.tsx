@@ -226,7 +226,9 @@ export default async function FootprintComparisonChart({
           <>
             <div
               className={cn(
-                'absolute left-17 hidden w-2 rounded-l-md border-2 border-r-0 lg:block',
+                'absolute left-17 hidden w-2 rounded-l-md border-2 border-r-0',
+                // Too short to read under 1.5 t
+                Math.abs(deltaKg) >= 1500 && 'lg:block',
                 colors.bracket,
                 revealClassName
               )}
