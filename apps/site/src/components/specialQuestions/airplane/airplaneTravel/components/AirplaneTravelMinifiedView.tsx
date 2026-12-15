@@ -60,11 +60,13 @@ export default function AirplaneTravelMinifiedView({
         </span>
       </button>
 
-      <div className="relative z-20 flex shrink-0 items-center self-end sm:self-center">
-        <Button type="button" variant="link" onClick={onRemove}>
-          {labels.remove}
-        </Button>
-      </div>
+      {onRemove ? (
+        <div className="relative z-20 flex shrink-0 items-center self-end sm:self-center">
+          <Button type="button" variant="link" onClick={onRemove}>
+            {labels.remove}
+          </Button>
+        </div>
+      ) : null}
     </div>
   )
 }

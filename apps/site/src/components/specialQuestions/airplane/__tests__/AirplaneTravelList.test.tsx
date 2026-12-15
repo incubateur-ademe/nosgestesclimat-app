@@ -4,10 +4,10 @@ import userEvent from '@testing-library/user-event'
 import * as axe from 'axe-core'
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type { AirportOption } from '@/design-system/inputs/airportComboBox/useAirportComboBox'
+import { getAirportLabel as getLabel } from '@/design-system/inputs/airportComboBox/airportHelpers'
 
 import AirplaneTravelList from '../AirplaneTravelList'
-import type { AirplaneTravelData } from '../airplaneTravel/types'
+import { BCN, CDG, LHR, createAirplaneTravel } from '../airplaneTravel/fixtures'
 
 const { searchMock, getAirportsByCityMock, getAirportsByCityCodeMock } =
   vi.hoisted(() => ({
@@ -42,45 +42,21 @@ vi.mock('@/hooks/useClientTranslation', () => ({
   }),
 }))
 
-const CDG: AirportOption = {
-  iata: 'CDG',
-  airport: 'Paris Charles de Gaulle Airport',
-  city: 'Paris',
-  country_code: 'FR',
-}
-
-const BCN: AirportOption = {
-  iata: 'BCN',
-  airport: 'Barcelona El Prat Airport',
-  city: 'Barcelona',
-  country_code: 'ES',
-}
-
-const LHR: AirportOption = {
-  iata: 'LHR',
-  airport: 'London Heathrow Airport',
-  city: 'London',
-  country_code: 'GB',
-}
-
-const COMPLETE_TRAVEL_1: AirplaneTravelData = {
+const COMPLETE_TRAVEL_1 = createAirplaneTravel({
   id: 'travel-1',
   departure: CDG,
   destination: BCN,
   type: 'roundTrip',
   count: 2,
-}
+})
 
-const COMPLETE_TRAVEL_2: AirplaneTravelData = {
+const COMPLETE_TRAVEL_2 = createAirplaneTravel({
   id: 'travel-2',
   departure: CDG,
   destination: LHR,
   type: 'oneWay',
   count: 1,
-}
-
-const getLabel = (airport: AirportOption) =>
-  `${airport.airport.replace(/\s+Airport$/i, '')} (${airport.iata})`
+})
 
 const waitForReady = (input: HTMLElement) =>
   waitFor(() => expect(input).not.toHaveAttribute('aria-busy'))
@@ -213,7 +189,9 @@ describe('AirplaneTravelList', () => {
   it('hides the remove button when the list contains a single travel', () => {
     render(<AirplaneTravelList initialTravels={[COMPLETE_TRAVEL_1]} />)
 
-    expect(screen.getByRole('button', { name: 'Modifier' })).toBeInTheDocument()
+    expect(
+      screen.getByRole('button', { name: /^Modifier / })
+    ).toBeInTheDocument()
     expect(
       screen.queryByRole('button', { name: 'Supprimer' })
     ).not.toBeInTheDocument()
@@ -267,7 +245,7 @@ describe('AirplaneTravelList', () => {
 
     render(<AirplaneTravelList initialTravels={[COMPLETE_TRAVEL_1]} />)
 
-    await user.click(screen.getByRole('button', { name: 'Modifier' }))
+    await user.click(screen.getByRole('button', { name: /^Modifier / }))
 
     expect(
       await screen.findByRole('combobox', { name: 'Aéroport de départ' })
@@ -288,7 +266,7 @@ describe('AirplaneTravelList', () => {
       />
     )
 
-    await user.click(screen.getByRole('button', { name: 'Modifier' }))
+    await user.click(screen.getByRole('button', { name: /^Modifier / }))
     await user.click(screen.getByRole('radio', { name: 'Aller simple' }))
 
     expect(onChange).toHaveBeenLastCalledWith([

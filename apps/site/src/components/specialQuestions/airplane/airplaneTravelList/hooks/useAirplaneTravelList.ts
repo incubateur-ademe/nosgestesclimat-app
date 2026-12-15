@@ -2,15 +2,15 @@
 
 import { useId, useRef, useState } from 'react'
 
+import {
+  createEmptyAirplaneTravel,
+  getAirplaneTravelViewMode,
+  isAirplaneTravelComplete,
+} from '../../airplaneTravel/helpers/airplaneTravelHelpers'
 import type {
   AirplaneTravelData,
   AirplaneTravelMode,
 } from '../../airplaneTravel/types'
-import {
-  areAirplaneTravelsValid,
-  createAirplaneTravelListState,
-  createEmptyAirplaneTravel,
-} from '../helpers/airplaneTravelListHelpers'
 import type { AirplaneTravelListState } from '../types'
 
 interface UseAirplaneTravelListOptions {
@@ -27,9 +27,22 @@ export function useAirplaneTravelList({
 
   const createTravelId = () => `${listId}-travel-${nextTravelIndex.current++}`
 
-  const [state, setState] = useState<AirplaneTravelListState>(() =>
-    createAirplaneTravelListState(initialTravels, () => `${listId}-travel-0`)
-  )
+  const [state, setState] = useState<AirplaneTravelListState>(() => {
+    const travels =
+      initialTravels && initialTravels.length > 0
+        ? initialTravels
+        : [createEmptyAirplaneTravel(`${listId}-travel-0`)]
+
+    return {
+      travels,
+      modes: Object.fromEntries(
+        travels.map((travel) => [
+          travel.id,
+          getAirplaneTravelViewMode('minified', travel),
+        ])
+      ),
+    }
+  })
 
   const commit = (
     nextTravels: AirplaneTravelData[],
@@ -54,7 +67,8 @@ export function useAirplaneTravelList({
     }))
   }
 
-  const canAddTravel = areAirplaneTravelsValid(state.travels)
+  const canAddTravel =
+    state.travels.length > 0 && state.travels.every(isAirplaneTravelComplete)
 
   const addTravel = () => {
     if (!canAddTravel) return

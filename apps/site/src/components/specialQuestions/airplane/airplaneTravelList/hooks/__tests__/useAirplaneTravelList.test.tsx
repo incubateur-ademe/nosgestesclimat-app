@@ -1,43 +1,21 @@
 import { act, renderHook } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 
-import type { AirportOption } from '@/design-system/inputs/airportComboBox/useAirportComboBox'
-
+import {
+  BCN,
+  CDG,
+  createAirplaneTravel as createTravel,
+} from '../../../airplaneTravel/fixtures'
 import type { AirplaneTravelData } from '../../../airplaneTravel/types'
 import { useAirplaneTravelList } from '../useAirplaneTravelList'
 
-const CDG: AirportOption = {
-  iata: 'CDG',
-  airport: 'Paris Charles de Gaulle Airport',
-  city: 'Paris',
-  country_code: 'FR',
-}
-
-const BCN: AirportOption = {
-  iata: 'BCN',
-  airport: 'Barcelona El Prat Airport',
-  city: 'Barcelona',
-  country_code: 'ES',
-}
-
-const createTravel = (
-  overrides: Partial<AirplaneTravelData> = {}
-): AirplaneTravelData => ({
-  id: 'travel-1',
-  departure: null,
-  destination: null,
-  type: 'roundTrip',
-  count: 1,
-  ...overrides,
-})
-
-const COMPLETE_TRAVEL = createTravel({
+const COMPLETE_TRAVEL: AirplaneTravelData = createTravel({
   id: 'travel-complete',
   departure: CDG,
   destination: BCN,
 })
 
-const EMPTY_TRAVEL = createTravel({ id: 'travel-empty' })
+const EMPTY_TRAVEL: AirplaneTravelData = createTravel({ id: 'travel-empty' })
 
 describe('useAirplaneTravelList', () => {
   it('starts with one empty edit travel and disables adding', () => {

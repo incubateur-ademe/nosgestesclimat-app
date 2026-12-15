@@ -15,8 +15,6 @@ import {
   type AirportOption,
 } from './airportHelpers'
 
-export type { AirportOption }
-
 type AirportDataModule = typeof AirportData
 
 type Status = 'loading' | 'ready' | 'error'
