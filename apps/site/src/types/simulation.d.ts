@@ -1,34 +1,12 @@
-import type { Group } from '@/types/groups'
-import type {
-  DottedName,
-  SuggestionValue,
-} from '@incubateur-ademe/nosgestesclimat'
+import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import type { UserSession } from '@nosgestesclimat/core/features/auth/types/user-session'
 import type { Metric } from '@nosgestesclimat/simulator'
 
-export type {
-  Metric,
-  MissingVariables,
-  PublicodesValue,
-  Situation,
-} from '@nosgestesclimat/simulator'
+export type { Metric, Situation } from '@nosgestesclimat/simulator'
 
 export type Entries<T> = {
   [K in keyof T]-?: [K, T[K]]
 }[keyof T][]
-
-// User and simulation types
-
-export interface UserOrganisationInfo {
-  administratorEmail?: string
-  slug?: string
-  name?: string
-}
-
-export interface RegionFromGeolocation {
-  code: string
-  name: string
-}
 
 export type User = UserSession & {
   name?: string
@@ -49,17 +27,5 @@ export interface ComputedResultsFootprint {
   categories: Record<DottedName, number>
   subcategories: Record<DottedName, number>
 }
+
 export type ComputedResults = Record<Metric, ComputedResultsFootprint>
-
-export interface LocalStorage {
-  user: User
-  tutorials: Tutorials
-  simulations: Simulation[]
-  currentSimulationId: string
-  groupToRedirectToAfterTest?: Group
-}
-
-export interface FormattedSuggestion {
-  label: string
-  value: SuggestionValue | Record<string, SuggestionValue>
-}
