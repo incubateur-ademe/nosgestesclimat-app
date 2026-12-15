@@ -14,6 +14,10 @@ export const FLAGS = {
     kind: 'variant',
     variants: ['control', 'slider'],
   },
+  'abc-test-onglet-actions': {
+    kind: 'variant',
+    variants: ['control', 'j-agis', 'mes-actions'],
+  },
 } as const satisfies Record<string, FlagDefinition>
 
 export type FeatureFlagName = keyof typeof FLAGS
