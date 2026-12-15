@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import {
   createTestAnswerDrafts,
   createTestSimulator,
+  getTestAnswerDraftView,
 } from '../../__tests__/testSimulator.ts'
 import {
   type AnswerDrafts,
@@ -30,7 +31,7 @@ beforeEach(() => {
 })
 
 const selectMosaic = (question: DottedName) => {
-  const answer = answerDrafts.getAnswerDraft(question)
+  const answer = getTestAnswerDraftView(simulator, answerDrafts, question)
   if (answer?.kind !== 'selectMosaic') {
     throw new Error(
       `Expected selectMosaic for ${question}, got ${answer?.kind}`
@@ -41,7 +42,7 @@ const selectMosaic = (question: DottedName) => {
 }
 
 const numberMosaic = (question: DottedName) => {
-  const answer = answerDrafts.getAnswerDraft(question)
+  const answer = getTestAnswerDraftView(simulator, answerDrafts, question)
   if (answer?.kind !== 'numberMosaic') {
     throw new Error(
       `Expected numberMosaic for ${question}, got ${answer?.kind}`
@@ -209,13 +210,13 @@ describe('numberMosaic', () => {
 
     numberMosaic(DEVICES).onNoneChange(true)
     for (const child of children) {
-      const answer = answerDrafts.getAnswerDraft(DEVICES)
+      const answer = getTestAnswerDraftView(simulator, answerDrafts, DEVICES)
       if (answer?.kind !== 'numberMosaic') {
         throw new Error('Expected numberMosaic')
       }
       childOf(answer.children, child).onChange(undefined)
     }
-    answerDrafts.commitDraft()
+    answerDrafts.commit()
 
     expect(numberMosaic(DEVICES).isMissing).toBe(true)
     for (const child of children) {

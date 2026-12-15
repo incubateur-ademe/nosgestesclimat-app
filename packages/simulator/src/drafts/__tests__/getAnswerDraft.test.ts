@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   createTestAnswerDrafts,
   createTestSimulator,
+  getTestAnswerDraftView,
 } from '../../__tests__/testSimulator.ts'
 import {
   type AnswerDrafts,
@@ -37,7 +38,7 @@ let simulator: Simulator
 let answerDrafts: AnswerDrafts
 
 const editNumber = (question: DottedName, value: number | undefined) => {
-  const answer = answerDrafts.getAnswerDraft(question)
+  const answer = getTestAnswerDraftView(simulator, answerDrafts, question)
   if (answer?.kind !== 'number') {
     throw new Error(`Expected number for ${question}`)
   }
@@ -45,7 +46,7 @@ const editNumber = (question: DottedName, value: number | undefined) => {
 }
 
 const editMosaicNumber = (child: DottedName, value: number | undefined) => {
-  const answer = answerDrafts.getAnswerDraft(DEVICES)
+  const answer = getTestAnswerDraftView(simulator, answerDrafts, DEVICES)
   if (answer?.kind !== 'numberMosaic') throw new Error('Expected numberMosaic')
   const entry = answer.children.find((item) => item.dottedName === child)
   if (!entry) throw new Error(`Expected ${child} in mosaic children`)
@@ -59,11 +60,15 @@ beforeEach(() => {
 
 describe('getAnswerDraft', () => {
   it('returns undefined for an unknown rule and a non-question rule', () => {
-    expect(answerDrafts.getAnswerDraft('nope' as DottedName)).toBeUndefined()
-    expect(answerDrafts.getAnswerDraft('bilan')).toBeUndefined()
+    expect(
+      getTestAnswerDraftView(simulator, answerDrafts, 'nope' as DottedName)
+    ).toBeUndefined()
+    expect(
+      getTestAnswerDraftView(simulator, answerDrafts, 'bilan')
+    ).toBeUndefined()
   })
 
-  it('stages a number edit with a 300ms delay when scheduled, and commits it on commitDraft', () => {
+  it('stages a number edit with a 300ms delay when scheduled, and commits it on commit', () => {
     const scheduler = createSchedulerSpy()
     answerDrafts = createTestAnswerDrafts(simulator, { scheduler })
     editNumber(SURFACE, 85)
@@ -71,12 +76,14 @@ describe('getAnswerDraft', () => {
     expect(scheduler.schedule).toHaveBeenCalledWith(300, expect.any(Function))
     expect(simulator.situation).toEqual({})
     expect(simulator.foldedSteps).toEqual([])
-    expect(answerDrafts.getAnswerDraft(SURFACE)).toMatchObject({
+    expect(
+      getTestAnswerDraftView(simulator, answerDrafts, SURFACE)
+    ).toMatchObject({
       kind: 'number',
       value: 85,
     })
 
-    answerDrafts.commitDraft()
+    answerDrafts.commit()
 
     expect(answerDrafts.draft).toBeUndefined()
     expect(simulator.situation).toEqual({ [SURFACE]: 85 })
@@ -86,7 +93,7 @@ describe('getAnswerDraft', () => {
   it('stages numberMosaic child edits with an 800ms delay while onNoneChange schedules with 0ms', () => {
     const scheduler = createSchedulerSpy()
     answerDrafts = createTestAnswerDrafts(simulator, { scheduler })
-    const answer = answerDrafts.getAnswerDraft(DEVICES)
+    const answer = getTestAnswerDraftView(simulator, answerDrafts, DEVICES)
     if (answer?.kind !== 'numberMosaic') {
       throw new Error('Expected numberMosaic')
     }
@@ -104,30 +111,42 @@ describe('getAnswerDraft', () => {
       children: {},
     })
 
-    answerDrafts.commitDraft()
+    answerDrafts.commit()
     expect(answerDrafts.draft).toBeUndefined()
     expect(simulator.situation[answer.children[0].dottedName]).toBe(0)
   })
 
-  it('stages non-numeric questions with a 0ms delay when scheduled, and commits them on commitDraft', () => {
+  it('stages non-numeric questions with a 0ms delay when scheduled, and commits them on commit', () => {
     const scheduler = createSchedulerSpy()
     answerDrafts = createTestAnswerDrafts(simulator, { scheduler })
 
-    const boolAnswer = answerDrafts.getAnswerDraft(TWO_WHEELER_USER)
+    const boolAnswer = getTestAnswerDraftView(
+      simulator,
+      answerDrafts,
+      TWO_WHEELER_USER
+    )
     if (boolAnswer?.kind !== 'boolean') throw new Error('Expected boolean')
     boolAnswer.onChange(true)
     expect(scheduler.schedule).toHaveBeenLastCalledWith(0, expect.any(Function))
-    answerDrafts.commitDraft()
+    answerDrafts.commit()
 
-    const choicesAnswer = answerDrafts.getAnswerDraft(HOUSING_TYPE)
+    const choicesAnswer = getTestAnswerDraftView(
+      simulator,
+      answerDrafts,
+      HOUSING_TYPE
+    )
     if (choicesAnswer?.kind !== 'choices') {
       throw new Error('Expected choices')
     }
     choicesAnswer.onChange('maison')
     expect(scheduler.schedule).toHaveBeenLastCalledWith(0, expect.any(Function))
-    answerDrafts.commitDraft()
+    answerDrafts.commit()
 
-    const mosaicAnswer = answerDrafts.getAnswerDraft(PUBLIC_TRANSPORT)
+    const mosaicAnswer = getTestAnswerDraftView(
+      simulator,
+      answerDrafts,
+      PUBLIC_TRANSPORT
+    )
     if (mosaicAnswer?.kind !== 'selectMosaic') {
       throw new Error('Expected selectMosaic')
     }
@@ -135,7 +154,7 @@ describe('getAnswerDraft', () => {
     if (!bus) throw new Error(`Expected ${BUS} in mosaic children`)
     bus.onChange(true)
     expect(scheduler.schedule).toHaveBeenLastCalledWith(0, expect.any(Function))
-    answerDrafts.commitDraft()
+    answerDrafts.commit()
 
     expect(scheduler.schedule).toHaveBeenCalledTimes(3)
     expect(answerDrafts.draft).toBeUndefined()
@@ -160,7 +179,8 @@ describe('getAnswerDraft', () => {
     })
     editNumber(CAR_PASSENGERS, 0)
     expect(
-      answerDrafts.getAnswerDraft(CAR_PASSENGERS)?.outOfBoundsQuestions
+      getTestAnswerDraftView(simulator, answerDrafts, CAR_PASSENGERS)
+        ?.outOfBoundsQuestions
     ).toEqual([CAR_PASSENGERS])
     expect(simulator.getQuestion(CAR_PASSENGERS).outOfBoundsQuestions).toEqual(
       []
@@ -168,15 +188,17 @@ describe('getAnswerDraft', () => {
 
     editNumber(CAR_PASSENGERS, 5)
     expect(
-      answerDrafts.getAnswerDraft(CAR_PASSENGERS)?.outOfBoundsQuestions
+      getTestAnswerDraftView(simulator, answerDrafts, CAR_PASSENGERS)
+        ?.outOfBoundsQuestions
     ).toEqual([])
 
     editNumber(CAR_PASSENGERS, 10)
     expect(
-      answerDrafts.getAnswerDraft(CAR_PASSENGERS)?.outOfBoundsQuestions
+      getTestAnswerDraftView(simulator, answerDrafts, CAR_PASSENGERS)
+        ?.outOfBoundsQuestions
     ).toEqual([CAR_PASSENGERS])
 
-    answerDrafts.commitDraft()
+    answerDrafts.commit()
     expect(simulator.getQuestion(CAR_PASSENGERS).outOfBoundsQuestions).toEqual([
       CAR_PASSENGERS,
     ])
@@ -188,21 +210,23 @@ describe('getAnswerDraft', () => {
     })
     editMosaicNumber(PHONE, 7)
     editMosaicNumber(TV, 7)
-    expect(answerDrafts.getAnswerDraft(DEVICES)?.outOfBoundsQuestions).toEqual([
-      PHONE,
-    ])
+    expect(
+      getTestAnswerDraftView(simulator, answerDrafts, DEVICES)
+        ?.outOfBoundsQuestions
+    ).toEqual([PHONE])
 
     editMosaicNumber(PHONE, -1)
     editMosaicNumber(TV, 11)
-    expect(answerDrafts.getAnswerDraft(DEVICES)?.outOfBoundsQuestions).toEqual([
-      PHONE,
-      TV,
-    ])
+    expect(
+      getTestAnswerDraftView(simulator, answerDrafts, DEVICES)
+        ?.outOfBoundsQuestions
+    ).toEqual([PHONE, TV])
 
     editMosaicNumber(PHONE, 2)
     editMosaicNumber(TV, 2)
-    expect(answerDrafts.getAnswerDraft(DEVICES)?.outOfBoundsQuestions).toEqual(
-      []
-    )
+    expect(
+      getTestAnswerDraftView(simulator, answerDrafts, DEVICES)
+        ?.outOfBoundsQuestions
+    ).toEqual([])
   })
 })

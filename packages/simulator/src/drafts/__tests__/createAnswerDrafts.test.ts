@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import {
   createTestAnswerDrafts,
   createTestSimulator,
+  getTestAnswerDraftView,
   testModel,
 } from '../../__tests__/testSimulator.ts'
 import {
@@ -45,7 +46,7 @@ describe('createAnswerDrafts', () => {
       setDraft,
       scheduler: noopScheduler,
     })
-    const surface = drafts1.getAnswerDraft(SURFACE)
+    const surface = getTestAnswerDraftView(sim1, drafts1, SURFACE)
     if (surface?.kind !== 'number') throw new Error('Expected number')
     surface.onChange(85)
 
@@ -61,7 +62,7 @@ describe('createAnswerDrafts', () => {
       setDraft,
       scheduler: noopScheduler,
     })
-    expect(drafts2.getAnswerDraft(SURFACE)).toMatchObject({
+    expect(getTestAnswerDraftView(sim1, drafts2, SURFACE)).toMatchObject({
       kind: 'number',
       value: 85,
     })
@@ -70,14 +71,14 @@ describe('createAnswerDrafts', () => {
       value: undefined,
     })
 
-    drafts2.commitDraft()
+    drafts2.commit()
 
     expect(draft).toBeUndefined()
     expect(state.situation).toEqual({ [SURFACE]: 85 })
     expect(state.foldedSteps).toEqual([SURFACE])
   })
 
-  it('ignores commitDraft when no draft is pending (e.g. cleared by a suggestion)', () => {
+  it('ignores commit when no draft is pending (e.g. cleared by a suggestion)', () => {
     const simulator = createTestSimulator()
     const answerDrafts = createTestAnswerDrafts(simulator, {
       scheduler: noopScheduler,
@@ -88,7 +89,7 @@ describe('createAnswerDrafts', () => {
     })
 
     const stage = (value: number) => {
-      const answer = answerDrafts.getAnswerDraft(CAR_KM)
+      const answer = getTestAnswerDraftView(simulator, answerDrafts, CAR_KM)
       if (answer?.kind !== 'number') throw new Error('Expected number')
       answer.onChange(value)
     }
@@ -102,7 +103,7 @@ describe('createAnswerDrafts', () => {
       value: 2000,
     })
 
-    answerDrafts.commitDraft()
+    answerDrafts.commit()
     expect(simulator.situation[CAR_KM]).toBe(2000)
   })
 
@@ -111,12 +112,12 @@ describe('createAnswerDrafts', () => {
     const answerDrafts = createTestAnswerDrafts(simulator, {
       scheduler: noopScheduler,
     })
-    const surface = answerDrafts.getAnswerDraft(SURFACE)
+    const surface = getTestAnswerDraftView(simulator, answerDrafts, SURFACE)
     if (surface?.kind !== 'number') throw new Error('Expected number')
     surface.onChange(85)
 
     simulator.foldQuestions([SURFACE])
-    answerDrafts.commitAnswer(CAR_USER, {
+    answerDrafts.writeAnswer(CAR_USER, {
       kind: 'choices',
       value: 'propriétaire',
     })
@@ -126,7 +127,7 @@ describe('createAnswerDrafts', () => {
       answer: { kind: 'number', value: 85 },
     })
 
-    answerDrafts.commitDraft()
+    answerDrafts.commit()
     expect(simulator.situation).toEqual({
       [CAR_USER]: "'propriétaire'",
       [SURFACE]: 85,
@@ -141,14 +142,14 @@ describe('createAnswerDrafts', () => {
     const initial = simulator.getQuestions()
     const initialQuestion = simulator.getQuestion(SURFACE)
 
-    const surface = answerDrafts.getAnswerDraft(SURFACE)
+    const surface = getTestAnswerDraftView(simulator, answerDrafts, SURFACE)
     if (surface?.kind !== 'number') throw new Error('Expected number')
     surface.onChange(85)
 
     expect(simulator.getQuestions()).toBe(initial)
     expect(simulator.getQuestion(SURFACE)).toBe(initialQuestion)
 
-    answerDrafts.commitDraft()
+    answerDrafts.commit()
     expect(simulator.getQuestions()).not.toBe(initial)
     expect(simulator.getQuestion(SURFACE)).not.toBe(initialQuestion)
   })

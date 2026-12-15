@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import {
   createTestAnswerDrafts,
   createTestSimulator,
+  getTestAnswerDraftView,
 } from '../../__tests__/testSimulator.ts'
 import {
   getFormFlow,
@@ -68,18 +69,30 @@ describe('getFormNavigation', () => {
     })
 
     expect(state.flow.currentQuestion).toBe(CAR_PASSENGERS)
-    expect(getFormNavigation(state.flow, answerDrafts).canGoNext).toBe(false)
+    expect(
+      getFormNavigation(state.flow, answerDrafts, simulator).canGoNext
+    ).toBe(false)
 
-    answerDrafts.commitAnswer(CAR_PASSENGERS, { kind: 'number', value: 2 })
-    expect(getFormNavigation(state.flow, answerDrafts).canGoNext).toBe(true)
+    answerDrafts.writeAnswer(CAR_PASSENGERS, { kind: 'number', value: 2 })
+    expect(
+      getFormNavigation(state.flow, answerDrafts, simulator).canGoNext
+    ).toBe(true)
 
-    const answer = answerDrafts.getAnswerDraft(CAR_PASSENGERS)
+    const answer = getTestAnswerDraftView(
+      simulator,
+      answerDrafts,
+      CAR_PASSENGERS
+    )
     if (answer?.kind !== 'number') throw new Error('Expected number')
     answer.onChange(10)
-    expect(getFormNavigation(state.flow, answerDrafts).canGoNext).toBe(false)
+    expect(
+      getFormNavigation(state.flow, answerDrafts, simulator).canGoNext
+    ).toBe(false)
 
     answer.onChange(3)
-    expect(getFormNavigation(state.flow, answerDrafts).canGoNext).toBe(true)
+    expect(
+      getFormNavigation(state.flow, answerDrafts, simulator).canGoNext
+    ).toBe(true)
   })
 
   it('allows advancing from an answered forgotten question that is not folded', () => {
@@ -98,7 +111,9 @@ describe('getFormNavigation', () => {
     expect(state.flow.currentQuestion).toBe(MEALS)
     expect(simulator.getQuestion(MEALS).isFolded).toBe(false)
     expect(simulator.getQuestion(MEALS).isMissing).toBe(false)
-    expect(getFormNavigation(state.flow, answerDrafts).canGoNext).toBe(true)
+    expect(
+      getFormNavigation(state.flow, answerDrafts, simulator).canGoNext
+    ).toBe(true)
   })
 
   it('commits pending drafts on goNext before advancing', () => {
@@ -110,12 +125,12 @@ describe('getFormNavigation', () => {
     })
     const state = bindFlow(simulator, { requestedQuestion: SURFACE })
 
-    const surface = answerDrafts.getAnswerDraft(SURFACE)
+    const surface = getTestAnswerDraftView(simulator, answerDrafts, SURFACE)
     if (surface?.kind !== 'number') throw new Error('Expected number')
     surface.onChange(75)
     expect(simulator.situation[SURFACE]).toBeUndefined()
 
-    const next = getFormNavigation(state.flow, answerDrafts).goNext()
+    const next = getFormNavigation(state.flow, answerDrafts, simulator).goNext()
     expect(next.kind).toBe('question')
     expect(simulator.situation[SURFACE]).toBe(75)
     expect(answerDrafts.draft).toBeUndefined()
@@ -127,10 +142,12 @@ describe('getFormNavigation', () => {
     const answerDrafts = createTestAnswerDrafts(simulator)
     const state = bindFlow(simulator, { requestedQuestion: second })
 
-    const nav = getFormNavigation(state.flow, answerDrafts)
+    const nav = getFormNavigation(state.flow, answerDrafts, simulator)
     expect(nav.hasPrev).toBe(true)
     expect(nav.hasNext).toBe(true)
     expect(nav.goPrev()).toEqual({ kind: 'question', question: first })
-    expect(getFormNavigation(state.flow, answerDrafts).hasPrev).toBe(false)
+    expect(getFormNavigation(state.flow, answerDrafts, simulator).hasPrev).toBe(
+      false
+    )
   })
 })

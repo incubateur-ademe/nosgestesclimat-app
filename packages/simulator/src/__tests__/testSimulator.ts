@@ -1,9 +1,12 @@
+import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import rules from '@incubateur-ademe/nosgestesclimat/public/co2-model.FR-lang.fr.json' with { type: 'json' }
 import {
   createAnswerDrafts,
   createModel,
   createSimulator,
+  getAnswerDraftView,
   type AnswerDraft,
+  type AnswerDraftView,
   type AnswerDrafts,
   type CommitScheduler,
   type Logger,
@@ -34,12 +37,18 @@ export function createTestSimulator(
   })
 }
 
+const immediateScheduler: CommitScheduler = {
+  schedule: (_delayMs, commit) => commit(),
+  flush: () => {},
+  cancel: () => {},
+}
+
 /** Create an answer-drafts controller with local state only for tests. */
 export function createTestAnswerDrafts(
   simulator: Simulator,
   {
     draft,
-    scheduler,
+    scheduler = immediateScheduler,
   }: { draft?: AnswerDraft; scheduler?: CommitScheduler } = {}
 ): AnswerDrafts {
   return createAnswerDrafts({
@@ -48,4 +57,18 @@ export function createTestAnswerDrafts(
     setDraft: () => {},
     scheduler,
   })
+}
+
+/** Compose the answer draft controller and its edit view as the React hook does. */
+export function getTestAnswerDraftView(
+  simulator: Simulator,
+  answerDrafts: AnswerDrafts,
+  name: DottedName
+): AnswerDraftView | undefined {
+  return getAnswerDraftView(
+    simulator,
+    answerDrafts.draft,
+    name,
+    (answer, delayMs) => answerDrafts.edit(name, answer, delayMs)
+  )
 }

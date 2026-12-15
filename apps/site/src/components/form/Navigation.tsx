@@ -81,10 +81,11 @@ export default function Navigation({
 
   const flow = useFormFlow()
   const answerDrafts = useAnswerDrafts()
+  const simulator = useSimulator()
   const { currentQuestion: question, forgottenQuestions } = flow
   const { hasPrev, hasNext, canGoNext, goNext, goPrev } = useMemo(
-    () => getFormNavigation(flow, answerDrafts),
-    [flow, answerDrafts]
+    () => getFormNavigation(flow, answerDrafts, simulator),
+    [flow, answerDrafts, simulator]
   )
 
   const isLastQuestion = !hasNext
@@ -95,7 +96,6 @@ export default function Navigation({
   const hasForgottenQuestionsOnLastQuestion =
     isLastQuestion && forgottenQuestions.length > 0
 
-  const simulator = useSimulator()
   const { situation } = simulator
   useEffect(() => {
     if (hasForgottenQuestionsOnLastQuestion) {

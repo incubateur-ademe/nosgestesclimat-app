@@ -6,11 +6,14 @@ export {
 export {
   createAnswerDrafts,
   type AnswerDraft,
-  type AnswerDraftView,
   type AnswerDrafts,
   type AnswerDraftsOptions,
-  type MosaicChildView,
 } from './drafts/createAnswerDrafts.ts'
+export {
+  getAnswerDraftView,
+  type AnswerDraftView,
+  type MosaicChildView,
+} from './drafts/getAnswerDraftView.ts'
 export {
   getFormFlow,
   type FormFlow,
