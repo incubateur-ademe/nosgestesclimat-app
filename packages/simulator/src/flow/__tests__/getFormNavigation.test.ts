@@ -1,8 +1,10 @@
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import { describe, expect, it } from 'vitest'
-import { createTestSimulator } from '../../__tests__/testSimulator.ts'
 import {
-  createAnswerDrafts,
+  createTestAnswerDrafts,
+  createTestSimulator,
+} from '../../__tests__/testSimulator.ts'
+import {
   getFormFlow,
   getFormNavigation,
   type CommitScheduler,
@@ -53,7 +55,7 @@ describe('getFormNavigation', () => {
       situation: { [CAR_USER]: "'propriétaire'" },
       foldedSteps: [CAR_USER, CAR_KM],
     })
-    const answerDrafts = createAnswerDrafts({ simulator })
+    const answerDrafts = createTestAnswerDrafts(simulator)
     const state = bindFlow(simulator, {
       requestedQuestion: CAR_PASSENGERS,
       isDebug: true,
@@ -82,7 +84,7 @@ describe('getFormNavigation', () => {
       situation: { [firstChild]: 2 },
       foldedSteps: baseQuestions.filter((question) => question !== MEALS),
     })
-    const answerDrafts = createAnswerDrafts({ simulator })
+    const answerDrafts = createTestAnswerDrafts(simulator)
     const state = bindFlow(simulator, { requestedQuestion: last })
 
     expect(state.flow.forgottenQuestions).toContain(MEALS)
@@ -97,7 +99,7 @@ describe('getFormNavigation', () => {
     const simulator = createTestSimulator({
       foldedSteps: [SURFACE],
     })
-    const answerDrafts = createAnswerDrafts({ simulator })
+    const answerDrafts = createTestAnswerDrafts(simulator)
     const state = bindFlow(simulator, { requestedQuestion: SURFACE })
 
     const surface = answerDrafts.getAnswerDraft(SURFACE, noopScheduler)
@@ -114,7 +116,7 @@ describe('getFormNavigation', () => {
   it('relays hasPrev, hasNext, and goPrev from the form flow', () => {
     const [first, second] = baseQuestions
     const simulator = createTestSimulator({ foldedSteps: [first] })
-    const answerDrafts = createAnswerDrafts({ simulator })
+    const answerDrafts = createTestAnswerDrafts(simulator)
     const state = bindFlow(simulator, { requestedQuestion: second })
 
     const nav = getFormNavigation(state.flow, answerDrafts)

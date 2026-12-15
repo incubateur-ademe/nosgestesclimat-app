@@ -1,11 +1,10 @@
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import { beforeEach, describe, expect, it } from 'vitest'
-import { createTestSimulator } from '../../__tests__/testSimulator.ts'
 import {
-  createAnswerDrafts,
-  type AnswerDrafts,
-  type Simulator,
-} from '../../index.ts'
+  createTestAnswerDrafts,
+  createTestSimulator,
+} from '../../__tests__/testSimulator.ts'
+import { type AnswerDrafts, type Simulator } from '../../index.ts'
 
 const PUBLIC_TRANSPORT = 'transport . transports commun' satisfies DottedName
 const BUS = 'transport . transports commun . bus . présent' satisfies DottedName
@@ -17,7 +16,7 @@ let answerDrafts: AnswerDrafts
 
 beforeEach(() => {
   simulator = createTestSimulator()
-  answerDrafts = createAnswerDrafts({ simulator })
+  answerDrafts = createTestAnswerDrafts(simulator)
 })
 
 const selectMosaic = (question: DottedName) => {

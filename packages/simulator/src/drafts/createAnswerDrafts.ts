@@ -11,34 +11,32 @@ export type AnswerDraftMap = Partial<Record<DottedName, Answer>>
 
 export interface AnswerDraftsOptions {
   simulator: Simulator
-  drafts?: AnswerDraftMap
-  setDrafts?: (updater: (prev: AnswerDraftMap) => AnswerDraftMap) => void
+  drafts: AnswerDraftMap
+  setDrafts: (drafts: AnswerDraftMap) => void
 }
 
 /** Layer staged question drafts and typed write views over a simulator. */
 export function createAnswerDrafts({
   simulator,
   drafts: initialDrafts,
-  setDrafts: externalSetDrafts,
+  setDrafts,
 }: AnswerDraftsOptions) {
-  let drafts: AnswerDraftMap = initialDrafts ?? {}
+  let drafts = initialDrafts
 
-  const updateDrafts = (updater: (prev: AnswerDraftMap) => AnswerDraftMap) => {
-    drafts = updater(drafts)
-    externalSetDrafts?.(updater)
+  const writeDrafts = (nextDrafts: AnswerDraftMap) => {
+    drafts = nextDrafts
+    setDrafts(nextDrafts)
   }
 
   const dropDraft = (name: DottedName) => {
-    updateDrafts((prev) => {
-      if (!(name in prev)) return prev
-      const next = { ...prev }
-      delete next[name]
-      return next
-    })
+    if (!(name in drafts)) return
+    const nextDrafts = { ...drafts }
+    delete nextDrafts[name]
+    writeDrafts(nextDrafts)
   }
 
   const setDraft = (name: DottedName, answer: Answer) => {
-    updateDrafts((prev) => ({ ...prev, [name]: answer }))
+    writeDrafts({ ...drafts, [name]: answer })
   }
 
   const answerQuestion = (

@@ -1,8 +1,10 @@
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { createTestSimulator } from '../../__tests__/testSimulator.ts'
 import {
-  createAnswerDrafts,
+  createTestAnswerDrafts,
+  createTestSimulator,
+} from '../../__tests__/testSimulator.ts'
+import {
   type AnswerDrafts,
   type CommitScheduler,
   type Simulator,
@@ -56,7 +58,7 @@ const editMosaicNumber = (
 
 beforeEach(() => {
   simulator = createTestSimulator()
-  answerDrafts = createAnswerDrafts({ simulator })
+  answerDrafts = createTestAnswerDrafts(simulator)
 })
 
 describe('getAnswerDraft', () => {

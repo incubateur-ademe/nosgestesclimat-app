@@ -1,7 +1,10 @@
 import rules from '@incubateur-ademe/nosgestesclimat/public/co2-model.FR-lang.fr.json' with { type: 'json' }
 import {
+  createAnswerDrafts,
   createModel,
   createSimulator,
+  type AnswerDraftMap,
+  type AnswerDrafts,
   type Logger,
   type SimulationState,
   type Simulator,
@@ -28,4 +31,12 @@ export function createTestSimulator(
     },
     setState: () => {},
   })
+}
+
+/** Create an answer-drafts controller with local state only for tests. */
+export function createTestAnswerDrafts(
+  simulator: Simulator,
+  drafts: AnswerDraftMap = {}
+): AnswerDrafts {
+  return createAnswerDrafts({ simulator, drafts, setDrafts: () => {} })
 }

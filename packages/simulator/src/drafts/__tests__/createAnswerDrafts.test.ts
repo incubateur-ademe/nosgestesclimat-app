@@ -1,6 +1,7 @@
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import { describe, expect, it } from 'vitest'
 import {
+  createTestAnswerDrafts,
   createTestSimulator,
   testModel,
 } from '../../__tests__/testSimulator.ts'
@@ -29,8 +30,8 @@ describe('createAnswerDrafts', () => {
     const setState = (next: SimulationState) => {
       state = next
     }
-    const setDrafts = (updater: (prev: AnswerDraftMap) => AnswerDraftMap) => {
-      draftMap = updater(draftMap)
+    const setDrafts = (next: AnswerDraftMap) => {
+      draftMap = next
     }
 
     const sim1 = createSimulator({ model: testModel, state, setState })
@@ -67,28 +68,9 @@ describe('createAnswerDrafts', () => {
     expect(state.foldedSteps).toEqual([SURFACE])
   })
 
-  it('works without external draft setters', () => {
-    const simulator = createTestSimulator()
-    const answerDrafts = createAnswerDrafts({ simulator })
-
-    const surface = answerDrafts.getAnswerDraft(SURFACE, noopScheduler)
-    if (surface?.kind !== 'number') throw new Error('Expected number')
-    surface.onChange(50)
-    expect(simulator.situation).toEqual({})
-    expect(answerDrafts.getAnswerDraft(SURFACE)).toMatchObject({
-      kind: 'number',
-      value: 50,
-    })
-
-    answerDrafts.commitDraft(SURFACE)
-    expect(answerDrafts.drafts).toEqual({})
-    expect(simulator.situation).toEqual({ [SURFACE]: 50 })
-    expect(simulator.foldedSteps).toEqual([SURFACE])
-  })
-
   it('ignores commitDraft when no draft is pending (e.g. cleared by a suggestion or clearAnswer)', () => {
     const simulator = createTestSimulator()
-    const answerDrafts = createAnswerDrafts({ simulator })
+    const answerDrafts = createTestAnswerDrafts(simulator)
     simulator.answerQuestion(CAR_USER, {
       kind: 'choices',
       value: 'propriétaire',
@@ -121,7 +103,7 @@ describe('createAnswerDrafts', () => {
 
   it('keeps drafts on other questions when answering or folding another question', () => {
     const simulator = createTestSimulator()
-    const answerDrafts = createAnswerDrafts({ simulator })
+    const answerDrafts = createTestAnswerDrafts(simulator)
     const surface = answerDrafts.getAnswerDraft(SURFACE, noopScheduler)
     if (surface?.kind !== 'number') throw new Error('Expected number')
     surface.onChange(85)
@@ -143,7 +125,7 @@ describe('createAnswerDrafts', () => {
 
   it('does not invalidate simulator.getQuestions cache while staging a draft', () => {
     const simulator = createTestSimulator()
-    const answerDrafts = createAnswerDrafts({ simulator })
+    const answerDrafts = createTestAnswerDrafts(simulator)
     const initial = simulator.getQuestions()
 
     const surface = answerDrafts.getAnswerDraft(SURFACE, noopScheduler)
