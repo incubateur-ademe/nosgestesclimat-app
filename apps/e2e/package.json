@@ -15,14 +15,14 @@
     "format": "prettier --write \"**/*.{js,ts,mjs,md,json}\""
   },
   "dependencies": {
-    "@incubateur-ademe/nosgestesclimat": "5.1.1",
+    "@incubateur-ademe/nosgestesclimat": "5.2.0",
     "@mswjs/http-middleware": "^0.10.3",
     "@nosgestesclimat/core": "workspace:*",
     "msw": "^2.12.14"
   },
   "devDependencies": {
     "@faker-js/faker": "^10.6.0",
-    "@playwright/test": "^1.65.1",
+    "@playwright/test": "^1.65.2",
     "@types/pg": "^8.23.1",
     "dotenv": "^18.0.10",
     "pg": "^8.23.1",

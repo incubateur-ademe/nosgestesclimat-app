@@ -58,6 +58,7 @@ export default function AuthenticateUserForm({
     <AuthProvider
       verify={verify}
       mode={mode}
+      intent={intent}
       redirectTo={redirectTo}
       onComplete={onComplete}
       tracker={tracker}>

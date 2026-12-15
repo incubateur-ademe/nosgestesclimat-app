@@ -34,6 +34,7 @@ describe('authReducer', () => {
         phase: 'authenticated',
         email: 'a@b.com',
         userId: 'u1',
+        mode: 'signIn',
       } satisfies AuthPhase,
     ])('returns idle from any state when RESET is dispatched', (state) => {
       expect(authReducer(state, { type: 'RESET' })).toEqual({
@@ -66,6 +67,7 @@ describe('authReducer', () => {
         phase: 'authenticated',
         email: 'a@b.com',
         userId: 'u1',
+        mode: 'signIn',
       }
       const result = authReducer(current, {
         type: 'HYDRATE',
@@ -88,7 +90,7 @@ describe('authReducer', () => {
       const ignoredEvents: AuthEvent[] = [
         { type: 'EMAIL_SENT', pending, cooldownUntil: cooldown },
         { type: 'EMAIL_ERROR', reason: new UnknownCodeError() },
-        { type: 'CODE_VALID', userId: 'u1' },
+        { type: 'CODE_VALID', userId: 'u1', mode: 'signIn' },
         { type: 'CODE_INVALID', reason: new InvalidCodeError() },
         { type: 'RESEND_CODE' },
         { type: 'CODE_RESENT', pending, cooldownUntil: cooldown },
@@ -142,9 +144,9 @@ describe('authReducer', () => {
     })
 
     it('ignores unhandled events and stays in email_sending', () => {
-      expect(authReducer(state, { type: 'CODE_VALID', userId: 'u1' })).toEqual(
-        state
-      )
+      expect(
+        authReducer(state, { type: 'CODE_VALID', userId: 'u1', mode: 'signIn' })
+      ).toEqual(state)
     })
   })
 
@@ -245,9 +247,9 @@ describe('authReducer', () => {
     })
 
     it('ignores unhandled events and stays in code_sent', () => {
-      expect(authReducer(state, { type: 'CODE_VALID', userId: 'u1' })).toEqual(
-        state
-      )
+      expect(
+        authReducer(state, { type: 'CODE_VALID', userId: 'u1', mode: 'signIn' })
+      ).toEqual(state)
     })
   })
 
@@ -264,11 +266,13 @@ describe('authReducer', () => {
       const result = authReducer(state, {
         type: 'CODE_VALID',
         userId: 'user-123',
+        mode: 'signUp',
       })
       expect(result).toEqual({
         phase: 'authenticated',
         email: 'user@example.com',
         userId: 'user-123',
+        mode: 'signUp',
       })
     })
 
@@ -306,6 +310,7 @@ describe('authReducer', () => {
       phase: 'authenticated',
       email: 'user@example.com',
       userId: 'user-123',
+      mode: 'signIn',
     }
 
     it('ignores all events and stays authenticated', () => {

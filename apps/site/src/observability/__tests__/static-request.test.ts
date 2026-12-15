@@ -7,6 +7,8 @@ describe('isStaticRequest', () => {
   it.each([
     '/_next/static/chunks/main.js',
     '/_static/cms/icone_avion_39cf1c300c.svg',
+    '/storybook/index.html',
+    '/storybook/sb-manager/runtime.js',
     '/images/logo.png',
     '/videos/intro.mp4',
     '/documentation/visuel.svg',

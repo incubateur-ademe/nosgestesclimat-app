@@ -21,6 +21,7 @@ export const LoginIntents = [
   'create-group',
   'create-organisation',
   'create-account',
+  'save-action-plan',
 ] as const
 
 export type Intent = (typeof LoginIntents)[number]

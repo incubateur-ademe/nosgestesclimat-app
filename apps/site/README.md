@@ -25,6 +25,15 @@ Pour lancer le site, utilisant le dernier modèle de calcul publié, il suffit d
 pnpm -F site dev
 ```
 
+## Storybook des review apps
+
+Les review apps construisent Storybook avant Next et servent le résultat sur `/storybook`.
+Le build Storybook est lancé par `scripts/build-storybook.sh` uniquement lorsque la variable d'environnement `DEPLOY_STORYBOOK_ON_REVIEW_APP=true` est définie sur la review app.
+
+Un échec du build Storybook n'empêche pas le déploiement : l'erreur est affichée dans les logs et `/storybook` renvoie 404.
+
+`public/storybook` ne doit pas être ajouté à `.gitignore` : `pnpm deploy` exclut les chemins ignorés.
+
 ## Tests
 
 ### Tests end-to-end

@@ -1,3 +1,4 @@
+import type { AuthenticationMode } from '@/types/authentication'
 import type { PosthogEvent } from '@/utils/analytics/trackEvent'
 import type { Result } from '@nosgestesclimat/core/lib/result'
 import type { CodeError, EmailError } from './errors'
@@ -28,7 +29,16 @@ export type AuthPhase =
       pending: PendingVerification
       cooldownUntil: number
     }
-  | { phase: 'authenticated'; email: string; userId: string }
+  | {
+      phase: 'authenticated'
+      email: string
+      userId: string
+      /**
+       * Set by the login flow only: tells a first account creation from a
+       * return visit. Other verification flows (email change) omit it.
+       */
+      mode?: AuthenticationMode
+    }
 
 export type AuthEvent =
   | { type: 'SUBMIT_EMAIL'; email: string }
@@ -39,7 +49,7 @@ export type AuthEvent =
     }
   | { type: 'EMAIL_ERROR'; reason: EmailError; cooldownUntil?: number }
   | { type: 'SUBMIT_CODE'; code: string }
-  | { type: 'CODE_VALID'; userId: string }
+  | { type: 'CODE_VALID'; userId: string; mode?: AuthenticationMode }
   | { type: 'CODE_INVALID'; reason: CodeError }
   | { type: 'RESEND_CODE' }
   | {
@@ -72,4 +82,4 @@ export type Tracker = PosthogEvent
 export type VerifyStrategy = (
   email: string,
   code: string
-) => Promise<Result<{ userId: string }, CodeError>>
+) => Promise<Result<{ userId: string; mode?: AuthenticationMode }, CodeError>>

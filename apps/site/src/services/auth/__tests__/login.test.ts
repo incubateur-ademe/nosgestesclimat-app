@@ -203,7 +203,7 @@ describe('login', () => {
       expect(mocks.revalidatePath).toHaveBeenCalledWith(`/${locale}`, 'layout')
     }
 
-    expect(result).toEqual(success({ userId: verifiedUser.id }))
+    expect(result).toEqual(success({ userId: verifiedUser.id, mode: 'signUp' }))
   })
 
   it('creates a session without revoking anything when there is no prior session', async () => {
@@ -235,7 +235,7 @@ describe('login', () => {
       expect(mocks.revalidatePath).toHaveBeenCalledWith(`/${locale}`, 'layout')
     }
 
-    expect(result).toEqual(success({ userId: verifiedUser.id }))
+    expect(result).toEqual(success({ userId: verifiedUser.id, mode: 'signIn' }))
   })
 
   it('logs the login attempt and the success outcome', async () => {

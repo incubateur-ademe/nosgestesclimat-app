@@ -9,6 +9,7 @@ import {
 import { env } from '@/env/server'
 import { rateLimitSameRequest } from '@/helpers/server/rateLimitSameRequest'
 import logger from '@/logger/logger.server'
+import type { AuthenticationMode } from '@/types/authentication'
 import type { Intent } from '@nosgestesclimat/core/features/auth/schemas/auth.schema'
 import { LoginPayloadSchema } from '@nosgestesclimat/core/features/auth/schemas/auth.schema'
 import { createLogin } from '@nosgestesclimat/core/features/auth/services/login.service'
@@ -51,7 +52,9 @@ export const login = logger.withSpan(
     locale?: string
     intent: Intent
     logger: Logger
-  }): Promise<Result<{ userId: string }, CodeError>> => {
+  }): Promise<
+    Result<{ userId: string; mode: AuthenticationMode }, CodeError>
+  > => {
     const startedAt = Date.now()
 
     // The schema lowercases the email before the DB lookup; the throttle key
@@ -122,7 +125,7 @@ export const login = logger.withSpan(
 
       revalidateBasePathForLocales()
 
-      return success({ userId: user.id })
+      return success({ userId: user.id, mode })
     } catch (error) {
       boundLogger.error(toError(error), {
         sessionUserId: existingSessionUserId,
