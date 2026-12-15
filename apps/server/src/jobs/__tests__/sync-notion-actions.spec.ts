@@ -48,6 +48,7 @@ describe('syncNotionActions', () => {
           longDescription: row.long_description_fr,
           theme: validTheme,
           ruleId: row.rule_id,
+          targeted: row.targeted,
           metadata: {},
           publishedAt: null,
           deletedAt: null,
@@ -74,6 +75,34 @@ describe('syncNotionActions', () => {
     expect(
       actions.find((a) => a.slug === withoutShortDescription.slug)?.description
     ).toBeUndefined()
+  })
+
+  it('syncs whether the action is targeted', async () => {
+    const targeted = buildNotionRow({ targeted: true })
+    const forEveryone = buildNotionRow({ targeted: false })
+    const fetchAllPages = vi.fn().mockResolvedValue([targeted, forEveryone])
+
+    await syncNotionActions({ fetchAllPages, actionDatabaseId })
+
+    const actions = await findAllActions('fr')
+    expect(actions.find((a) => a.slug === targeted.slug)?.targeted).toBe(true)
+    expect(actions.find((a) => a.slug === forEveryone.slug)?.targeted).toBe(
+      false
+    )
+  })
+
+  it('leaves the action untargeted when Notion has no targeted column', async () => {
+    const existing = await actionFactory.create({
+      slug: 'my-slug',
+      targeted: true,
+    })
+    const { targeted: _, ...row } = buildNotionRow({ slug: existing.slug })
+    const fetchAllPages = vi.fn().mockResolvedValue([row])
+
+    await syncNotionActions({ fetchAllPages, actionDatabaseId })
+
+    const [action] = await findAllActions('fr')
+    expect(action.targeted).toBeUndefined()
   })
 
   it('updates existing actions matched by slug', async () => {
@@ -110,6 +139,7 @@ describe('syncNotionActions', () => {
         trackingId: row.tracking_id,
         theme: validTheme,
         ruleId: row.rule_id,
+        targeted: row.targeted,
         title: row.front_title_fr,
         description: row.short_description_fr,
         longDescription: row.long_description_fr,
@@ -184,6 +214,7 @@ describe('syncNotionActions', () => {
         trackingId: row.tracking_id,
         theme: validTheme,
         ruleId: row.rule_id,
+        targeted: row.targeted,
         title: row.front_title_fr,
         description: undefined,
         longDescription: row.long_description_fr,
@@ -272,6 +303,7 @@ describe('syncNotionActions', () => {
           // one is left untouched
           longDescription: updatedRow.long_description_fr,
           ruleId: updatedRow.rule_id,
+          targeted: updatedRow.targeted,
           theme: validTheme,
           publishedAt: null,
         },
@@ -285,6 +317,7 @@ describe('syncNotionActions', () => {
           longDescription: createdRow.long_description_fr,
           theme: validTheme,
           ruleId: createdRow.rule_id,
+          targeted: createdRow.targeted,
           media: undefined,
           tips: undefined,
           financialIncentives: undefined,
@@ -689,6 +722,7 @@ function buildNotionRow<T extends Partial<NotionRawRow> = Record<never, never>>(
   ID: string
   theme: string
   rule_id: string
+  targeted: boolean
   slug: string
   tracking_id: string
   front_title_fr: string
@@ -702,6 +736,7 @@ function buildNotionRow<T extends Partial<NotionRawRow> = Record<never, never>>(
     ID: '1',
     theme: 'Alimentation',
     rule_id: faker.string.uuid(),
+    targeted: faker.datatype.boolean(),
     slug,
     tracking_id: slug.replace(/-/g, '_'),
     front_title_fr: faker.lorem.words(4),

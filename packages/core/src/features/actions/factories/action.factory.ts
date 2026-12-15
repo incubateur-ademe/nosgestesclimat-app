@@ -114,6 +114,7 @@ export const actionFactory = ActionFactory.define(
           trackingId: data.trackingId,
           themeId: data.theme.id,
           ruleId: data.ruleId,
+          targeted: data.targeted,
           publishedAt: data.publishedAt,
           deletedAt: data.deletedAt,
           translations: mapActionTranslationsToPrismaCreate(translations),
@@ -143,6 +144,7 @@ export const actionFactory = ActionFactory.define(
         emoji: theme.emoji,
       },
       ruleId: faker.string.uuid(),
+      targeted: faker.datatype.boolean(),
       media: faker.helpers.maybe(randomMedia),
       tips: faker.helpers.maybe(() => md(faker.lorem.sentence())),
       financialIncentives: faker.helpers.maybe(() =>

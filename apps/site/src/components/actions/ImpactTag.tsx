@@ -2,25 +2,43 @@ import { formatFootprint } from '@/helpers/formatters/formatFootprint'
 import { getLocale } from '@/helpers/getLocale'
 import type { AssessmentStatus } from '@nosgestesclimat/core/features/actions/services/get-personalized-actions-catalogue.service'
 import { cn } from 'cn'
+import type { ReactNode } from 'react'
 import Trans from '../translation/trans/TransServer'
 import { shouldDisplayComputationInProgressText } from './utils/shouldDisplayComputationInProgressText'
+
+const variantClassNames = {
+  outlined:
+    'rounded-xl border border-slate-200 bg-white p-2 py-1.5 text-xs/none!',
+  /** Green, without border, as on the results page's footprint sources */
+  tinted:
+    'bg-logement-50 text-logement-800 rounded-md px-2 py-1 text-xs/4 tabular-nums',
+}
+
+export type ImpactTagVariant = keyof typeof variantClassNames
 
 export interface ImpactTagProps extends React.ComponentPropsWithoutRef<'span'> {
   impact?: number
   assessmentStatus?: AssessmentStatus | null
+  variant?: ImpactTagVariant
+  /** Shown instead of the impact */
+  label?: ReactNode
 }
 
 export async function ImpactTag({
   impact,
   className,
   assessmentStatus,
+  variant = 'outlined',
+  label,
   ...rest
 }: ImpactTagProps) {
   const locale = await getLocale()
 
   let text
 
-  if (
+  if (label) {
+    text = label
+  } else if (
     assessmentStatus &&
     shouldDisplayComputationInProgressText(assessmentStatus)
   ) {
@@ -68,7 +86,8 @@ export async function ImpactTag({
   return (
     <span
       className={cn(
-        `inline-block rounded-xl border border-slate-200 bg-white p-2 py-1.5 text-xs/none! font-bold whitespace-nowrap`,
+        'inline-block font-bold whitespace-nowrap',
+        variantClassNames[variant],
         className
       )}
       {...rest}>

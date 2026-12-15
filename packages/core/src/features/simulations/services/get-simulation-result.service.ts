@@ -1,40 +1,66 @@
+import type { ISOSupportedLanguage } from '../../geo/types/language.ts'
 import { findManyGroupsBySimulationId } from '../../groups/repositories/group.repository.ts'
 import type { Group } from '../../groups/types/group.ts'
 import { findManyPollSummariesBySimulationId } from '../../polls/repositories/poll.repository.ts'
 import type { PollSummary } from '../../polls/types/poll.ts'
 import { migrateSimulationIfNeeded } from '../helpers/migrate-simulation.ts'
 import { findSimulationById } from '../repository/simulation.repository.ts'
+import type { FootprintSources } from '../types/footprint-source.ts'
 import type { Simulation } from '../types/simulation.ts'
+import {
+  createGetSimulationFootprintDetails,
+  type GetSimulationFootprintDetailsDeps,
+} from './get-simulation-footprint-details.service.ts'
 
 export type Tendency = 'increase' | 'decrease'
 
 export type SimulationResultGroupInfo =
-  | { type: 'group'; value: Group }
-  | { type: 'poll'; value: PollSummary }
+  { type: 'group'; value: Group } | { type: 'poll'; value: PollSummary }
 
 export interface SimulationResult {
   simulation: Simulation
   group: SimulationResultGroupInfo | null
   tendency: Tendency | null
+  /** The simulation's footprint details, `null` when it has no evaluations */
+  footprintSources: FootprintSources | null
 }
 
-export const getSimulationResult = async ({
-  id,
-  userId,
-}: {
-  id: string
-  userId: string
-}): Promise<SimulationResult | null> => {
-  const simulation = await findSimulationById({ id, userId })
-  if (!simulation) return null
+export type GetSimulationResultDeps = GetSimulationFootprintDetailsDeps
 
-  const migratedSimulation = migrateSimulationIfNeeded(simulation)
-  const group = await findSimulationResultGroup(migratedSimulation)
+export type GetSimulationResult = ReturnType<typeof createGetSimulationResult>
 
-  return {
-    simulation: migratedSimulation,
-    group,
-    tendency: null,
+export function createGetSimulationResult(deps: GetSimulationResultDeps) {
+  const getSimulationFootprintDetails =
+    createGetSimulationFootprintDetails(deps)
+
+  return async function getSimulationResult({
+    id,
+    userId,
+    locale,
+  }: {
+    id: string
+    userId: string
+    locale: ISOSupportedLanguage
+  }): Promise<SimulationResult | null> {
+    const simulation = await findSimulationById({ id, userId })
+    if (!simulation) return null
+
+    const migratedSimulation = migrateSimulationIfNeeded(simulation)
+    const [group, footprintSources] = await Promise.all([
+      findSimulationResultGroup(migratedSimulation),
+      getSimulationFootprintDetails({
+        simulationId: migratedSimulation.id,
+        userId,
+        locale,
+      }),
+    ])
+
+    return {
+      simulation: migratedSimulation,
+      group,
+      tendency: null,
+      footprintSources,
+    }
   }
 }
 

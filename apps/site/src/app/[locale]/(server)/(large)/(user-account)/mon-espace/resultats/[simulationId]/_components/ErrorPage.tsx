@@ -48,6 +48,7 @@ export default function ErrorPage({
       <div>
         <CarbonFootprintResults
           computedResults={DUMMY_COMPUTED_RESULTS}
+          footprintSources={null}
           locale={locale as Locale}
           hideSaveBlock
         />

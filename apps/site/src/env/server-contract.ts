@@ -32,6 +32,8 @@ const ServerEnvSchema = v.object({
   // stack traces nobody can read.
   POSTHOG_PERSONAL_API_KEY: requiredInProduction(NonEmptyStringSchema),
   POSTHOG_PROJECT_ID: requiredInProduction(NonEmptyStringSchema),
+  // Impact CO₂ answers without a key, warning that anonymous access may be cut.
+  IMPACT_CO2_API_KEY: mayBeUnset(NonEmptyStringSchema),
 })
 
 /**

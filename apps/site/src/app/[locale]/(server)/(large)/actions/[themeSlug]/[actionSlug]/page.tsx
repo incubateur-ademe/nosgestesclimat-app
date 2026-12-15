@@ -8,6 +8,7 @@ import {
   ACTIONS_MY_PLAN_PATH,
   ACTIONS_PATH,
   ACTIONS_SUGGESTED_PATH,
+  END_PAGE_PATH,
 } from '@/constants/urls/paths'
 import GoBackLink from '@/design-system/inputs/GoBackLink'
 import Emoji from '@/design-system/utils/Emoji'
@@ -39,6 +40,7 @@ const FROM_PATH_MAP: Record<ActionFrom, string> = {
   'mes-suggestions': ACTIONS_SUGGESTED_PATH,
   index: ACTIONS_PATH,
   'mon-plan': ACTIONS_MY_PLAN_PATH,
+  fin: END_PAGE_PATH,
 }
 
 type Props = DefaultPageProps<{

@@ -27,6 +27,11 @@ export async function expectResultsPage(page: Page) {
   await expect(page).toHaveURL(/\/fin/)
   // The results hero shows the figure and its unit in separate elements
   await expect(page.getByTestId('carbon-footprint-value')).toBeVisible()
+  // The breakdown by footprint source, read from the rule evaluations the
+  // preprod worker stored for the simulation
+  await expect(
+    page.getByRole('heading', { name: /D.où vient votre empreinte/ })
+  ).toBeVisible()
 }
 
 export async function createOrganisationFromHome(page: Page) {

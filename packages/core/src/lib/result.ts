@@ -10,8 +10,7 @@ export type Failure<Err extends ErrorWithCode = ErrorWithCode> = {
 }
 
 export type Result<Data, Err extends ErrorWithCode = ErrorWithCode> =
-  | Success<Data>
-  | Failure<Err>
+  Success<Data> | Failure<Err>
 
 export function success(): { success: true }
 export function success<Data>(data: Data): Success<Data>
