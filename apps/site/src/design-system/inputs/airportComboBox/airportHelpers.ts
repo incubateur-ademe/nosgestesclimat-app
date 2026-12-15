@@ -16,3 +16,32 @@ export const getSearchQuery = (
 
   return inputValue
 }
+
+export const getDisplayedAirports = ({
+  open,
+  inputValue,
+  selectedAirport,
+  searchResults,
+  cityAirports,
+}: {
+  open: boolean
+  inputValue: string
+  selectedAirport: AirportOption | null
+  searchResults: AirportOption[]
+  cityAirports: AirportOption[]
+}) => {
+  if (getSearchQuery(inputValue, selectedAirport)) return searchResults
+  if (!open || !selectedAirport) return []
+  if (inputValue !== getAirportLabel(selectedAirport)) return []
+
+  const withSelected = cityAirports.some(
+    (airport) => airport.iata === selectedAirport.iata
+  )
+    ? cityAirports
+    : [selectedAirport, ...cityAirports]
+
+  return withSelected.filter(
+    (airport, index, list) =>
+      list.findIndex((candidate) => candidate.iata === airport.iata) === index
+  )
+}

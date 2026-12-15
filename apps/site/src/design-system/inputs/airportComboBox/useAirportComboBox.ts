@@ -1,6 +1,5 @@
 'use client'
 
-import type { Dispatch, SetStateAction } from 'react'
 import { useCallback, useEffect, useId, useState } from 'react'
 
 import { useClientTranslation } from '@/hooks/useClientTranslation'
@@ -12,6 +11,7 @@ import {
 
 import {
   getAirportLabel,
+  getDisplayedAirports,
   getSearchQuery,
   type AirportOption,
 } from './airportHelpers'
@@ -50,32 +50,46 @@ export function useAirportComboBox({
   const [open, setOpen] = useState(false)
   const [loadError, setLoadError] = useState(false)
 
-  const handleLoadStart = useCallback(() => {
-    setLoadError(false)
-  }, [])
+  const searchQuery = getSearchQuery(inputValue, selectedAirport)
+  const selectedLabel = selectedAirport
+    ? getAirportLabel(selectedAirport)
+    : null
+  const isCityMode =
+    open &&
+    selectedAirport !== null &&
+    selectedLabel !== null &&
+    inputValue === selectedLabel
 
-  const handleLoadError = useCallback(() => {
-    setOpen(false)
-    setLoadError(true)
-  }, [])
+  const {
+    results: searchResults,
+    isLoading: isSearching,
+    error: searchError,
+  } = useAirportSearch({ query: searchQuery, limit })
 
-  const { results, setResults, isSearching, setIsSearching } = useAirportSearch(
-    {
-      inputValue,
-      limit,
-      onLoadError: handleLoadError,
-      onLoadStart: handleLoadStart,
-      selectedAirport,
-    }
-  )
-
-  useAirportCityFallback({
-    inputValue,
-    onLoadError: handleLoadError,
-    onLoadStart: handleLoadStart,
-    open,
+  const { airports: cityAirports, error: cityError } = useCityAirports({
     selectedAirport,
-    setResults,
+    enabled: isCityMode,
+  })
+
+  useEffect(() => {
+    if (
+      searchError instanceof AirportDataLoadError ||
+      cityError instanceof AirportDataLoadError
+    ) {
+      // The request hooks expose failures as state; closing the popup and
+      // raising the alert is the error policy owned by this hook.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setOpen(false)
+      setLoadError(true)
+    }
+  }, [searchError, cityError])
+
+  const results = getDisplayedAirports({
+    open,
+    inputValue,
+    selectedAirport,
+    searchResults,
+    cityAirports,
   })
 
   const restoreSelectedLabel = useCallback(() => {
@@ -86,34 +100,23 @@ export function useAirportComboBox({
     (airport: AirportOption | null) => {
       if (!airport) return
 
-      setResults(
-        results.some((result) => result.iata === airport.iata)
-          ? results
-          : [airport]
-      )
       setSelectedAirport(airport)
       setInputValue(getAirportLabel(airport))
-      setIsSearching(false)
+      setLoadError(false)
       onChange?.(airport)
     },
-    [onChange, results, setResults, setIsSearching]
+    [onChange]
   )
 
   const handleInputValueChange = useCallback(
     (nextValue: string) => {
       setInputValue(nextValue)
 
-      const searchQuery = getSearchQuery(nextValue, selectedAirport)
-
-      if (!searchQuery) {
-        setResults([])
-        setIsSearching(false)
-        return
+      if (getSearchQuery(nextValue, selectedAirport)) {
+        setLoadError(false)
       }
-
-      setIsSearching(true)
     },
-    [selectedAirport, setResults, setIsSearching]
+    [selectedAirport]
   )
 
   const handleOpenChange = useCallback(
@@ -122,16 +125,17 @@ export function useAirportComboBox({
 
       if (!nextOpen) {
         restoreSelectedLabel()
-        setIsSearching(false)
         return
       }
 
-      setResults(selectedAirport ? [selectedAirport] : [])
+      if (selectedLabel !== null && inputValue === selectedLabel) {
+        setLoadError(false)
+      }
     },
-    [restoreSelectedLabel, selectedAirport, setResults, setIsSearching]
+    [inputValue, restoreSelectedLabel, selectedLabel]
   )
 
-  const canSearch = getSearchQuery(inputValue, selectedAirport) !== ''
+  const canSearch = searchQuery !== ''
   const isBusy = isSearching && canSearch
 
   const describedBy =
@@ -195,118 +199,135 @@ export function useAirportComboBox({
   }
 }
 
-/** Searches the dataset for the current input and exposes the result list. */
-function useAirportSearch({
-  inputValue,
-  limit,
-  onLoadError,
-  onLoadStart,
-  selectedAirport,
-}: {
-  inputValue: string
-  limit: number
-  onLoadError: () => void
-  onLoadStart: () => void
-  selectedAirport: AirportOption | null
-}) {
-  const [results, setResults] = useState<AirportOption[]>([])
-  const [isSearching, setIsSearching] = useState(false)
-
-  useEffect(() => {
-    const searchQuery = getSearchQuery(inputValue, selectedAirport)
-    if (!searchQuery) return
-
-    let cancelled = false
-
-    const runSearch = async () => {
-      onLoadStart()
-
-      try {
-        const airports = await searchAirports(searchQuery, { limit })
-        if (cancelled) return
-        setResults(airports)
-        setIsSearching(false)
-      } catch (error) {
-        if (cancelled) return
-        setResults([])
-        setIsSearching(false)
-        if (error instanceof AirportDataLoadError) {
-          onLoadError()
-        }
-      }
-    }
-
-    void runSearch()
-
-    return () => {
-      cancelled = true
-    }
-  }, [inputValue, limit, onLoadError, onLoadStart, selectedAirport])
-
-  return { results, setResults, isSearching, setIsSearching }
+interface AirportSearchState {
+  query: string
+  results: AirportOption[]
+  error: unknown
+  status: 'success' | 'error'
 }
 
-/** Loads the selected airport's city airports while the list shows its label. */
-function useAirportCityFallback({
-  inputValue,
-  onLoadError,
-  onLoadStart,
-  open,
-  selectedAirport,
-  setResults,
-}: {
-  inputValue: string
-  onLoadError: () => void
-  onLoadStart: () => void
-  open: boolean
-  selectedAirport: AirportOption | null
-  setResults: Dispatch<SetStateAction<AirportOption[]>>
-}) {
+/** Searches the dataset for the current query and exposes the result list. */
+function useAirportSearch({ query, limit }: { query: string; limit: number }) {
+  const [state, setState] = useState<AirportSearchState>({
+    query: '',
+    results: [],
+    error: null,
+    status: 'success',
+  })
+
   useEffect(() => {
-    if (!open || !selectedAirport) return
-    if (inputValue !== getAirportLabel(selectedAirport)) return
-
-    const selected = selectedAirport
-    let cancelled = false
-    const isCancelled = () => cancelled
-
-    const loadCityContext = async () => {
-      onLoadStart()
-
-      try {
-        const airports = await getCityAirports({
-          city: selected.city,
-          cityCode: selected.city_code,
-        })
-
-        if (isCancelled()) return
-
-        const withSelected = airports.some(
-          (result) => result.iata === selected.iata
-        )
-          ? airports
-          : [selected, ...airports]
-        const uniqueResults = withSelected.filter(
-          (result, index, list) =>
-            list.findIndex((candidate) => candidate.iata === result.iata) ===
-            index
-        )
-
-        setResults(uniqueResults)
-      } catch (error) {
-        if (isCancelled()) return
-        if (error instanceof AirportDataLoadError) {
-          onLoadError()
-          return
-        }
-        setResults([selected])
-      }
+    if (!query) {
+      // Clearing the previous request state avoids replaying a stale result
+      // or error when the same query is entered again later.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setState((previous) =>
+        previous.query === '' && previous.status === 'success'
+          ? previous
+          : { query: '', results: [], error: null, status: 'success' }
+      )
+      return
     }
 
-    void loadCityContext()
+    let cancelled = false
+
+    searchAirports(query, { limit }).then(
+      (results) => {
+        if (cancelled) return
+        setState({ query, results, error: null, status: 'success' })
+      },
+      (error: unknown) => {
+        if (cancelled) return
+        setState({ query, results: [], error, status: 'error' })
+      }
+    )
 
     return () => {
       cancelled = true
     }
-  }, [inputValue, onLoadError, onLoadStart, open, selectedAirport, setResults])
+  }, [query, limit])
+
+  if (!query) {
+    return { results: [], isLoading: false, error: null }
+  }
+
+  const isSettled = state.query === query
+
+  return {
+    results: state.results,
+    isLoading: !isSettled,
+    error: isSettled && state.status === 'error' ? state.error : null,
+  }
+}
+
+interface CityAirportsState {
+  key: string | null
+  airports: AirportOption[]
+  error: unknown
+  status: 'success' | 'error'
+}
+
+/** Loads the selected airport's city airports when enabled. */
+function useCityAirports({
+  selectedAirport,
+  enabled,
+}: {
+  selectedAirport: AirportOption | null
+  enabled: boolean
+}) {
+  const [state, setState] = useState<CityAirportsState>({
+    key: null,
+    airports: [],
+    error: null,
+    status: 'success',
+  })
+
+  const city = selectedAirport?.city
+  const cityCode = selectedAirport?.city_code
+  const cityKey =
+    enabled && city !== undefined ? `${city}|${cityCode ?? ''}` : null
+
+  useEffect(() => {
+    if (!enabled || city === undefined) {
+      // Clearing the previous request state ensures a new activation starts
+      // from a clean loading state instead of replaying a stale error.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setState((previous) =>
+        previous.key === null
+          ? previous
+          : { key: null, airports: [], error: null, status: 'success' }
+      )
+      return
+    }
+
+    const cityName = city
+    const key = `${cityName}|${cityCode ?? ''}`
+    let cancelled = false
+
+    getCityAirports({ city: cityName, cityCode }).then(
+      (airports) => {
+        if (cancelled) return
+        setState({ key, airports, error: null, status: 'success' })
+      },
+      (error: unknown) => {
+        if (cancelled) return
+        setState({ key, airports: [], error, status: 'error' })
+      }
+    )
+
+    return () => {
+      cancelled = true
+    }
+  }, [city, cityCode, enabled])
+
+  if (!enabled || cityKey === null) {
+    return { airports: [], isLoading: false, error: null }
+  }
+
+  const isSettled = state.key === cityKey
+
+  return {
+    airports: isSettled ? state.airports : [],
+    isLoading: !isSettled,
+    error: isSettled && state.status === 'error' ? state.error : null,
+  }
 }

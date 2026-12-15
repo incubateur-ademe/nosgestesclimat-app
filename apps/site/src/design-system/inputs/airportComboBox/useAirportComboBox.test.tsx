@@ -186,12 +186,16 @@ describe('useAirportComboBox', () => {
 
   it('ignores a city response arriving after the popup closes', async () => {
     let resolveCity: ((airports: AirportOption[]) => void) | undefined
-    getCityAirportsMock.mockImplementationOnce(
-      () =>
-        new Promise((resolve) => {
-          resolveCity = resolve
-        })
-    )
+    getCityAirportsMock
+      .mockImplementationOnce(
+        () =>
+          new Promise((resolve) => {
+            resolveCity = resolve
+          })
+      )
+      .mockImplementationOnce(
+        () => new Promise<AirportOption[]>(() => undefined)
+      )
 
     const { result } = renderHook(() =>
       useAirportComboBox({ defaultValue: CDG })
@@ -213,6 +217,9 @@ describe('useAirportComboBox', () => {
       await Promise.resolve()
     })
 
+    expect(result.current.results).toEqual([])
+
+    act(() => result.current.handleOpenChange(true))
     expect(result.current.results).toEqual([CDG])
   })
 
