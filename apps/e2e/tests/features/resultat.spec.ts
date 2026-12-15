@@ -89,8 +89,7 @@ base.describe('Given a user that completed a test without an account', () => {
   })
 
   test('should display the water footprint on water page', async ({ page }) => {
-    // Wait for animation to finish
-    await page.getByTestId('water-footprint-link').click()
+    await page.goto('/fin/eau')
     const waterFootprintElem = page
       .getByText(/[\d]+[\s]?litres/)
       .filter({ visible: true })

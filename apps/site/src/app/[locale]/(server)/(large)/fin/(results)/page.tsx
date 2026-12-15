@@ -1,11 +1,7 @@
 import IframeDataShareModal from '@/components/iframe/IframeDataShareModal'
 import CarbonFootprintResults from '@/components/results/carbonFootprint/CarbonFootprintResults'
-import FootprintsLinks from '@/components/results/FootprintsLinks'
 import { noIndexObject } from '@/constants/metadata'
-import {
-  END_PAGE_PATH,
-  MON_ESPACE_RESULTS_DETAIL_PATH,
-} from '@/constants/urls/paths'
+import { MON_ESPACE_RESULTS_DETAIL_PATH } from '@/constants/urls/paths'
 import { getServerTranslation } from '@/helpers/getServerTranslation'
 import { getMetadataObject } from '@/helpers/metadata/getMetadataObject'
 import { getGroupDisplayInfo } from '@/helpers/server/model/utils/getGroupDisplayInfo'
@@ -65,8 +61,6 @@ export default async function FinPage({
 
   return (
     <>
-      <FootprintsLinks currentPage="carbone" basePathname={END_PAGE_PATH} />
-
       <CarbonFootprintResults
         computedResults={result.simulation.computedResults}
         footprintSources={result.footprintSources}
