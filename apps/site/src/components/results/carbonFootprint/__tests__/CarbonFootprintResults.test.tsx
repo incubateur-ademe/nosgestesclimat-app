@@ -23,11 +23,13 @@ vi.mock('@/components/layout/HideInIframe', () => ({ default: () => null }))
 const computedResults = { carbone: { bilan: 7600 } } as ComputedResults
 
 const organisationCampaign: GroupDisplayInfo = {
+  type: 'poll',
   name: 'Campagne',
   href: '/organisations/orga/campagnes/campagne',
 }
 
 const friendsGroup: GroupDisplayInfo = {
+  type: 'group',
   name: 'Amis',
   href: '/amis/resultats?groupId=1',
 }
