@@ -1,7 +1,10 @@
 'use client'
 
+import { captureHousingSurfaceAnswer } from '@/constants/tracking/trackers'
+import type { SliderNumberInputSource } from '@/design-system/inputs/SliderNumberInput'
 import { useClientTranslation } from '@/hooks/useClientTranslation'
 import { useRule } from '@/publicodes-state'
+import { trackEvent } from '@/utils/analytics/trackEvent'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import { useCallback, useState } from 'react'
 
@@ -36,9 +39,16 @@ export function useHousingSurfaceSlider(question: DottedName) {
   })
 
   const handleValueCommit = useCallback(
-    (nextSurface: number) => {
+    (nextSurface: number, source: SliderNumberInputSource) => {
       setSurface(nextSurface)
       setRuleValue(nextSurface, { questionDottedName: question })
+      trackEvent(
+        captureHousingSurfaceAnswer({
+          question,
+          answer: nextSurface,
+          inputMethod: source,
+        })
+      )
     },
     [question, setRuleValue]
   )
