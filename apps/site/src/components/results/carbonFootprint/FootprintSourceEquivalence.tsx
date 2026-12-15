@@ -1,5 +1,6 @@
 'use client'
 
+import ICO2Icon from '@/components/icons/ICO2Icon'
 import { useClientTranslation } from '@/hooks/useClientTranslation'
 import type { Locale } from '@/i18nConfig'
 import type { FootprintSourceEquivalence as Equivalence } from '@nosgestesclimat/core/features/simulations/types/footprint-source'
@@ -52,7 +53,7 @@ export default function FootprintSourceEquivalence({
 }
 
 function Amount({
-  amount: { pictogramUrl, amount, subLabel },
+  amount: { impactCo2Slug, amount, subLabel },
   className,
   children,
 }: {
@@ -66,16 +67,7 @@ function Amount({
         'bg-heroLightBackground relative flex min-w-0 flex-1 flex-col items-center justify-start gap-0.5 rounded-xl px-1.5 pt-4 pb-2.5 text-center',
         className
       )}>
-      {/* A plain img: next/image doesn't optimise SVG anyway */}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src={pictogramUrl}
-        alt=""
-        width={48}
-        height={48}
-        loading="lazy"
-        className="block size-12 shrink-0 object-contain"
-      />
+      <ICO2Icon slug={impactCo2Slug} />
       <span className="text-sm/tight! font-bold">{amount}</span>
       {subLabel && (
         <span className="text-primary-900 text-xs/tight!">{subLabel}</span>

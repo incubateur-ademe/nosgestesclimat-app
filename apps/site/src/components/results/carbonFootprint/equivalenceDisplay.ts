@@ -1,15 +1,14 @@
 import type { Locale } from '@/i18nConfig'
+import type { ImpactCo2Slug } from '@nosgestesclimat/core/features/impact-co2/data/slugs'
 import type {
   FootprintSourceEquivalence,
   FootprintSourceEquivalenceItem,
 } from '@nosgestesclimat/core/features/simulations/types/footprint-source'
 import { formatCarbonInTonnes } from './footprintSources'
 
-const PICTOGRAMS_URL = 'https://impactco2.fr/icons'
-
 export interface EquivalenceAmountDisplay {
-  /** Impact CO₂ pictogram */
-  pictogramUrl: string
+  /** Impact CO₂ slug shown as a pictogram by ICO2Icon */
+  impactCo2Slug: ImpactCo2Slug
   /** « 1 000 km », « 32 allers-retours » */
   amount: string
   /** « en voiture thermique, seul » */
@@ -44,8 +43,6 @@ export function getEquivalenceDisplay(
   }
 }
 
-const pictogramUrl = (slug: string) => `${PICTOGRAMS_URL}/${slug}.svg`
-
 /** The number with its unit in the matching singular or plural form */
 function toAmount(
   { impactCo2Slug, unit, subLabel }: FootprintSourceEquivalenceItem,
@@ -54,7 +51,7 @@ function toAmount(
 ): EquivalenceAmountDisplay {
   const form = new Intl.PluralRules(locale).select(number)
   return {
-    pictogramUrl: pictogramUrl(impactCo2Slug),
+    impactCo2Slug,
     amount: `${new Intl.NumberFormat(locale).format(number)} ${form === 'one' ? unit.one : unit.other}`,
     subLabel,
   }

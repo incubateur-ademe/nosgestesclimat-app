@@ -4,7 +4,14 @@ import { ImpactCo2RequestFailedError } from '../errors.ts'
 
 const okResponse = (data: { name: string; slug: string; ecv: number }[]) => ({
   ok: true,
-  json: () => Promise.resolve({ data }),
+  status: 200,
+  text: () => Promise.resolve(JSON.stringify({ data })),
+})
+
+const errorResponse = (status: number) => ({
+  ok: false,
+  status,
+  text: () => Promise.resolve(''),
 })
 
 const requestedUrls = (fetchMock: ReturnType<typeof vi.fn>) =>
@@ -93,7 +100,7 @@ describe('createFetchManyEcv', () => {
         Promise.resolve(
           url.endsWith('/transport')
             ? okResponse([{ name: 'TGV', slug: 'tgv', ecv: 0.00293 }])
-            : { ok: false, status: 503 }
+            : errorResponse(503)
         )
       )
     )
@@ -124,7 +131,11 @@ describe('createFetchManyEcv', () => {
       'fetch',
       vi.fn().mockResolvedValue({
         ok: true,
-        json: () => Promise.resolve({ data: [{ slug: 'tgv', ecv: null }] }),
+        status: 200,
+        text: () =>
+          Promise.resolve(
+            JSON.stringify({ data: [{ slug: 'tgv', ecv: null }] })
+          ),
       })
     )
 
@@ -179,7 +190,7 @@ describe('createFetchCategory', () => {
   })
 
   it('fails after one retry when the retry fails too', async () => {
-    const fetchMock = vi.fn().mockResolvedValue({ ok: false, status: 503 })
+    const fetchMock = vi.fn().mockResolvedValue(errorResponse(503))
     vi.stubGlobal('fetch', fetchMock)
 
     const result = await createFetchCategory()('transport')

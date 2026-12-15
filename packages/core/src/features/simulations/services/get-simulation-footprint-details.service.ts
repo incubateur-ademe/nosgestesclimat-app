@@ -113,7 +113,7 @@ export function createGetSimulationFootprintDetails(
     // Every slug of the source definitions, whichever sources are shown, so that every
     // simulation shares the cached read.
     const ecvResult = await deps.fetchManyEcv(getEcvSlugs(sourceDefinitions))
-    if (!ecvResult.success) logger.error(ecvResult.error)
+    if (!ecvResult.success) logger.warn(ecvResult.error)
     const ecvBySlug = ecvResult.success ? ecvResult.data : null
 
     const sources = sourceDefinitions

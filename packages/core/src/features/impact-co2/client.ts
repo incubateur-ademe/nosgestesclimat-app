@@ -1,4 +1,5 @@
 import * as v from 'valibot'
+import { request } from '../../lib/request.ts'
 import { failure, success, type Result } from '../../lib/result.ts'
 import {
   CATEGORY_BY_SLUG,
@@ -13,7 +14,7 @@ const API_URL = 'https://impactco2.fr/api/v1'
  * render by this much at most.
  */
 const REQUEST_TIMEOUT_MS = 2_500
-/** Extra attempts after a request throws or answers with an error status. */
+/** Extra attempts after a network failure, a timeout or a server error. */
 const REQUEST_RETRIES = 1
 
 const CategoryResponseSchema = v.object({
@@ -22,6 +23,13 @@ const CategoryResponseSchema = v.object({
 
 /** The `data` of a category response: one ecv (kg CO₂e per unit) per slug. */
 type CategoryEcvEntries = v.InferOutput<typeof CategoryResponseSchema>['data']
+
+const unexpectedBody = (url: string, cause: unknown) =>
+  new ImpactCo2RequestFailedError({
+    message: 'Impact CO₂ answered with an unexpected body',
+    url,
+    cause,
+  })
 
 /** Injected into every reader below by currying. */
 type ImpactCo2Deps = { apiKey?: string }
@@ -38,44 +46,49 @@ export const createFetchCategory =
     category: ImpactCo2Category
   ): Promise<Result<CategoryEcvEntries, ImpactCo2RequestFailedError>> => {
     const url = `${API_URL}/thematiques/ecv/${category}`
-    let response: Response
-    try {
-      response = await fetchWithRetry(url, {
-        headers: apiKey ? { Authorization: `Bearer ${apiKey}` } : {},
-        timeoutMs: REQUEST_TIMEOUT_MS,
-        retries: REQUEST_RETRIES,
-      })
-    } catch (cause) {
-      return failure(
-        new ImpactCo2RequestFailedError({
-          message: 'Impact CO₂ request did not go through',
-          url,
-          cause,
-        })
-      )
+    const result = await request(url, {
+      headers: apiKey ? { Authorization: `Bearer ${apiKey}` } : {},
+      timeout: REQUEST_TIMEOUT_MS,
+      retries: REQUEST_RETRIES,
+    })
+
+    if (!result.success) {
+      const { reason, status, cause } = result.error
+      switch (reason) {
+        case 'unreachable':
+          return failure(
+            new ImpactCo2RequestFailedError({
+              message: 'Impact CO₂ request did not go through',
+              url,
+              cause,
+            })
+          )
+        case 'error_status':
+          return failure(
+            new ImpactCo2RequestFailedError({
+              message: `Impact CO₂ request failed with status ${status}`,
+              url,
+              status,
+            })
+          )
+        case 'invalid_body':
+          return failure(unexpectedBody(url, cause))
+        default:
+          reason satisfies never
+          return failure(
+            new ImpactCo2RequestFailedError({
+              message: 'Impact CO₂ request failed',
+              url,
+              cause: result.error,
+            })
+          )
+      }
     }
 
-    if (!response.ok) {
-      return failure(
-        new ImpactCo2RequestFailedError({
-          message: `Impact CO₂ request failed with status ${response.status}`,
-          url,
-          status: response.status,
-        })
-      )
-    }
-
     try {
-      const body = v.parse(CategoryResponseSchema, await response.json())
-      return success(body.data)
+      return success(v.parse(CategoryResponseSchema, result.data.body).data)
     } catch (cause) {
-      return failure(
-        new ImpactCo2RequestFailedError({
-          message: 'Impact CO₂ answered with an unexpected body',
-          url,
-          cause,
-        })
-      )
+      return failure(unexpectedBody(url, cause))
     }
   }
 
@@ -111,30 +124,4 @@ export const createFetchManyEcv = ({ apiKey }: ImpactCo2Deps = {}) => {
     }
     return success(ecvBySlug)
   }
-}
-
-/**
- * `fetch`, tried again up to `retries` more times while it throws or answers
- * with an error status. Each attempt gets its own `timeoutMs`. Resolves with
- * the last response, ok or not, and throws the last error if the final attempt
- * threw.
- */
-const fetchWithRetry = async (
-  url: string,
-  {
-    retries,
-    timeoutMs,
-    ...init
-  }: Omit<RequestInit, 'signal'> & { retries: number; timeoutMs: number }
-): Promise<Response> => {
-  try {
-    const response = await fetch(url, {
-      ...init,
-      signal: AbortSignal.timeout(timeoutMs),
-    })
-    if (response.ok || retries === 0) return response
-  } catch (error) {
-    if (retries === 0) throw error
-  }
-  return fetchWithRetry(url, { ...init, retries: retries - 1, timeoutMs })
 }

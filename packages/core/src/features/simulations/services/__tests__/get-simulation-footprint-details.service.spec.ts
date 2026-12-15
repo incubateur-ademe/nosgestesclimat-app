@@ -800,7 +800,7 @@ describe('getSimulationFootprintDetails', () => {
       )
     })
 
-    it('has no equivalence, and logs the error, when Impact CO₂ fails', async () => {
+    it('has no equivalence, and logs a warning, when Impact CO₂ fails', async () => {
       const { user, simulation } = await createUserSimulation()
       await evaluateSimulationWith(
         simulation,
@@ -830,7 +830,7 @@ describe('getSimulationFootprintDetails', () => {
       ])
       // Once, not once per source
       expect(
-        vi.mocked(logger.error).mock.calls.filter(([err]) => err === error)
+        vi.mocked(logger.warn).mock.calls.filter(([err]) => err === error)
       ).toHaveLength(1)
     })
 
