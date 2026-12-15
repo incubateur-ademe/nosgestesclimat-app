@@ -135,4 +135,67 @@ describe('useAirportComboBox', () => {
     )
     expect(getAirportsByCityMock).not.toHaveBeenCalled()
   })
+
+  it('ignores a city response arriving after the user starts typing', async () => {
+    let resolveCity: ((airports: AirportOption[]) => void) | undefined
+    getAirportsByCityMock.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          resolveCity = resolve
+        })
+    )
+
+    const { result } = renderHook(() =>
+      useAirportComboBox({ defaultValue: CDG })
+    )
+
+    await waitFor(() => expect(result.current.status).toBe('ready'))
+
+    act(() => result.current.handleOpenChange(true))
+    await waitFor(() =>
+      expect(getAirportsByCityMock).toHaveBeenCalledWith('Paris')
+    )
+
+    act(() => result.current.handleInputValueChange('lond'))
+    await waitFor(() => expect(result.current.results).toEqual([CDG, LHR]))
+
+    await act(async () => {
+      resolveCity?.([ORY])
+      await Promise.resolve()
+      await Promise.resolve()
+    })
+
+    expect(result.current.results).toEqual([CDG, LHR])
+  })
+
+  it('ignores a city response arriving after the popup closes', async () => {
+    let resolveCity: ((airports: AirportOption[]) => void) | undefined
+    getAirportsByCityMock.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          resolveCity = resolve
+        })
+    )
+
+    const { result } = renderHook(() =>
+      useAirportComboBox({ defaultValue: CDG })
+    )
+
+    await waitFor(() => expect(result.current.status).toBe('ready'))
+
+    act(() => result.current.handleOpenChange(true))
+    await waitFor(() =>
+      expect(getAirportsByCityMock).toHaveBeenCalledWith('Paris')
+    )
+
+    act(() => result.current.handleOpenChange(false))
+
+    await act(async () => {
+      resolveCity?.([ORY])
+      await Promise.resolve()
+      await Promise.resolve()
+    })
+
+    expect(result.current.results).toEqual([CDG])
+  })
 })
