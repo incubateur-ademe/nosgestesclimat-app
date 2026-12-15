@@ -21,7 +21,7 @@ beforeEach(() => {
 })
 
 const selectMosaic = (question: DottedName) => {
-  const answer = answerDrafts.getAnswer(question)
+  const answer = answerDrafts.getAnswerDraft(question)
   if (answer?.kind !== 'selectMosaic') {
     throw new Error(
       `Expected selectMosaic for ${question}, got ${answer?.kind}`
@@ -32,7 +32,7 @@ const selectMosaic = (question: DottedName) => {
 }
 
 const numberMosaic = (question: DottedName) => {
-  const answer = answerDrafts.getAnswer(question)
+  const answer = answerDrafts.getAnswerDraft(question)
   if (answer?.kind !== 'numberMosaic') {
     throw new Error(
       `Expected numberMosaic for ${question}, got ${answer?.kind}`
@@ -198,7 +198,7 @@ describe('numberMosaic', () => {
 
     numberMosaic(DEVICES).onNoneChange(true)
     for (const child of children) {
-      const answer = answerDrafts.getAnswer(DEVICES, scheduler)
+      const answer = answerDrafts.getAnswerDraft(DEVICES, scheduler)
       if (answer?.kind !== 'numberMosaic') {
         throw new Error('Expected numberMosaic')
       }

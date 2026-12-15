@@ -1,5 +1,5 @@
 import type { AnswerDrafts } from '../drafts/createAnswerDrafts.ts'
-import type { AnswerView } from '../drafts/getAnswerView.ts'
+import type { AnswerDraftView } from '../drafts/getAnswerDraftView.ts'
 import type { FormFlow } from './getFormFlow.ts'
 import type { Step } from './step.ts'
 
@@ -11,14 +11,18 @@ export interface FormNavigation {
   goPrev: () => Step | null
 }
 
-function hasAnswer(answer: AnswerView | undefined): boolean {
-  if (!answer) return false
-  if (answer.kind === 'selectMosaic' || answer.kind === 'numberMosaic') {
+function hasAnswerDraft(answerDraft: AnswerDraftView | undefined): boolean {
+  if (!answerDraft) return false
+  if (
+    answerDraft.kind === 'selectMosaic' ||
+    answerDraft.kind === 'numberMosaic'
+  ) {
     return (
-      answer.none || answer.children.some((child) => child.value !== undefined)
+      answerDraft.none ||
+      answerDraft.children.some((child) => child.value !== undefined)
     )
   }
-  return answer.value !== undefined
+  return answerDraft.value !== undefined
 }
 
 /** Combine form flow and live answer drafts for next/previous navigation controls. */
@@ -34,16 +38,17 @@ export function getFormNavigation(
     hasNext,
     goPrev,
   } = flow
-  const answer = currentQuestion
-    ? answerDrafts.getAnswer(currentQuestion)
+  const answerDraft = currentQuestion
+    ? answerDrafts.getAnswerDraft(currentQuestion)
     : undefined
 
   const canGoNext =
     currentQuestion !== null &&
-    answer !== undefined &&
-    answer.outOfBoundsQuestions.length === 0 &&
+    answerDraft !== undefined &&
+    answerDraft.outOfBoundsQuestions.length === 0 &&
     (foldedQuestions.includes(currentQuestion) ||
-      (forgottenQuestions.includes(currentQuestion) && hasAnswer(answer)))
+      (forgottenQuestions.includes(currentQuestion) &&
+        hasAnswerDraft(answerDraft)))
 
   const goNext = (): Step => {
     if (flow.currentQuestion) {

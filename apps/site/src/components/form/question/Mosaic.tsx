@@ -1,19 +1,19 @@
 import { getWarningId } from '@/helpers/question/getWarningId'
 import { useClientTranslation } from '@/hooks/useClientTranslation'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
-import type { AnswerView } from '@nosgestesclimat/simulator'
+import type { AnswerDraftView } from '@nosgestesclimat/simulator'
 import MosaicQuestion from './mosaic/MosaicQuestion'
 import MosaicBooleanInput from './mosaic/mosaicQuestion/MosaicBooleanInput'
 
-type MosaicAnswerView = Extract<
-  AnswerView,
+type MosaicAnswerDraftView = Extract<
+  AnswerDraftView,
   { kind: 'selectMosaic' | 'numberMosaic' }
 >
 
 interface Props {
   question: DottedName
   firstInputId: string
-  mosaic: MosaicAnswerView
+  mosaic: MosaicAnswerDraftView
   label?: string
 }
 

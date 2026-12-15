@@ -6,10 +6,10 @@ export {
   type AnswerDraftsOptions,
 } from './drafts/createAnswerDrafts.ts'
 export type {
-  AnswerView,
+  AnswerDraftView,
   CommitScheduler,
   MosaicChildView,
-} from './drafts/getAnswerView.ts'
+} from './drafts/getAnswerDraftView.ts'
 export {
   getFormFlow,
   type FormFlow,

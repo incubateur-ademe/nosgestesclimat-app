@@ -36,7 +36,7 @@ export type MosaicChildView<K extends MosaicKind = MosaicKind> = {
 }[K]
 
 /** Typed answer value, live bounds, and write handlers for a question, discriminated by `kind`. */
-export type AnswerView = (
+export type AnswerDraftView = (
   | {
       kind: 'boolean'
       value: boolean | undefined
@@ -75,7 +75,7 @@ interface AnswerActions {
   commit: (answer: Answer) => void
 }
 
-interface GetAnswerViewOptions {
+interface GetAnswerDraftViewOptions {
   simulator: Simulator
   name: DottedName
   draft?: Answer
@@ -83,13 +83,13 @@ interface GetAnswerViewOptions {
   commitScheduler?: CommitScheduler
 }
 
-function buildAnswerView(
+function buildAnswerDraftView(
   answer: Answer,
   mosaicChildren: DottedName[],
   noneOption: MosaiqueNode['option aucun'],
   outOfBoundsQuestions: DottedName[],
   stageOrCommit: (value: Answer, delay?: number) => void
-): AnswerView {
+): AnswerDraftView {
   switch (answer.kind) {
     case 'boolean':
       return {
@@ -148,13 +148,13 @@ function buildAnswerView(
 }
 
 /** Build the interactive answer view and live bounds, overlaying any staged draft. */
-export function getAnswerView({
+export function getAnswerDraftView({
   simulator,
   name,
   draft,
   actions,
   commitScheduler,
-}: GetAnswerViewOptions): AnswerView | undefined {
+}: GetAnswerDraftViewOptions): AnswerDraftView | undefined {
   const question = simulator.getQuestion(name)
   const hasDraft =
     draft !== undefined &&
@@ -184,7 +184,7 @@ export function getAnswerView({
     commitScheduler.schedule(delay)
   }
 
-  return buildAnswerView(
+  return buildAnswerDraftView(
     answer,
     question.mosaicChildren,
     question.noneOption,

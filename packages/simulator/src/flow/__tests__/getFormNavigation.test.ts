@@ -65,7 +65,7 @@ describe('getFormNavigation', () => {
     answerDrafts.answerQuestion(CAR_PASSENGERS, { kind: 'number', value: 2 })
     expect(getFormNavigation(state.flow, answerDrafts).canGoNext).toBe(true)
 
-    const answer = answerDrafts.getAnswer(CAR_PASSENGERS, noopScheduler)
+    const answer = answerDrafts.getAnswerDraft(CAR_PASSENGERS, noopScheduler)
     if (answer?.kind !== 'number') throw new Error('Expected number')
     answer.onChange(10)
     expect(getFormNavigation(state.flow, answerDrafts).canGoNext).toBe(false)
@@ -100,7 +100,7 @@ describe('getFormNavigation', () => {
     const answerDrafts = createAnswerDrafts({ simulator })
     const state = bindFlow(simulator, { requestedQuestion: SURFACE })
 
-    const surface = answerDrafts.getAnswer(SURFACE, noopScheduler)
+    const surface = answerDrafts.getAnswerDraft(SURFACE, noopScheduler)
     if (surface?.kind !== 'number') throw new Error('Expected number')
     surface.onChange(75)
     expect(simulator.situation[SURFACE]).toBeUndefined()

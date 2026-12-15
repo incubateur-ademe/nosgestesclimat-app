@@ -15,7 +15,7 @@ import Button from '@/design-system/buttons/Button'
 import { getWarningId } from '@/helpers/question/getWarningId'
 import { useUpdatePageTitle } from '@/hooks/simulation/useUpdatePageTitle'
 import { useLocale } from '@/hooks/useLocale'
-import useAnswer from '@/hooks/simulation/useAnswer'
+import useAnswerDraft from '@/hooks/simulation/useAnswerDraft'
 import { useFormFlow } from '@/providers/form/FormFlowProvider'
 import useQuestion from '@/hooks/simulation/useQuestion'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
@@ -56,7 +56,7 @@ export default function Question({
     choices,
     activeNotifications,
   } = useQuestion(question)
-  const answer = useAnswer(question)
+  const answerDraft = useAnswerDraft(question)
 
   const { questionsByCategories } = useFormFlow()
 
@@ -107,11 +107,11 @@ export default function Question({
         {isOpen &&
           (inputOverride ?? (
             <>
-              {answer?.kind === 'number' && (
+              {answerDraft?.kind === 'number' && (
                 <NumberInput
                   unit={unit}
-                  value={answer.value}
-                  onChange={(values) => answer.onChange(values.floatValue)}
+                  value={answerDraft.value}
+                  onChange={(values) => answerDraft.onChange(values.floatValue)}
                   placeholder={
                     isMissing && typeof value === 'number'
                       ? value.toLocaleString(locale, {
@@ -126,10 +126,10 @@ export default function Question({
                 />
               )}
 
-              {answer?.kind === 'boolean' && (
+              {answerDraft?.kind === 'boolean' && (
                 <BooleanInput
-                  value={answer.value}
-                  onChange={answer.onChange}
+                  value={answerDraft.value}
+                  onChange={answerDraft.onChange}
                   data-testid={question}
                   label={label ?? ''}
                   firstInputId={DEFAULT_FOCUS_ELEMENT_ID}
@@ -138,12 +138,12 @@ export default function Question({
                 />
               )}
 
-              {answer?.kind === 'choices' && (
+              {answerDraft?.kind === 'choices' && (
                 <ChoicesInput
                   question={question}
                   choices={choices}
-                  value={answer.value}
-                  onChange={answer.onChange}
+                  value={answerDraft.value}
+                  onChange={answerDraft.onChange}
                   data-testid={question}
                   label={label ?? ''}
                   firstInputId={DEFAULT_FOCUS_ELEMENT_ID}
@@ -152,12 +152,12 @@ export default function Question({
                 />
               )}
 
-              {(answer?.kind === 'selectMosaic' ||
-                answer?.kind === 'numberMosaic') && (
+              {(answerDraft?.kind === 'selectMosaic' ||
+                answerDraft?.kind === 'numberMosaic') && (
                 <Mosaic
                   question={question}
                   firstInputId={DEFAULT_FOCUS_ELEMENT_ID}
-                  mosaic={answer}
+                  mosaic={answerDraft}
                   label={label}
                 />
               )}
@@ -167,7 +167,7 @@ export default function Question({
 
       {/* AnimatePresence stays mounted so exit animations play when a warning is removed */}
       <AnimatePresence>
-        {(answer?.outOfBoundsQuestions ?? []).map((outOfBoundsQuestion) => (
+        {(answerDraft?.outOfBoundsQuestions ?? []).map((outOfBoundsQuestion) => (
           <Warning
             key={outOfBoundsQuestion}
             question={outOfBoundsQuestion}
