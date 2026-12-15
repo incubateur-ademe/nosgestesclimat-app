@@ -25,7 +25,7 @@ export default async function FootprintSourceActionCard({
   /** The source's emissions are everyone's: an action without impact is a collective one */
   isSameForEveryone?: boolean
 }) {
-  const href = await getActionHref({ action })
+  const href = await getActionHref({ from: 'fin', action })
 
   const impact = action.assessment?.impact
   const isCollective = isSameForEveryone && impact === undefined
