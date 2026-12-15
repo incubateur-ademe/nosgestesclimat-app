@@ -2194,8 +2194,8 @@ entries:
   results.footprintBlock.carbone.info.label.lock: Qu’est-ce que l’empreinte carbone ?
   results.footprintBlock.carbone.message.above: <0>It’s never too late to reduce your impact!</0> Explore the actions you could take at your own level to lower your emissions.
   results.footprintBlock.carbone.message.above.lock: <0>Il est toujours temps de réduire votre impact !</0> Explorez les actions que vous pourriez mettre en place à votre échelle pour faire baisser vos émissions.
-  results.footprintBlock.carbone.message.below: <0>Well done, you’re showing it can be done!</0> Your footprint brings our users’ average down. Keep it up, and bring your loved ones along!
-  results.footprintBlock.carbone.message.below.lock: <0>Bravo, vous montrez que c’est possible !</0> Votre empreinte tire la moyenne de nos utilisateurs vers le bas. Continuez sur votre lancée, et embarquez vos proches !
+  results.footprintBlock.carbone.message.below: <0>Well done, you’re showing it can be done!</0> Your footprint brings the participants’ average down. Keep it up, and bring your loved ones along!
+  results.footprintBlock.carbone.message.below.lock: <0>Bravo, vous montrez que c’est possible !</0> Votre empreinte tire la moyenne des participants vers le bas. Continuez sur votre lancée, et embarquez vos proches !
   results.footprintBlock.carbone.message.close: <0>Your carbon footprint is close to that of millions of users.</0> Together, we can still limit greenhouse gas emissions. Check out our suggested actions and bring your loved ones along.
   results.footprintBlock.carbone.message.close.lock: <0>Votre empreinte carbone est proche de celle de millions d’utilisateurs.</0> Ensemble, nous pouvons encore limiter les émissions de gaz à effet de serre. Consultez nos propositions d’actions et embarquez vos proches.
   results.footprintBlock.carbone.objective.info.challenge: 'That’s about 4 times less than the current French average: a real challenge, but achievable by combining personal efforts and changes in society.'

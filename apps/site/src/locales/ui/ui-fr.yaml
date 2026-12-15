@@ -1439,7 +1439,7 @@ entries:
   results.footprintBlock.carbone.message.above: <0>Il est toujours temps de réduire votre impact !</0> Explorez les actions que vous pourriez mettre en place à votre échelle pour faire baisser vos émissions.
   results.footprintBlock.carbone.title: Votre empreinte carbone
   results.footprintBlock.carbone.unitSuffix: de CO₂e / an
-  results.footprintBlock.carbone.message.below: <0>Bravo, vous montrez que c’est possible !</0> Votre empreinte tire la moyenne de nos utilisateurs vers le bas. Continuez sur votre lancée, et embarquez vos proches !
+  results.footprintBlock.carbone.message.below: <0>Bravo, vous montrez que c’est possible !</0> Votre empreinte tire la moyenne des participants vers le bas. Continuez sur votre lancée, et embarquez vos proches !
   results.footprintBlock.carbone.message.close: <0>Votre empreinte carbone est proche de celle de millions d’utilisateurs.</0> Ensemble, nous pouvons encore limiter les émissions de gaz à effet de serre. Consultez nos propositions d’actions et embarquez vos proches.
   results.footprintBlock.carbone.comparison.equal: Égal à la moyenne des participants
   results.footprintBlock.carbone.chart.average: Moyenne participants

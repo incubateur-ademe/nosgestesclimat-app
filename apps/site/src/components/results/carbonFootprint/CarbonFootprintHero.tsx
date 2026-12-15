@@ -189,7 +189,7 @@ export default async function CarbonFootprintHero({
                 <strong className="text-default">
                   Bravo, vous montrez que c’est possible !
                 </strong>{' '}
-                Votre empreinte tire la moyenne de nos utilisateurs vers le bas.
+                Votre empreinte tire la moyenne des participants vers le bas.
                 Continuez sur votre lancée, et embarquez vos proches !
               </Trans>
             ))
