@@ -4,6 +4,7 @@ import { render, screen } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import AirplaneTravelQuestion from '../AirplaneTravelQuestion'
+import { AIRPLANE_TRAVEL_AMORTIZED_QUESTION } from '../airplaneTravelQuestion/constants'
 
 const RULE = 'transport . avion . vols annuels' as DottedName
 
@@ -21,6 +22,12 @@ vi.mock('@/hooks/useFeatureFlag', () => ({
   useFeatureFlag: () => flagVariant.current,
 }))
 
+vi.mock('@/hooks/useClientTranslation', () => ({
+  useClientTranslation: () => ({
+    t: (key: string, defaultValue?: string) => defaultValue ?? key,
+  }),
+}))
+
 vi.mock('../airplaneTravelQuestion/useAirplaneTravelQuestion', () => ({
   useAirplaneTravelQuestion: () => hookResult.current,
 }))
@@ -29,18 +36,28 @@ vi.mock('@/components/form/Question', () => ({
   default: ({
     question,
     inputOverride,
+    labelOverride,
+    descriptionOverride,
   }: {
     question: string
     inputOverride?: React.ReactNode
+    labelOverride?: string
+    descriptionOverride?: string
   }) => (
-    <div data-testid="question" data-question={question}>
+    <div
+      data-testid="question"
+      data-question={question}
+      data-label={labelOverride}
+      data-description={descriptionOverride}>
       {inputOverride}
     </div>
   ),
 }))
 
 vi.mock('../AirplaneTravelList', () => ({
-  default: () => <div data-testid="airplane-travel-list" />,
+  default: ({ countPeriod }: { countPeriod?: string }) => (
+    <div data-testid="airplane-travel-list" data-count-period={countPeriod} />
+  ),
 }))
 
 describe('AirplaneTravelQuestion', () => {
@@ -69,6 +86,30 @@ describe('AirplaneTravelQuestion', () => {
       'data-question',
       RULE
     )
-    expect(screen.getByTestId('airplane-travel-list')).toBeInTheDocument()
+    expect(screen.getByTestId('question')).toHaveAttribute(
+      'data-label',
+      'Vos vols en avion sur l’année'
+    )
+    expect(screen.getByTestId('airplane-travel-list')).toHaveAttribute(
+      'data-count-period',
+      'year'
+    )
+  })
+
+  it('uses the three-year wording for vols amortis', () => {
+    flagVariant.current = 'new-airplane-question'
+
+    render(
+      <AirplaneTravelQuestion question={AIRPLANE_TRAVEL_AMORTIZED_QUESTION} />
+    )
+
+    expect(screen.getByTestId('question')).toHaveAttribute(
+      'data-label',
+      'Vos vols en avion sur les 3 dernières années'
+    )
+    expect(screen.getByTestId('airplane-travel-list')).toHaveAttribute(
+      'data-count-period',
+      'threeYears'
+    )
   })
 })

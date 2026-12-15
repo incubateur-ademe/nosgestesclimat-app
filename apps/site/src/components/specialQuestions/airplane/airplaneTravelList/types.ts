@@ -1,15 +1,11 @@
 import type {
+  AirplaneTravelCountPeriod,
   AirplaneTravelData,
-  AirplaneTravelMode,
 } from '../airplaneTravel/types'
 
-export interface AirplaneTravelListState {
-  travels: AirplaneTravelData[]
-  modes: Record<string, AirplaneTravelMode>
-}
-
 export interface AirplaneTravelListProps {
-  initialTravels?: AirplaneTravelData[]
-  onChange?: (travels: AirplaneTravelData[]) => void
+  travels: AirplaneTravelData[]
+  onChange: (travels: AirplaneTravelData[]) => void
+  countPeriod?: AirplaneTravelCountPeriod
   className?: string
 }

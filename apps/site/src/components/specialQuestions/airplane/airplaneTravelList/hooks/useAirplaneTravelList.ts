@@ -1,6 +1,6 @@
 'use client'
 
-import { useId, useRef, useState } from 'react'
+import { useCallback, useId, useMemo, useRef, useState } from 'react'
 
 import {
   createEmptyAirplaneTravel,
@@ -11,94 +11,103 @@ import type {
   AirplaneTravelData,
   AirplaneTravelMode,
 } from '../../airplaneTravel/types'
-import type { AirplaneTravelListState } from '../types'
 
 interface UseAirplaneTravelListOptions {
-  initialTravels?: AirplaneTravelData[]
-  onChange?: (travels: AirplaneTravelData[]) => void
+  travels: AirplaneTravelData[]
+  onChange: (travels: AirplaneTravelData[]) => void
 }
 
 export function useAirplaneTravelList({
-  initialTravels,
+  travels,
   onChange,
-}: UseAirplaneTravelListOptions = {}) {
+}: UseAirplaneTravelListOptions) {
   const listId = useId()
   const nextTravelIndex = useRef(1)
 
   const createTravelId = () => `${listId}-travel-${nextTravelIndex.current++}`
 
-  const [state, setState] = useState<AirplaneTravelListState>(() => {
-    const travels =
-      initialTravels && initialTravels.length > 0
-        ? initialTravels
-        : [createEmptyAirplaneTravel(`${listId}-travel-0`)]
+  const [fallbackTravel] = useState<AirplaneTravelData>(() =>
+    createEmptyAirplaneTravel(`${listId}-travel-0`)
+  )
 
-    return {
-      travels,
-      modes: Object.fromEntries(
-        travels.map((travel) => [
+  const displayTravels = useMemo(
+    () => (travels.length > 0 ? travels : [fallbackTravel]),
+    [fallbackTravel, travels]
+  )
+
+  const [modeOverrides, setModeOverrides] = useState<
+    Record<string, AirplaneTravelMode>
+  >({})
+
+  const modes = useMemo(
+    () =>
+      Object.fromEntries(
+        displayTravels.map((travel) => [
           travel.id,
-          getAirplaneTravelViewMode('minified', travel),
+          modeOverrides[travel.id] ??
+            getAirplaneTravelViewMode('minified', travel),
         ])
       ),
-    }
-  })
+    [displayTravels, modeOverrides]
+  )
 
-  const commit = (
-    nextTravels: AirplaneTravelData[],
-    nextModes: Record<string, AirplaneTravelMode>
-  ) => {
-    setState({ travels: nextTravels, modes: nextModes })
-    onChange?.(nextTravels)
-  }
+  const changeTravel = useCallback(
+    (nextTravel: AirplaneTravelData) => {
+      onChange(
+        displayTravels.map((travel) =>
+          travel.id === nextTravel.id ? nextTravel : travel
+        )
+      )
+    },
+    [displayTravels, onChange]
+  )
 
-  const changeTravel = (nextTravel: AirplaneTravelData) => {
-    const nextTravels = state.travels.map((travel) =>
-      travel.id === nextTravel.id ? nextTravel : travel
-    )
-
-    commit(nextTravels, state.modes)
-  }
-
-  const changeMode = (id: string, mode: AirplaneTravelMode) => {
-    setState((previousState) => ({
-      ...previousState,
-      modes: { ...previousState.modes, [id]: mode },
+  const changeMode = useCallback((id: string, mode: AirplaneTravelMode) => {
+    setModeOverrides((previousOverrides) => ({
+      ...previousOverrides,
+      [id]: mode,
     }))
-  }
+  }, [])
 
   const canAddTravel =
-    state.travels.length > 0 && state.travels.every(isAirplaneTravelComplete)
+    displayTravels.length > 0 && displayTravels.every(isAirplaneTravelComplete)
 
-  const addTravel = () => {
+  const addTravel = useCallback(() => {
     if (!canAddTravel) return
 
     const newTravel = createEmptyAirplaneTravel(createTravelId())
-    const nextTravels = [...state.travels, newTravel]
-    const nextModes = {
+    const nextTravels = [...displayTravels, newTravel]
+
+    setModeOverrides({
       ...Object.fromEntries(
-        state.travels.map((travel) => [travel.id, 'minified' as const])
+        displayTravels.map((travel) => [travel.id, 'minified' as const])
       ),
-      [newTravel.id]: 'edit' as const,
-    }
+      [newTravel.id]: 'edit',
+    })
+    onChange(nextTravels)
+    // createTravelId relies on stable refs and listId
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [canAddTravel, displayTravels, onChange])
 
-    commit(nextTravels, nextModes)
-  }
+  const removeTravel = useCallback(
+    (id: string) => {
+      if (displayTravels.length <= 1) return
 
-  const removeTravel = (id: string) => {
-    if (state.travels.length <= 1) return
+      const nextTravels = displayTravels.filter((travel) => travel.id !== id)
 
-    const nextTravels = state.travels.filter((travel) => travel.id !== id)
-    const nextModes = { ...state.modes }
-
-    delete nextModes[id]
-
-    commit(nextTravels, nextModes)
-  }
+      setModeOverrides((previousOverrides) => {
+        const nextOverrides = { ...previousOverrides }
+        delete nextOverrides[id]
+        return nextOverrides
+      })
+      onChange(nextTravels)
+    },
+    [displayTravels, onChange]
+  )
 
   return {
-    travels: state.travels,
-    modes: state.modes,
+    travels: displayTravels,
+    modes,
     canAddTravel,
     addTravel,
     changeTravel,

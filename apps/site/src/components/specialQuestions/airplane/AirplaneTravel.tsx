@@ -17,6 +17,7 @@ export default function AirplaneTravel({
   travel,
   mode,
   title,
+  countPeriod = 'year',
   onChange,
   onModeChange,
   onRemove,
@@ -37,6 +38,7 @@ export default function AirplaneTravel({
   } = useAirplaneTravel({
     travel,
     mode,
+    countPeriod,
     onChange,
     onModeChange,
     onRemove,

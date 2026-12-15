@@ -2,6 +2,7 @@ import '@testing-library/jest-dom'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import * as axe from 'axe-core'
+import { useState } from 'react'
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { getAirportLabel as getLabel } from '@/design-system/inputs/airportComboBox/useAirportComboBox'
@@ -57,6 +58,26 @@ const COMPLETE_TRAVEL_2 = createAirplaneTravel({
   type: 'oneWay',
   count: 1,
 })
+
+function ControlledAirplaneTravelList({
+  initialTravels = [],
+  onChange,
+}: {
+  initialTravels?: AirplaneTravelData[]
+  onChange?: (travels: AirplaneTravelData[]) => void
+}) {
+  const [travels, setTravels] = useState(initialTravels)
+
+  return (
+    <AirplaneTravelList
+      travels={travels}
+      onChange={(nextTravels) => {
+        onChange?.(nextTravels)
+        setTravels(nextTravels)
+      }}
+    />
+  )
+}
 
 const waitForReady = (input: HTMLElement) =>
   waitFor(() => expect(input).not.toHaveAttribute('aria-busy'))
@@ -116,7 +137,7 @@ describe('AirplaneTravelList', () => {
   })
 
   it('starts with one empty travel and a disabled add button', () => {
-    render(<AirplaneTravelList />)
+    render(<ControlledAirplaneTravelList />)
 
     expect(
       screen.getByRole('heading', { name: 'Voyage 1' })
@@ -142,7 +163,7 @@ describe('AirplaneTravelList', () => {
     })
 
     const user = userEvent.setup()
-    render(<AirplaneTravelList />)
+    render(<ControlledAirplaneTravelList />)
 
     const addButton = screen.getByRole('button', {
       name: 'Ajouter un voyage',
@@ -187,7 +208,9 @@ describe('AirplaneTravelList', () => {
   })
 
   it('hides the remove button when the list contains a single travel', () => {
-    render(<AirplaneTravelList initialTravels={[COMPLETE_TRAVEL_1]} />)
+    render(
+      <ControlledAirplaneTravelList initialTravels={[COMPLETE_TRAVEL_1]} />
+    )
 
     expect(
       screen.getByRole('button', { name: /^Modifier / })
@@ -199,7 +222,7 @@ describe('AirplaneTravelList', () => {
 
   it('shows a remove button per travel when there are several travels', () => {
     render(
-      <AirplaneTravelList
+      <ControlledAirplaneTravelList
         initialTravels={[COMPLETE_TRAVEL_1, COMPLETE_TRAVEL_2]}
       />
     )
@@ -218,7 +241,7 @@ describe('AirplaneTravelList', () => {
     const user = userEvent.setup()
 
     render(
-      <AirplaneTravelList
+      <ControlledAirplaneTravelList
         initialTravels={[COMPLETE_TRAVEL_1, COMPLETE_TRAVEL_2]}
         onChange={onChange}
       />
@@ -243,7 +266,9 @@ describe('AirplaneTravelList', () => {
   it('switches a minified travel back to edit mode', async () => {
     const user = userEvent.setup()
 
-    render(<AirplaneTravelList initialTravels={[COMPLETE_TRAVEL_1]} />)
+    render(
+      <ControlledAirplaneTravelList initialTravels={[COMPLETE_TRAVEL_1]} />
+    )
 
     await user.click(screen.getByRole('button', { name: /^Modifier / }))
 
@@ -260,7 +285,7 @@ describe('AirplaneTravelList', () => {
     const user = userEvent.setup()
 
     render(
-      <AirplaneTravelList
+      <ControlledAirplaneTravelList
         initialTravels={[COMPLETE_TRAVEL_1]}
         onChange={onChange}
       />
@@ -276,7 +301,7 @@ describe('AirplaneTravelList', () => {
 
   it('has no detectable accessibility violation', async () => {
     const { container } = render(
-      <AirplaneTravelList
+      <ControlledAirplaneTravelList
         initialTravels={[COMPLETE_TRAVEL_1, COMPLETE_TRAVEL_2]}
       />
     )

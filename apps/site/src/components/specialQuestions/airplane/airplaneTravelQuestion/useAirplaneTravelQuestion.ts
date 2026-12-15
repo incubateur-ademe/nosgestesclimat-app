@@ -1,99 +1,72 @@
 'use client'
 
-import {
-  EMPTY_FOLDED_STEPS,
-  EMPTY_SITUATION,
-  useEngine,
-  useOptionalSimulation,
-  useRule,
-  useUser,
-} from '@/publicodes-state'
-import { safeLocalStorage } from '@/utils/browser/safeLocalStorage'
+import { useOptionalSimulation } from '@/publicodes-state'
 import { useDebounce } from '@/utils/debounce'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 
-import { computeAirplaneTravelsInKilometers } from '../airplaneTravel/helpers/computeAirplaneTravelsInKilometers'
 import type { AirplaneTravels } from '../airplaneTravel/types'
-import { areAirplaneTravelsValid } from '../airplaneTravelList/helpers/airplaneTravelListHelpers'
+import {
+  getAirplaneTravelStorageKey,
+  hasStoredTravels,
+  readStoredTravels,
+  removeStoredTravels,
+  writeStoredTravels,
+} from './airplaneTravelStorage'
+import { getOtherAirplaneTravelQuestion } from './constants'
+import { useAirplaneTravelLengthSync } from './useAirplaneTravelLengthSync'
 
 export const AIRPLANE_TRAVEL_SYNC_DEBOUNCE_MS = 1000
 
-const readStoredTravels = (question: DottedName): AirplaneTravels => {
-  const stored = safeLocalStorage.getItem(question)
-  if (!stored) return []
-
-  try {
-    const parsed: unknown = JSON.parse(stored)
-    return Array.isArray(parsed) ? (parsed as AirplaneTravels) : []
-  } catch {
-    return []
-  }
-}
-
 export function useAirplaneTravelQuestion(question: DottedName) {
-  const { setValue } = useRule(question)
-  const { addToEngineSituation } = useEngine()
   const simulation = useOptionalSimulation()
-  const { updateCurrentSimulation } = useUser()
-  const foldedSteps = simulation?.foldedSteps ?? EMPTY_FOLDED_STEPS
-  const situation = simulation?.situation ?? EMPTY_SITUATION
+  const simulationId = simulation?.id
+  const storageKey = simulationId
+    ? getAirplaneTravelStorageKey(simulationId, question)
+    : undefined
+  const otherQuestion = getOtherAirplaneTravelQuestion(question)
+  const otherStorageKey = simulationId
+    ? getAirplaneTravelStorageKey(simulationId, otherQuestion)
+    : undefined
 
+  const { syncTravels, clearQuestion } = useAirplaneTravelLengthSync(question)
   const [travels, setTravels] = useState<AirplaneTravels>(() =>
-    readStoredTravels(question)
+    readStoredTravels(storageKey)
   )
+  const previousStorageKeyRef = useRef(storageKey)
+
+  const debouncedSyncTravels = useDebounce(
+    syncTravels,
+    AIRPLANE_TRAVEL_SYNC_DEBOUNCE_MS
+  )
+
+  useEffect(() => {
+    if (previousStorageKeyRef.current === storageKey) return
+
+    previousStorageKeyRef.current = storageKey
+    debouncedSyncTravels.cancel()
+    setTravels(readStoredTravels(storageKey))
+  }, [debouncedSyncTravels, storageKey])
+
+  useEffect(() => {
+    if (!storageKey || !otherStorageKey) return
+    if (hasStoredTravels(storageKey)) return
+    if (!hasStoredTravels(otherStorageKey)) return
+
+    removeStoredTravels(otherStorageKey)
+    clearQuestion(otherQuestion)
+  }, [clearQuestion, otherQuestion, otherStorageKey, storageKey])
+
+  useEffect(() => () => debouncedSyncTravels.flush(), [debouncedSyncTravels])
 
   const handleChange = useCallback(
     (nextTravels: AirplaneTravels) => {
       setTravels(nextTravels)
-      safeLocalStorage.setItem(question, JSON.stringify(nextTravels))
+      writeStoredTravels(storageKey, nextTravels)
+      debouncedSyncTravels(nextTravels)
     },
-    [question]
+    [debouncedSyncTravels, storageKey]
   )
-
-  const clearQuestion = useCallback(() => {
-    const isFolded = foldedSteps.includes(question)
-    const hasValue = question in situation
-
-    if (!isFolded && !hasValue) return
-
-    updateCurrentSimulation({
-      ...(isFolded
-        ? {
-            foldedSteps: foldedSteps.filter(
-              (foldedStep) => foldedStep !== question
-            ),
-          }
-        : {}),
-      ...(hasValue
-        ? {
-            situation: addToEngineSituation({ [question]: undefined }),
-          }
-        : {}),
-    })
-  }, [
-    addToEngineSituation,
-    foldedSteps,
-    question,
-    situation,
-    updateCurrentSimulation,
-  ])
-
-  const syncTravels = useDebounce((travelsToSync: AirplaneTravels) => {
-    if (!areAirplaneTravelsValid(travelsToSync)) {
-      clearQuestion()
-      return
-    }
-
-    setValue(computeAirplaneTravelsInKilometers(travelsToSync), {
-      questionDottedName: question,
-    })
-  }, AIRPLANE_TRAVEL_SYNC_DEBOUNCE_MS)
-
-  useEffect(() => {
-    syncTravels(travels)
-    return () => syncTravels.cancel()
-  }, [syncTravels, travels])
 
   return { travels, onChange: handleChange }
 }

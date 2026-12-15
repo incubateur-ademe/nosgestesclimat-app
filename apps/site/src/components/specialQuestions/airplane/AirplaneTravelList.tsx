@@ -10,8 +10,9 @@ import { useAirplaneTravelList } from './airplaneTravelList/hooks/useAirplaneTra
 import type { AirplaneTravelListProps } from './airplaneTravelList/types'
 
 export default function AirplaneTravelList({
-  initialTravels,
+  travels: controlledTravels,
   onChange,
+  countPeriod = 'year',
   className,
 }: AirplaneTravelListProps) {
   const { t } = useClientTranslation()
@@ -23,7 +24,7 @@ export default function AirplaneTravelList({
     changeTravel,
     changeMode,
     removeTravel,
-  } = useAirplaneTravelList({ initialTravels, onChange })
+  } = useAirplaneTravelList({ travels: controlledTravels, onChange })
 
   return (
     <div className={cn('flex flex-col gap-8', className)}>
@@ -33,6 +34,7 @@ export default function AirplaneTravelList({
             <AirplaneTravel
               travel={travel}
               mode={modes[travel.id] ?? 'edit'}
+              countPeriod={countPeriod}
               title={t('airplaneTravelList.title', 'Voyage {{number}}', {
                 number: index + 1,
               })}

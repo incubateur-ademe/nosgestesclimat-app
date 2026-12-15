@@ -1,5 +1,6 @@
 // eslint-disable-next-line storybook/no-renderer-packages
 import type { Meta, StoryObj } from '@storybook/nextjs'
+import { useState } from 'react'
 
 import AirplaneTravelList from './AirplaneTravelList'
 import {
@@ -29,6 +30,18 @@ const COMPLETE_TRAVELS: AirplaneTravelData[] = [
   }),
 ]
 
+function ControlledAirplaneTravelList({
+  travels,
+}: {
+  travels: AirplaneTravelData[]
+}) {
+  const [currentTravels, setCurrentTravels] = useState(travels)
+
+  return (
+    <AirplaneTravelList travels={currentTravels} onChange={setCurrentTravels} />
+  )
+}
+
 const meta: Meta<typeof AirplaneTravelList> = {
   title: 'Special Questions/Airplane/AirplaneTravelList',
   component: AirplaneTravelList,
@@ -51,12 +64,16 @@ type Story = StoryObj<typeof AirplaneTravelList>
 
 export const Empty: Story = {
   args: {
-    initialTravels: EMPTY_TRAVELS,
+    travels: EMPTY_TRAVELS,
+    onChange: () => undefined,
   },
+  render: ({ travels }) => <ControlledAirplaneTravelList travels={travels} />,
 }
 
 export const WithCompletedTravels: Story = {
   args: {
-    initialTravels: COMPLETE_TRAVELS,
+    travels: COMPLETE_TRAVELS,
+    onChange: () => undefined,
   },
+  render: ({ travels }) => <ControlledAirplaneTravelList travels={travels} />,
 }

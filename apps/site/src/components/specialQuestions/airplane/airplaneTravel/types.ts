@@ -4,6 +4,8 @@ export type AirplaneTravelMode = 'edit' | 'minified'
 
 export type AirplaneTravelType = 'roundTrip' | 'oneWay'
 
+export type AirplaneTravelCountPeriod = 'year' | 'threeYears'
+
 export interface AirplaneTravelData {
   id: string
   departure: Airport | null
@@ -46,6 +48,7 @@ export interface AirplaneTravelProps {
   travel: AirplaneTravelData
   mode: AirplaneTravelMode
   title: string
+  countPeriod?: AirplaneTravelCountPeriod
   onChange: (travel: AirplaneTravelData) => void
   onModeChange: (mode: AirplaneTravelMode) => void
   onRemove?: (id: string) => void
