@@ -35,7 +35,7 @@ export function useAirportComboBox({
   const [inputValue, setInputValue] = useState(() =>
     defaultValue ? getAirportLabel(defaultValue) : ''
   )
-  const [open, setOpen] = useState(false)
+  const [isOpen, setIsOpen] = useState(false)
   const [loadError, setLoadError] = useState(false)
 
   const searchQuery = getSearchQuery(inputValue, selectedAirport)
@@ -93,10 +93,10 @@ export function useAirportComboBox({
   )
 
   const handleOpenChange = useCallback(
-    (nextOpen: boolean) => {
-      setOpen(nextOpen)
+    (nextIsOpen: boolean) => {
+      setIsOpen(nextIsOpen)
 
-      if (!nextOpen) {
+      if (!nextIsOpen) {
         // If no new option was selected
         restoreSelectedLabel()
         return
@@ -153,7 +153,7 @@ export function useAirportComboBox({
     inputValue,
     results,
     selectedAirport,
-    open,
+    isOpen,
     handleOpenChange,
     handleInputValueChange,
     handleValueChange,
@@ -243,18 +243,18 @@ const getSearchQuery = (inputValue: string, selected: Airport | null) => {
 }
 
 const getDisplayedAirports = ({
-  open,
+  isOpen,
   inputValue,
   selectedAirport,
   searchResults,
 }: {
-  open: boolean
+  isOpen: boolean
   inputValue: string
   selectedAirport: Airport | null
   searchResults: Airport[]
 }) => {
   if (getSearchQuery(inputValue, selectedAirport)) return searchResults
-  if (!open || !selectedAirport) return []
+  if (!isOpen || !selectedAirport) return []
   if (inputValue !== getAirportLabel(selectedAirport)) return []
 
   return [selectedAirport]
