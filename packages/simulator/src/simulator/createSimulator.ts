@@ -13,6 +13,7 @@ import {
   dismissNotification as writeDismissNotification,
   foldQuestions as writeFoldQuestions,
   applySuggestion as writeSuggestion,
+  type SimulationBase,
   type SimulationUpdate,
 } from './answers/writeAnswers.ts'
 import {
@@ -26,9 +27,7 @@ import {
   type SimulationStatus,
 } from './status.ts'
 
-export interface SimulationState {
-  situation: Situation
-  foldedSteps: DottedName[]
+export interface SimulationState extends SimulationBase {
   status: SimulationStatus
 }
 
@@ -94,9 +93,7 @@ export function createSimulator({
   const apply = (update: SimulationUpdate) => {
     updateState((prev) => {
       const situation = update.situation ?? prev.situation
-      const foldedSteps = update.foldedSteps
-        ? update.foldedSteps(prev.foldedSteps)
-        : prev.foldedSteps
+      const foldedSteps = update.foldedSteps ?? prev.foldedSteps
       const status = isCompletedSimulationStatus(prev.status)
         ? prev.status
         : deriveSimulationStatus(
@@ -148,20 +145,20 @@ export function createSimulator({
       answer: Answer,
       options?: { fold?: boolean }
     ) => {
-      apply(writeAnswer(model, state.situation, name, answer, options))
+      apply(writeAnswer(model, state, name, answer, options))
     },
     applySuggestion: (name: DottedName, label: string) => {
-      apply(writeSuggestion(model, state.situation, name, label))
+      apply(writeSuggestion(model, state, name, label))
     },
     clearAnswer: (name: DottedName) => {
-      const update = writeClearAnswer(model, state.situation, name)
+      const update = writeClearAnswer(model, state, name)
       if (update) apply(update)
     },
     foldQuestions: (names: DottedName[]) => {
-      apply(writeFoldQuestions(names))
+      apply(writeFoldQuestions(state.foldedSteps, names))
     },
     dismissNotification: (name: DottedName) => {
-      apply(writeDismissNotification(model, state.situation, name))
+      apply(writeDismissNotification(model, state, name))
     },
     categories: orderedCategories,
     subcategories: model.subcategories,

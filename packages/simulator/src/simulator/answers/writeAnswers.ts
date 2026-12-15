@@ -11,11 +11,16 @@ import {
 } from './answer.ts'
 import { isRuleRelevant } from './isRuleRelevant.ts'
 
+/** Base state read by answer writes. */
+export interface SimulationBase {
+  situation: Situation
+  foldedSteps: DottedName[]
+}
+
 /** A change to apply to the simulation. */
 export interface SimulationUpdate {
   situation?: Situation
-  /** Functional updater so writes in the same tick never drop each other's folds. */
-  foldedSteps?: (foldedSteps: DottedName[]) => DottedName[]
+  foldedSteps?: DottedName[]
 }
 
 const isRelevant = (model: SimulatorModel, dottedName: DottedName) =>
@@ -62,22 +67,24 @@ function writeToEngine(
   return cleanSituation
 }
 
-const keepRelevantAndFold =
-  (model: SimulatorModel, questions: DottedName[]) =>
-  (foldedSteps: DottedName[]) => {
-    const kept = foldedSteps.filter((foldedStep) =>
-      isRelevant(model, foldedStep)
-    )
-    for (const question of questions) {
-      if (!kept.includes(question)) kept.push(question)
-    }
-    return kept
+const keepRelevantAndFold = (
+  model: SimulatorModel,
+  baseFoldedSteps: DottedName[],
+  questions: DottedName[]
+): DottedName[] => {
+  const kept = baseFoldedSteps.filter((foldedStep) =>
+    isRelevant(model, foldedStep)
+  )
+  for (const question of questions) {
+    if (!kept.includes(question)) kept.push(question)
   }
+  return kept
+}
 
 /** Commit one answer and optionally fold its question. */
 export function answerQuestion(
   model: SimulatorModel,
-  baseSituation: Situation,
+  base: SimulationBase,
   question: DottedName,
   answer: Answer,
   { fold = true }: { fold?: boolean } = {}
@@ -88,42 +95,49 @@ export function answerQuestion(
     model.everyMosaicChildrenWithParent[question]
   )
   return {
-    situation: writeToEngine(model, baseSituation, patch),
-    foldedSteps: keepRelevantAndFold(model, fold ? [question] : []),
+    situation: writeToEngine(model, base.situation, patch),
+    foldedSteps: keepRelevantAndFold(
+      model,
+      base.foldedSteps,
+      fold ? [question] : []
+    ),
   }
 }
 
 /** Withdraw an answer. The question stays folded. */
 export function clearAnswer(
   model: SimulatorModel,
-  baseSituation: Situation,
+  base: SimulationBase,
   question: DottedName
 ): SimulationUpdate | undefined {
-  model.setSituation(baseSituation)
+  model.setSituation(base.situation)
   const kind = getAnswerKind(model, question)
   if (!kind) return undefined
   return {
     situation: writeToEngine(
       model,
-      baseSituation,
+      base.situation,
       clearedSituation(
         question,
         kind,
         model.everyMosaicChildrenWithParent[question]
       )
     ),
-    foldedSteps: keepRelevantAndFold(model, [question]),
+    foldedSteps: keepRelevantAndFold(model, base.foldedSteps, [question]),
   }
 }
 
 /** Move past questions without answering them. */
-export function foldQuestions(questions: DottedName[]): SimulationUpdate {
+export function foldQuestions(
+  baseFoldedSteps: DottedName[],
+  questions: DottedName[]
+): SimulationUpdate {
   return {
-    foldedSteps: (foldedSteps) => [
-      ...foldedSteps,
+    foldedSteps: [
+      ...baseFoldedSteps,
       ...questions.filter(
         (question, index) =>
-          !foldedSteps.includes(question) &&
+          !baseFoldedSteps.includes(question) &&
           questions.indexOf(question) === index
       ),
     ],
@@ -133,12 +147,12 @@ export function foldQuestions(questions: DottedName[]): SimulationUpdate {
 /** Silence a notification. It is not a question: nothing is folded. */
 export function dismissNotification(
   model: SimulatorModel,
-  baseSituation: Situation,
+  base: SimulationBase,
   notification: DottedName
 ): SimulationUpdate {
   return {
-    situation: writeToEngine(model, baseSituation, { [notification]: 0 }),
-    foldedSteps: keepRelevantAndFold(model, []),
+    situation: writeToEngine(model, base.situation, { [notification]: 0 }),
+    foldedSteps: keepRelevantAndFold(model, base.foldedSteps, []),
   }
 }
 
@@ -148,11 +162,11 @@ export function dismissNotification(
  */
 export function applySuggestion(
   model: SimulatorModel,
-  baseSituation: Situation,
+  base: SimulationBase,
   question: DottedName,
   label: string
 ): SimulationUpdate {
-  model.setSituation(baseSituation)
+  model.setSituation(base.situation)
   const suggestion = model
     .getRule(question)
     .suggestions.find((entry) => entry.label === label)
@@ -167,10 +181,10 @@ export function applySuggestion(
   return {
     situation: writeToEngine(
       model,
-      baseSituation,
+      base.situation,
       suggestionToSituation(model, question, kind, suggestion.value)
     ),
-    foldedSteps: keepRelevantAndFold(model, [question]),
+    foldedSteps: keepRelevantAndFold(model, base.foldedSteps, [question]),
   }
 }
 
