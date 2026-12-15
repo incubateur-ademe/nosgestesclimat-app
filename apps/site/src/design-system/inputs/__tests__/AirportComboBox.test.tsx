@@ -7,7 +7,7 @@ import userEvent from '@testing-library/user-event'
 import * as axe from 'axe-core'
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import AirportComboBox from '../AirportComboBox'
-import { getAirportLabel } from '../airportComboBox/airportHelpers'
+import { getAirportLabel } from '../airportComboBox/useAirportComboBox'
 import { CDG } from './fixtures'
 
 const { searchAirportsMock } = vi.hoisted(() => ({
