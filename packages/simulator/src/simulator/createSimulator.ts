@@ -1,11 +1,8 @@
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
-import {
-  orderedCategories,
-  orderedTestCategoriesWithProfile,
-} from '../model/categories.ts'
+import { orderedCategories } from '../model/categories.ts'
 import type { SimulatorModel } from '../model/createModel.ts'
 import { toNumericValue } from '../model/safeEvaluate.ts'
-import type { Metric, Situation } from '../types.ts'
+import type { Metric } from '../types.ts'
 import type { Answer } from './answers/answer.ts'
 import {
   answerQuestion as writeAnswer,
@@ -16,10 +13,7 @@ import {
   type SimulationBase,
   type SimulationUpdate,
 } from './answers/writeAnswers.ts'
-import {
-  getQuestions as computeQuestions,
-  type QuestionModel,
-} from './questions/getQuestions.ts'
+import { getQuestions } from './questions/getQuestions.ts'
 import { getQuestionProjection } from './rule/getQuestionProjection.ts'
 import {
   deriveSimulationStatus,
@@ -33,139 +27,86 @@ export interface SimulationState extends SimulationBase {
 
 export interface SimulatorOptions {
   model: SimulatorModel
-  state?: Partial<SimulationState>
-  setState?: (updater: (prev: SimulationState) => SimulationState) => void
+  state: SimulationState
+  setState: (state: SimulationState) => void
 }
 
-/** Bind a compiled model to simulation state. */
+/** Bind a compiled model, owned by this simulator, to controlled simulation state. */
 export function createSimulator({
   model,
   state: initialState,
-  setState: externalSetState,
+  setState,
 }: SimulatorOptions) {
-  let state: SimulationState = {
-    situation: initialState?.situation ?? {},
-    foldedSteps: initialState?.foldedSteps ?? [],
-    status: initialState?.status ?? 'not_started',
-  }
-  let cachedQuestions:
-    | {
-        situation: Situation
-        foldedSteps: DottedName[]
-        result: QuestionModel
-      }
-    | undefined
+  let state = initialState
+  model.setSituation(state.situation)
 
-  const computeQuestionsFor = (
-    situation: Situation,
-    foldedSteps: DottedName[]
-  ): QuestionModel => {
-    if (
-      cachedQuestions &&
-      cachedQuestions.situation === situation &&
-      cachedQuestions.foldedSteps === foldedSteps
-    ) {
-      return cachedQuestions.result
-    }
+  const commit = (update: SimulationUpdate) => {
+    const situation = update.situation ?? state.situation
+    const foldedSteps = update.foldedSteps ?? state.foldedSteps
     model.setSituation(situation)
-    const result = computeQuestions({
-      root: model.root,
-      evaluate: model.evaluate,
-      categories: orderedTestCategoriesWithProfile,
-      subcategories: model.subcategories,
-      foldedSteps,
-      everyQuestions: model.everyQuestions,
-      everyMosaicChildrenWithParent: model.everyMosaicChildrenWithParent,
-    })
-    cachedQuestions = {
-      situation,
-      foldedSteps,
-      result,
-    }
-    return result
+    const status = isCompletedSimulationStatus(state.status)
+      ? state.status
+      : deriveSimulationStatus(
+          state.status,
+          getQuestions({ model, situation, foldedSteps })
+        )
+    state = { situation, foldedSteps, status }
+    setState(state)
   }
-
-  const updateState = (updater: (prev: SimulationState) => SimulationState) => {
-    state = updater(state)
-    externalSetState?.(updater)
-  }
-
-  const apply = (update: SimulationUpdate) => {
-    updateState((prev) => {
-      const situation = update.situation ?? prev.situation
-      const foldedSteps = update.foldedSteps ?? prev.foldedSteps
-      const status = isCompletedSimulationStatus(prev.status)
-        ? prev.status
-        : deriveSimulationStatus(
-            prev.status,
-            computeQuestionsFor(situation, foldedSteps)
-          )
-      return { situation, foldedSteps, status }
-    })
-  }
-
-  const getQuestion = (name: DottedName) => {
-    model.setSituation(state.situation)
-    return getQuestionProjection({
-      model,
-      dottedName: name,
-      situation: state.situation,
-      foldedSteps: state.foldedSteps,
-    })
-  }
-
-  const getQuestions = (): QuestionModel =>
-    computeQuestionsFor(state.situation, state.foldedSteps)
 
   return {
-    get situation(): Situation {
+    get situation(): SimulationState['situation'] {
       return state.situation
     },
     get foldedSteps(): DottedName[] {
       return state.foldedSteps
     },
     get status(): SimulationStatus {
-      return isCompletedSimulationStatus(state.status)
-        ? state.status
-        : deriveSimulationStatus(state.status, getQuestions())
+      return state.status
     },
-    getQuestion,
-    getQuestions,
-    getNumericValue: (name: DottedName, metric?: Metric): number => {
-      model.setSituation(state.situation)
-      return toNumericValue(model.evaluate(name, metric)?.nodeValue)
-    },
+    getQuestion: (name: DottedName) =>
+      getQuestionProjection({
+        model,
+        dottedName: name,
+        situation: state.situation,
+        foldedSteps: state.foldedSteps,
+      }),
+    getQuestions: () =>
+      getQuestions({
+        model,
+        situation: state.situation,
+        foldedSteps: state.foldedSteps,
+      }),
+    getNumericValue: (name: DottedName, metric?: Metric): number =>
+      toNumericValue(model.evaluate(name, metric)?.nodeValue),
     hasRule: model.hasRule,
-    isNotApplicable: (name: DottedName): boolean => {
-      model.setSituation(state.situation)
-      return model.evaluate({ 'est non applicable': name })?.nodeValue === true
-    },
+    isNotApplicable: (name: DottedName): boolean =>
+      model.evaluate({ 'est non applicable': name })?.nodeValue === true,
     answerQuestion: (
       name: DottedName,
       answer: Answer,
       options?: { fold?: boolean }
     ) => {
-      apply(writeAnswer(model, state, name, answer, options))
+      commit(writeAnswer(model, state, name, answer, options))
     },
     applySuggestion: (name: DottedName, label: string) => {
-      apply(writeSuggestion(model, state, name, label))
+      commit(writeSuggestion(model, state, name, label))
     },
     clearAnswer: (name: DottedName) => {
       const update = writeClearAnswer(model, state, name)
-      if (update) apply(update)
+      if (update) commit(update)
     },
     foldQuestions: (names: DottedName[]) => {
-      apply(writeFoldQuestions(state.foldedSteps, names))
+      commit(writeFoldQuestions(state.foldedSteps, names))
     },
     dismissNotification: (name: DottedName) => {
-      apply(writeDismissNotification(model, state, name))
+      commit(writeDismissNotification(model, state, name))
     },
     categories: orderedCategories,
     subcategories: model.subcategories,
     everyQuestions: model.everyQuestions,
     // Still read by RulePage and getComputedResults.
     get engine() {
-      model.setSituation(state.situation)
       return model.engine
     },
   }

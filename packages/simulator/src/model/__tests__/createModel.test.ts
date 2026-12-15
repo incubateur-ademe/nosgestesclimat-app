@@ -14,7 +14,11 @@ describe('createModel', () => {
       root: 'transport',
       logger: silentLogger,
     })
-    const simulator = createSimulator({ model })
+    const simulator = createSimulator({
+      model,
+      state: { situation: {}, foldedSteps: [], status: 'not_started' },
+      setState: () => {},
+    })
 
     const { remainingQuestions } = simulator.getQuestions()
     expect(remainingQuestions).toContain(CAR_USER)

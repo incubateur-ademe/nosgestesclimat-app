@@ -1,4 +1,5 @@
 import type { DottedName, NodeValue } from '@incubateur-ademe/nosgestesclimat'
+import { memoize } from '../../memoize.ts'
 import type { SimulatorModel } from '../../model/createModel.ts'
 import { toNumericValue } from '../../model/safeEvaluate.ts'
 import { CARBONE, type Situation } from '../../types.ts'
@@ -17,13 +18,7 @@ interface Props {
   foldedSteps: DottedName[]
 }
 
-/** Committed question state and form metadata for one rule. */
-export function getQuestionProjection({
-  model,
-  dottedName,
-  situation,
-  foldedSteps,
-}: Props) {
+function projectQuestion({ model, dottedName, situation, foldedSteps }: Props) {
   const exists = model.hasRule(dottedName)
   const rule = model.getRule(dottedName)
   const evaluation = model.evaluate(dottedName, CARBONE)
@@ -87,4 +82,31 @@ export function getQuestionProjection({
   }
 }
 
-export type QuestionProjection = ReturnType<typeof getQuestionProjection>
+export type QuestionProjection = ReturnType<typeof projectQuestion>
+
+const projectionsByState = memoize(
+  (model: SimulatorModel, situation: Situation, foldedSteps: DottedName[]) => {
+    const projections = new Map<DottedName, QuestionProjection>()
+    return (dottedName: DottedName): QuestionProjection => {
+      const cached = projections.get(dottedName)
+      if (cached) return cached
+      const projection = projectQuestion({
+        model,
+        dottedName,
+        situation,
+        foldedSteps,
+      })
+      projections.set(dottedName, projection)
+      return projection
+    }
+  }
+)
+
+/** Committed question state and form metadata for one rule. */
+export function getQuestionProjection(props: Props): QuestionProjection {
+  return projectionsByState(
+    props.model,
+    props.situation,
+    props.foldedSteps
+  )(props.dottedName)
+}

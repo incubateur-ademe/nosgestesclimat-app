@@ -26,8 +26,8 @@ describe('createAnswerDrafts', () => {
       status: 'not_started',
     }
     let draftMap: AnswerDraftMap = {}
-    const setState = (updater: (prev: SimulationState) => SimulationState) => {
-      state = updater(state)
+    const setState = (next: SimulationState) => {
+      state = next
     }
     const setDrafts = (updater: (prev: AnswerDraftMap) => AnswerDraftMap) => {
       draftMap = updater(draftMap)
@@ -67,8 +67,8 @@ describe('createAnswerDrafts', () => {
     expect(state.foldedSteps).toEqual([SURFACE])
   })
 
-  it('works in standalone mode without external state or draft setters', () => {
-    const simulator = createSimulator({ model: testModel })
+  it('works without external draft setters', () => {
+    const simulator = createTestSimulator()
     const answerDrafts = createAnswerDrafts({ simulator })
 
     const surface = answerDrafts.getAnswer(SURFACE, noopScheduler)

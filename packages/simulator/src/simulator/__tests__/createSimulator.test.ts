@@ -18,8 +18,8 @@ describe('createSimulator', () => {
       foldedSteps: [],
       status: 'not_started',
     }
-    const setState = (updater: (prev: SimulationState) => SimulationState) => {
-      state = updater(state)
+    const setState = (next: SimulationState) => {
+      state = next
     }
 
     const sim1 = createSimulator({ model: testModel, state, setState })
@@ -43,22 +43,6 @@ describe('createSimulator', () => {
       value: undefined,
     })
     expect(sim3.getNumericValue('bilan')).not.toBe(footprintWithCar)
-  })
-
-  it('isolates reads and writes between two simulators sharing the same compiled model', () => {
-    const simA = createSimulator({ model: testModel })
-    const simB = createSimulator({ model: testModel })
-
-    simA.answerQuestion(CAR_USER, { kind: 'choices', value: 'propriétaire' })
-    simB.answerQuestion(SURFACE, { kind: 'number', value: 120 })
-
-    expect(simA.situation).toEqual({ [CAR_USER]: "'propriétaire'" })
-    expect(simB.situation).toEqual({ [SURFACE]: 120 })
-    expect(simA.isNotApplicable(CAR_KM)).toBe(false)
-    expect(simB.getQuestion(SURFACE).value).toBe(120)
-    expect(simA.getNumericValue('bilan')).not.toBe(
-      simB.getNumericValue('bilan')
-    )
   })
 
   it('reports whether a rule exists via hasRule', () => {
@@ -105,8 +89,8 @@ describe('createSimulator', () => {
       foldedSteps: [],
       status: 'not_started',
     }
-    const setState = (updater: (prev: SimulationState) => SimulationState) => {
-      state = updater(state)
+    const setState = (next: SimulationState) => {
+      state = next
     }
 
     const simulator = createSimulator({ model: testModel, state, setState })
@@ -136,6 +120,7 @@ describe('createSimulator', () => {
     const reopened = createSimulator({
       model: testModel,
       state: { situation: {}, foldedSteps: [], status: 'full_result_seen' },
+      setState: () => {},
     })
     expect(reopened.status).toBe('full_result_seen')
   })

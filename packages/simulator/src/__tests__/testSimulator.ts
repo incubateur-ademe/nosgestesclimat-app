@@ -24,6 +24,8 @@ export function createTestSimulator(
     state: {
       situation: { ...(initial?.situation ?? {}) },
       foldedSteps: [...(initial?.foldedSteps ?? [])],
+      status: initial?.status ?? 'not_started',
     },
+    setState: () => {},
   })
 }
