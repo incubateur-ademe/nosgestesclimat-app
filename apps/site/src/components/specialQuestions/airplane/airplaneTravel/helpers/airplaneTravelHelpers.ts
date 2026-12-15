@@ -1,4 +1,4 @@
-import type { AirportOption } from '@/design-system/inputs/airportComboBox/airportHelpers'
+import type { Airport } from '@/design-system/inputs/AirportComboBox'
 
 import type {
   AirplaneTravelData,
@@ -42,7 +42,7 @@ export const AIRPLANE_TRAVEL_TYPE_OPTIONS: Record<
   },
 }
 
-export const getAirportDisplayName = (airport: AirportOption): string =>
+export const getAirportDisplayName = (airport: Airport): string =>
   airport.airport.replace(/\s+Airport$/i, '')
 
 export const isAirplaneTravelComplete = (

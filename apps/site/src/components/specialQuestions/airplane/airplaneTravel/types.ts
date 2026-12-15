@@ -1,4 +1,4 @@
-import type { AirportOption } from '@/design-system/inputs/airportComboBox/airportHelpers'
+import type { Airport } from '@/design-system/inputs/AirportComboBox'
 
 export type AirplaneTravelMode = 'edit' | 'minified'
 
@@ -6,15 +6,15 @@ export type AirplaneTravelType = 'roundTrip' | 'oneWay'
 
 export interface AirplaneTravelData {
   id: string
-  departure: AirportOption | null
-  destination: AirportOption | null
+  departure: Airport | null
+  destination: Airport | null
   type: AirplaneTravelType
   count: number
 }
 
 export interface CompleteAirplaneTravel extends AirplaneTravelData {
-  departure: AirportOption
-  destination: AirportOption
+  departure: Airport
+  destination: Airport
 }
 
 export interface AirplaneTravelRoute {
