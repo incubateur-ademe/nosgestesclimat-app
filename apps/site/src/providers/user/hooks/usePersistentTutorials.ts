@@ -1,7 +1,7 @@
 import { STORAGE_KEY } from '@/constants/storage'
-import type { Tutorials } from '@/types/simulation'
 import { safeLocalStorage } from '@/utils/browser/safeLocalStorage'
 import { useEffect, useState } from 'react'
+import type { Tutorials } from '../context'
 
 export default function usePersistentTutorials() {
   // Upon first render, check if there are tutorials in local storage

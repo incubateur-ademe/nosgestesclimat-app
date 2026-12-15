@@ -4,7 +4,6 @@ import QueryClientProviderWrapper from '@/app/[locale]/_components/mainLayoutPro
 import { CookieConsentProvider } from '@/components/cookies/useCookieManagement'
 import ErrorBoundary from '@/components/error/ErrorBoundary'
 import { SimulationMetaProvider } from '@/providers/SimulationMetaProvider'
-import PRNumberHook from '@/providers/PRNumberHook'
 import type { Simulation } from '@/helpers/server/model/simulations'
 import SimulatorProvider from '@/providers/simulator/SimulatorProvider'
 import UserProvider from '@/providers/user/UserProvider'
@@ -91,7 +90,6 @@ interface ProviderConfig {
   iframeOptions?: boolean
   mainHooks?: boolean
   engine?: boolean
-  PRNumber?: boolean
   cookieConsent?: boolean
 }
 
@@ -158,12 +156,7 @@ const TestWrapper = ({
     wrapped = <ErrorBoundary>{wrapped}</ErrorBoundary>
   }
 
-  return (
-    <>
-      {providers.PRNumber && <PRNumberHook setPRNumber={() => {}} />}
-      {wrapped}
-    </>
-  )
+  return wrapped
 }
 
 export const renderWithWrapper = (

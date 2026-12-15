@@ -1,13 +1,12 @@
 'use client'
 
-import userContext from '@/providers/user/context'
-import type { User } from '@/types/simulation'
+import userContext, {
+  type Tutorials,
+  type User,
+} from '@/providers/user/context'
 import { useCallback, useContext } from 'react'
-import useTutorials from './useTutorials'
 
-/**
- * A hook to get and set every info about a user
- */
+/** Read and update user session and tutorial visibility state. */
 export default function useUser() {
   const { user, setUser, tutorials, setTutorials } = useContext(userContext)
 
@@ -17,32 +16,24 @@ export default function useUser() {
     [setUser]
   )
 
-  const { hideTutorial, showTutorial } = useTutorials({ setTutorials })
+  const hideTutorial = (tutorial: string) =>
+    setTutorials((prevTutorials: Tutorials) => ({
+      ...prevTutorials,
+      [tutorial]: true,
+    }))
+
+  const showTutorial = (tutorial: string) =>
+    setTutorials((prevTutorials: Tutorials) => ({
+      ...prevTutorials,
+      [tutorial]: false,
+    }))
 
   return {
-    /**
-     * All the information about the user (for now: name, email, region and north star rating)
-     */
     user,
-    /**
-     * A setter for updating the user
-     */
     setUser,
-    /**
-     * A setter for updating the user name (not used for now)
-     */
     updateName,
-    /**
-     * A list of all tutorials seen by the user (that we do not need to show)
-     */
     tutorials,
-    /**
-     * Set a tutorial to not seen (it should be displayed)
-     */
     showTutorial,
-    /**
-     * Set a tutorial to seen (it should not be displayed)
-     */
     hideTutorial,
   }
 }

@@ -15,3 +15,7 @@ export interface DefaultPageProps<
 }
 
 export type SkipLinksDisplayed = Set<'main' | 'navigation' | 'footer'>
+
+export type Entries<T> = {
+  [K in keyof T]-?: [K, T[K]]
+}[keyof T][]
