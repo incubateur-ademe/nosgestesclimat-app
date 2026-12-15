@@ -1,30 +1,29 @@
-import type * as AirportSearchService from '@/services/airports/airport-search'
-import { AirportDataLoadError } from '@/services/airports/airport-search'
+import { AirportDataLoadError } from '@nosgestesclimat/core/features/airports/errors/airport-data-load.error'
+import type * as AirportSearchService from '@nosgestesclimat/core/features/airports/services/search-airports.service'
+import type { Airport } from '@nosgestesclimat/core/features/airports/types/airport.type'
 import '@testing-library/jest-dom'
 import { act, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import * as axe from 'axe-core'
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import AirportComboBox from '../AirportComboBox'
-import {
-  getAirportLabel,
-  type AirportOption,
-} from '../airportComboBox/airportHelpers'
-import { CDG, ORY } from './fixtures'
+import { getAirportLabel } from '../airportComboBox/airportHelpers'
+import { CDG } from './fixtures'
 
-const { searchAirportsMock, getCityAirportsMock } = vi.hoisted(() => ({
+const { searchAirportsMock } = vi.hoisted(() => ({
   searchAirportsMock: vi.fn(),
-  getCityAirportsMock: vi.fn(),
 }))
 
-vi.mock('@/services/airports/airport-search', async (importOriginal) => {
-  const actual = await importOriginal<typeof AirportSearchService>()
-  return {
-    ...actual,
-    searchAirports: searchAirportsMock,
-    getCityAirports: getCityAirportsMock,
+vi.mock(
+  '@nosgestesclimat/core/features/airports/services/search-airports.service',
+  async (importOriginal) => {
+    const actual = await importOriginal<typeof AirportSearchService>()
+    return {
+      ...actual,
+      searchAirports: searchAirportsMock,
+    }
   }
-})
+)
 
 vi.mock('@/hooks/useClientTranslation', () => ({
   useClientTranslation: () => ({
@@ -85,8 +84,6 @@ describe('AirportComboBox', () => {
   beforeEach(() => {
     searchAirportsMock.mockReset()
     searchAirportsMock.mockResolvedValue([CDG])
-    getCityAirportsMock.mockReset()
-    getCityAirportsMock.mockResolvedValue([])
   })
 
   it('shows the hint until 2 characters are typed', async () => {
@@ -166,7 +163,7 @@ describe('AirportComboBox', () => {
   })
 
   it('shows the searching state while the search is pending', async () => {
-    let resolveSearch: ((airports: AirportOption[]) => void) | undefined
+    let resolveSearch: ((airports: Airport[]) => void) | undefined
 
     searchAirportsMock.mockImplementation(
       () =>
@@ -221,8 +218,7 @@ describe('AirportComboBox', () => {
     expect(onChange).not.toHaveBeenCalled()
   })
 
-  it('shows the selected airport and its city airports when the field is clicked', async () => {
-    getCityAirportsMock.mockResolvedValue([ORY])
+  it('shows the selected airport when the field is clicked', async () => {
     const user = userEvent.setup()
 
     render(
@@ -241,11 +237,7 @@ describe('AirportComboBox', () => {
     await user.click(input)
 
     expect(await screen.findByText(getLabel(CDG))).toBeInTheDocument()
-    expect(await screen.findByText(getLabel(ORY))).toBeInTheDocument()
-    expect(getCityAirportsMock).toHaveBeenCalledWith({
-      city: 'Paris',
-      cityCode: undefined,
-    })
+    expect(searchAirportsMock).not.toHaveBeenCalled()
   })
 
   it('has no detectable accessibility violation when results are open', async () => {

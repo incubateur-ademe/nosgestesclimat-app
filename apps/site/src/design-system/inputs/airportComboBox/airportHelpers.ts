@@ -1,15 +1,13 @@
-import type { Airport } from '@/services/airports/airport-search'
+import type { Airport } from '@nosgestesclimat/core/features/airports/types/airport.type'
 
-export type AirportOption = Airport
-
-export const getAirportLabel = (airport: AirportOption) =>
+export const getAirportLabel = (airport: Airport) =>
   `${airport.airport.replace(/\s+Airport$/i, '')} (${airport.iata})`
 
-export const isSearchable = (query: string) => query.trim().length >= 2
+const isSearchable = (query: string) => query.trim().length >= 2
 
 export const getSearchQuery = (
   inputValue: string,
-  selected: AirportOption | null
+  selected: Airport | null
 ) => {
   if (!isSearchable(inputValue)) return ''
   if (selected && inputValue === getAirportLabel(selected)) return ''
@@ -22,26 +20,15 @@ export const getDisplayedAirports = ({
   inputValue,
   selectedAirport,
   searchResults,
-  cityAirports,
 }: {
   open: boolean
   inputValue: string
-  selectedAirport: AirportOption | null
-  searchResults: AirportOption[]
-  cityAirports: AirportOption[]
+  selectedAirport: Airport | null
+  searchResults: Airport[]
 }) => {
   if (getSearchQuery(inputValue, selectedAirport)) return searchResults
   if (!open || !selectedAirport) return []
   if (inputValue !== getAirportLabel(selectedAirport)) return []
 
-  const withSelected = cityAirports.some(
-    (airport) => airport.iata === selectedAirport.iata
-  )
-    ? cityAirports
-    : [selectedAirport, ...cityAirports]
-
-  return withSelected.filter(
-    (airport, index, list) =>
-      list.findIndex((candidate) => candidate.iata === airport.iata) === index
-  )
+  return [selectedAirport]
 }

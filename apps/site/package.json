@@ -75,7 +75,6 @@
     "@storybook/react": "^10.6.9",
     "@tailwindcss/postcss": "^4.3.5",
     "@tanstack/react-query": "^5.108.6",
-    "airport-data-js": "^4.1.1",
     "cn": "^0.5.2",
     "dayjs": "^1.11.23",
     "framer-motion": "^15.0.1",

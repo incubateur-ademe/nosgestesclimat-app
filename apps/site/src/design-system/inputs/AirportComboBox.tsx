@@ -2,6 +2,8 @@
 
 import type { ReactNode } from 'react'
 
+import type { Airport } from '@nosgestesclimat/core/features/airports/types/airport.type'
+
 import {
   Combobox,
   ComboboxContent,
@@ -13,18 +15,15 @@ import {
 import { cn } from '@/utils/cn'
 
 import { defaultInputStyleClassNames } from './TextInput'
-import {
-  getAirportLabel,
-  type AirportOption,
-} from './airportComboBox/airportHelpers'
+import { getAirportLabel } from './airportComboBox/airportHelpers'
 import { useAirportComboBox } from './airportComboBox/useAirportComboBox'
 
-export type { AirportOption }
+export type { Airport }
 
 interface BaseProps {
   name?: string
-  defaultValue?: AirportOption | null
-  onChange?: (airport: AirportOption) => void
+  defaultValue?: Airport | null
+  onChange?: (airport: Airport) => void
   placeholder?: string
   error?: string
   helperText?: string
@@ -149,7 +148,7 @@ export default function AirportComboBox({
           </ComboboxEmpty>
 
           <ComboboxList className="p-2">
-            {(airport: AirportOption) => (
+            {(airport: Airport) => (
               <ComboboxItem
                 key={airport.iata}
                 value={airport}

@@ -1,38 +1,37 @@
-import type * as AirportSearchService from '@/services/airports/airport-search'
-import { AirportDataLoadError } from '@/services/airports/airport-search'
+import { AirportDataLoadError } from '@nosgestesclimat/core/features/airports/errors/airport-data-load.error'
+import type * as AirportSearchService from '@nosgestesclimat/core/features/airports/services/search-airports.service'
+import type { Airport } from '@nosgestesclimat/core/features/airports/types/airport.type'
 import { act, renderHook, waitFor } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { CDG, LHR, ORY } from '../__tests__/fixtures'
-import { getAirportLabel, type AirportOption } from './airportHelpers'
+import { CDG, LHR } from '../__tests__/fixtures'
+import { getAirportLabel } from './airportHelpers'
 import { useAirportComboBox } from './useAirportComboBox'
 
-const { searchAirportsMock, getCityAirportsMock } = vi.hoisted(() => ({
+const { searchAirportsMock } = vi.hoisted(() => ({
   searchAirportsMock: vi.fn(),
-  getCityAirportsMock: vi.fn(),
 }))
 
-vi.mock('@/services/airports/airport-search', async (importOriginal) => {
-  const actual = await importOriginal<typeof AirportSearchService>()
-  return {
-    ...actual,
-    searchAirports: searchAirportsMock,
-    getCityAirports: getCityAirportsMock,
+vi.mock(
+  '@nosgestesclimat/core/features/airports/services/search-airports.service',
+  async (importOriginal) => {
+    const actual = await importOriginal<typeof AirportSearchService>()
+    return {
+      ...actual,
+      searchAirports: searchAirportsMock,
+    }
   }
-})
+)
 
 describe('useAirportComboBox', () => {
   beforeEach(() => {
     searchAirportsMock.mockReset()
     searchAirportsMock.mockResolvedValue([CDG, LHR])
-    getCityAirportsMock.mockReset()
-    getCityAirportsMock.mockResolvedValue([])
   })
 
   it('does not call the service on mount', () => {
     const { result } = renderHook(() => useAirportComboBox())
 
     expect(searchAirportsMock).not.toHaveBeenCalled()
-    expect(getCityAirportsMock).not.toHaveBeenCalled()
     expect(result.current.loadError).toBe(false)
     expect(result.current.isBusy).toBe(false)
   })
@@ -43,11 +42,11 @@ describe('useAirportComboBox', () => {
     act(() => result.current.handleInputValueChange('pa'))
 
     await waitFor(() => expect(result.current.results).toEqual([CDG, LHR]))
-    expect(searchAirportsMock).toHaveBeenCalledWith('pa', { limit: 10 })
+    expect(searchAirportsMock).toHaveBeenCalledWith('pa')
   })
 
   it('ignores stale search responses', async () => {
-    let resolveFirstSearch: ((airports: AirportOption[]) => void) | undefined
+    let resolveFirstSearch: ((airports: Airport[]) => void) | undefined
 
     searchAirportsMock
       .mockImplementationOnce(
@@ -116,110 +115,13 @@ describe('useAirportComboBox', () => {
     expect(result.current.canSearch).toBe(false)
   })
 
-  it('loads city airports when the popup opens with a selected airport', async () => {
-    getCityAirportsMock.mockResolvedValue([ORY])
-
+  it('shows only the selected airport when the popup opens with a selected airport', () => {
     const { result } = renderHook(() =>
       useAirportComboBox({ defaultValue: CDG })
     )
 
     act(() => result.current.handleOpenChange(true))
 
-    await waitFor(() => expect(result.current.results).toEqual([CDG, ORY]))
-    expect(getCityAirportsMock).toHaveBeenCalledWith({
-      city: 'Paris',
-      cityCode: undefined,
-    })
-  })
-
-  it('passes the selected airport city code to the service', async () => {
-    const airportWithoutCity = { ...CDG, city: '', city_code: 'PAR' }
-    getCityAirportsMock.mockResolvedValue([ORY])
-
-    const { result } = renderHook(() =>
-      useAirportComboBox({ defaultValue: airportWithoutCity })
-    )
-
-    act(() => result.current.handleOpenChange(true))
-
-    await waitFor(() =>
-      expect(result.current.results).toEqual([airportWithoutCity, ORY])
-    )
-    expect(getCityAirportsMock).toHaveBeenCalledWith({
-      city: '',
-      cityCode: 'PAR',
-    })
-  })
-
-  it('ignores a city response arriving after the user starts typing', async () => {
-    let resolveCity: ((airports: AirportOption[]) => void) | undefined
-    getCityAirportsMock.mockImplementationOnce(
-      () =>
-        new Promise((resolve) => {
-          resolveCity = resolve
-        })
-    )
-
-    const { result } = renderHook(() =>
-      useAirportComboBox({ defaultValue: CDG })
-    )
-
-    act(() => result.current.handleOpenChange(true))
-    await waitFor(() =>
-      expect(getCityAirportsMock).toHaveBeenCalledWith({
-        city: 'Paris',
-        cityCode: undefined,
-      })
-    )
-
-    act(() => result.current.handleInputValueChange('lond'))
-    await waitFor(() => expect(result.current.results).toEqual([CDG, LHR]))
-
-    await act(async () => {
-      resolveCity?.([ORY])
-      await Promise.resolve()
-      await Promise.resolve()
-    })
-
-    expect(result.current.results).toEqual([CDG, LHR])
-  })
-
-  it('ignores a city response arriving after the popup closes', async () => {
-    let resolveCity: ((airports: AirportOption[]) => void) | undefined
-    getCityAirportsMock
-      .mockImplementationOnce(
-        () =>
-          new Promise((resolve) => {
-            resolveCity = resolve
-          })
-      )
-      .mockImplementationOnce(
-        () => new Promise<AirportOption[]>(() => undefined)
-      )
-
-    const { result } = renderHook(() =>
-      useAirportComboBox({ defaultValue: CDG })
-    )
-
-    act(() => result.current.handleOpenChange(true))
-    await waitFor(() =>
-      expect(getCityAirportsMock).toHaveBeenCalledWith({
-        city: 'Paris',
-        cityCode: undefined,
-      })
-    )
-
-    act(() => result.current.handleOpenChange(false))
-
-    await act(async () => {
-      resolveCity?.([ORY])
-      await Promise.resolve()
-      await Promise.resolve()
-    })
-
-    expect(result.current.results).toEqual([])
-
-    act(() => result.current.handleOpenChange(true))
     expect(result.current.results).toEqual([CDG])
   })
 
