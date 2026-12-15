@@ -49,7 +49,7 @@ const impactCo2Answers = (values: Partial<Record<ImpactCo2Slug, number>>) => {
 const createUserSimulation = async () => {
   const user = await userFactory.create()
   const simulation = await simulationFactory
-    .completed()
+    .withStatus('full_result_seen')
     .params({ userId: user.id })
     .create()
   return { user, simulation }

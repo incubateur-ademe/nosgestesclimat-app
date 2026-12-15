@@ -42,7 +42,7 @@ export const SEEDED_FOOTPRINT_SOURCES = [
  */
 export async function seedEvaluatedSimulation(userId: string) {
   const simulation = await simulationFactory
-    .completed()
+    .withStatus('full_result_seen')
     .params({
       userId,
       computedResults: computedResultsFactory
