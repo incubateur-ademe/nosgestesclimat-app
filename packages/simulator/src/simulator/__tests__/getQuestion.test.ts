@@ -129,6 +129,16 @@ describe('getQuestion', () => {
     expect(simulator.getQuestion(DEVICES).outOfBoundsQuestions).toEqual([])
   })
 
+  it('reuses the cached question object per state and question, and invalidates on writes', () => {
+    const surface = simulator.getQuestion(SURFACE)
+    expect(simulator.getQuestion(SURFACE)).toBe(surface)
+    expect(simulator.getQuestion(HOUSING_TYPE)).not.toBe(surface)
+
+    simulator.answerQuestion(SURFACE, { kind: 'number', value: 85 })
+    expect(simulator.getQuestion(SURFACE)).not.toBe(surface)
+    expect(simulator.getQuestion(SURFACE).value).toBe(85)
+  })
+
   it('returns no outOfBoundsQuestions for non-numeric questions', () => {
     simulator.answerQuestion(PUBLIC_TRANSPORT, {
       kind: 'selectMosaic',

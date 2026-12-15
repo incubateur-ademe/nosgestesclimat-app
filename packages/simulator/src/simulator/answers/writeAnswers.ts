@@ -132,16 +132,13 @@ export function foldQuestions(
   baseFoldedSteps: DottedName[],
   questions: DottedName[]
 ): SimulationUpdate {
-  return {
-    foldedSteps: [
-      ...baseFoldedSteps,
-      ...questions.filter(
-        (question, index) =>
-          !baseFoldedSteps.includes(question) &&
-          questions.indexOf(question) === index
-      ),
-    ],
-  }
+  const newQuestions = questions.filter(
+    (question, index) =>
+      !baseFoldedSteps.includes(question) &&
+      questions.indexOf(question) === index
+  )
+  if (newQuestions.length === 0) return { foldedSteps: baseFoldedSteps }
+  return { foldedSteps: [...baseFoldedSteps, ...newQuestions] }
 }
 
 /** Silence a notification. It is not a question: nothing is folded. */

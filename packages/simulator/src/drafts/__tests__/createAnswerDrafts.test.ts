@@ -123,18 +123,21 @@ describe('createAnswerDrafts', () => {
     })
   })
 
-  it('does not invalidate simulator.getQuestions cache while staging a draft', () => {
+  it('does not invalidate simulator caches while staging a draft', () => {
     const simulator = createTestSimulator()
     const answerDrafts = createTestAnswerDrafts(simulator)
     const initial = simulator.getQuestions()
+    const initialQuestion = simulator.getQuestion(SURFACE)
 
     const surface = answerDrafts.getAnswerDraft(SURFACE, noopScheduler)
     if (surface?.kind !== 'number') throw new Error('Expected number')
     surface.onChange(85)
 
     expect(simulator.getQuestions()).toBe(initial)
+    expect(simulator.getQuestion(SURFACE)).toBe(initialQuestion)
 
     answerDrafts.commitDraft(SURFACE)
     expect(simulator.getQuestions()).not.toBe(initial)
+    expect(simulator.getQuestion(SURFACE)).not.toBe(initialQuestion)
   })
 })

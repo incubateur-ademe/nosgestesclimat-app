@@ -1,30 +1,48 @@
-/**
- * Memoize a function keyed by the identity of its object arguments.
- * Entries are released when any key object is garbage-collected.
- */
-export function memoize<Args extends [object, ...object[]], Result>(
+interface MemoNode {
+  weak?: WeakMap<object, MemoNode>
+  strong?: Map<unknown, MemoNode>
+  result?: unknown
+}
+
+const isWeakKey = (key: unknown): key is object =>
+  (typeof key === 'object' && key !== null) || typeof key === 'function'
+
+/** Memoize a function by argument identity: object keys are held weakly, primitive keys strongly. */
+export function memoize<Args extends unknown[], Result>(
   compute: (...args: Args) => Result
 ): (...args: Args) => Result {
-  const cache = new WeakMap<object, unknown>()
+  const root: MemoNode = {}
 
   return (...args: Args): Result => {
-    let node = cache
-    for (const key of args.slice(0, -1)) {
-      const child = node.get(key)
-      if (child instanceof WeakMap) {
-        node = child as WeakMap<object, unknown>
+    let node = root
+    for (const key of args) {
+      if (isWeakKey(key)) {
+        const next = node.weak?.get(key)
+        if (next) {
+          node = next
+          continue
+        }
+        const child: MemoNode = {}
+        const weak = (node.weak ??= new WeakMap())
+        weak.set(key, child)
+        node = child
       } else {
-        const created = new WeakMap<object, unknown>()
-        node.set(key, created)
-        node = created
+        const next = node.strong?.get(key)
+        if (next) {
+          node = next
+          continue
+        }
+        const child: MemoNode = {}
+        const strong = (node.strong ??= new Map())
+        strong.set(key, child)
+        node = child
       }
     }
 
-    const leaf = args[args.length - 1]
-    if (node.has(leaf)) return node.get(leaf) as Result
+    if ('result' in node) return node.result as Result
 
     const result = compute(...args)
-    node.set(leaf, result)
+    node.result = result
     return result
   }
 }

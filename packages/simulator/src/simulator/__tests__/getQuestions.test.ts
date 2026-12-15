@@ -111,4 +111,21 @@ describe('getQuestions', () => {
     expect(afterCar).not.toBe(afterSurface)
     expect(afterCar.remainingQuestions).toContain(CAR_KM)
   })
+
+  it('invalidates the cache on a fold write and keeps it on a no-op fold', () => {
+    const simulator = createTestSimulator()
+    const initial = simulator.getQuestions()
+    const initialQuestion = simulator.getQuestion(CAR_USER)
+
+    simulator.foldQuestions([CAR_USER])
+    const afterFold = simulator.getQuestions()
+    expect(afterFold).not.toBe(initial)
+    expect(simulator.getQuestion(CAR_USER)).not.toBe(initialQuestion)
+    expect(simulator.getQuestion(CAR_USER).isFolded).toBe(true)
+
+    const afterFoldQuestion = simulator.getQuestion(CAR_USER)
+    simulator.foldQuestions([CAR_USER])
+    expect(simulator.getQuestions()).toBe(afterFold)
+    expect(simulator.getQuestion(CAR_USER)).toBe(afterFoldQuestion)
+  })
 })

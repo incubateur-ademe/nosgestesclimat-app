@@ -43,6 +43,9 @@ export function createSimulator({
   const commit = (update: SimulationUpdate) => {
     const situation = update.situation ?? state.situation
     const foldedSteps = update.foldedSteps ?? state.foldedSteps
+    if (situation === state.situation && foldedSteps === state.foldedSteps) {
+      return
+    }
     model.setSituation(situation)
     const status = isCompletedSimulationStatus(state.status)
       ? state.status

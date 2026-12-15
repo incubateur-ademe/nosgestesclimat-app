@@ -18,7 +18,12 @@ interface Props {
   foldedSteps: DottedName[]
 }
 
-function computeQuestion({ model, dottedName, situation, foldedSteps }: Props) {
+function computeQuestion(
+  model: SimulatorModel,
+  situation: Situation,
+  foldedSteps: DottedName[],
+  dottedName: DottedName
+) {
   const exists = model.hasRule(dottedName)
   const rule = model.getRule(dottedName)
   const evaluation = model.evaluate(dottedName, CARBONE)
@@ -84,29 +89,14 @@ function computeQuestion({ model, dottedName, situation, foldedSteps }: Props) {
 
 type Question = ReturnType<typeof computeQuestion>
 
-const questionsByState = memoize(
-  (model: SimulatorModel, situation: Situation, foldedSteps: DottedName[]) => {
-    const questions = new Map<DottedName, Question>()
-    return (dottedName: DottedName): Question => {
-      const cached = questions.get(dottedName)
-      if (cached) return cached
-      const question = computeQuestion({
-        model,
-        dottedName,
-        situation,
-        foldedSteps,
-      })
-      questions.set(dottedName, question)
-      return question
-    }
-  }
-)
+const memoizedQuestion = memoize(computeQuestion)
 
 /** Committed question state and form metadata for one rule. */
 export function getQuestion(props: Props): Question {
-  return questionsByState(
+  return memoizedQuestion(
     props.model,
     props.situation,
-    props.foldedSteps
-  )(props.dottedName)
+    props.foldedSteps,
+    props.dottedName
+  )
 }
