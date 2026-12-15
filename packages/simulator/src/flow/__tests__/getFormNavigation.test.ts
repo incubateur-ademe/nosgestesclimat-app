@@ -8,6 +8,7 @@ import {
 import {
   getFormFlow,
   getFormNavigation,
+  type AnswerEditor,
   type CommitScheduler,
   type Simulator,
 } from '../../index.ts'
@@ -26,6 +27,24 @@ const noopScheduler: CommitScheduler = {
 }
 
 const baseQuestions = createTestSimulator().getQuestions().relevantQuestions
+
+function navigation(
+  state: { flow: ReturnType<typeof getFormFlow> },
+  simulator: Simulator,
+  answerEditor: AnswerEditor
+) {
+  return getFormNavigation(
+    state.flow,
+    state.flow.currentQuestion
+      ? getTestAnswerDraftView(
+          simulator,
+          answerEditor,
+          state.flow.currentQuestion
+        )
+      : undefined,
+    answerEditor.commit
+  )
+}
 
 function bindFlow(
   simulator: Simulator,
@@ -69,14 +88,10 @@ describe('getFormNavigation', () => {
     })
 
     expect(state.flow.currentQuestion).toBe(CAR_PASSENGERS)
-    expect(
-      getFormNavigation(state.flow, answerEditor, simulator).canGoNext
-    ).toBe(false)
+    expect(navigation(state, simulator, answerEditor).canGoNext).toBe(false)
 
     answerEditor.writeAnswer(CAR_PASSENGERS, { kind: 'number', value: 2 })
-    expect(
-      getFormNavigation(state.flow, answerEditor, simulator).canGoNext
-    ).toBe(true)
+    expect(navigation(state, simulator, answerEditor).canGoNext).toBe(true)
 
     const answer = getTestAnswerDraftView(
       simulator,
@@ -85,14 +100,10 @@ describe('getFormNavigation', () => {
     )
     if (answer?.kind !== 'number') throw new Error('Expected number')
     answer.onChange(10)
-    expect(
-      getFormNavigation(state.flow, answerEditor, simulator).canGoNext
-    ).toBe(false)
+    expect(navigation(state, simulator, answerEditor).canGoNext).toBe(false)
 
     answer.onChange(3)
-    expect(
-      getFormNavigation(state.flow, answerEditor, simulator).canGoNext
-    ).toBe(true)
+    expect(navigation(state, simulator, answerEditor).canGoNext).toBe(true)
   })
 
   it('allows advancing from an answered forgotten question that is not folded', () => {
@@ -111,9 +122,7 @@ describe('getFormNavigation', () => {
     expect(state.flow.currentQuestion).toBe(MEALS)
     expect(simulator.getQuestion(MEALS).isFolded).toBe(false)
     expect(simulator.getQuestion(MEALS).isMissing).toBe(false)
-    expect(
-      getFormNavigation(state.flow, answerEditor, simulator).canGoNext
-    ).toBe(true)
+    expect(navigation(state, simulator, answerEditor).canGoNext).toBe(true)
   })
 
   it('commits pending drafts on goNext before advancing', () => {
@@ -130,7 +139,7 @@ describe('getFormNavigation', () => {
     surface.onChange(75)
     expect(simulator.situation[SURFACE]).toBeUndefined()
 
-    const next = getFormNavigation(state.flow, answerEditor, simulator).goNext()
+    const next = navigation(state, simulator, answerEditor).goNext()
     expect(next.kind).toBe('question')
     expect(simulator.situation[SURFACE]).toBe(75)
     expect(answerEditor.draft).toBeUndefined()
@@ -142,12 +151,10 @@ describe('getFormNavigation', () => {
     const answerEditor = createTestAnswerEditor(simulator)
     const state = bindFlow(simulator, { requestedQuestion: second })
 
-    const nav = getFormNavigation(state.flow, answerEditor, simulator)
+    const nav = navigation(state, simulator, answerEditor)
     expect(nav.hasPrev).toBe(true)
     expect(nav.hasNext).toBe(true)
     expect(nav.goPrev()).toEqual({ kind: 'question', question: first })
-    expect(getFormNavigation(state.flow, answerEditor, simulator).hasPrev).toBe(
-      false
-    )
+    expect(navigation(state, simulator, answerEditor).hasPrev).toBe(false)
   })
 })

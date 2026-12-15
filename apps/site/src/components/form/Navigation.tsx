@@ -13,6 +13,7 @@ import { useIframe } from '@/hooks/useIframe'
 import { useMagicKey } from '@/hooks/useMagicKey'
 import { useMealsSurvey } from '@/hooks/useMealsSurvey'
 import logger from '@/logger/logger.browser'
+import useAnswerDraft from '@/hooks/simulation/useAnswerDraft'
 import {
   useAnswerEditor,
   useFormFlow,
@@ -86,9 +87,10 @@ export default function Navigation({
   const answerEditor = useAnswerEditor()
   const simulator = useSimulator()
   const { currentQuestion: question, forgottenQuestions } = flow
+  const answerDraft = useAnswerDraft(question)
   const { hasPrev, hasNext, canGoNext, goNext, goPrev } = useMemo(
-    () => getFormNavigation(flow, answerEditor, simulator),
-    [flow, answerEditor, simulator]
+    () => getFormNavigation(flow, answerDraft, answerEditor.commit),
+    [flow, answerDraft, answerEditor]
   )
 
   const isLastQuestion = !hasNext

@@ -1,7 +1,7 @@
 'use client'
 
-import useQuestion from '@/hooks/simulation/useQuestion'
 import { useAnswerEditor } from '@/providers/form/FormFlowProvider'
+import { useSimulator } from '@/providers/simulator/SimulatorProvider'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import {
   getAnswerDraftView,
@@ -11,9 +11,13 @@ import { useEffect, useMemo } from 'react'
 
 /** Binding: the interactive answer draft state and live bounds, flushing pending commits on unmount. */
 export default function useAnswerDraft(
-  question: DottedName
+  question: DottedName | null
 ): AnswerDraftView | undefined {
-  const questionProjection = useQuestion(question)
+  const simulator = useSimulator()
+  const questionProjection = useMemo(
+    () => (question ? simulator.getQuestion(question) : undefined),
+    [simulator, question]
+  )
   const answerEditor = useAnswerEditor()
 
   useEffect(
@@ -25,6 +29,7 @@ export default function useAnswerDraft(
 
   return useMemo(
     () =>
+      questionProjection &&
       getAnswerDraftView(
         questionProjection,
         answerEditor.draft,
