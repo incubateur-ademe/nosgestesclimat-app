@@ -1,9 +1,7 @@
 'use client'
 
-import {
-  useAnswerEditor,
-  useSimulator,
-} from '@/providers/simulator/SimulatorProvider'
+import { useAnswerEditor } from '@/providers/form/FormFlowProvider'
+import { useSimulator } from '@/providers/simulator/SimulatorProvider'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import {
   getAnswerDraftView,

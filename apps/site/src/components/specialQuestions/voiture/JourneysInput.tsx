@@ -1,4 +1,4 @@
-import { useAnswerEditor } from '@/providers/simulator/SimulatorProvider'
+import { useAnswerEditor } from '@/providers/form/FormFlowProvider'
 import type { Journey } from '@/types/journey'
 
 import { useEffect, useMemo, useRef, useState } from 'react'

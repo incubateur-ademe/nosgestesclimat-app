@@ -5,6 +5,7 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import useAnswerDraft from '@/hooks/simulation/useAnswerDraft'
 import useQuestion from '@/hooks/simulation/useQuestion'
+import FormFlowProvider from '@/providers/form/FormFlowProvider'
 import SimulatorProvider, { useRule, useSimulator } from '../SimulatorProvider'
 
 const CAR_USER_QUESTION =
@@ -156,7 +157,9 @@ describe('SimulatorProvider', { timeout: 30_000 }, () => {
 
     const { rerender } = render(
       <SimulatorProvider rules={rules as unknown as NGCRules}>
-        <UnmountProbe showInput />
+        <FormFlowProvider>
+          <UnmountProbe showInput />
+        </FormFlowProvider>
       </SimulatorProvider>
     )
 
@@ -167,7 +170,9 @@ describe('SimulatorProvider', { timeout: 30_000 }, () => {
 
     rerender(
       <SimulatorProvider rules={rules as unknown as NGCRules}>
-        <UnmountProbe showInput={false} />
+        <FormFlowProvider>
+          <UnmountProbe showInput={false} />
+        </FormFlowProvider>
       </SimulatorProvider>
     )
 
@@ -203,8 +208,10 @@ describe('SimulatorProvider', { timeout: 30_000 }, () => {
 
     render(
       <SimulatorProvider rules={rules as unknown as NGCRules}>
-        <SimulatorConsumer />
-        <DraftInput />
+        <FormFlowProvider>
+          <SimulatorConsumer />
+          <DraftInput />
+        </FormFlowProvider>
       </SimulatorProvider>
     )
 

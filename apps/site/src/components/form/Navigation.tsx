@@ -13,8 +13,11 @@ import { useIframe } from '@/hooks/useIframe'
 import { useMagicKey } from '@/hooks/useMagicKey'
 import { useMealsSurvey } from '@/hooks/useMealsSurvey'
 import logger from '@/logger/logger.browser'
-import { useAnswerEditor, useSimulator } from '@/providers/simulator/SimulatorProvider'
-import { useFormFlow } from '@/providers/form/FormFlowProvider'
+import {
+  useAnswerEditor,
+  useFormFlow,
+} from '@/providers/form/FormFlowProvider'
+import { useSimulator } from '@/providers/simulator/SimulatorProvider'
 import { trackEvent } from '@/utils/analytics/trackEvent'
 import { ErrorWithCode } from '@nosgestesclimat/core/lib/errors'
 import { getFormNavigation } from '@nosgestesclimat/simulator'

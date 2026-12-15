@@ -5,12 +5,8 @@ import { isServerSide } from '@/utils/nextjs/isServerSide'
 import type { DottedName, NGCRules } from '@incubateur-ademe/nosgestesclimat'
 import { invariant } from '@nosgestesclimat/core/lib/invariant'
 import {
-  createAnswerEditor,
-  createCommitScheduler,
   createModel,
   createSimulator,
-  type AnswerDraft,
-  type AnswerEditor,
   type SimulationState,
   type Simulator,
   type SimulatorModel,
@@ -29,8 +25,6 @@ const logger = _logger.child({ scope: 'site.engine.simulator' })
 const ModelContext = createContext<SimulatorModel | undefined>(undefined)
 
 const SimulatorContext = createContext<Simulator | undefined>(undefined)
-
-const AnswerEditorContext = createContext<AnswerEditor | undefined>(undefined)
 
 /** Static metadata for one rule, bound to the compiled model so simulation updates do not trigger rerenders. */
 export function useRule(dottedName: DottedName) {
@@ -57,16 +51,6 @@ export function useOptionalSimulator(): Simulator | undefined {
   return useContext(SimulatorContext)
 }
 
-/** The answer drafts controller loaded by SimulatorProvider. */
-export function useAnswerEditor(): AnswerEditor {
-  const answerEditor = useContext(AnswerEditorContext)
-  invariant(
-    answerEditor,
-    'useAnswerEditor() requires a loaded simulator inside SimulatorProvider.'
-  )
-  return answerEditor
-}
-
 interface Props {
   rules: Partial<NGCRules>
   root?: DottedName
@@ -84,9 +68,6 @@ export default function SimulatorProvider({
     foldedSteps: initialState?.foldedSteps ?? [],
     status: initialState?.status ?? 'not_started',
   }))
-  const [draft, setDraft] = useState<AnswerDraft | undefined>(undefined)
-  const [commitScheduler] = useState(createCommitScheduler)
-
   const model = useMemo(
     () => (isServerSide() ? undefined : createModel({ rules, root, logger })),
     [rules, root]
@@ -103,18 +84,6 @@ export default function SimulatorProvider({
     [model, state]
   )
 
-  const answerEditor = useMemo<AnswerEditor | undefined>(
-    () =>
-      simulator &&
-      createAnswerEditor({
-        simulator,
-        draft,
-        setDraft,
-        scheduler: commitScheduler,
-      }),
-    [simulator, draft, commitScheduler]
-  )
-
   if (simulator && !simulator.hasRule(root)) {
     notFound()
   }
@@ -122,9 +91,7 @@ export default function SimulatorProvider({
   return (
     <ModelContext.Provider value={model}>
       <SimulatorContext.Provider value={simulator}>
-        <AnswerEditorContext.Provider value={answerEditor}>
-          {children}
-        </AnswerEditorContext.Provider>
+        {children}
       </SimulatorContext.Provider>
     </ModelContext.Provider>
   )

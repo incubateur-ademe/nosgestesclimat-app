@@ -5,7 +5,11 @@ import { useIsClient } from '@/hooks/useIsClient'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import { invariant } from '@nosgestesclimat/core/lib/invariant'
 import {
+  createAnswerEditor,
+  createCommitScheduler,
   getFormFlow,
+  type AnswerDraft,
+  type AnswerEditor,
   type FormFlow,
   type Simulator,
 } from '@nosgestesclimat/simulator'
@@ -25,6 +29,8 @@ import { useOptionalSimulator } from '../simulator/SimulatorProvider'
 
 const FormFlowContext = createContext<FormFlow | undefined>(undefined)
 
+const AnswerEditorContext = createContext<AnswerEditor | undefined>(undefined)
+
 /** The active URL-driven form flow, or undefined when outside FormFlowProvider or during SSR. */
 export function useOptionalFormFlow(): FormFlow | undefined {
   return useContext(FormFlowContext)
@@ -35,6 +41,16 @@ export function useFormFlow(): FormFlow {
   const flow = useContext(FormFlowContext)
   invariant(flow, 'useFormFlow() requires an active FormFlowProvider.')
   return flow
+}
+
+/** The active answer editor. Throws when used outside an active FormFlowProvider. */
+export function useAnswerEditor(): AnswerEditor {
+  const answerEditor = useContext(AnswerEditorContext)
+  invariant(
+    answerEditor,
+    'useAnswerEditor() requires an active FormFlowProvider.'
+  )
+  return answerEditor
 }
 
 function decodeQuestionParam(param: string | null): DottedName | null {
@@ -69,6 +85,19 @@ function ActiveFormFlowProvider({
   const urlQuestion = decodeQuestionParam(searchParams.get('question'))
   const [optimisticQuestion, setOptimisticQuestion] = useOptimistic(urlQuestion)
   const [persistedForgotten, setPersistedForgotten] = useState<DottedName[]>([])
+  const [draft, setDraft] = useState<AnswerDraft | undefined>(undefined)
+  const [commitScheduler] = useState(createCommitScheduler)
+
+  const answerEditor = useMemo<AnswerEditor>(
+    () =>
+      createAnswerEditor({
+        simulator,
+        draft,
+        setDraft,
+        scheduler: commitScheduler,
+      }),
+    [simulator, draft, commitScheduler]
+  )
 
   const navigateToQuestion = useCallback(
     (question: DottedName) => {
@@ -123,7 +152,11 @@ function ActiveFormFlowProvider({
   }, [isClient, currentQuestion, urlQuestion, optimisticQuestion])
 
   return (
-    <FormFlowContext.Provider value={flow}>{children}</FormFlowContext.Provider>
+    <FormFlowContext.Provider value={flow}>
+      <AnswerEditorContext.Provider value={answerEditor}>
+        {children}
+      </AnswerEditorContext.Provider>
+    </FormFlowContext.Provider>
   )
 }
 
