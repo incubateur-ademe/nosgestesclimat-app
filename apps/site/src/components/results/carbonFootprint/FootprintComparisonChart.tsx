@@ -17,7 +17,6 @@ interface Props {
   value: number
   variant: 'inline' | 'aside'
   className?: string
-  /** Id of the footnote explaining the “*” on the average */
 }
 
 interface Bar {
