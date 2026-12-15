@@ -9,12 +9,12 @@ Aucun secret n'est écrit ici. Le script de test est
 
 ## Repères de trafic NGC
 
-| Source | Valeur |
-| --- | --- |
-| Dev NGC (probablement mesuré dans PostHog, donc avant le cache du nginx) | 80 000 requêtes/min à l'heure la plus chargée ; pics ×10 à ×20 lors des mailings (par exemple la liste SNCF, plus d'un million de destinataires) |
-| Scalingo, app `nosgestesclimat-site` de prod, 72 h jusqu'au 08/12/2026 | 200 à 1 000 req/min en temps normal, pics vers 2 000 ; pic le 08/12 à 14 h 56 : **11 735 req/min (≈ 200 req/s)**, avec ajout automatique de conteneurs par Scalingo |
-| Scalingo, temps de réponse pendant ce pic | à 14 h 56 : médiane 25 ms, p95 6,4 s, p99 9,5 s ; au début du pic, p95 et p99 jusqu'à 25 à 30 s |
-| Scalingo, back NGC | jusqu'à environ 860 req/min ; non concerné, il n'est pas derrière le nginx ni le WAF |
+| Source                                                                   | Valeur                                                                                                                                                              |
+| ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Dev NGC (probablement mesuré dans PostHog, donc avant le cache du nginx) | 80 000 requêtes/min à l'heure la plus chargée ; pics ×10 à ×20 lors des mailings (par exemple la liste SNCF, plus d'un million de destinataires)                    |
+| Scalingo, app `nosgestesclimat-site` de prod, 72 h jusqu'au 08/12/2026   | 200 à 1 000 req/min en temps normal, pics vers 2 000 ; pic le 08/12 à 14 h 56 : **11 735 req/min (≈ 200 req/s)**, avec ajout automatique de conteneurs par Scalingo |
+| Scalingo, temps de réponse pendant ce pic                                | à 14 h 56 : médiane 25 ms, p95 6,4 s, p99 9,5 s ; au début du pic, p95 et p99 jusqu'à 25 à 30 s                                                                     |
+| Scalingo, back NGC                                                       | jusqu'à environ 860 req/min ; non concerné, il n'est pas derrière le nginx ni le WAF                                                                                |
 
 Ce qui atteindra le WAF, c'est ce qui atteint Scalingo aujourd'hui : le cache
 du nginx absorbe le reste.
@@ -28,16 +28,16 @@ de mémoire (voir les conclusions du test 2).
 
 ## waf-1
 
-| Élément | Valeur |
-| --- | --- |
-| VM | Scaleway fr-par-1, STANDARD3-X2C-8G : 2 vCPU, 8 Go, 500 Mbit/s internet (API publique Scaleway) |
-| Conteneurs WAF | un par app (`waf-<app>-1`), Caddy + Coraza ; 4 sur waf-1 au 08/12/2026 (tacct, tacct-preprod, qfdmod-preprod, ngc-preprod) |
-| Plafonds par conteneur | `resources` de l'inventaire waf-base : par défaut 512 Mio de mémoire et un poids CPU de 64. Réglable app par app |
-| Inspection des réponses | non (`SecResponseBodyAccess Off`) |
-| Plafond mémoire connu de Go (`GOMEMLIMIT`) | non posé |
-| Relance automatique | `unless-stopped` sur tous les conteneurs, Docker lancé au démarrage, `kernel.panic = 1` (la VM redémarre seule après un plantage du noyau) |
-| Redémarrage de Traefik | coupure mesurée de 7 s environ (08/12/2026, 14 h 35) |
-| Redondance, scaling | aucun : une seule VM pour le stage prod, pas de répartiteur de charge |
+| Élément                                    | Valeur                                                                                                                                     |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| VM                                         | Scaleway fr-par-1, STANDARD3-X2C-8G : 2 vCPU, 8 Go, 500 Mbit/s internet (API publique Scaleway)                                            |
+| Conteneurs WAF                             | un par app (`waf-<app>-1`), Caddy + Coraza ; 4 sur waf-1 au 08/12/2026 (tacct, tacct-preprod, qfdmod-preprod, ngc-preprod)                 |
+| Plafonds par conteneur                     | `resources` de l'inventaire waf-base : par défaut 512 Mio de mémoire et un poids CPU de 64. Réglable app par app                           |
+| Inspection des réponses                    | non (`SecResponseBodyAccess Off`)                                                                                                          |
+| Plafond mémoire connu de Go (`GOMEMLIMIT`) | non posé                                                                                                                                   |
+| Relance automatique                        | `unless-stopped` sur tous les conteneurs, Docker lancé au démarrage, `kernel.panic = 1` (la VM redémarre seule après un plantage du noyau) |
+| Redémarrage de Traefik                     | coupure mesurée de 7 s environ (08/12/2026, 14 h 35)                                                                                       |
+| Redondance, scaling                        | aucun : une seule VM pour le stage prod, pas de répartiteur de charge                                                                      |
 
 ## Test 1 : 08/12/2026, de 15 h 50 à 16 h 02 environ
 
@@ -73,26 +73,26 @@ VM de test (k6) → Traefik de waf-1 → waf-tacct-preprod-1 → préprod tacct 
 
 Test arrêté à la main (Ctrl+C) au palier de 1 500 req/s, après 11 min 46 s.
 
-| Mesure | Valeur |
-| --- | --- |
-| Requêtes de charge | 193 337, soit 275 req/s en moyenne |
-| Échecs | **47 %**, presque tous en délai dépassé (10 s) |
+| Mesure                                                    | Valeur                                                             |
+| --------------------------------------------------------- | ------------------------------------------------------------------ |
+| Requêtes de charge                                        | 193 337, soit 275 req/s en moyenne                                 |
+| Échecs                                                    | **47 %**, presque tous en délai dépassé (10 s)                     |
 | Requêtes que k6 n'a pas pu envoyer (`dropped_iterations`) | 218 363 : les 2 000 visiteurs simulés attendaient tous une réponse |
-| Temps de réponse des pages | médiane 229 ms, p95 9,33 s |
-| Temps de réponse des fichiers statiques | médiane 238 ms, p95 9,28 s |
-| Blocages du WAF (403) | **0** : aucun faux positif sur les pages de tacct |
-| Limites par IP (429) | **0** |
-| Données reçues | 2,5 Go, soit 3,6 Mo/s (≈ 29 Mbit/s) en moyenne |
+| Temps de réponse des pages                                | médiane 229 ms, p95 9,33 s                                         |
+| Temps de réponse des fichiers statiques                   | médiane 238 ms, p95 9,28 s                                         |
+| Blocages du WAF (403)                                     | **0** : aucun faux positif sur les pages de tacct                  |
+| Limites par IP (429)                                      | **0**                                                              |
+| Données reçues                                            | 2,5 Go, soit 3,6 Mo/s (≈ 29 Mbit/s) en moyenne                     |
 
 Les premières vagues de délais dépassés sont visibles au palier de 1 500 req/s
 (10 min 29 s après le lancement).
 
 ### Ce qui s'est passé sur waf-1
 
-| Heure (Paris, ± quelques secondes) | Événement |
-| --- | --- |
-| 15 h 55 | le noyau tue Caddy dans `waf-tacct-preprod-1` : plafond mémoire du conteneur atteint (491 Mo utilisés sur 512 Mio) |
-| 15 h 59 min 45 s | même chose (500 Mo), puis dernier redémarrage du conteneur par Docker |
+| Heure (Paris, ± quelques secondes) | Événement                                                                                                          |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| 15 h 55                            | le noyau tue Caddy dans `waf-tacct-preprod-1` : plafond mémoire du conteneur atteint (491 Mo utilisés sur 512 Mio) |
+| 15 h 59 min 45 s                   | même chose (500 Mo), puis dernier redémarrage du conteneur par Docker                                              |
 
 - Logs du conteneur : deux fois `wafgen: run : caddy s'est arrêté : signal: killed`.
 - `waf-tacct-preprod-1` : 2 redémarrages. Tous les autres conteneurs, Traefik
@@ -101,11 +101,11 @@ Les premières vagues de délais dépassés sont visibles au palier de 1 500 req
 
 ### Prod de tacct pendant le test
 
-| Source | Résultat |
-| --- | --- |
-| Veille k6 | 1 échec (réponse en 3 s) ; p95 34 ms |
-| Surveillance externe | 1 délai dépassé (5 s) à 15 h 59 min 40 s ; une réponse en 1,2 s vers 15 h 55 ; sinon 125 ms en moyenne |
-| Scalingo `tacct-prod` | aucune erreur 5xx ; hausse d'environ 190 req/min pendant le test, due aux deux surveillances |
+| Source                | Résultat                                                                                               |
+| --------------------- | ------------------------------------------------------------------------------------------------------ |
+| Veille k6             | 1 échec (réponse en 3 s) ; p95 34 ms                                                                   |
+| Surveillance externe  | 1 délai dépassé (5 s) à 15 h 59 min 40 s ; une réponse en 1,2 s vers 15 h 55 ; sinon 125 ms en moyenne |
+| Scalingo `tacct-prod` | aucune erreur 5xx ; hausse d'environ 190 req/min pendant le test, due aux deux surveillances           |
 
 Les deux à-coups de la prod tombent au moment des deux arrêts du conteneur de
 préprod. La prod est revenue à la normale dès l'arrêt du test.
@@ -165,14 +165,14 @@ différences :
 Moyennes sur les 2 min de chaque palier, hors montée. Le CPU du conteneur est
 en % d'un cœur ; celui de la VM en % des 2 vCPU (`us` + `sy` de `vmstat`).
 
-| Requêtes simultanées | Débit au WAF (req/s) | Réussies (req/s) | Statuts principaux | Témoin médiane / p95 | Mémoire du conteneur | CPU du conteneur | CPU de la VM |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 100 | 318 | 193 | 200, 503 (39 %) | 1 / 9 ms | 160 à 200 Mio | ≈ 55 % | ≈ 40 % |
-| 200 | 365 | 202 | 200, 503 (45 %) | 1 / 14 ms | 215 à 260 Mio | ≈ 65 % | ≈ 48 % |
-| 400 | 333 | 175 | 200, 503 (48 %), délais dépassés | 1 / 16 ms | 280 à 340 Mio | ≈ 60 % | ≈ 47 % |
-| 600 | 341 | 199 | 200, 503 (42 %), 504 | 1 / 15 ms | 350 à 390 Mio | ≈ 65 % | ≈ 48 % |
-| 800 | 370 | 191 | 200, 503 (48 %), 504, délais dépassés | 2 / 39 ms | 390 à 400 Mio | ≈ 90 % | ≈ 58 % |
-| 1 000 | 445 | 195 | 503 (56 %), 200, 504, délais dépassés | 7 / 72 ms | 395 à 407 Mio | ≈ 130 % | ≈ 75 %, avec des pointes à 100 % |
+| Requêtes simultanées | Débit au WAF (req/s) | Réussies (req/s) | Statuts principaux                    | Témoin médiane / p95 | Mémoire du conteneur | CPU du conteneur | CPU de la VM                     |
+| -------------------- | -------------------- | ---------------- | ------------------------------------- | -------------------- | -------------------- | ---------------- | -------------------------------- |
+| 100                  | 318                  | 193              | 200, 503 (39 %)                       | 1 / 9 ms             | 160 à 200 Mio        | ≈ 55 %           | ≈ 40 %                           |
+| 200                  | 365                  | 202              | 200, 503 (45 %)                       | 1 / 14 ms            | 215 à 260 Mio        | ≈ 65 %           | ≈ 48 %                           |
+| 400                  | 333                  | 175              | 200, 503 (48 %), délais dépassés      | 1 / 16 ms            | 280 à 340 Mio        | ≈ 60 %           | ≈ 47 %                           |
+| 600                  | 341                  | 199              | 200, 503 (42 %), 504                  | 1 / 15 ms            | 350 à 390 Mio        | ≈ 65 %           | ≈ 48 %                           |
+| 800                  | 370                  | 191              | 200, 503 (48 %), 504, délais dépassés | 2 / 39 ms            | 390 à 400 Mio        | ≈ 90 %           | ≈ 58 %                           |
+| 1 000                | 445                  | 195              | 503 (56 %), 200, 504, délais dépassés | 7 / 72 ms            | 395 à 407 Mio        | ≈ 130 %          | ≈ 75 %, avec des pointes à 100 % |
 
 - Au repos : 87 Mio et 0 % de CPU pour le conteneur ; 3 à 5 % de CPU pour la VM.
 - **Aucun arrêt du conteneur** pendant le test 2 (compteur de redémarrages

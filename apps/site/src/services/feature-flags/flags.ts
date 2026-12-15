@@ -1,6 +1,5 @@
 export type FlagDefinition =
-  | { kind: 'boolean' }
-  | { kind: 'variant'; variants: readonly string[] }
+  { kind: 'boolean' } | { kind: 'variant'; variants: readonly string[] }
 
 export const FLAGS = {
   'abc-test-layout-catalogue': {

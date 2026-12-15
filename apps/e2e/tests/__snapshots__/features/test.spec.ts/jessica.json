@@ -57,7 +57,7 @@
     "logement . vacances . locations . présent": "non",
     "logement . vacances . résidence secondaire . présent": "non",
     "profil . âge": "'entre 25 et 34 ans'",
-    "transport . avion . usager": "'fréquemment'",
+    "transport . avion . usager": "oui",
     "transport . avion . vols annuels . heures court courrier . saisie": 4,
     "transport . avion . vols annuels . heures moyen et long courrier . saisie": 6,
     "transport . deux roues . km": 4000,

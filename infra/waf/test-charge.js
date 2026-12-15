@@ -1,7 +1,7 @@
 // Test de charge d'une VM WAF de l'incubateur (k6).
 //
 // VM testée : waf-1, la VM WAF de prod (78.232.54.148, Scaleway fr-par-1,
-// STANDARD3-X2C-8G : 2 vCPU, 8 Go, 500 Mbit/s). 
+// STANDARD3-X2C-8G : 2 vCPU, 8 Go, 500 Mbit/s).
 //
 // Comment : le test passe par la préprod du service TACCT, déployée derrière
 // le WAF sur cette VM (app Coolify waf-tacct-preprod-1).
@@ -61,7 +61,10 @@ import exec from 'k6/execution'
 import http from 'k6/http'
 import { Counter } from 'k6/metrics'
 
-const CIBLE = (__ENV.CIBLE || 'https://tacct.incubateur.ademe.dev').replace(/\/$/, '')
+const CIBLE = (__ENV.CIBLE || 'https://tacct.incubateur.ademe.dev').replace(
+  /\/$/,
+  ''
+)
 const IP_WAF = __ENV.IP_WAF || '78.232.54.148'
 const VEILLE = __ENV.VEILLE || 'https://tacct.ademe.fr/'
 const VEILLE_SECONDES = Number(__ENV.VEILLE_SECONDES || 10)
@@ -82,7 +85,9 @@ const PLAN = __ENV.PLAN || '/plan-du-site'
 const EXCLURE = (__ENV.EXCLURE || '/statistiques').split(',').filter(Boolean)
 
 if (!/^[A-Za-z0-9_-]{32,}$/.test(SECRET)) {
-  throw new Error("EDGE_SECRET absent ou invalide : exporter le secret d'edge de l'app testée")
+  throw new Error(
+    "EDGE_SECRET absent ou invalide : exporter le secret d'edge de l'app testée"
+  )
 }
 if (!['debit', 'concurrence'].includes(MODE)) {
   throw new Error(`MODE ${MODE} : debit ou concurrence`)
@@ -96,13 +101,22 @@ function secondes(d) {
 
 const stages = []
 for (const niveau of PALIERS) {
-  stages.push({ target: niveau, duration: MONTEE }, { target: niveau, duration: PALIER })
+  stages.push(
+    { target: niveau, duration: MONTEE },
+    { target: niveau, duration: PALIER }
+  )
 }
 const DUREE = PALIERS.length * (secondes(MONTEE) + secondes(PALIER))
 
 const CHARGE =
   MODE === 'concurrence'
-    ? { executor: 'ramping-vus', exec: 'charge', startVUs: 0, gracefulRampDown: '10s', stages }
+    ? {
+        executor: 'ramping-vus',
+        exec: 'charge',
+        startVUs: 0,
+        gracefulRampDown: '10s',
+        stages,
+      }
     : {
         executor: 'ramping-arrival-rate',
         exec: 'charge',
@@ -147,7 +161,8 @@ const limiteDebit = new Counter('limite_debit')
 // Appels de la prod en échec.
 const veilleKo = new Counter('veille_ko')
 
-const NAVIGATEUR = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36'
+const NAVIGATEUR =
+  'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36'
 
 // 198.18.0.0/15 : plage réservée aux tests de performance (RFC 2544), soit
 // 131 072 IP : chacune reste très loin de la limite par IP.
@@ -173,16 +188,32 @@ function liens(corps, motif) {
 // Avant la charge : vérifie que la veille voit la prod comme un visiteur
 // normal, puis relève les pages et les fichiers statiques du build en cours.
 export function setup() {
-  const v = http.get(VEILLE, { headers: { 'User-Agent': NAVIGATEUR }, redirects: 0, timeout: '5s' })
+  const v = http.get(VEILLE, {
+    headers: { 'User-Agent': NAVIGATEUR },
+    redirects: 0,
+    timeout: '5s',
+  })
   if (v.status < 200 || v.status >= 400) {
-    throw new Error(`veille : ${VEILLE} répond HTTP ${v.status} avant même la charge`)
+    throw new Error(
+      `veille : ${VEILLE} répond HTTP ${v.status} avant même la charge`
+    )
   }
 
-  const accueil = http.get(`${CIBLE}/`, { headers: entetes(), responseType: 'text' })
-  if (accueil.status !== 200) throw new Error(`page d'accueil : HTTP ${accueil.status}`)
-  const statiques = liens(accueil.body, /\/_next\/static\/chunks\/[^"']+\.js/g).slice(0, 10)
+  const accueil = http.get(`${CIBLE}/`, {
+    headers: entetes(),
+    responseType: 'text',
+  })
+  if (accueil.status !== 200)
+    throw new Error(`page d'accueil : HTTP ${accueil.status}`)
+  const statiques = liens(
+    accueil.body,
+    /\/_next\/static\/chunks\/[^"']+\.js/g
+  ).slice(0, 10)
 
-  const plan = http.get(`${CIBLE}${PLAN}`, { headers: entetes(), responseType: 'text' })
+  const plan = http.get(`${CIBLE}${PLAN}`, {
+    headers: entetes(),
+    responseType: 'text',
+  })
   const source = plan.status === 200 ? plan.body : accueil.body
   const pages = liens(source, /href="(\/[^"#?]*)"/g)
     .map((h) => h.slice(6, -1))
@@ -190,9 +221,13 @@ export function setup() {
     .filter((p) => !EXCLURE.some((e) => p.startsWith(e)))
 
   if (statiques.length === 0 || pages.length === 0) {
-    throw new Error(`pages (${pages.length}) ou fichiers statiques (${statiques.length}) introuvables`)
+    throw new Error(
+      `pages (${pages.length}) ou fichiers statiques (${statiques.length}) introuvables`
+    )
   }
-  console.log(`${pages.length} pages, ${statiques.length} fichiers statiques ; veille sur ${VEILLE}`)
+  console.log(
+    `${pages.length} pages, ${statiques.length} fichiers statiques ; veille sur ${VEILLE}`
+  )
   return { pages, statiques }
 }
 
@@ -235,7 +270,9 @@ export function veille() {
   const maintenant = Date.now()
   if (r.status >= 200 && r.status < 400) {
     if (debutPanne) {
-      console.warn(`veille : prod de nouveau joignable après ${((maintenant - debutPanne) / 1000).toFixed(1)} s`)
+      console.warn(
+        `veille : prod de nouveau joignable après ${((maintenant - debutPanne) / 1000).toFixed(1)} s`
+      )
     }
     debutPanne = 0
   } else {
@@ -244,7 +281,9 @@ export function veille() {
       debutPanne = maintenant
       console.warn(`veille : prod en échec (HTTP ${r.status})`)
     } else if (maintenant - debutPanne >= VEILLE_SECONDES * 1000) {
-      exec.test.abort(`prod injoignable depuis ${VEILLE_SECONDES} s (dernier : HTTP ${r.status}) : test arrêté`)
+      exec.test.abort(
+        `prod injoignable depuis ${VEILLE_SECONDES} s (dernier : HTTP ${r.status}) : test arrêté`
+      )
     }
   }
   sleep(0.5)

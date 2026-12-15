@@ -100,7 +100,7 @@
     "logement . vacances . résidence secondaire . saison": "'surtout été'",
     "logement . vacances . résidence secondaire . surface": 55,
     "profil . âge": "'moins de 18 ans'",
-    "transport . avion . usager": "'jamais'",
+    "transport . avion . usager": "non",
     "transport . ferry . usager": "non",
     "transport . train . km": 1000,
     "transport . train . usager": "oui",

@@ -57,11 +57,9 @@ export const MUST_SHOW_DESCRIPTION = new Set<DottedName>([
   'alimentation . déjeuner et dîner . par semaine',
   'alimentation . local . consommation',
   'transport . avion . vols annuels',
-  'transport . avion . vols amortis',
   'profil . âge',
 ])
 
 export const NUMBER_MOSAIC_WITHOUT_BUTTONS = new Set<DottedName>([
   'transport . avion . vols annuels',
-  'transport . avion . vols amortis',
 ])

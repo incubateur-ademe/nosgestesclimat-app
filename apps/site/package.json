@@ -51,7 +51,7 @@
     "build-storybook": "storybook build"
   },
   "dependencies": {
-    "@incubateur-ademe/nosgestesclimat": "5.2.0",
+    "@incubateur-ademe/nosgestesclimat": "5.3.0",
     "@next/mdx": "^16.5.0",
     "@nosgestesclimat/core": "workspace:*",
     "@opentelemetry/api": "^1.10.0",
