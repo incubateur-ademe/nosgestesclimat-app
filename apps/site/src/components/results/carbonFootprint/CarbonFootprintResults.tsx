@@ -31,7 +31,7 @@ export default function CarbonFootprintResults({
   return (
     <>
       <CarbonFootprintHero
-        className="mb-8 md:mb-12"
+        className="my-8 md:my-12"
         value={computedResults.carbone.bilan}
         tendency={tendency}
       />
