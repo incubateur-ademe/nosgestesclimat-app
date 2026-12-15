@@ -105,6 +105,7 @@ export function useAirportComboBox({
       setOpen(nextOpen)
 
       if (!nextOpen) {
+        // If no new option was selected
         restoreSelectedLabel()
         return
       }
@@ -118,7 +119,6 @@ export function useAirportComboBox({
 
   const canSearch = searchQuery !== ''
   const isBusy = isSearching && canSearch
-
   const describedBy =
     [
       helperText ? helperTextId : null,
@@ -127,7 +127,6 @@ export function useAirportComboBox({
     ]
       .filter(Boolean)
       .join(' ') || undefined
-
   const emptyMessage = (() => {
     if (loadError) return null
 
@@ -144,7 +143,6 @@ export function useAirportComboBox({
 
     return t('airportComboBox.noResults', 'Aucun aéroport trouvé')
   })()
-
   const placeholderText =
     placeholder ??
     t(

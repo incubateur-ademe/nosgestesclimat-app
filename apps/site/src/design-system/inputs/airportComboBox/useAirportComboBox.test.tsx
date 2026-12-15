@@ -59,6 +59,7 @@ describe('useAirportComboBox', () => {
 
     const { result } = renderHook(() => useAirportComboBox())
 
+    // This first search is overwritten by the second one
     act(() => result.current.handleInputValueChange('pa'))
     act(() => result.current.handleInputValueChange('paris'))
 
