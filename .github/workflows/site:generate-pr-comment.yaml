@@ -10,15 +10,14 @@ on:
   pull_request:
     paths: [apps/site/**]
     types: [opened, synchronize]
-  push:
-    paths: [apps/site/**]
-    branches:
-      - '!main'
-      - '!preprod'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
 
 jobs:
   compile:
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-latest
     outputs:
       check-ui-result: ${{ steps.check-ui.outputs.result }}
     defaults:
@@ -36,19 +35,24 @@ jobs:
         run: |
           # Checks the translation of the UI's texts
           body="$(pnpm ui:check --markdown 2> /dev/null | tail --lines=+7 | head --lines=-1)"
-          body="${body//'%'/'%25'}"
-          body="${body//$'\n'/'%0A'}"
-          body="${body//$'\r'/'%0D'}"
-          echo "::set-output name=result::${body}"
+          {
+            echo "result<<CHECK_UI_EOF"
+            echo "$body"
+            echo "CHECK_UI_EOF"
+          } >> "$GITHUB_OUTPUT"
 
   generate-pr-comment:
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-latest
     needs: compile
     steps:
       - name: Create artifact
+        # Passed through env: the report comes from the PR's content.
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          CHECK_UI_RESULT: ${{ needs.compile.outputs.check-ui-result }}
         run: |
-          echo "
-          <h1 align="center">Report for the pull request #${{ github.event.pull_request.number }}</h1>
+          cat > result.md <<EOF
+          <h1 align="center">Report for the pull request #${PR_NUMBER}</h1>
 
           ---
 
@@ -56,10 +60,10 @@ jobs:
 
           #### UI's texts
 
-          ${{ needs.compile.outputs.check-ui-result }}
+          ${CHECK_UI_RESULT}
 
           > _You will find more information about the translation in the dedicated file._
-          " > result.md
+          EOF
       - name: Updating the PR
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3
         with:

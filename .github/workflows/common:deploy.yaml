@@ -3,7 +3,34 @@ name: Deploy
 on:
   push:
     branches: [main]
+    # Last matching pattern wins: everything deploys except what changes
+    # neither the apps nor the deployment.
+    paths:
+      - '**'
+      - '!**/*.md'
+      - '!LICENSE'
+      - '!.github/**'
+      - '.github/actions/**'
+      - '.github/scripts/**'
+      - '.github/workflows/common:deploy.yaml'
+      - '!.vscode/**'
+      - '!.devcontainer/**'
+      - '!.husky/**'
+      - '!.worktreeinclude'
+      - '!infra/**'
+      - '!waf/**'
+      - '!eslint.config.js'
+      - '!knip.json'
+      - '!**/__tests__/**'
+      - '!**/vitest.*'
+      - '!**/*.stories.tsx'
+      - '!**/.storybook/**'
   workflow_dispatch:
+
+# Queues the pushes on main without cancelling a deployment in progress.
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
 
 jobs:
   deploy-server-preprod:
