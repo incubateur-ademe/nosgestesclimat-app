@@ -74,7 +74,7 @@
     "logement . surface": 110,
     "logement . type": "'maison'",
     "profil . âge": "'plus de 65 ans'",
-    "transport . avion . usager": "'jamais'",
+    "transport . avion . usager": "non",
     "transport . deux roues . usager": "non",
     "transport . ferry . usager": "non",
     "transport . train . usager": "non",

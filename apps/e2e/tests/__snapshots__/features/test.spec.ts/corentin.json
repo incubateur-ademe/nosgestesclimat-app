@@ -73,7 +73,7 @@
     "logement . vacances . locations . présent": "non",
     "logement . vacances . résidence secondaire . présent": "non",
     "profil . âge": "'entre 18 et 24 ans'",
-    "transport . avion . usager": "'jamais'",
+    "transport . avion . usager": "non",
     "transport . deux roues . km": 3000,
     "transport . deux roues . type": "'scooter thermique'",
     "transport . deux roues . usager": "oui",
