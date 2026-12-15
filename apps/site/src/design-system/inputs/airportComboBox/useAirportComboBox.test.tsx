@@ -4,8 +4,7 @@ import type { Airport } from '@nosgestesclimat/core/features/airports/types/airp
 import { act, renderHook, waitFor } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { CDG, LHR } from '../__tests__/fixtures'
-import { getAirportLabel } from './airportHelpers'
-import { useAirportComboBox } from './useAirportComboBox'
+import { getAirportLabel, useAirportComboBox } from './useAirportComboBox'
 
 const { searchAirportsMock } = vi.hoisted(() => ({
   searchAirportsMock: vi.fn(),
@@ -134,12 +133,12 @@ describe('useAirportComboBox', () => {
     const { result } = renderHook(() => useAirportComboBox())
 
     act(() => result.current.handleOpenChange(true))
-    expect(result.current.open).toBe(true)
+    expect(result.current.isOpen).toBe(true)
 
     act(() => result.current.handleInputValueChange('pa'))
 
     await waitFor(() => expect(result.current.loadError).toBe(true))
-    expect(result.current.open).toBe(false)
+    expect(result.current.isOpen).toBe(false)
     expect(result.current.results).toEqual([])
     expect(result.current.isBusy).toBe(false)
   })

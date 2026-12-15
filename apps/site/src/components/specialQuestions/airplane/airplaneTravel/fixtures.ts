@@ -1,19 +1,14 @@
-import type { AirportOption } from '@/design-system/inputs/airportComboBox/airportHelpers'
-
+import type { Airport } from '@/design-system/inputs/AirportComboBox'
 import type { AirplaneTravelData } from './types'
 
-export const CDG: AirportOption = {
+export const CDG: Airport = {
   iata: 'CDG',
   airport: 'Paris Charles de Gaulle Airport',
-  city: 'Paris',
-  country_code: 'FR',
 }
 
-export const BCN: AirportOption = {
+export const BCN: Airport = {
   iata: 'BCN',
   airport: 'Barcelona El Prat Airport',
-  city: 'Barcelona',
-  country_code: 'ES',
 }
 
 export const createAirplaneTravel = (

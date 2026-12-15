@@ -6,7 +6,7 @@ import { cn } from 'cn'
 import { Minus, Plus } from 'lucide-react'
 import { useId, type ChangeEvent } from 'react'
 
-import type { AirportOption } from '@/design-system/inputs/airportComboBox/airportHelpers'
+import type { Airport } from '@/design-system/inputs/AirportComboBox'
 
 import { MIN_AIRPLANE_TRAVEL_COUNT } from '../helpers/airplaneTravelHelpers'
 import type {
@@ -22,8 +22,8 @@ interface AirplaneTravelEditViewProps {
   countInputValue: string
   canDecrement: boolean
   countAnnouncement: string
-  onDepartureChange: (airport: AirportOption) => void
-  onDestinationChange: (airport: AirportOption) => void
+  onDepartureChange: (airport: Airport) => void
+  onDestinationChange: (airport: Airport) => void
   onTypeChange: (type: AirplaneTravelType) => void
   onCountChange: (event: ChangeEvent<HTMLInputElement>) => void
   onCountBlur: () => void

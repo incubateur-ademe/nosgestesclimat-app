@@ -1,6 +1,6 @@
 'use client'
 
-import type { AirportOption } from '@/design-system/inputs/airportComboBox/airportHelpers'
+import type { Airport } from '@/design-system/inputs/AirportComboBox'
 import { useClientTranslation } from '@/hooks/useClientTranslation'
 
 import {
@@ -87,11 +87,11 @@ export function useAirplaneTravel({
           count: count.announcedCount,
         })
 
-  const changeDeparture = (departure: AirportOption) => {
+  const changeDeparture = (departure: Airport) => {
     onChange({ ...travel, departure })
   }
 
-  const changeDestination = (destination: AirportOption) => {
+  const changeDestination = (destination: Airport) => {
     onChange({ ...travel, destination })
   }
 
