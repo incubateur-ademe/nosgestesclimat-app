@@ -2,8 +2,11 @@ import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   BUS,
+  CAR_KM,
   CAR_PASSENGERS,
+  CAR_USER,
   DEVICES,
+  HOT_DRINKS,
   HOUSING_TYPE,
   PHONE,
   PUBLIC_TRANSPORT,
@@ -154,6 +157,43 @@ describe('getAnswerDraft', () => {
       [HOUSING_TYPE]: "'maison'",
       [BUS]: 'oui',
     })
+  })
+
+  it('stages suggestions with a 0ms delay when scheduled, and commits them on commit', () => {
+    const scheduler = createSchedulerSpy()
+    answerEditor = createTestAnswerEditor(simulator, { scheduler })
+    simulator.answerQuestion(CAR_USER, {
+      kind: 'choices',
+      value: 'propriétaire',
+    })
+
+    answerEditor.applySuggestion(CAR_KM, '2000km / an')
+
+    expect(scheduler.schedule).toHaveBeenCalledWith(0, expect.any(Function))
+    expect(simulator.situation[CAR_KM]).toBeUndefined()
+    expect(
+      getTestAnswerDraftView(simulator, answerEditor, CAR_KM)
+    ).toMatchObject({ kind: 'number', value: 2000 })
+
+    answerEditor.commit()
+
+    expect(answerEditor.draft).toBeUndefined()
+    expect(simulator.situation[CAR_KM]).toBe(2000)
+    expect(simulator.foldedSteps).toContain(CAR_KM)
+  })
+
+  it('stages a mosaic suggestion in the draft until it commits', () => {
+    const scheduler = createSchedulerSpy()
+    answerEditor = createTestAnswerEditor(simulator, { scheduler })
+
+    answerEditor.applySuggestion(HOT_DRINKS, 'un café')
+
+    expect(scheduler.schedule).toHaveBeenCalledWith(0, expect.any(Function))
+    const answer = getTestAnswerDraftView(simulator, answerEditor, HOT_DRINKS)
+    if (answer?.kind !== 'numberMosaic') {
+      throw new Error('Expected numberMosaic')
+    }
+    expect(answer.children.map((child) => child.value)).toEqual([1, 0, 0, 0])
   })
 
   it('commits immediately when the scheduler runs its commit synchronously', () => {

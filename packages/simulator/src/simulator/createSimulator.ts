@@ -4,11 +4,11 @@ import type { SimulatorModel } from '../model/createModel.ts'
 import { toNumericValue } from '../model/safeEvaluate.ts'
 import type { Metric } from '../types.ts'
 import type { Answer } from './answers/answer.ts'
+import { getSuggestionAnswer } from './answers/getSuggestionAnswer.ts'
 import {
   answerQuestion as writeAnswer,
   dismissNotification as writeDismissNotification,
   foldQuestions as writeFoldQuestions,
-  applySuggestion as writeSuggestion,
   type SimulationBase,
   type SimulationUpdate,
 } from './answers/writeAnswers.ts'
@@ -103,10 +103,9 @@ export function createSimulator(options: SimulatorOptions) {
     ) => {
       commit(writeAnswer(model, state, name, answer, options))
     },
-    /** Apply a named suggestion to the situation and fold its question. */
-    applySuggestion: (name: DottedName, label: string) => {
-      commit(writeSuggestion(model, state, name, label))
-    },
+    /** Resolve a named suggestion into the answer it applies. */
+    getSuggestionAnswer: (name: DottedName, label: string): Answer =>
+      getSuggestionAnswer(model, name, label),
     /** Move past questions without answering them. */
     foldQuestions: (names: DottedName[]) => {
       commit(writeFoldQuestions(state.foldedSteps, names))

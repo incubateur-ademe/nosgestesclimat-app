@@ -62,7 +62,18 @@ describe('createAnswerEditor', () => {
     expect(state.foldedSteps).toEqual([SURFACE])
   })
 
-  it('ignores commit when no draft is pending (e.g. cleared by a suggestion)', () => {
+  it('ignores commit when no draft is pending', () => {
+    const simulator = createTestSimulator()
+    const answerEditor = createTestAnswerEditor(simulator, {
+      scheduler: noopScheduler,
+    })
+
+    answerEditor.commit()
+
+    expect(simulator.situation).toEqual({})
+  })
+
+  it('stages a suggestion as a draft and commits it on commit', () => {
     const simulator = createTestSimulator()
     const answerEditor = createTestAnswerEditor(simulator, {
       scheduler: noopScheduler,
@@ -75,13 +86,14 @@ describe('createAnswerEditor', () => {
     answerEditor.edit(CAR_KM, { kind: 'number', value: 999 })
     answerEditor.applySuggestion(CAR_KM, '2000km / an')
 
-    expect(answerEditor.draft).toBeUndefined()
-    expect(simulator.getQuestion(CAR_KM).answer).toEqual({
-      kind: 'number',
-      value: 2000,
+    expect(answerEditor.draft).toEqual({
+      dottedName: CAR_KM,
+      answer: { kind: 'number', value: 2000 },
     })
+    expect(simulator.situation[CAR_KM]).toBeUndefined()
 
     answerEditor.commit()
+    expect(answerEditor.draft).toBeUndefined()
     expect(simulator.situation[CAR_KM]).toBe(2000)
   })
 
