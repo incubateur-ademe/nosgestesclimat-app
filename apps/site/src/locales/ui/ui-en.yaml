@@ -2325,8 +2325,6 @@ entries:
   airportComboBox.noResults.lock: Aucun aéroport trouvé
   airportComboBox.placeholder: Type a city or a code (e.g. Paris, CDG)
   airportComboBox.placeholder.lock: Tapez une ville ou un code (ex. Paris, CDG)
-  airportComboBox.retry: Try again
-  airportComboBox.retry.lock: Réessayer
   airportComboBox.searching: Searching…
   airportComboBox.searching.lock: Recherche…
   Le saviez-vous ?: Did you know?

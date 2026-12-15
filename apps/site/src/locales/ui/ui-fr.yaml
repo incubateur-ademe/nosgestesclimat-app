@@ -1509,5 +1509,4 @@ entries:
   airportComboBox.loadError: Impossible de charger la liste des aéroports
   airportComboBox.noResults: Aucun aéroport trouvé
   airportComboBox.placeholder: Tapez une ville ou un code (ex. Paris, CDG)
-  airportComboBox.retry: Réessayer
   airportComboBox.searching: Recherche…

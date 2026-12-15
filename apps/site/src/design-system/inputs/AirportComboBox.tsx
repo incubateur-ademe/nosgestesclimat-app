@@ -63,7 +63,6 @@ export default function AirportComboBox({
     handleInputValueChange,
     handleValueChange,
     handleInputBlur,
-    retry,
     inputId,
     labelId,
     helperTextId,
@@ -73,7 +72,6 @@ export default function AirportComboBox({
     emptyMessage,
     placeholderText,
     loadErrorMessage,
-    retryLabel,
   } = useAirportComboBox({
     defaultValue,
     onChange,
@@ -121,7 +119,6 @@ export default function AirportComboBox({
         <ComboboxInput
           id={inputId}
           placeholder={placeholderText}
-          showTrigger={false}
           disabled={disabled}
           required={required}
           autoComplete="off"
@@ -156,7 +153,6 @@ export default function AirportComboBox({
               <ComboboxItem
                 key={airport.iata}
                 value={airport}
-                showIndicator={false}
                 className="data-highlighted:bg-primary-100 cursor-pointer rounded-md py-3 pr-4 pl-4 text-base">
                 <span className="truncate">{getAirportLabel(airport)}</span>
               </ComboboxItem>
@@ -166,18 +162,12 @@ export default function AirportComboBox({
       </Combobox>
 
       {status === 'error' ? (
-        <div
+        <span
           id={loadErrorId}
           role="alert"
-          className="mt-2 flex flex-wrap items-center gap-2 text-sm text-red-800">
-          <span>{loadErrorMessage}</span>
-          <button
-            type="button"
-            className="text-primary-700 font-medium underline"
-            onClick={retry}>
-            {retryLabel}
-          </button>
-        </div>
+          className="mt-2 text-sm text-red-800">
+          {loadErrorMessage}
+        </span>
       ) : null}
 
       {error ? (
