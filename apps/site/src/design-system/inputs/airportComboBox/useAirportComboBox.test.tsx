@@ -1,5 +1,6 @@
 import { act, renderHook, waitFor } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { CDG, LHR, ORY } from '../__tests__/fixtures'
 import { getAirportLabel, type AirportOption } from './airportHelpers'
 import { useAirportComboBox } from './useAirportComboBox'
 
@@ -15,27 +16,6 @@ vi.mock('airport-data-js/lite', () => ({
   getAirportsByCity: getAirportsByCityMock,
   getAirportsByCityCode: getAirportsByCityCodeMock,
 }))
-
-const CDG: AirportOption = {
-  iata: 'CDG',
-  airport: 'Paris Charles de Gaulle Airport',
-  city: 'Paris',
-  country_code: 'FR',
-}
-
-const LHR: AirportOption = {
-  iata: 'LHR',
-  airport: 'London Heathrow Airport',
-  city: 'London',
-  country_code: 'GB',
-}
-
-const ORY: AirportOption = {
-  iata: 'ORY',
-  airport: 'Paris Orly Airport',
-  city: 'Paris',
-  country_code: 'FR',
-}
 
 describe('useAirportComboBox', () => {
   beforeEach(() => {

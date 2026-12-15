@@ -65,7 +65,7 @@ export function useAirportComboBox({
     setOpen(false)
   }, [])
 
-  const { status, moduleRef, reload } = useAirportDataModule(handleLoadError)
+  const { status, moduleRef } = useAirportDataModule(handleLoadError)
 
   const { results, setResults, isSearching, setIsSearching } = useAirportSearch(
     {
@@ -157,13 +157,6 @@ export function useAirportComboBox({
     [restoreSelectedLabel, setResults, setIsSearching]
   )
 
-  const retry = useCallback(() => {
-    contextRequestIdRef.current += 1
-    setResults([])
-    setIsSearching(false)
-    reload()
-  }, [reload, setResults, setIsSearching])
-
   const isBusy = status === 'loading' || isSearching
   const canSearch = getSearchQuery(inputValue, selectedAirport) !== ''
 
@@ -203,7 +196,6 @@ export function useAirportComboBox({
     'airportComboBox.loadError',
     'Impossible de charger la liste des aéroports'
   )
-  const retryLabel = t('airportComboBox.retry', 'Réessayer')
 
   return {
     status,
@@ -217,7 +209,6 @@ export function useAirportComboBox({
     handleInputValueChange,
     handleValueChange,
     handleInputBlur: restoreSelectedLabel,
-    retry,
     inputId,
     labelId,
     helperTextId,
@@ -227,24 +218,18 @@ export function useAirportComboBox({
     emptyMessage,
     placeholderText,
     loadErrorMessage,
-    retryLabel,
   }
 }
 
 /** Loads the airport dataset lazily and reports its availability. */
 function useAirportDataModule(onError: () => void) {
   const [status, setStatus] = useState<Status>('loading')
-  const [reloadCount, setReloadCount] = useState(0)
-
-  const importPromiseRef = useRef<Promise<AirportDataModule> | null>(null)
   const moduleRef = useRef<AirportDataModule | null>(null)
 
   useEffect(() => {
     let cancelled = false
 
-    importPromiseRef.current ??= import('airport-data-js/lite')
-
-    importPromiseRef.current
+    import('airport-data-js/lite')
       .then((airportData) => {
         if (cancelled) return
         moduleRef.current = airportData
@@ -252,7 +237,6 @@ function useAirportDataModule(onError: () => void) {
       })
       .catch(() => {
         if (cancelled) return
-        importPromiseRef.current = null
         moduleRef.current = null
         setStatus('error')
         onError()
@@ -261,16 +245,9 @@ function useAirportDataModule(onError: () => void) {
     return () => {
       cancelled = true
     }
-  }, [onError, reloadCount])
+  }, [onError])
 
-  const reload = useCallback(() => {
-    importPromiseRef.current = null
-    moduleRef.current = null
-    setStatus('loading')
-    setReloadCount((count) => count + 1)
-  }, [])
-
-  return { status, moduleRef, reload }
+  return { status, moduleRef }
 }
 
 /** Searches the dataset for the current input and exposes the result list. */

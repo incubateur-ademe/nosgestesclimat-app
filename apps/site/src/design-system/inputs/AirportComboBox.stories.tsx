@@ -2,6 +2,13 @@
 import type { Meta, StoryObj } from '@storybook/nextjs'
 import AirportComboBox from './AirportComboBox'
 
+const CDG = {
+  iata: 'CDG',
+  airport: 'Paris Charles de Gaulle Airport',
+  city: 'Paris',
+  country_code: 'FR',
+}
+
 const meta: Meta<typeof AirportComboBox> = {
   title: 'Design System/Inputs/AirportComboBox',
   component: AirportComboBox,
@@ -60,12 +67,7 @@ export const WithValue: Story = {
   args: {
     name: 'airport-with-value',
     label: 'Aéroport de départ',
-    defaultValue: {
-      iata: 'CDG',
-      airport: 'Paris Charles de Gaulle Airport',
-      city: 'Paris',
-      country_code: 'FR',
-    },
+    defaultValue: CDG,
   },
 }
 
@@ -73,12 +75,7 @@ export const Disabled: Story = {
   args: {
     name: 'airport-disabled',
     label: 'Aéroport de départ',
-    defaultValue: {
-      iata: 'CDG',
-      airport: 'Paris Charles de Gaulle Airport',
-      city: 'Paris',
-      country_code: 'FR',
-    },
+    defaultValue: CDG,
     disabled: true,
   },
 }
