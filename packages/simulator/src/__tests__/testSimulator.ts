@@ -5,6 +5,7 @@ import {
   createSimulator,
   type AnswerDraftMap,
   type AnswerDrafts,
+  type CommitScheduler,
   type Logger,
   type SimulationState,
   type Simulator,
@@ -36,7 +37,15 @@ export function createTestSimulator(
 /** Create an answer-drafts controller with local state only for tests. */
 export function createTestAnswerDrafts(
   simulator: Simulator,
-  drafts: AnswerDraftMap = {}
+  {
+    drafts = {},
+    scheduler,
+  }: { drafts?: AnswerDraftMap; scheduler?: CommitScheduler } = {}
 ): AnswerDrafts {
-  return createAnswerDrafts({ simulator, drafts, setDrafts: () => {} })
+  return createAnswerDrafts({
+    simulator,
+    drafts,
+    setDrafts: () => {},
+    scheduler,
+  })
 }

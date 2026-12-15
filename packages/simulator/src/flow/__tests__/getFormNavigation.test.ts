@@ -18,7 +18,11 @@ const MEALS =
   'alimentation . déjeuner et dîner . par semaine' satisfies DottedName
 const SURFACE = 'logement . surface' satisfies DottedName
 
-const noopScheduler: CommitScheduler = { schedule() {} }
+const noopScheduler: CommitScheduler = {
+  schedule() {},
+  flush() {},
+  cancel() {},
+}
 
 const baseQuestions = createTestSimulator().getQuestions().relevantQuestions
 
@@ -55,7 +59,9 @@ describe('getFormNavigation', () => {
       situation: { [CAR_USER]: "'propriétaire'" },
       foldedSteps: [CAR_USER, CAR_KM],
     })
-    const answerDrafts = createTestAnswerDrafts(simulator)
+    const answerDrafts = createTestAnswerDrafts(simulator, {
+      scheduler: noopScheduler,
+    })
     const state = bindFlow(simulator, {
       requestedQuestion: CAR_PASSENGERS,
       isDebug: true,
@@ -64,10 +70,10 @@ describe('getFormNavigation', () => {
     expect(state.flow.currentQuestion).toBe(CAR_PASSENGERS)
     expect(getFormNavigation(state.flow, answerDrafts).canGoNext).toBe(false)
 
-    answerDrafts.answerQuestion(CAR_PASSENGERS, { kind: 'number', value: 2 })
+    answerDrafts.commitAnswer(CAR_PASSENGERS, { kind: 'number', value: 2 })
     expect(getFormNavigation(state.flow, answerDrafts).canGoNext).toBe(true)
 
-    const answer = answerDrafts.getAnswerDraft(CAR_PASSENGERS, noopScheduler)
+    const answer = answerDrafts.getAnswerDraft(CAR_PASSENGERS)
     if (answer?.kind !== 'number') throw new Error('Expected number')
     answer.onChange(10)
     expect(getFormNavigation(state.flow, answerDrafts).canGoNext).toBe(false)
@@ -99,10 +105,12 @@ describe('getFormNavigation', () => {
     const simulator = createTestSimulator({
       foldedSteps: [SURFACE],
     })
-    const answerDrafts = createTestAnswerDrafts(simulator)
+    const answerDrafts = createTestAnswerDrafts(simulator, {
+      scheduler: noopScheduler,
+    })
     const state = bindFlow(simulator, { requestedQuestion: SURFACE })
 
-    const surface = answerDrafts.getAnswerDraft(SURFACE, noopScheduler)
+    const surface = answerDrafts.getAnswerDraft(SURFACE)
     if (surface?.kind !== 'number') throw new Error('Expected number')
     surface.onChange(75)
     expect(simulator.situation[SURFACE]).toBeUndefined()

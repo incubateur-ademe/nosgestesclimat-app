@@ -3,12 +3,7 @@ import { utils } from 'publicodes'
 import type { SimulatorModel } from '../../model/createModel.ts'
 import type { Situation } from '../../types.ts'
 import { getQuestionKind } from '../questions/getQuestionKind.ts'
-import {
-  answerToSituation,
-  clearedSituation,
-  type Answer,
-  type AnswerKind,
-} from './answer.ts'
+import { answerToSituation, type Answer, type AnswerKind } from './answer.ts'
 import { isRuleRelevant } from './isRuleRelevant.ts'
 
 /** Base state read by answer writes. */
@@ -101,29 +96,6 @@ export function answerQuestion(
       base.foldedSteps,
       fold ? [question] : []
     ),
-  }
-}
-
-/** Withdraw an answer. The question stays folded. */
-export function clearAnswer(
-  model: SimulatorModel,
-  base: SimulationBase,
-  question: DottedName
-): SimulationUpdate | undefined {
-  model.setSituation(base.situation)
-  const kind = getAnswerKind(model, question)
-  if (!kind) return undefined
-  return {
-    situation: writeToEngine(
-      model,
-      base.situation,
-      clearedSituation(
-        question,
-        kind,
-        model.everyMosaicChildrenWithParent[question]
-      )
-    ),
-    foldedSteps: keepRelevantAndFold(model, base.foldedSteps, [question]),
   }
 }
 

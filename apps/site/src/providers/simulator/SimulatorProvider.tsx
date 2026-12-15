@@ -6,6 +6,7 @@ import type { DottedName, NGCRules } from '@incubateur-ademe/nosgestesclimat'
 import { invariant } from '@nosgestesclimat/core/lib/invariant'
 import {
   createAnswerDrafts,
+  createCommitScheduler,
   createModel,
   createSimulator,
   type AnswerDraftMap,
@@ -84,6 +85,7 @@ export default function SimulatorProvider({
     status: initialState?.status ?? 'not_started',
   }))
   const [drafts, setDrafts] = useState<AnswerDraftMap>({})
+  const [commitScheduler] = useState(createCommitScheduler)
 
   const model = useMemo(
     () => (isServerSide() ? undefined : createModel({ rules, root, logger })),
@@ -108,8 +110,9 @@ export default function SimulatorProvider({
         simulator,
         drafts,
         setDrafts,
+        scheduler: commitScheduler,
       }),
-    [simulator, drafts]
+    [simulator, drafts, commitScheduler]
   )
 
   if (simulator && !simulator.hasRule(root)) {

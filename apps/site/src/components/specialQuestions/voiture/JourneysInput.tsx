@@ -30,7 +30,7 @@ export default function JourneysInput({
   setTempValue,
   setDisplayedValue,
 }: Props) {
-  const { answerQuestion } = useAnswerDrafts()
+  const { commitAnswer } = useAnswerDrafts()
 
   const [isInitialized, setIsInitialized] = useState(false)
 
@@ -92,25 +92,25 @@ export default function JourneysInput({
     if (prevNumPassengers.current === averagePassengers) return
 
     // The passengers question is still asked, with this value.
-    answerQuestion(
+    commitAnswer(
       'transport . voiture . voyageurs',
       { kind: 'number', value: averagePassengers },
       { fold: false }
     )
     prevNumPassengers.current = averagePassengers
-  }, [averagePassengers, answerQuestion])
+  }, [averagePassengers, commitAnswer])
 
   useEffect(() => {
     if (prevTotal.current === total) return
 
     setTempValue?.(total)
     setDisplayedValue?.(String(total))
-    answerQuestion(question, { kind: 'number', value: total })
+    commitAnswer(question, { kind: 'number', value: total })
     prevTotal.current = total
   }, [
     total,
     averagePassengers,
-    answerQuestion,
+    commitAnswer,
     setTempValue,
     question,
     setDisplayedValue,

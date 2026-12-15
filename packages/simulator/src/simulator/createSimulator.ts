@@ -6,7 +6,6 @@ import type { Metric } from '../types.ts'
 import type { Answer } from './answers/answer.ts'
 import {
   answerQuestion as writeAnswer,
-  clearAnswer as writeClearAnswer,
   dismissNotification as writeDismissNotification,
   foldQuestions as writeFoldQuestions,
   applySuggestion as writeSuggestion,
@@ -94,10 +93,6 @@ export function createSimulator({
     },
     applySuggestion: (name: DottedName, label: string) => {
       commit(writeSuggestion(model, state, name, label))
-    },
-    clearAnswer: (name: DottedName) => {
-      const update = writeClearAnswer(model, state, name)
-      if (update) commit(update)
     },
     foldQuestions: (names: DottedName[]) => {
       commit(writeFoldQuestions(state.foldedSteps, names))

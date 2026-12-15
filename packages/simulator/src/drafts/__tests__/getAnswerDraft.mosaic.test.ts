@@ -4,12 +4,22 @@ import {
   createTestAnswerDrafts,
   createTestSimulator,
 } from '../../__tests__/testSimulator.ts'
-import { type AnswerDrafts, type Simulator } from '../../index.ts'
+import {
+  type AnswerDrafts,
+  type CommitScheduler,
+  type Simulator,
+} from '../../index.ts'
 
 const PUBLIC_TRANSPORT = 'transport . transports commun' satisfies DottedName
 const BUS = 'transport . transports commun . bus . présent' satisfies DottedName
 const TRAIN = 'transport . train . usager' satisfies DottedName
 const DEVICES = 'divers . numérique . appareils' satisfies DottedName
+
+const noopScheduler: CommitScheduler = {
+  schedule() {},
+  flush() {},
+  cancel() {},
+}
 
 let simulator: Simulator
 let answerDrafts: AnswerDrafts
@@ -192,12 +202,14 @@ describe('numberMosaic', () => {
   })
 
   it('withdraws every child when all children are emptied to undefined before commit', () => {
-    const scheduler = { schedule() {} }
+    answerDrafts = createTestAnswerDrafts(simulator, {
+      scheduler: noopScheduler,
+    })
     const children = numberMosaic(DEVICES).mosaicChildren
 
     numberMosaic(DEVICES).onNoneChange(true)
     for (const child of children) {
-      const answer = answerDrafts.getAnswerDraft(DEVICES, scheduler)
+      const answer = answerDrafts.getAnswerDraft(DEVICES)
       if (answer?.kind !== 'numberMosaic') {
         throw new Error('Expected numberMosaic')
       }

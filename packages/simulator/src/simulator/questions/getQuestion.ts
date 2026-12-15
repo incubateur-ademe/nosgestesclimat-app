@@ -87,7 +87,7 @@ function computeQuestion(
   }
 }
 
-type Question = ReturnType<typeof computeQuestion>
+export type Question = ReturnType<typeof computeQuestion>
 
 const memoizedQuestion = memoize(computeQuestion)
 
