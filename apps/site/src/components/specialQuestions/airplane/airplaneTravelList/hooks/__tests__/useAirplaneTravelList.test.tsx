@@ -18,6 +18,12 @@ const COMPLETE_TRAVEL: AirplaneTravelData = createTravel({
 
 const EMPTY_TRAVEL: AirplaneTravelData = createTravel({ id: 'travel-empty' })
 
+const SECOND_COMPLETE_TRAVEL = createTravel({
+  id: 'travel-complete-2',
+  departure: CDG,
+  destination: BCN,
+})
+
 function useHarness({
   initialTravels = [],
   onChange = vi.fn(),
@@ -51,13 +57,40 @@ describe('useAirplaneTravelList', () => {
     expect(result.current.canAddTravel).toBe(false)
   })
 
-  it('starts provided complete travels in minified mode and allows adding', () => {
+  it('keeps a complete single travel in edit mode and allows adding', () => {
     const { result } = renderHook(() =>
       useHarness({ initialTravels: [COMPLETE_TRAVEL] })
     )
 
-    expect(result.current.modes['travel-complete']).toBe('minified')
+    expect(result.current.modes['travel-complete']).toBe('edit')
     expect(result.current.canAddTravel).toBe(true)
+  })
+
+  it('starts provided complete travels in minified mode when there are several', () => {
+    const { result } = renderHook(() =>
+      useHarness({
+        initialTravels: [COMPLETE_TRAVEL, SECOND_COMPLETE_TRAVEL],
+      })
+    )
+
+    expect(result.current.modes['travel-complete']).toBe('minified')
+    expect(result.current.modes['travel-complete-2']).toBe('minified')
+    expect(result.current.canAddTravel).toBe(true)
+  })
+
+  it('keeps a travel in edit mode when it is completed', () => {
+    const { result } = renderHook(() => useHarness())
+    const travelId = result.current.travels[0].id
+
+    act(() =>
+      result.current.changeTravel({
+        ...result.current.travels[0],
+        departure: CDG,
+        destination: BCN,
+      })
+    )
+
+    expect(result.current.modes[travelId]).toBe('edit')
   })
 
   it('keeps provided incomplete travels in edit mode', () => {
@@ -86,12 +119,16 @@ describe('useAirplaneTravelList', () => {
   it('changes the mode of a travel without notifying', () => {
     const onChange = vi.fn()
     const { result } = renderHook(() =>
-      useHarness({ initialTravels: [COMPLETE_TRAVEL], onChange })
+      useHarness({
+        initialTravels: [COMPLETE_TRAVEL, SECOND_COMPLETE_TRAVEL],
+        onChange,
+      })
     )
 
     act(() => result.current.changeMode('travel-complete', 'edit'))
 
     expect(result.current.modes['travel-complete']).toBe('edit')
+    expect(result.current.modes['travel-complete-2']).toBe('minified')
     expect(onChange).not.toHaveBeenCalled()
   })
 
@@ -149,7 +186,7 @@ describe('useAirplaneTravelList', () => {
     act(() => result.current.removeTravel('travel-complete'))
 
     expect(result.current.travels).toEqual([secondTravel])
-    expect(result.current.modes).toEqual({ 'travel-second': 'minified' })
+    expect(result.current.modes).toEqual({ 'travel-second': 'edit' })
     expect(onChange).toHaveBeenCalledWith([secondTravel])
   })
 

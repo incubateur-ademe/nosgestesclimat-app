@@ -27,8 +27,8 @@ export default function AirplaneTravelList({
   } = useAirplaneTravelList({ travels: controlledTravels, onChange })
 
   return (
-    <div className={cn('flex flex-col gap-8', className)}>
-      <ul className="flex list-none flex-col gap-6 p-0">
+    <div className={cn('flex w-full flex-col gap-8', className)}>
+      <ul className="flex w-full list-none flex-col gap-6 p-0">
         {travels.map((travel, index) => (
           <li key={travel.id}>
             <AirplaneTravel

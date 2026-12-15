@@ -207,17 +207,22 @@ describe('AirplaneTravelList', () => {
     expect(addButton).toHaveAttribute('aria-disabled', 'true')
   })
 
-  it('hides the remove button when the list contains a single travel', () => {
+  it('keeps a single travel in edit mode and hides the remove button', async () => {
     render(
       <ControlledAirplaneTravelList initialTravels={[COMPLETE_TRAVEL_1]} />
     )
 
     expect(
-      screen.getByRole('button', { name: /^Modifier / })
-    ).toBeInTheDocument()
+      screen.queryByRole('button', { name: /^Modifier / })
+    ).not.toBeInTheDocument()
     expect(
       screen.queryByRole('button', { name: 'Supprimer' })
     ).not.toBeInTheDocument()
+    const departure = screen.getByRole('combobox', {
+      name: 'Aéroport de départ',
+    })
+    await waitForReady(departure)
+    expect(departure).toHaveValue(getLabel(CDG))
   })
 
   it('shows a remove button per travel when there are several travels', () => {
@@ -250,7 +255,17 @@ describe('AirplaneTravelList', () => {
     await user.click(screen.getAllByRole('button', { name: 'Supprimer' })[0])
 
     expect(screen.queryByText('Barcelona El Prat')).not.toBeInTheDocument()
-    expect(screen.getByText('London Heathrow')).toBeInTheDocument()
+    expect(
+      screen.queryByRole('button', { name: /^Modifier / })
+    ).not.toBeInTheDocument()
+    const departure = screen.getByRole('combobox', {
+      name: 'Aéroport de départ',
+    })
+    await waitForReady(departure)
+    expect(departure).toHaveValue(getLabel(CDG))
+    expect(
+      screen.getByRole('combobox', { name: 'Aéroport de destination' })
+    ).toHaveValue(getLabel(LHR))
     expect(
       screen.getByRole('heading', { name: 'Voyage 1' })
     ).toBeInTheDocument()
@@ -267,10 +282,12 @@ describe('AirplaneTravelList', () => {
     const user = userEvent.setup()
 
     render(
-      <ControlledAirplaneTravelList initialTravels={[COMPLETE_TRAVEL_1]} />
+      <ControlledAirplaneTravelList
+        initialTravels={[COMPLETE_TRAVEL_1, COMPLETE_TRAVEL_2]}
+      />
     )
 
-    await user.click(screen.getByRole('button', { name: /^Modifier / }))
+    await user.click(screen.getAllByRole('button', { name: /^Modifier / })[0])
 
     expect(
       await screen.findByRole('combobox', { name: 'Aéroport de départ' })
@@ -291,7 +308,6 @@ describe('AirplaneTravelList', () => {
       />
     )
 
-    await user.click(screen.getByRole('button', { name: /^Modifier / }))
     await user.click(screen.getByRole('radio', { name: 'Aller simple' }))
 
     expect(onChange).toHaveBeenLastCalledWith([

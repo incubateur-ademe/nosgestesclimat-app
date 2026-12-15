@@ -43,7 +43,7 @@ export default function AirplaneTravelEditView({
   const typeInputName = `airplane-travel-type-${id}`
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex w-full flex-col gap-6">
       <div className="grid gap-6 sm:grid-cols-2">
         <AirportComboBox
           key={`${travel.id}-departure`}

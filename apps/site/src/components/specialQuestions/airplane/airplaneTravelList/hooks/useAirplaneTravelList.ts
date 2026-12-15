@@ -39,16 +39,20 @@ export function useAirplaneTravelList({
     Record<string, AirplaneTravelMode>
   >({})
 
+  const isSingleTravel = displayTravels.length === 1
+
   const modes = useMemo(
     () =>
       Object.fromEntries(
         displayTravels.map((travel) => [
           travel.id,
-          modeOverrides[travel.id] ??
-            getAirplaneTravelViewMode('minified', travel),
+          isSingleTravel
+            ? 'edit'
+            : (modeOverrides[travel.id] ??
+              getAirplaneTravelViewMode('minified', travel)),
         ])
       ),
-    [displayTravels, modeOverrides]
+    [displayTravels, isSingleTravel, modeOverrides]
   )
 
   const changeTravel = useCallback(
