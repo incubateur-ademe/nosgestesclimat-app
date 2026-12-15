@@ -13,7 +13,7 @@ import { useIframe } from '@/hooks/useIframe'
 import { useMagicKey } from '@/hooks/useMagicKey'
 import { useMealsSurvey } from '@/hooks/useMealsSurvey'
 import logger from '@/logger/logger.browser'
-import { useAnswerDrafts, useSimulator } from '@/providers/simulator/SimulatorProvider'
+import { useAnswerEditor, useSimulator } from '@/providers/simulator/SimulatorProvider'
 import { useFormFlow } from '@/providers/form/FormFlowProvider'
 import { trackEvent } from '@/utils/analytics/trackEvent'
 import { ErrorWithCode } from '@nosgestesclimat/core/lib/errors'
@@ -80,12 +80,12 @@ export default function Navigation({
   const { isIframe } = useIframe()
 
   const flow = useFormFlow()
-  const answerDrafts = useAnswerDrafts()
+  const answerEditor = useAnswerEditor()
   const simulator = useSimulator()
   const { currentQuestion: question, forgottenQuestions } = flow
   const { hasPrev, hasNext, canGoNext, goNext, goPrev } = useMemo(
-    () => getFormNavigation(flow, answerDrafts, simulator),
-    [flow, answerDrafts, simulator]
+    () => getFormNavigation(flow, answerEditor, simulator),
+    [flow, answerEditor, simulator]
   )
 
   const isLastQuestion = !hasNext

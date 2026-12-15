@@ -1,7 +1,7 @@
 'use client'
 
 import {
-  useAnswerDrafts,
+  useAnswerEditor,
   useSimulator,
 } from '@/providers/simulator/SimulatorProvider'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
@@ -16,10 +16,10 @@ export default function useAnswerDraft(
   question: DottedName
 ): AnswerDraftView | undefined {
   const simulator = useSimulator()
-  const answerDrafts = useAnswerDrafts()
+  const answerEditor = useAnswerEditor()
 
   useEffect(
-    () => () => answerDrafts.flush(),
+    () => () => answerEditor.flush(),
     // Flushing on every draft update would commit mid-typing.
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [question]
@@ -29,10 +29,10 @@ export default function useAnswerDraft(
     () =>
       getAnswerDraftView(
         simulator,
-        answerDrafts.draft,
+        answerEditor.draft,
         question,
-        (answer, delayMs) => answerDrafts.edit(question, answer, delayMs)
+        (answer, delayMs) => answerEditor.edit(question, answer, delayMs)
       ),
-    [simulator, answerDrafts, question]
+    [simulator, answerEditor, question]
   )
 }

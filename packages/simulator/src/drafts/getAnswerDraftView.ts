@@ -3,7 +3,7 @@ import type { Answer } from '../simulator/answers/answer.ts'
 import type { Simulator } from '../simulator/createSimulator.ts'
 import { getOutOfBoundsQuestions } from '../simulator/questions/bounds.ts'
 import type { Question } from '../simulator/questions/getQuestion.ts'
-import type { AnswerDraft } from './createAnswerDrafts.ts'
+import type { AnswerDraft } from './createAnswerEditor.ts'
 import { setChild, setNone } from './editMosaic.ts'
 
 interface SelectMosaicChildView {

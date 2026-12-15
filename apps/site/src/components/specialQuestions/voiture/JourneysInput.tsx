@@ -1,4 +1,4 @@
-import { useAnswerDrafts } from '@/providers/simulator/SimulatorProvider'
+import { useAnswerEditor } from '@/providers/simulator/SimulatorProvider'
 import type { Journey } from '@/types/journey'
 
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -30,7 +30,7 @@ export default function JourneysInput({
   setTempValue,
   setDisplayedValue,
 }: Props) {
-  const { writeAnswer } = useAnswerDrafts()
+  const { writeAnswer } = useAnswerEditor()
 
   const [isInitialized, setIsInitialized] = useState(false)
 

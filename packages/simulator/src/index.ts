@@ -4,11 +4,11 @@ export {
   type CommitScheduler,
 } from './drafts/commitScheduler.ts'
 export {
-  createAnswerDrafts,
+  createAnswerEditor,
   type AnswerDraft,
-  type AnswerDrafts,
-  type AnswerDraftsOptions,
-} from './drafts/createAnswerDrafts.ts'
+  type AnswerEditor,
+  type AnswerEditorOptions,
+} from './drafts/createAnswerEditor.ts'
 export {
   getAnswerDraftView,
   type AnswerDraftView,

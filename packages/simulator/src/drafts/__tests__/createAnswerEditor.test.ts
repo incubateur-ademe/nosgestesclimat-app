@@ -1,13 +1,13 @@
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import { describe, expect, it } from 'vitest'
 import {
-  createTestAnswerDrafts,
+  createTestAnswerEditor,
   createTestSimulator,
   getTestAnswerDraftView,
   testModel,
 } from '../../__tests__/testSimulator.ts'
 import {
-  createAnswerDrafts,
+  createAnswerEditor,
   createSimulator,
   type AnswerDraft,
   type CommitScheduler,
@@ -24,7 +24,7 @@ const noopScheduler: CommitScheduler = {
   cancel() {},
 }
 
-describe('createAnswerDrafts', () => {
+describe('createAnswerEditor', () => {
   it('binds external draft/setDraft and drops the draft when committed', () => {
     let state: SimulationState = {
       situation: {},
@@ -40,7 +40,7 @@ describe('createAnswerDrafts', () => {
     }
 
     const sim1 = createSimulator({ model: testModel, state, setState })
-    const drafts1 = createAnswerDrafts({
+    const drafts1 = createAnswerEditor({
       simulator: sim1,
       draft,
       setDraft,
@@ -56,7 +56,7 @@ describe('createAnswerDrafts', () => {
       answer: { kind: 'number', value: 85 },
     })
 
-    const drafts2 = createAnswerDrafts({
+    const drafts2 = createAnswerEditor({
       simulator: sim1,
       draft,
       setDraft,
@@ -80,7 +80,7 @@ describe('createAnswerDrafts', () => {
 
   it('ignores commit when no draft is pending (e.g. cleared by a suggestion)', () => {
     const simulator = createTestSimulator()
-    const answerDrafts = createTestAnswerDrafts(simulator, {
+    const answerEditor = createTestAnswerEditor(simulator, {
       scheduler: noopScheduler,
     })
     simulator.answerQuestion(CAR_USER, {
@@ -89,45 +89,45 @@ describe('createAnswerDrafts', () => {
     })
 
     const stage = (value: number) => {
-      const answer = getTestAnswerDraftView(simulator, answerDrafts, CAR_KM)
+      const answer = getTestAnswerDraftView(simulator, answerEditor, CAR_KM)
       if (answer?.kind !== 'number') throw new Error('Expected number')
       answer.onChange(value)
     }
 
     stage(999)
-    answerDrafts.applySuggestion(CAR_KM, '2000km / an')
+    answerEditor.applySuggestion(CAR_KM, '2000km / an')
 
-    expect(answerDrafts.draft).toBeUndefined()
+    expect(answerEditor.draft).toBeUndefined()
     expect(simulator.getQuestion(CAR_KM).answer).toEqual({
       kind: 'number',
       value: 2000,
     })
 
-    answerDrafts.commit()
+    answerEditor.commit()
     expect(simulator.situation[CAR_KM]).toBe(2000)
   })
 
   it('keeps a staged draft when committing another question', () => {
     const simulator = createTestSimulator()
-    const answerDrafts = createTestAnswerDrafts(simulator, {
+    const answerEditor = createTestAnswerEditor(simulator, {
       scheduler: noopScheduler,
     })
-    const surface = getTestAnswerDraftView(simulator, answerDrafts, SURFACE)
+    const surface = getTestAnswerDraftView(simulator, answerEditor, SURFACE)
     if (surface?.kind !== 'number') throw new Error('Expected number')
     surface.onChange(85)
 
     simulator.foldQuestions([SURFACE])
-    answerDrafts.writeAnswer(CAR_USER, {
+    answerEditor.writeAnswer(CAR_USER, {
       kind: 'choices',
       value: 'propriétaire',
     })
 
-    expect(answerDrafts.draft).toEqual({
+    expect(answerEditor.draft).toEqual({
       dottedName: SURFACE,
       answer: { kind: 'number', value: 85 },
     })
 
-    answerDrafts.commit()
+    answerEditor.commit()
     expect(simulator.situation).toEqual({
       [CAR_USER]: "'propriétaire'",
       [SURFACE]: 85,
@@ -136,20 +136,20 @@ describe('createAnswerDrafts', () => {
 
   it('does not invalidate simulator caches while staging a draft', () => {
     const simulator = createTestSimulator()
-    const answerDrafts = createTestAnswerDrafts(simulator, {
+    const answerEditor = createTestAnswerEditor(simulator, {
       scheduler: noopScheduler,
     })
     const initial = simulator.getQuestions()
     const initialQuestion = simulator.getQuestion(SURFACE)
 
-    const surface = getTestAnswerDraftView(simulator, answerDrafts, SURFACE)
+    const surface = getTestAnswerDraftView(simulator, answerEditor, SURFACE)
     if (surface?.kind !== 'number') throw new Error('Expected number')
     surface.onChange(85)
 
     expect(simulator.getQuestions()).toBe(initial)
     expect(simulator.getQuestion(SURFACE)).toBe(initialQuestion)
 
-    answerDrafts.commit()
+    answerEditor.commit()
     expect(simulator.getQuestions()).not.toBe(initial)
     expect(simulator.getQuestion(SURFACE)).not.toBe(initialQuestion)
   })

@@ -11,7 +11,7 @@ import {
   getHoverBorderCategoryColor,
   getTextCategoryColor,
 } from '@/helpers/getCategoryColorClass'
-import { useAnswerDrafts } from '@/providers/simulator/SimulatorProvider'
+import { useAnswerEditor } from '@/providers/simulator/SimulatorProvider'
 import { useFormFlow } from '@/providers/form/FormFlowProvider'
 import { trackEvent } from '@/utils/analytics/trackEvent'
 import { capitalizeString } from '@/utils/capitalizeString'
@@ -25,7 +25,7 @@ interface Props {
 }
 
 export default function Suggestions({ question, suggestions }: Props) {
-  const { applySuggestion } = useAnswerDrafts()
+  const { applySuggestion } = useAnswerEditor()
 
   const { currentCategory } = useFormFlow()
 

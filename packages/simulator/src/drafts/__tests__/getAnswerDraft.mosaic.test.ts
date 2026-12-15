@@ -1,12 +1,12 @@
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import { beforeEach, describe, expect, it } from 'vitest'
 import {
-  createTestAnswerDrafts,
+  createTestAnswerEditor,
   createTestSimulator,
   getTestAnswerDraftView,
 } from '../../__tests__/testSimulator.ts'
 import {
-  type AnswerDrafts,
+  type AnswerEditor,
   type CommitScheduler,
   type Simulator,
 } from '../../index.ts'
@@ -23,15 +23,15 @@ const noopScheduler: CommitScheduler = {
 }
 
 let simulator: Simulator
-let answerDrafts: AnswerDrafts
+let answerEditor: AnswerEditor
 
 beforeEach(() => {
   simulator = createTestSimulator()
-  answerDrafts = createTestAnswerDrafts(simulator)
+  answerEditor = createTestAnswerEditor(simulator)
 })
 
 const selectMosaic = (question: DottedName) => {
-  const answer = getTestAnswerDraftView(simulator, answerDrafts, question)
+  const answer = getTestAnswerDraftView(simulator, answerEditor, question)
   if (answer?.kind !== 'selectMosaic') {
     throw new Error(
       `Expected selectMosaic for ${question}, got ${answer?.kind}`
@@ -42,7 +42,7 @@ const selectMosaic = (question: DottedName) => {
 }
 
 const numberMosaic = (question: DottedName) => {
-  const answer = getTestAnswerDraftView(simulator, answerDrafts, question)
+  const answer = getTestAnswerDraftView(simulator, answerEditor, question)
   if (answer?.kind !== 'numberMosaic') {
     throw new Error(
       `Expected numberMosaic for ${question}, got ${answer?.kind}`
@@ -203,20 +203,20 @@ describe('numberMosaic', () => {
   })
 
   it('withdraws every child when all children are emptied to undefined before commit', () => {
-    answerDrafts = createTestAnswerDrafts(simulator, {
+    answerEditor = createTestAnswerEditor(simulator, {
       scheduler: noopScheduler,
     })
     const children = numberMosaic(DEVICES).mosaicChildren
 
     numberMosaic(DEVICES).onNoneChange(true)
     for (const child of children) {
-      const answer = getTestAnswerDraftView(simulator, answerDrafts, DEVICES)
+      const answer = getTestAnswerDraftView(simulator, answerEditor, DEVICES)
       if (answer?.kind !== 'numberMosaic') {
         throw new Error('Expected numberMosaic')
       }
       childOf(answer.children, child).onChange(undefined)
     }
-    answerDrafts.commit()
+    answerEditor.commit()
 
     expect(numberMosaic(DEVICES).isMissing).toBe(true)
     for (const child of children) {

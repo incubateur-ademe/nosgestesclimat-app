@@ -1,4 +1,4 @@
-import type { AnswerDrafts } from '../drafts/createAnswerDrafts.ts'
+import type { AnswerEditor } from '../drafts/createAnswerEditor.ts'
 import {
   getAnswerDraftView,
   type AnswerDraftView,
@@ -32,7 +32,7 @@ function hasAnswerDraft(answerDraft: AnswerDraftView | undefined): boolean {
 /** Combine form flow and live answer drafts for next/previous navigation controls. */
 export function getFormNavigation(
   flow: FormFlow,
-  answerDrafts: AnswerDrafts,
+  answerEditor: AnswerEditor,
   simulator: Simulator
 ): FormNavigation {
   const {
@@ -46,9 +46,9 @@ export function getFormNavigation(
   const answerDraft = currentQuestion
     ? getAnswerDraftView(
         simulator,
-        answerDrafts.draft,
+        answerEditor.draft,
         currentQuestion,
-        (answer, delayMs) => answerDrafts.edit(currentQuestion, answer, delayMs)
+        (answer, delayMs) => answerEditor.edit(currentQuestion, answer, delayMs)
       )
     : undefined
 
@@ -61,7 +61,7 @@ export function getFormNavigation(
         hasAnswerDraft(answerDraft)))
 
   const goNext = (): Step => {
-    answerDrafts.commit()
+    answerEditor.commit()
     return flow.goNext()
   }
 

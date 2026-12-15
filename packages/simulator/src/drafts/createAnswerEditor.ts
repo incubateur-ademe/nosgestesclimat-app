@@ -11,7 +11,7 @@ export interface AnswerDraft {
   answer: Answer
 }
 
-export interface AnswerDraftsOptions {
+export interface AnswerEditorOptions {
   simulator: Simulator
   draft: AnswerDraft | undefined
   setDraft: (draft: AnswerDraft | undefined) => void
@@ -33,7 +33,7 @@ function getCommitDelay(kind: AnswerKind): number {
  * @param options.setDraft - Receives the next staged draft.
  * @param options.scheduler - Debounces staged commits.
  */
-export function createAnswerDrafts(options: AnswerDraftsOptions) {
+export function createAnswerEditor(options: AnswerEditorOptions) {
   const { simulator, draft: initialDraft, setDraft, scheduler } = options
   let draft = initialDraft
 
@@ -94,4 +94,4 @@ export function createAnswerDrafts(options: AnswerDraftsOptions) {
   }
 }
 
-export type AnswerDrafts = ReturnType<typeof createAnswerDrafts>
+export type AnswerEditor = ReturnType<typeof createAnswerEditor>
