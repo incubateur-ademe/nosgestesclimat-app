@@ -1443,7 +1443,7 @@ entries:
   results.footprintBlock.carbone.message.close: <0>Votre empreinte carbone est proche de celle de millions d’utilisateurs.</0> Ensemble, nous pouvons encore limiter les émissions de gaz à effet de serre. Consultez nos propositions d’actions et embarquez vos proches.
   results.footprintBlock.carbone.comparison.equal: Égal à la moyenne des participants
   results.footprintBlock.carbone.chart.average: Moyenne participants
-  results.footprintBlock.carbone.chart.label: 'Votre empreinte : {{footprint}}. Moyenne de nos utilisateurs : {{average}}. Objectif 2050 : {{objective}}.'
+  results.footprintBlock.carbone.chart.label: 'Votre empreinte : {{footprint}}. Moyenne des participants : {{average}}. Objectif 2050 : {{objective}}.'
   results.footprintBlock.carbone.chart.objective: Objectif 2050
   results.footprintBlock.carbone.chart.you: Vous
   errors.unexpected: Une erreur innattendue s'est produite. Veuillez réessayer.

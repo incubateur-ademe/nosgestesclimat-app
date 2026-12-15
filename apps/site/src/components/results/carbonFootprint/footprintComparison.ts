@@ -88,7 +88,7 @@ export function getFootprintComparisonChartData({
     deltaLabel: `${deltaKg > 0 ? '+' : '\u2212'}${formatTons(Math.abs(deltaKg))}`,
     ariaLabel: t(
       'results.footprintBlock.carbone.chart.label',
-      'Votre empreinte : {{footprint}}. Moyenne de nos utilisateurs : {{average}}. Objectif 2050 : {{objective}}.',
+      'Votre empreinte : {{footprint}}. Moyenne des participants : {{average}}. Objectif 2050 : {{objective}}.',
       {
         footprint: formatTonsLabel(value, locale, t, false),
         average: formatTonsLabel(AVERAGE_FOOTPRINT_KG, locale, t, false),

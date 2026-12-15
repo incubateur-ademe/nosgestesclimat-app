@@ -2178,8 +2178,8 @@ entries:
   group.ranking.expand.button.label.plural.lock: Afficher les {{croppedParticipantsLength}} autres participants
   results.footprintBlock.carbone.chart.average: Participants’ average
   results.footprintBlock.carbone.chart.average.lock: Moyenne participants
-  results.footprintBlock.carbone.chart.label: 'Your footprint: {{footprint}}. Our users’ average: {{average}}. Target 2050: {{objective}}.'
-  results.footprintBlock.carbone.chart.label.lock: 'Votre empreinte : {{footprint}}. Moyenne de nos utilisateurs : {{average}}. Objectif 2050 : {{objective}}.'
+  results.footprintBlock.carbone.chart.label: 'Your footprint: {{footprint}}. Participants’ average: {{average}}. Target 2050: {{objective}}.'
+  results.footprintBlock.carbone.chart.label.lock: 'Votre empreinte : {{footprint}}. Moyenne des participants : {{average}}. Objectif 2050 : {{objective}}.'
   results.footprintBlock.carbone.chart.objective: Target 2050
   results.footprintBlock.carbone.chart.objective.lock: Objectif 2050
   results.footprintBlock.carbone.chart.you: You
