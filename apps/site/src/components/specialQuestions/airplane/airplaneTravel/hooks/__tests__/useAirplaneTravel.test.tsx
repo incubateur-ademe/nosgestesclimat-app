@@ -39,11 +39,9 @@ vi.mock('@/hooks/useClientTranslation', () => ({
 function useHarness({
   initialTravel,
   initialMode = 'edit',
-  countPeriod = 'year',
 }: {
   initialTravel: AirplaneTravelData
   initialMode?: AirplaneTravelMode
-  countPeriod?: 'year' | 'threeYears'
 }) {
   const [travel, setTravel] = useState(initialTravel)
   const [mode, setMode] = useState<AirplaneTravelMode>(initialMode)
@@ -52,7 +50,6 @@ function useHarness({
   const state = useAirplaneTravel({
     travel,
     mode,
-    countPeriod,
     onChange: setTravel,
     onModeChange: setMode,
     onRemove,
@@ -124,25 +121,6 @@ describe('useAirplaneTravel', () => {
       { value: 'roundTrip', label: 'Aller-retour' },
       { value: 'oneWay', label: 'Aller simple' },
     ])
-  })
-
-  it('uses the three-year count wording when requested', () => {
-    const { result } = renderHook(() =>
-      useHarness({
-        initialTravel: createTravel(),
-        countPeriod: 'threeYears',
-      })
-    )
-
-    expect(result.current.labels.count).toBe(
-      'Nombre de fois sur les 3 dernières années'
-    )
-    expect(result.current.labels.incrementCount).toBe(
-      'Augmenter le nombre de fois sur les 3 dernières années'
-    )
-    expect(result.current.labels.decrementCount).toBe(
-      'Diminuer le nombre de fois sur les 3 dernières années'
-    )
   })
 
   it('updates the departure immutably', () => {

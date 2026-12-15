@@ -25,16 +25,13 @@ export const computeAirplaneTravelsInKilometers = (
     0
   )
 
-const computeAirplaneTravelInKilometers = (
-  travel: CompleteAirplaneTravel
+export const computeAirplaneTravelInKilometers = (
+  travel: CompleteAirplaneTravel,
+  oneWayDistance = computeAirplaneTravelOneWayDistanceInKilometers(travel)
 ): number => {
   const tripMultiplier = travel.type === 'roundTrip' ? 2 : 1
 
-  return (
-    computeAirplaneTravelOneWayDistanceInKilometers(travel) *
-    tripMultiplier *
-    travel.count
-  )
+  return oneWayDistance * tripMultiplier * travel.count
 }
 
 const applyStopoverFactor = (distanceInKilometers: number): number =>

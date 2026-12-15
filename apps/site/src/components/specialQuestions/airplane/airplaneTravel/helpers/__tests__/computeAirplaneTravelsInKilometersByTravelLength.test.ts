@@ -1,65 +1,29 @@
-import type { AirportOption } from '@/design-system/inputs/airportComboBox/useAirportComboBox'
 import { describe, expect, it } from 'vitest'
 
-import type { AirplaneTravelData } from '../../types'
+import {
+  BCN,
+  CDG,
+  createAirplaneTravel,
+  createEquatorAirport,
+} from '../../fixtures'
 import { computeAirplaneTravelsInKilometers } from '../computeAirplaneTravelsInKilometers'
 import { computeAirplaneTravelsInKilometersByTravelLength } from '../computeAirplaneTravelsInKilometersByTravelLength'
 
-const CDG: AirportOption = {
-  iata: 'CDG',
-  airport: 'Paris Charles de Gaulle Airport',
-  city: 'Paris',
-  country_code: 'FR',
-  latitude: 49.0032,
-  longitude: 2.567,
-}
-
-const BCN: AirportOption = {
-  iata: 'BCN',
-  airport: 'Barcelona El Prat Airport',
-  city: 'Barcelona',
-  country_code: 'ES',
-  latitude: 41.303,
-  longitude: 2.0759,
-}
-
-const EQUATOR_START: AirportOption = {
-  iata: 'E00',
-  airport: 'Equator 0',
-  city: 'Equator',
-  country_code: 'XX',
-  latitude: 0,
-  longitude: 0,
-}
-
-const EQUATOR_13: AirportOption = {
-  iata: 'E13',
-  airport: 'Equator 13',
-  city: 'Equator',
-  country_code: 'XX',
-  latitude: 0,
-  longitude: 13,
-}
-
-const EQUATOR_14: AirportOption = {
-  iata: 'E14',
-  airport: 'Equator 14',
-  city: 'Equator',
-  country_code: 'XX',
-  latitude: 0,
-  longitude: 14,
-}
+const EQUATOR_START = createEquatorAirport('E00', 0)
+const EQUATOR_13 = createEquatorAirport('E13', 13)
+const EQUATOR_14 = createEquatorAirport('E14', 14)
 
 const createTravel = (
-  overrides: Partial<AirplaneTravelData> = {}
-): AirplaneTravelData => ({
-  id: 'travel-1',
-  departure: CDG,
-  destination: BCN,
-  type: 'oneWay',
-  count: 1,
-  ...overrides,
-})
+  overrides: Parameters<typeof createAirplaneTravel>[0] = {}
+) =>
+  createAirplaneTravel({
+    id: 'travel-1',
+    departure: CDG,
+    destination: BCN,
+    type: 'oneWay',
+    count: 1,
+    ...overrides,
+  })
 
 describe('computeAirplaneTravelsInKilometersByTravelLength', () => {
   it('returns zeros when there is no complete travel', () => {

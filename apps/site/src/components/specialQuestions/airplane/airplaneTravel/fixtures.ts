@@ -19,6 +19,18 @@ export const BCN: Airport = {
   longitude: 2.0759,
 }
 
+export const createEquatorAirport = (
+  iata: string,
+  longitude: number
+): Airport => ({
+  iata,
+  airport: `Equator ${longitude}`,
+  city: 'Equator',
+  country_code: 'XX',
+  latitude: 0,
+  longitude,
+})
+
 export const LHR: Airport = {
   iata: 'LHR',
   airport: 'London Heathrow Airport',

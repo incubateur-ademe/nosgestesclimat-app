@@ -9,6 +9,7 @@ import { getAirportLabel as getLabel } from '@/design-system/inputs/airportCombo
 
 import AirplaneTravelList from '../AirplaneTravelList'
 import { BCN, CDG, LHR, createAirplaneTravel } from '../airplaneTravel/fixtures'
+import type { AirplaneTravelData } from '../airplaneTravel/types'
 
 const { searchMock, getAirportsByCityMock, getAirportsByCityCodeMock } =
   vi.hoisted(() => ({

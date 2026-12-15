@@ -4,7 +4,6 @@ import { render, screen } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import AirplaneTravelQuestion from '../AirplaneTravelQuestion'
-import { AIRPLANE_TRAVEL_AMORTIZED_QUESTION } from '../airplaneTravelQuestion/constants'
 
 const RULE = 'transport . avion . vols annuels' as DottedName
 
@@ -55,9 +54,7 @@ vi.mock('@/components/form/Question', () => ({
 }))
 
 vi.mock('../AirplaneTravelList', () => ({
-  default: ({ countPeriod }: { countPeriod?: string }) => (
-    <div data-testid="airplane-travel-list" data-count-period={countPeriod} />
-  ),
+  default: () => <div data-testid="airplane-travel-list" />,
 }))
 
 describe('AirplaneTravelQuestion', () => {
@@ -90,26 +87,6 @@ describe('AirplaneTravelQuestion', () => {
       'data-label',
       'Vos vols en avion sur l’année'
     )
-    expect(screen.getByTestId('airplane-travel-list')).toHaveAttribute(
-      'data-count-period',
-      'year'
-    )
-  })
-
-  it('uses the three-year wording for vols amortis', () => {
-    flagVariant.current = 'new-airplane-question'
-
-    render(
-      <AirplaneTravelQuestion question={AIRPLANE_TRAVEL_AMORTIZED_QUESTION} />
-    )
-
-    expect(screen.getByTestId('question')).toHaveAttribute(
-      'data-label',
-      'Vos vols en avion sur les 3 dernières années'
-    )
-    expect(screen.getByTestId('airplane-travel-list')).toHaveAttribute(
-      'data-count-period',
-      'threeYears'
-    )
+    expect(screen.getByTestId('airplane-travel-list')).toBeInTheDocument()
   })
 })

@@ -1,10 +1,7 @@
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import type { JSX } from 'react'
 import AirplaneTravelQuestion from './airplane/AirplaneTravelQuestion'
-import {
-  AIRPLANE_TRAVEL_AMORTIZED_QUESTION,
-  AIRPLANE_TRAVEL_ANNUAL_QUESTION,
-} from './airplane/airplaneTravelQuestion/constants'
+import { AIRPLANE_TRAVEL_ANNUAL_QUESTION } from './airplane/airplaneTravelQuestion/constants'
 import HousingSurfaceABTest from './HousingSurface'
 import Plats from './Plats'
 import Voiture from './Voiture'
@@ -43,13 +40,6 @@ const specialQuestions: Record<
     <AirplaneTravelQuestion
       key={AIRPLANE_TRAVEL_ANNUAL_QUESTION}
       question={AIRPLANE_TRAVEL_ANNUAL_QUESTION}
-      {...props}
-    />
-  ),
-  [AIRPLANE_TRAVEL_AMORTIZED_QUESTION]: (props: Props) => (
-    <AirplaneTravelQuestion
-      key={AIRPLANE_TRAVEL_AMORTIZED_QUESTION}
-      question={AIRPLANE_TRAVEL_AMORTIZED_QUESTION}
       {...props}
     />
   ),

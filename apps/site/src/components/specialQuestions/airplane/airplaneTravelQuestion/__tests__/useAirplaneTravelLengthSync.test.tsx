@@ -1,78 +1,40 @@
-import type { AirportOption } from '@/design-system/inputs/airportComboBox/useAirportComboBox'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import { act, renderHook } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { computeAirplaneTravelsInKilometersByTravelLength } from '../../airplaneTravel/helpers/computeAirplaneTravelsInKilometersByTravelLength'
-import type { AirplaneTravelData } from '../../airplaneTravel/types'
 import {
-  AIRPLANE_TRAVEL_AMORTIZED_QUESTION,
-  AIRPLANE_TRAVEL_ANNUAL_QUESTION,
-} from '../constants'
+  BCN,
+  CDG,
+  createAirplaneTravel,
+  createEquatorAirport,
+} from '../../airplaneTravel/fixtures'
+import { computeAirplaneTravelsInKilometersByTravelLength } from '../../airplaneTravel/helpers/computeAirplaneTravelsInKilometersByTravelLength'
+import { AIRPLANE_TRAVEL_ANNUAL_QUESTION } from '../constants'
 import { useAirplaneTravelLengthSync } from '../useAirplaneTravelLengthSync'
 
 const QUESTION = AIRPLANE_TRAVEL_ANNUAL_QUESTION
-const AMORTIZED_QUESTION = AIRPLANE_TRAVEL_AMORTIZED_QUESTION
-const AMORTIZATION_RULE =
-  'transport . avion . vols amortis . amortissement' as DottedName
 const SHORT_HAUL_KM_RULENAME =
   'transport . avion . court courrier . km' as DottedName
 const MEDIUM_LONG_HAUL_KM_RULENAME =
   'transport . avion . moyen et long courrier . km' as DottedName
 
-const CDG: AirportOption = {
-  iata: 'CDG',
-  airport: 'Paris Charles de Gaulle Airport',
-  city: 'Paris',
-  country_code: 'FR',
-  latitude: 49.0032,
-  longitude: 2.567,
-}
-
-const BCN: AirportOption = {
-  iata: 'BCN',
-  airport: 'Barcelona El Prat Airport',
-  city: 'Barcelona',
-  country_code: 'ES',
-  latitude: 41.303,
-  longitude: 2.0759,
-}
-
-const EQUATOR_START: AirportOption = {
-  iata: 'E00',
-  airport: 'Equator 0',
-  city: 'Equator',
-  country_code: 'XX',
-  latitude: 0,
-  longitude: 0,
-}
-
-const EQUATOR_14: AirportOption = {
-  iata: 'E14',
-  airport: 'Equator 14',
-  city: 'Equator',
-  country_code: 'XX',
-  latitude: 0,
-  longitude: 14,
-}
-
-const SHORT_TRAVEL: AirplaneTravelData = {
+const SHORT_TRAVEL = createAirplaneTravel({
   id: 'travel-short',
   departure: CDG,
   destination: BCN,
   type: 'roundTrip',
   count: 2,
-}
+})
 
-const LONG_TRAVEL: AirplaneTravelData = {
+const LONG_TRAVEL = createAirplaneTravel({
   id: 'travel-long',
-  departure: EQUATOR_START,
-  destination: EQUATOR_14,
+  departure: createEquatorAirport('E00', 0),
+  destination: createEquatorAirport('E14', 14),
   type: 'oneWay',
   count: 1,
-}
+})
 
-const INCOMPLETE_TRAVEL: AirplaneTravelData = {
+const INCOMPLETE_TRAVEL = {
   ...SHORT_TRAVEL,
   id: 'travel-incomplete',
   destination: null,
@@ -110,9 +72,7 @@ vi.mock('@/publicodes-state', () => ({
   useOptionalSimulation: () => simulationState.current,
   useRule: (dottedName: DottedName) => {
     useRuleMock(dottedName)
-    return dottedName === AMORTIZATION_RULE
-      ? { setValue: vi.fn(), numericValue: 3 }
-      : { setValue: setValueMock, numericValue: 0 }
+    return { setValue: setValueMock, numericValue: 0 }
   },
   useUser: () => ({ updateCurrentSimulation: updateCurrentSimulationMock }),
 }))
@@ -132,7 +92,6 @@ describe('useAirplaneTravelLengthSync', () => {
     act(() => result.current.syncTravels([SHORT_TRAVEL]))
 
     expect(useRuleMock).toHaveBeenCalledWith('transport . avion')
-    expect(useRuleMock).toHaveBeenCalledWith(AMORTIZATION_RULE)
     expect(setValueMock).toHaveBeenCalledWith(
       {
         'court courrier . km': expected.shortHaulKilometers,
@@ -213,45 +172,5 @@ describe('useAirplaneTravelLengthSync', () => {
     expect(setValueMock).not.toHaveBeenCalled()
     expect(addToEngineSituationMock).not.toHaveBeenCalled()
     expect(updateCurrentSimulationMock).not.toHaveBeenCalled()
-  })
-
-  it('divides distances by the model amortization for vols amortis', () => {
-    const { result } = renderHook(() =>
-      useAirplaneTravelLengthSync(AMORTIZED_QUESTION)
-    )
-    const expected = computeAirplaneTravelsInKilometersByTravelLength([
-      SHORT_TRAVEL,
-    ])
-
-    act(() => result.current.syncTravels([SHORT_TRAVEL]))
-
-    expect(setValueMock).toHaveBeenCalledWith(
-      {
-        'court courrier . km': expected.shortHaulKilometers / 3,
-        'moyen et long courrier . km': 0,
-      },
-      { questionDottedName: AMORTIZED_QUESTION }
-    )
-  })
-
-  it('can clear values and unfold another plane question during mount cleanup', () => {
-    simulationState.current = {
-      foldedSteps: [AMORTIZED_QUESTION],
-      situation: {
-        [SHORT_HAUL_KM_RULENAME]: 1000,
-        [MEDIUM_LONG_HAUL_KM_RULENAME]: 2000,
-      },
-    }
-    const { result } = renderHook(() => useAirplaneTravelLengthSync(QUESTION))
-
-    act(() => result.current.clearQuestion(AMORTIZED_QUESTION))
-
-    expect(updateCurrentSimulationMock).toHaveBeenCalledWith({
-      foldedSteps: [],
-      situation: {
-        [SHORT_HAUL_KM_RULENAME]: undefined,
-        [MEDIUM_LONG_HAUL_KM_RULENAME]: undefined,
-      },
-    })
   })
 })

@@ -265,7 +265,7 @@ describe('AirplaneTravel', () => {
   })
 
   it('renders the minified summary with a clickable edit area and remove action', () => {
-    const { container } = render(
+    render(
       <Harness
         initialTravel={{ ...COMPLETE_TRAVEL, count: 2 }}
         initialMode="minified"

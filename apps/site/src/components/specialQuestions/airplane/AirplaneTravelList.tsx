@@ -12,7 +12,6 @@ import type { AirplaneTravelListProps } from './airplaneTravelList/types'
 export default function AirplaneTravelList({
   travels: controlledTravels,
   onChange,
-  countPeriod = 'year',
   className,
 }: AirplaneTravelListProps) {
   const { t } = useClientTranslation()
@@ -34,7 +33,6 @@ export default function AirplaneTravelList({
             <AirplaneTravel
               travel={travel}
               mode={modes[travel.id] ?? 'edit'}
-              countPeriod={countPeriod}
               title={t('airplaneTravelList.title', 'Voyage {{number}}', {
                 number: index + 1,
               })}

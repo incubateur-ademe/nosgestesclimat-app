@@ -1,4 +1,3 @@
-import type { AirportOption } from '@/design-system/inputs/airportComboBox/useAirportComboBox'
 import type { Simulation } from '@/helpers/server/model/simulations'
 import { useRule } from '@/publicodes-state'
 import EngineProvider from '@/publicodes-state/providers/engineProvider/provider'
@@ -9,12 +8,10 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 
+import { BCN, CDG, createAirplaneTravel } from '../../airplaneTravel/fixtures'
 import { computeAirplaneTravelsInKilometersByTravelLength } from '../../airplaneTravel/helpers/computeAirplaneTravelsInKilometersByTravelLength'
 import type { AirplaneTravelData } from '../../airplaneTravel/types'
-import {
-  AIRPLANE_TRAVEL_AMORTIZED_QUESTION,
-  AIRPLANE_TRAVEL_ANNUAL_QUESTION,
-} from '../constants'
+import { AIRPLANE_TRAVEL_ANNUAL_QUESTION } from '../constants'
 import { useAirplaneTravelLengthSync } from '../useAirplaneTravelLengthSync'
 
 vi.mock('@/services/geolocation/get-geolocation', () => ({
@@ -26,31 +23,13 @@ const SHORT_HAUL_KM_RULE =
   'transport . avion . court courrier . km' as DottedName
 const SHORT_HAUL_EMISSION_PER_KM = 0.3
 
-const CDG: AirportOption = {
-  iata: 'CDG',
-  airport: 'Paris Charles de Gaulle Airport',
-  city: 'Paris',
-  country_code: 'FR',
-  latitude: 49.0032,
-  longitude: 2.567,
-}
-
-const BCN: AirportOption = {
-  iata: 'BCN',
-  airport: 'Barcelona El Prat Airport',
-  city: 'Barcelona',
-  country_code: 'ES',
-  latitude: 41.303,
-  longitude: 2.0759,
-}
-
-const SHORT_TRAVEL: AirplaneTravelData = {
+const SHORT_TRAVEL: AirplaneTravelData = createAirplaneTravel({
   id: 'travel-short',
   departure: CDG,
   destination: BCN,
   type: 'oneWay',
   count: 1,
-}
+})
 
 function createSimulation(usager: string): Simulation {
   return {
@@ -129,34 +108,6 @@ describe('useAirplaneTravelLengthSync with the real publicodes engine', () => {
     expect(
       Number(screen.getByTestId('airplane-value').textContent)
     ).toBeCloseTo(expected.shortHaulKilometers * SHORT_HAUL_EMISSION_PER_KM, 5)
-    expect(screen.getByTestId('is-folded')).toHaveTextContent('true')
-  }, 30_000)
-
-  it('divides the written distances by the model amortization for vols amortis', async () => {
-    render(
-      <Tree
-        question={AIRPLANE_TRAVEL_AMORTIZED_QUESTION}
-        travels={[SHORT_TRAVEL]}
-        usager="occasionnellement"
-      />
-    )
-
-    await userEvent.click(screen.getByRole('button', { name: 'sync' }))
-
-    const expected = computeAirplaneTravelsInKilometersByTravelLength([
-      SHORT_TRAVEL,
-    ])
-
-    expect(Number(screen.getByTestId('short-haul-km').textContent)).toBeCloseTo(
-      expected.shortHaulKilometers / 3,
-      5
-    )
-    expect(
-      Number(screen.getByTestId('airplane-value').textContent)
-    ).toBeCloseTo(
-      (expected.shortHaulKilometers / 3) * SHORT_HAUL_EMISSION_PER_KM,
-      5
-    )
     expect(screen.getByTestId('is-folded')).toHaveTextContent('true')
   }, 30_000)
 })

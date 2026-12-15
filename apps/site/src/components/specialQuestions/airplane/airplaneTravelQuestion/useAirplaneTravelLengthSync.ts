@@ -14,7 +14,6 @@ import { useCallback } from 'react'
 import { isAirplaneTravelComplete } from '../airplaneTravel/helpers/airplaneTravelHelpers'
 import { computeAirplaneTravelsInKilometersByTravelLength } from '../airplaneTravel/helpers/computeAirplaneTravelsInKilometersByTravelLength'
 import type { AirplaneTravels } from '../airplaneTravel/types'
-import { isAmortizedAirplaneTravelQuestion } from './constants'
 
 const AIRPLANE_RULE_NAME: DottedName = 'transport . avion'
 const SHORT_HAUL_KM_CHILD_RULE_NAME = 'court courrier . km'
@@ -23,12 +22,9 @@ const SHORT_HAUL_KM_RULE_NAME: DottedName =
   'transport . avion . court courrier . km'
 const MEDIUM_LONG_HAUL_KM_RULE_NAME: DottedName =
   'transport . avion . moyen et long courrier . km'
-const AMORTIZATION_RULE_NAME: DottedName =
-  'transport . avion . vols amortis . amortissement'
 
 export function useAirplaneTravelLengthSync(questionDottedName: DottedName) {
   const { setValue } = useRule(AIRPLANE_RULE_NAME)
-  const { numericValue: amortization } = useRule(AMORTIZATION_RULE_NAME)
   const { addToEngineSituation } = useEngine()
   const simulation = useOptionalSimulation()
   const { updateCurrentSimulation } = useUser()
@@ -82,24 +78,17 @@ export function useAirplaneTravelLengthSync(questionDottedName: DottedName) {
 
       const { shortHaulKilometers, mediumLongHaulKilometers } =
         computeAirplaneTravelsInKilometersByTravelLength(completeTravels)
-      const amortizationFactor =
-        isAmortizedAirplaneTravelQuestion(questionDottedName) &&
-        amortization > 0
-          ? amortization
-          : 1
 
       setValue(
         {
-          [SHORT_HAUL_KM_CHILD_RULE_NAME]:
-            shortHaulKilometers / amortizationFactor,
-          [MEDIUM_LONG_HAUL_KM_CHILD_RULE_NAME]:
-            mediumLongHaulKilometers / amortizationFactor,
+          [SHORT_HAUL_KM_CHILD_RULE_NAME]: shortHaulKilometers,
+          [MEDIUM_LONG_HAUL_KM_CHILD_RULE_NAME]: mediumLongHaulKilometers,
         },
         { questionDottedName }
       )
     },
-    [amortization, clearQuestion, questionDottedName, setValue]
+    [clearQuestion, questionDottedName, setValue]
   )
 
-  return { syncTravels, clearQuestion }
+  return { syncTravels }
 }

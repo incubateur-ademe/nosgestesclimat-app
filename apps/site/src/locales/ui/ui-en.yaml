@@ -2369,22 +2369,6 @@ entries:
   airplaneTravelList.add.lock: Ajouter un voyage
   airplaneTravelList.title: Trip {{number}}
   airplaneTravelList.title.lock: Voyage {{number}}
-  airplaneTravel.count.announcementThreeYears_many: '{{count}} times over the last 3 years'
-  airplaneTravel.count.announcementThreeYears_many.lock: '{{count}} fois sur les 3 dernières années'
-  airplaneTravel.count.announcementThreeYears_one: '{{count}} time over the last 3 years'
-  airplaneTravel.count.announcementThreeYears_one.lock: '{{count}} fois sur les 3 dernières années'
-  airplaneTravel.count.announcementThreeYears_other: '{{count}} times over the last 3 years'
-  airplaneTravel.count.announcementThreeYears_other.lock: '{{count}} fois sur les 3 dernières années'
-  airplaneTravel.count.decrementThreeYears: Decrease the number of times over the last 3 years
-  airplaneTravel.count.decrementThreeYears.lock: Diminuer le nombre de fois sur les 3 dernières années
-  airplaneTravel.count.incrementThreeYears: Increase the number of times over the last 3 years
-  airplaneTravel.count.incrementThreeYears.lock: Augmenter le nombre de fois sur les 3 dernières années
-  airplaneTravel.count.labelThreeYears: Number of times over the last 3 years
-  airplaneTravel.count.labelThreeYears.lock: Nombre de fois sur les 3 dernières années
-  airplaneTravelQuestion.amortized.description: Add your flights taken over the last 3 years. Distances are calculated from the departure and arrival airports.
-  airplaneTravelQuestion.amortized.description.lock: Ajoutez vos voyages en avion effectués sur les 3 dernières années. Les distances sont calculées à partir des aéroports de départ et d’arrivée.
-  airplaneTravelQuestion.amortized.label: Your flights over the last 3 years
-  airplaneTravelQuestion.amortized.label.lock: Vos vols en avion sur les 3 dernières années
   airplaneTravelQuestion.annual.description: Add your flights taken over the year. Distances are calculated from the departure and arrival airports.
   airplaneTravelQuestion.annual.description.lock: Ajoutez vos voyages en avion effectués sur l’année. Les distances sont calculées à partir des aéroports de départ et d’arrivée.
   airplaneTravelQuestion.annual.label: Your flights over the year

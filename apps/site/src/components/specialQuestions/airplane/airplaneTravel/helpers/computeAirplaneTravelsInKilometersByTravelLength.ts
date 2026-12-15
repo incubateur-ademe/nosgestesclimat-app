@@ -2,8 +2,8 @@ import type { AirplaneTravels } from '../types'
 import { isAirplaneTravelComplete } from './airplaneTravelHelpers'
 import {
   AIRPLANE_TRAVEL_LONG_FLIGHT_THRESHOLD_KM,
+  computeAirplaneTravelInKilometers,
   computeAirplaneTravelOneWayDistanceInKilometers,
-  computeAirplaneTravelsInKilometers,
 } from './computeAirplaneTravelsInKilometers'
 
 export interface AirplaneTravelsInKilometersByTravelLength {
@@ -14,24 +14,25 @@ export interface AirplaneTravelsInKilometersByTravelLength {
 export const computeAirplaneTravelsInKilometersByTravelLength = (
   travels: AirplaneTravels
 ): AirplaneTravelsInKilometersByTravelLength => {
-  const shortHaulTravels: AirplaneTravels = []
-  const mediumLongHaulTravels: AirplaneTravels = []
+  let shortHaulKilometers = 0
+  let mediumLongHaulKilometers = 0
 
-  travels.filter(isAirplaneTravelComplete).forEach((travel) => {
+  travels.forEach((travel) => {
+    if (!isAirplaneTravelComplete(travel)) return
+
     const oneWayDistance =
       computeAirplaneTravelOneWayDistanceInKilometers(travel)
+    const travelKilometers = computeAirplaneTravelInKilometers(
+      travel,
+      oneWayDistance
+    )
 
     if (oneWayDistance < AIRPLANE_TRAVEL_LONG_FLIGHT_THRESHOLD_KM) {
-      shortHaulTravels.push(travel)
+      shortHaulKilometers += travelKilometers
     } else {
-      mediumLongHaulTravels.push(travel)
+      mediumLongHaulKilometers += travelKilometers
     }
   })
 
-  return {
-    shortHaulKilometers: computeAirplaneTravelsInKilometers(shortHaulTravels),
-    mediumLongHaulKilometers: computeAirplaneTravelsInKilometers(
-      mediumLongHaulTravels
-    ),
-  }
+  return { shortHaulKilometers, mediumLongHaulKilometers }
 }

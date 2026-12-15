@@ -1,15 +1,10 @@
-import type { AirportOption } from '@/design-system/inputs/airportComboBox/useAirportComboBox'
 import { safeLocalStorage } from '@/utils/browser/safeLocalStorage'
-import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import { act, renderHook } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type { AirplaneTravelData } from '../../airplaneTravel/types'
+import { BCN, CDG, createAirplaneTravel } from '../../airplaneTravel/fixtures'
 import { getAirplaneTravelStorageKey } from '../airplaneTravelStorage'
-import {
-  AIRPLANE_TRAVEL_AMORTIZED_QUESTION,
-  AIRPLANE_TRAVEL_ANNUAL_QUESTION,
-} from '../constants'
+import { AIRPLANE_TRAVEL_ANNUAL_QUESTION } from '../constants'
 import {
   AIRPLANE_TRAVEL_SYNC_DEBOUNCE_MS,
   useAirplaneTravelQuestion,
@@ -17,48 +12,22 @@ import {
 
 const SIMULATION_ID = 'simulation-id'
 const QUESTION = AIRPLANE_TRAVEL_ANNUAL_QUESTION
-const OTHER_QUESTION = AIRPLANE_TRAVEL_AMORTIZED_QUESTION
 const STORAGE_KEY = getAirplaneTravelStorageKey(SIMULATION_ID, QUESTION)
-const OTHER_STORAGE_KEY = getAirplaneTravelStorageKey(
-  SIMULATION_ID,
-  OTHER_QUESTION
-)
 
-const CDG: AirportOption = {
-  iata: 'CDG',
-  airport: 'Paris Charles de Gaulle Airport',
-  city: 'Paris',
-  country_code: 'FR',
-  latitude: 49.0032,
-  longitude: 2.567,
-}
-
-const BCN: AirportOption = {
-  iata: 'BCN',
-  airport: 'Barcelona El Prat Airport',
-  city: 'Barcelona',
-  country_code: 'ES',
-  latitude: 41.303,
-  longitude: 2.0759,
-}
-
-const COMPLETE_TRAVEL: AirplaneTravelData = {
+const COMPLETE_TRAVEL = createAirplaneTravel({
   id: 'travel-1',
   departure: CDG,
   destination: BCN,
   type: 'roundTrip',
   count: 1,
-}
+})
 
-const { clearQuestionMock, simulationState, syncTravelsMock } = vi.hoisted(
-  () => ({
-    clearQuestionMock: vi.fn(),
-    simulationState: {
-      current: undefined as { id?: string } | undefined,
-    },
-    syncTravelsMock: vi.fn(),
-  })
-)
+const { simulationState, syncTravelsMock } = vi.hoisted(() => ({
+  simulationState: {
+    current: undefined as { id?: string } | undefined,
+  },
+  syncTravelsMock: vi.fn(),
+}))
 
 vi.mock('@/publicodes-state', () => ({
   useOptionalSimulation: () => simulationState.current,
@@ -67,7 +36,6 @@ vi.mock('@/publicodes-state', () => ({
 vi.mock('../useAirplaneTravelLengthSync', () => ({
   useAirplaneTravelLengthSync: () => ({
     syncTravels: syncTravelsMock,
-    clearQuestion: clearQuestionMock,
   }),
 }))
 
@@ -164,7 +132,6 @@ describe('useAirplaneTravelQuestion', () => {
     })
 
     expect(syncTravelsMock).not.toHaveBeenCalled()
-    expect(clearQuestionMock).not.toHaveBeenCalled()
   })
 
   it('syncs changes after the debounce delay and restarts the timer', async () => {
@@ -202,41 +169,5 @@ describe('useAirplaneTravelQuestion', () => {
 
     expect(syncTravelsMock).toHaveBeenCalledTimes(1)
     expect(syncTravelsMock).toHaveBeenCalledWith([COMPLETE_TRAVEL])
-  })
-
-  it('reloads stored travels when the question changes', () => {
-    const amortizedTravel = { ...COMPLETE_TRAVEL, id: 'amortized-travel' }
-    setStoredTravels([COMPLETE_TRAVEL])
-    setStoredTravels([amortizedTravel], OTHER_STORAGE_KEY)
-
-    const { result, rerender } = renderHook(
-      ({ question }: { question: DottedName }) =>
-        useAirplaneTravelQuestion(question),
-      { initialProps: { question: QUESTION } }
-    )
-    expect(result.current.travels).toEqual([COMPLETE_TRAVEL])
-
-    rerender({ question: OTHER_QUESTION })
-
-    expect(result.current.travels).toEqual([amortizedTravel])
-  })
-
-  it('clears model values and other question storage when switching plane question', () => {
-    setStoredTravels([COMPLETE_TRAVEL], OTHER_STORAGE_KEY)
-
-    renderHook(() => useAirplaneTravelQuestion(QUESTION))
-
-    expect(clearQuestionMock).toHaveBeenCalledWith(OTHER_QUESTION)
-    expect(safeLocalStorage.getItem(OTHER_STORAGE_KEY)).toBeNull()
-  })
-
-  it('does not clear when the current question has stored travels', () => {
-    setStoredTravels([COMPLETE_TRAVEL])
-    setStoredTravels([COMPLETE_TRAVEL], OTHER_STORAGE_KEY)
-
-    renderHook(() => useAirplaneTravelQuestion(QUESTION))
-
-    expect(clearQuestionMock).not.toHaveBeenCalled()
-    expect(safeLocalStorage.getItem(OTHER_STORAGE_KEY)).not.toBeNull()
   })
 })

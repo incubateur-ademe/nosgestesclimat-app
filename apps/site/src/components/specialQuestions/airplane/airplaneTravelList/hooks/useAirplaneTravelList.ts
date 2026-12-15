@@ -82,12 +82,7 @@ export function useAirplaneTravelList({
     const newTravel = createEmptyAirplaneTravel(createTravelId())
     const nextTravels = [...displayTravels, newTravel]
 
-    setModeOverrides({
-      ...Object.fromEntries(
-        displayTravels.map((travel) => [travel.id, 'minified' as const])
-      ),
-      [newTravel.id]: 'edit',
-    })
+    setModeOverrides({ [newTravel.id]: 'edit' })
     onChange(nextTravels)
     // createTravelId relies on stable refs and listId
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -99,11 +94,6 @@ export function useAirplaneTravelList({
 
       const nextTravels = displayTravels.filter((travel) => travel.id !== id)
 
-      setModeOverrides((previousOverrides) => {
-        const nextOverrides = { ...previousOverrides }
-        delete nextOverrides[id]
-        return nextOverrides
-      })
       onChange(nextTravels)
     },
     [displayTravels, onChange]
