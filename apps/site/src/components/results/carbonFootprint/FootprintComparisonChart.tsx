@@ -18,7 +18,6 @@ interface Props {
   variant: 'inline' | 'aside'
   className?: string
   /** Id of the footnote explaining the “*” on the average */
-  describedById?: string
 }
 
 interface Bar {
@@ -74,7 +73,6 @@ export default async function FootprintComparisonChart({
   value,
   variant,
   className,
-  describedById,
 }: Props) {
   const locale = await getLocale()
   const { t } = await getServerTranslation()
@@ -120,7 +118,7 @@ export default async function FootprintComparisonChart({
       key: 'average',
       name: (
         <Trans i18nKey="results.footprintBlock.carbone.chart.average">
-          Moyenne de nos utilisateurs*
+          Moyenne participants
         </Trans>
       ),
       nameClassName: 'text-slate-600',
@@ -207,7 +205,6 @@ export default async function FootprintComparisonChart({
     <div
       role="group"
       aria-label={ariaLabel}
-      aria-describedby={describedById}
       className={cn(
         'w-full text-xs md:mx-auto md:w-65 lg:w-98 lg:text-sm',
         className
