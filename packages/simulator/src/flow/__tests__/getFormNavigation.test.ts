@@ -1,76 +1,39 @@
-import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import { describe, expect, it } from 'vitest'
 import {
+  CAR_KM,
+  CAR_PASSENGERS,
+  CAR_USER,
+  MEALS,
+  SURFACE,
+} from '../../__tests__/questions.ts'
+import {
+  baseQuestions,
   createTestAnswerEditor,
+  createTestFlowController,
   createTestSimulator,
   getTestAnswerDraftView,
+  noopScheduler,
 } from '../../__tests__/testSimulator.ts'
 import {
-  getFormFlow,
   getFormNavigation,
   type AnswerEditor,
-  type CommitScheduler,
+  type FormFlow,
   type Simulator,
 } from '../../index.ts'
 
-const CAR_USER = 'transport . voiture . utilisateur' satisfies DottedName
-const CAR_KM = 'transport . voiture . km' satisfies DottedName
-const CAR_PASSENGERS = 'transport . voiture . voyageurs' satisfies DottedName
-const MEALS =
-  'alimentation . déjeuner et dîner . par semaine' satisfies DottedName
-const SURFACE = 'logement . surface' satisfies DottedName
-
-const noopScheduler: CommitScheduler = {
-  schedule() {},
-  flush() {},
-  cancel() {},
-}
-
-const baseQuestions = createTestSimulator().getQuestions().relevantQuestions
-
 function navigation(
-  state: { flow: ReturnType<typeof getFormFlow> },
+  state: { flow: FormFlow },
   simulator: Simulator,
   answerEditor: AnswerEditor
 ) {
+  const { flow } = state
   return getFormNavigation(
-    state.flow,
-    state.flow.currentQuestion
-      ? getTestAnswerDraftView(
-          simulator,
-          answerEditor,
-          state.flow.currentQuestion
-        )
+    flow,
+    flow.currentQuestion
+      ? getTestAnswerDraftView(simulator, answerEditor, flow.currentQuestion)
       : undefined,
     answerEditor.commit
   )
-}
-
-function bindFlow(
-  simulator: Simulator,
-  initial: {
-    requestedQuestion?: DottedName | null
-    isDebug?: boolean
-  } = {}
-) {
-  let requestedQuestion: DottedName | null = initial.requestedQuestion ?? null
-  let forgottenQuestions: DottedName[] = []
-  return {
-    get flow() {
-      return getFormFlow({
-        simulator,
-        requestedQuestion,
-        setRequestedQuestion: (question) => {
-          requestedQuestion = question
-        },
-        forgottenQuestions,
-        setForgottenQuestions: (questions) => {
-          forgottenQuestions = questions
-        },
-        isDebug: initial.isDebug,
-      })
-    },
-  }
 }
 
 describe('getFormNavigation', () => {
@@ -82,7 +45,7 @@ describe('getFormNavigation', () => {
     const answerEditor = createTestAnswerEditor(simulator, {
       scheduler: noopScheduler,
     })
-    const state = bindFlow(simulator, {
+    const state = createTestFlowController(simulator, {
       requestedQuestion: CAR_PASSENGERS,
       isDebug: true,
     })
@@ -115,7 +78,9 @@ describe('getFormNavigation', () => {
       foldedSteps: baseQuestions.filter((question) => question !== MEALS),
     })
     const answerEditor = createTestAnswerEditor(simulator)
-    const state = bindFlow(simulator, { requestedQuestion: last })
+    const state = createTestFlowController(simulator, {
+      requestedQuestion: last,
+    })
 
     expect(state.flow.forgottenQuestions).toContain(MEALS)
     state.flow.goNext()
@@ -132,7 +97,9 @@ describe('getFormNavigation', () => {
     const answerEditor = createTestAnswerEditor(simulator, {
       scheduler: noopScheduler,
     })
-    const state = bindFlow(simulator, { requestedQuestion: SURFACE })
+    const state = createTestFlowController(simulator, {
+      requestedQuestion: SURFACE,
+    })
 
     const surface = getTestAnswerDraftView(simulator, answerEditor, SURFACE)
     if (surface?.kind !== 'number') throw new Error('Expected number')
@@ -149,7 +116,9 @@ describe('getFormNavigation', () => {
     const [first, second] = baseQuestions
     const simulator = createTestSimulator({ foldedSteps: [first] })
     const answerEditor = createTestAnswerEditor(simulator)
-    const state = bindFlow(simulator, { requestedQuestion: second })
+    const state = createTestFlowController(simulator, {
+      requestedQuestion: second,
+    })
 
     const nav = navigation(state, simulator, answerEditor)
     expect(nav.hasPrev).toBe(true)

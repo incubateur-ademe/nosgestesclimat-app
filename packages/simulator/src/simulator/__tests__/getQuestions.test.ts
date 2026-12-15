@@ -1,16 +1,17 @@
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import { describe, expect, it } from 'vitest'
+import {
+  AGE,
+  CAR_KM,
+  CAR_NOTIF,
+  CAR_USER,
+  HIDDEN_FURNITURE,
+  HOT_DRINKS,
+  HOUSING_TYPE,
+  LIVING_PLACE,
+  SURFACE,
+} from '../../__tests__/questions.ts'
 import { createTestSimulator } from '../../__tests__/testSimulator.ts'
-
-const HOT_DRINKS = 'alimentation . boisson . chaude' satisfies DottedName
-const CAR_USER = 'transport . voiture . utilisateur' satisfies DottedName
-const CAR_KM = 'transport . voiture . km' satisfies DottedName
-const HOUSING_TYPE = 'logement . type' satisfies DottedName
-const SURFACE = 'logement . surface' satisfies DottedName
-const AGE = 'profil . âge' satisfies DottedName
-const LIVING_PLACE = 'logement . lieu de vie' satisfies DottedName
-const HIDDEN_FURNITURE = 'divers . ameublement . meubles' satisfies DottedName
-const CAR_NOTIF = 'transport . voiture . notif carburant' satisfies DottedName
 
 describe('getQuestions', () => {
   it('scores a mosaic through its parent, never its children', () => {
@@ -76,6 +77,12 @@ describe('getQuestions', () => {
   it('removes folded and answered questions from remainingQuestions', () => {
     const simulator = createTestSimulator()
     expect(simulator.getQuestions().remainingQuestions).toContain(SURFACE)
+    expect(simulator.getQuestions().remainingQuestions).toContain(HOUSING_TYPE)
+
+    simulator.foldQuestions([HOUSING_TYPE])
+    expect(simulator.getQuestions().remainingQuestions).not.toContain(
+      HOUSING_TYPE
+    )
 
     simulator.answerQuestion(SURFACE, { kind: 'number', value: 45 })
     expect(simulator.getQuestions().remainingQuestions).not.toContain(SURFACE)

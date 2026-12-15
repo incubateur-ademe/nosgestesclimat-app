@@ -1,12 +1,10 @@
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import { describe, expect, it } from 'vitest'
+import { one, q } from '../../__tests__/questions.ts'
 import { type MissingVariables, type TestCategory } from '../../index.ts'
 import type { QuestionModel } from '../../simulator/questions/getQuestions.ts'
 import { applyForgottenQuestions } from '../forgottenQuestions.ts'
 import { getNextStep } from '../step.ts'
-
-const q = (...names: string[]) => names as DottedName[]
-const one = (name: string) => name as DottedName
 
 function makeQuestions({
   relevantQuestions,

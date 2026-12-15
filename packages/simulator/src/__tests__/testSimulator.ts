@@ -1,10 +1,12 @@
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import rules from '@incubateur-ademe/nosgestesclimat/public/co2-model.FR-lang.fr.json' with { type: 'json' }
+import { vi } from 'vitest'
 import {
   createAnswerEditor,
   createModel,
   createSimulator,
   getAnswerDraftView,
+  getFormFlow,
   type AnswerDraft,
   type AnswerDraftView,
   type AnswerEditor,
@@ -35,6 +37,12 @@ export function createTestSimulator(
     },
     setState: () => {},
   })
+}
+
+export const noopScheduler: CommitScheduler = {
+  schedule: () => {},
+  flush: () => {},
+  cancel: () => {},
 }
 
 const immediateScheduler: CommitScheduler = {
@@ -70,4 +78,41 @@ export function getTestAnswerDraftView(
     answerEditor.draft,
     (answer, delayMs) => answerEditor.edit(name, answer, delayMs)
   )
+}
+
+export const baseQuestions =
+  createTestSimulator().getQuestions().relevantQuestions
+
+/** Bind a form flow to controlled navigation state for tests. */
+export function createTestFlowController(
+  simulator: Simulator,
+  initial: {
+    requestedQuestion?: DottedName | null
+    forgottenQuestions?: DottedName[]
+    isDebug?: boolean
+  } = {}
+) {
+  let requestedQuestion = initial.requestedQuestion ?? null
+  let forgottenQuestions = initial.forgottenQuestions ?? []
+  const setRequestedQuestion = vi.fn((question: DottedName) => {
+    requestedQuestion = question
+  })
+  const setForgottenQuestions = vi.fn((questions: DottedName[]) => {
+    forgottenQuestions = questions
+  })
+
+  return {
+    get flow() {
+      return getFormFlow({
+        simulator,
+        requestedQuestion,
+        setRequestedQuestion,
+        forgottenQuestions,
+        setForgottenQuestions,
+        isDebug: initial.isDebug,
+      })
+    },
+    setRequestedQuestion,
+    setForgottenQuestions,
+  }
 }

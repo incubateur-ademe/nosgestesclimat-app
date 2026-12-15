@@ -1,32 +1,23 @@
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import {
+  BUS,
+  CAR_PASSENGERS,
+  DEVICES,
+  HOUSING_TYPE,
+  PHONE,
+  PUBLIC_TRANSPORT,
+  SURFACE,
+  TV,
+  TWO_WHEELER_USER,
+} from '../../__tests__/questions.ts'
+import {
   createTestAnswerEditor,
   createTestSimulator,
   getTestAnswerDraftView,
+  noopScheduler,
 } from '../../__tests__/testSimulator.ts'
-import {
-  type AnswerEditor,
-  type CommitScheduler,
-  type Simulator,
-} from '../../index.ts'
-
-const CAR_PASSENGERS = 'transport . voiture . voyageurs' satisfies DottedName
-const TWO_WHEELER_USER = 'transport . deux roues . usager' satisfies DottedName
-const SURFACE = 'logement . surface' satisfies DottedName
-const HOUSING_TYPE = 'logement . type' satisfies DottedName
-const PUBLIC_TRANSPORT = 'transport . transports commun' satisfies DottedName
-const BUS = 'transport . transports commun . bus . présent' satisfies DottedName
-const DEVICES = 'divers . numérique . appareils' satisfies DottedName
-const PHONE =
-  'divers . numérique . appareils . téléphone . nombre' satisfies DottedName
-const TV = 'divers . numérique . appareils . TV . nombre' satisfies DottedName
-
-const noopScheduler: CommitScheduler = {
-  schedule() {},
-  flush() {},
-  cancel() {},
-}
+import { type AnswerEditor, type Simulator } from '../../index.ts'
 
 const createSchedulerSpy = () => ({
   schedule: vi.fn<(delayMs: number, commit: () => void) => void>(),
@@ -165,7 +156,7 @@ describe('getAnswerDraft', () => {
     })
   })
 
-  it('commits immediately without a scheduler even on numeric questions', () => {
+  it('commits immediately when the scheduler runs its commit synchronously', () => {
     editNumber(SURFACE, 75)
 
     expect(answerEditor.draft).toBeUndefined()

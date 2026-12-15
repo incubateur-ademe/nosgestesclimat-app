@@ -1,11 +1,12 @@
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import { describe, expect, it } from 'vitest'
+import {
+  CAR_PASSENGERS,
+  HOUSING_TYPE,
+  PUBLIC_TRANSPORT,
+  SURFACE,
+} from '../../__tests__/questions.ts'
 import { testModel } from '../../__tests__/testSimulator.ts'
-
-const SURFACE = 'logement . surface' satisfies DottedName
-const CAR_PASSENGERS = 'transport . voiture . voyageurs' satisfies DottedName
-const PUBLIC_TRANSPORT = 'transport . transports commun' satisfies DottedName
-const HOUSING_TYPE = 'logement . type' satisfies DottedName
 
 describe('model.getRule', () => {
   it('returns static rule metadata without evaluated or dynamic fields', () => {

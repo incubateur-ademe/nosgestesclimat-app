@@ -1,17 +1,16 @@
-import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import { beforeEach, describe, expect, it } from 'vitest'
+import {
+  BREAKFAST,
+  CAR_KM,
+  CAR_PASSENGERS,
+  CAR_USER,
+  HOT_DRINKS,
+  HOUSING_TYPE,
+  SURFACE,
+  TWO_WHEELER_USER,
+} from '../../__tests__/questions.ts'
 import { createTestSimulator } from '../../__tests__/testSimulator.ts'
 import type { Simulator } from '../../index.ts'
-
-const CAR_USER = 'transport . voiture . utilisateur' satisfies DottedName
-const CAR_KM = 'transport . voiture . km' satisfies DottedName
-const CAR_PASSENGERS = 'transport . voiture . voyageurs' satisfies DottedName
-const TWO_WHEELER_USER = 'transport . deux roues . usager' satisfies DottedName
-const SURFACE = 'logement . surface' satisfies DottedName
-const HOUSING_TYPE = 'logement . type' satisfies DottedName
-const BREAKFAST =
-  'alimentation . petit déjeuner . par jour' satisfies DottedName
-const HOT_DRINKS = 'alimentation . boisson . chaude' satisfies DottedName
 
 let simulator: Simulator
 

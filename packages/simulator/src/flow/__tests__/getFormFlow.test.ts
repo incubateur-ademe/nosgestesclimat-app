@@ -1,52 +1,19 @@
-import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import { describe, expect, it, vi } from 'vitest'
-import { createTestSimulator } from '../../__tests__/testSimulator.ts'
-import { getFormFlow, getNamespace, type Simulator } from '../../index.ts'
-
-const CAR_USER = 'transport . voiture . utilisateur' satisfies DottedName
-const CAR_NOTIF_NEVER =
-  'transport . voiture . notif non utilisateur' satisfies DottedName
-
-const baseQuestions = createTestSimulator().getQuestions().relevantQuestions
-
-function bindFlow(
-  simulator: Simulator,
-  initial: {
-    requestedQuestion?: DottedName | null
-    forgottenQuestions?: DottedName[]
-    isDebug?: boolean
-  } = {}
-) {
-  let requestedQuestion: DottedName | null = initial.requestedQuestion ?? null
-  let forgottenQuestions: DottedName[] = initial.forgottenQuestions ?? []
-  const setRequestedQuestion = vi.fn((question: DottedName) => {
-    requestedQuestion = question
-  })
-  const setForgottenQuestions = vi.fn((questions: DottedName[]) => {
-    forgottenQuestions = questions
-  })
-
-  return {
-    get flow() {
-      return getFormFlow({
-        simulator,
-        requestedQuestion,
-        setRequestedQuestion,
-        forgottenQuestions,
-        setForgottenQuestions,
-        isDebug: initial.isDebug,
-      })
-    },
-    setRequestedQuestion,
-    setForgottenQuestions,
-  }
-}
+import { CAR_NOTIF_NEVER, CAR_USER } from '../../__tests__/questions.ts'
+import {
+  baseQuestions,
+  createTestFlowController,
+  createTestSimulator,
+} from '../../__tests__/testSimulator.ts'
+import { getFormFlow, getNamespace } from '../../index.ts'
 
 describe('getFormFlow', () => {
   it('resolves the initial step and updates position as the user navigates', () => {
     const [first, second, third] = baseQuestions
     const simulator = createTestSimulator({ foldedSteps: [first] })
-    const state = bindFlow(simulator, { requestedQuestion: third })
+    const state = createTestFlowController(simulator, {
+      requestedQuestion: third,
+    })
 
     expect(state.flow.step).toEqual({ kind: 'question', question: second })
     expect(state.flow.currentQuestion).toBe(second)
@@ -64,7 +31,7 @@ describe('getFormFlow', () => {
 
   it('folds missing questions on goNext and advances', () => {
     const simulator = createTestSimulator()
-    const state = bindFlow(simulator)
+    const state = createTestFlowController(simulator)
 
     expect(state.flow.currentQuestion).toBe(baseQuestions[0])
     expect(state.flow.goNext()).toEqual({
@@ -82,7 +49,9 @@ describe('getFormFlow', () => {
     const nextSimulator = createTestSimulator({
       foldedSteps: baseQuestions.slice(0, carIndex),
     })
-    const nextState = bindFlow(nextSimulator, { requestedQuestion: CAR_USER })
+    const nextState = createTestFlowController(nextSimulator, {
+      requestedQuestion: CAR_USER,
+    })
 
     nextSimulator.answerQuestion(CAR_USER, { kind: 'choices', value: 'jamais' })
     expect(nextSimulator.getQuestion(CAR_USER).activeNotifications).toContain(
@@ -98,7 +67,9 @@ describe('getFormFlow', () => {
     const prevSimulator = createTestSimulator({
       foldedSteps: baseQuestions.slice(0, carIndex),
     })
-    const prevState = bindFlow(prevSimulator, { requestedQuestion: CAR_USER })
+    const prevState = createTestFlowController(prevSimulator, {
+      requestedQuestion: CAR_USER,
+    })
 
     prevSimulator.answerQuestion(CAR_USER, { kind: 'choices', value: 'jamais' })
     expect(prevState.flow.goPrev()).toEqual({
@@ -114,7 +85,7 @@ describe('getFormFlow', () => {
   it('folds and advances on skip, staying on the last question when skip reaches end', () => {
     const [first, second] = baseQuestions
     const simulator = createTestSimulator()
-    const state = bindFlow(simulator)
+    const state = createTestFlowController(simulator)
 
     expect(state.flow.skip()).toEqual({ kind: 'question', question: second })
     expect(simulator.foldedSteps).toContain(first)
@@ -124,7 +95,9 @@ describe('getFormFlow', () => {
     const endSimulator = createTestSimulator({
       foldedSteps: baseQuestions.slice(0, -1),
     })
-    const endState = bindFlow(endSimulator, { requestedQuestion: last })
+    const endState = createTestFlowController(endSimulator, {
+      requestedQuestion: last,
+    })
 
     expect(endState.flow.currentQuestion).toBe(last)
     expect(endState.flow.hasNext).toBe(false)
@@ -139,7 +112,9 @@ describe('getFormFlow', () => {
     const simulator = createTestSimulator({
       foldedSteps: baseQuestions.filter((question) => question !== first),
     })
-    const state = bindFlow(simulator, { requestedQuestion: last })
+    const state = createTestFlowController(simulator, {
+      requestedQuestion: last,
+    })
 
     expect(state.flow.currentQuestion).toBe(last)
     expect(state.flow.forgottenQuestions).toEqual([first])
@@ -155,7 +130,7 @@ describe('getFormFlow', () => {
   it('rejects jumping to an unreachable question on goTo unless isDebug is enabled', () => {
     const [first, second, third] = baseQuestions
     const simulator = createTestSimulator({ foldedSteps: [first] })
-    const state = bindFlow(simulator)
+    const state = createTestFlowController(simulator)
 
     expect(state.flow.goTo(third)).toEqual({
       kind: 'question',
@@ -166,7 +141,7 @@ describe('getFormFlow', () => {
       question: first,
     })
 
-    const debugState = bindFlow(simulator, { isDebug: true })
+    const debugState = createTestFlowController(simulator, { isDebug: true })
     expect(debugState.flow.goTo(third)).toEqual({
       kind: 'question',
       question: third,
@@ -215,7 +190,9 @@ describe('getFormFlow', () => {
     const simulator = createTestSimulator({ foldedSteps: [first] })
     const initialFoldedSteps = simulator.foldedSteps
     const initialQuestions = simulator.getQuestions()
-    const state = bindFlow(simulator, { requestedQuestion: first })
+    const state = createTestFlowController(simulator, {
+      requestedQuestion: first,
+    })
 
     expect(simulator.getQuestion(first).isMissing).toBe(true)
     expect(simulator.getQuestion(first).isFolded).toBe(true)
