@@ -1,22 +1,11 @@
-import type { AirportOption } from '../airportComboBox/airportHelpers'
+import type { Airport } from '@nosgestesclimat/core/features/airports/types/airport.type'
 
-export const CDG: AirportOption = {
+export const CDG: Airport = {
   iata: 'CDG',
   airport: 'Paris Charles de Gaulle Airport',
-  city: 'Paris',
-  country_code: 'FR',
 }
 
-export const ORY: AirportOption = {
-  iata: 'ORY',
-  airport: 'Paris Orly Airport',
-  city: 'Paris',
-  country_code: 'FR',
-}
-
-export const LHR: AirportOption = {
+export const LHR: Airport = {
   iata: 'LHR',
   airport: 'London Heathrow Airport',
-  city: 'London',
-  country_code: 'GB',
 }
