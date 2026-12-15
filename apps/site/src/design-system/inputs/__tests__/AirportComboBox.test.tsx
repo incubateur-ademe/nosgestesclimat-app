@@ -1,3 +1,5 @@
+import type * as AirportSearchService from '@/services/airports/airport-search'
+import { AirportDataLoadError } from '@/services/airports/airport-search'
 import '@testing-library/jest-dom'
 import { act, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
@@ -10,16 +12,19 @@ import {
 } from '../airportComboBox/airportHelpers'
 import { CDG, ORY } from './fixtures'
 
-const { searchMock, getAirportsByCityMock } = vi.hoisted(() => ({
-  searchMock: vi.fn(),
-  getAirportsByCityMock: vi.fn(),
+const { searchAirportsMock, getCityAirportsMock } = vi.hoisted(() => ({
+  searchAirportsMock: vi.fn(),
+  getCityAirportsMock: vi.fn(),
 }))
 
-vi.mock('airport-data-js/lite', () => ({
-  search: searchMock,
-  getAirportsByCity: getAirportsByCityMock,
-  getAirportsByCityCode: vi.fn().mockResolvedValue([]),
-}))
+vi.mock('@/services/airports/airport-search', async (importOriginal) => {
+  const actual = await importOriginal<typeof AirportSearchService>()
+  return {
+    ...actual,
+    searchAirports: searchAirportsMock,
+    getCityAirports: getCityAirportsMock,
+  }
+})
 
 vi.mock('@/hooks/useClientTranslation', () => ({
   useClientTranslation: () => ({
@@ -78,10 +83,10 @@ beforeAll(() => {
 
 describe('AirportComboBox', () => {
   beforeEach(() => {
-    searchMock.mockReset()
-    searchMock.mockResolvedValue([CDG])
-    getAirportsByCityMock.mockReset()
-    getAirportsByCityMock.mockResolvedValue([])
+    searchAirportsMock.mockReset()
+    searchAirportsMock.mockResolvedValue([CDG])
+    getCityAirportsMock.mockReset()
+    getCityAirportsMock.mockResolvedValue([])
   })
 
   it('shows the hint until 2 characters are typed', async () => {
@@ -99,7 +104,7 @@ describe('AirportComboBox', () => {
         'Saisir au moins 2 caractères pour rechercher un aéroport'
       )
     ).toBeInTheDocument()
-    expect(searchMock).not.toHaveBeenCalled()
+    expect(searchAirportsMock).not.toHaveBeenCalled()
   })
 
   it('searches and selects an airport with the pointer', async () => {
@@ -163,7 +168,7 @@ describe('AirportComboBox', () => {
   it('shows the searching state while the search is pending', async () => {
     let resolveSearch: ((airports: AirportOption[]) => void) | undefined
 
-    searchMock.mockImplementation(
+    searchAirportsMock.mockImplementation(
       () =>
         new Promise((resolve) => {
           resolveSearch = resolve
@@ -217,7 +222,7 @@ describe('AirportComboBox', () => {
   })
 
   it('shows the selected airport and its city airports when the field is clicked', async () => {
-    getAirportsByCityMock.mockResolvedValue([ORY])
+    getCityAirportsMock.mockResolvedValue([ORY])
     const user = userEvent.setup()
 
     render(
@@ -237,7 +242,10 @@ describe('AirportComboBox', () => {
 
     expect(await screen.findByText(getLabel(CDG))).toBeInTheDocument()
     expect(await screen.findByText(getLabel(ORY))).toBeInTheDocument()
-    expect(getAirportsByCityMock).toHaveBeenCalledWith('Paris')
+    expect(getCityAirportsMock).toHaveBeenCalledWith({
+      city: 'Paris',
+      cityCode: undefined,
+    })
   })
 
   it('has no detectable accessibility violation when results are open', async () => {
@@ -262,17 +270,17 @@ describe('AirportComboBox', () => {
   })
 
   it('shows an accessible error when the airport library cannot be loaded', async () => {
-    vi.resetModules()
-    vi.doMock('airport-data-js/lite', () => {
-      throw new Error('Airport data import failed')
-    })
-
-    const { default: AirportComboBoxWithLoadError } =
-      await import('../AirportComboBox')
-
-    render(
-      <AirportComboBoxWithLoadError name="airport" label="Aéroport de départ" />
+    searchAirportsMock.mockRejectedValue(
+      new AirportDataLoadError(new Error('Airport data import failed'))
     )
+    const user = userEvent.setup()
+
+    render(<AirportComboBox name="airport" label="Aéroport de départ" />)
+
+    const input = screen.getByRole('combobox', {
+      name: 'Aéroport de départ',
+    })
+    await user.type(input, 'pa')
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'Impossible de charger la liste des aéroports'
@@ -280,7 +288,5 @@ describe('AirportComboBox', () => {
     expect(
       screen.queryByRole('button', { name: 'Réessayer' })
     ).not.toBeInTheDocument()
-
-    vi.doUnmock('airport-data-js/lite')
   })
 })
