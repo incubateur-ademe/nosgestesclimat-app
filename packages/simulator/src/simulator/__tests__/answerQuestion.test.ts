@@ -1,10 +1,8 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import {
-  BREAKFAST,
   CAR_KM,
   CAR_PASSENGERS,
   CAR_USER,
-  HOT_DRINKS,
   HOUSING_TYPE,
   SURFACE,
   TWO_WHEELER_USER,
@@ -142,43 +140,5 @@ describe('answerQuestion', () => {
 
     expect(simulator.situation).toMatchObject({ [CAR_PASSENGERS]: 2 })
     expect(simulator.foldedSteps).toEqual([CAR_USER])
-  })
-})
-
-describe('applySuggestion', () => {
-  it('writes a scalar suggestion and folds', () => {
-    simulator.answerQuestion(CAR_USER, {
-      kind: 'choices',
-      value: 'propriétaire',
-    })
-    simulator.applySuggestion(CAR_KM, '2000km / an')
-
-    expect(simulator.situation[CAR_KM]).toBe(2000)
-    expect(simulator.foldedSteps).toEqual([CAR_USER, CAR_KM])
-  })
-
-  it('writes the children of a selectMosaic suggestion and defaults the others to non', () => {
-    simulator.applySuggestion(BREAKFAST, 'fruits et tartines')
-
-    expect(simulator.situation).toMatchObject({
-      'alimentation . petit déjeuner . tartine . présent': 'oui',
-      'alimentation . petit déjeuner . fruits . présent': 'oui',
-      'alimentation . petit déjeuner . yaourt . présent': 'non',
-    })
-    expect(simulator.foldedSteps).toEqual([BREAKFAST])
-  })
-
-  it('writes the numbers of a numberMosaic suggestion and defaults the others to 0', () => {
-    simulator.applySuggestion(HOT_DRINKS, 'un café')
-
-    expect(simulator.situation).toMatchObject({
-      'alimentation . boisson . chaude . café . nombre': 1,
-      'alimentation . boisson . chaude . thé . nombre': 0,
-    })
-    expect(simulator.foldedSteps).toEqual([HOT_DRINKS])
-  })
-
-  it('throws on an unknown suggestion label', () => {
-    expect(() => simulator.applySuggestion(HOT_DRINKS, 'inexistant')).toThrow()
   })
 })

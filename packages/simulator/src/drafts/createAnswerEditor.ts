@@ -48,23 +48,25 @@ export function createAnswerEditor(options: AnswerEditorOptions) {
     writeDraft(undefined)
   }
 
+  const edit = (
+    name: DottedName,
+    answer: Answer,
+    delayMs = getCommitDelay(answer.kind)
+  ) => {
+    writeDraft({ dottedName: name, answer })
+    scheduler.schedule(delayMs, () => {
+      dropDraft(name)
+      simulator.answerQuestion(name, answer)
+    })
+  }
+
   return {
     /** Currently staged answer draft, if any. */
     get draft(): AnswerDraft | undefined {
       return draft
     },
     /** Stage `answer` for one question and schedule its commit. */
-    edit: (
-      name: DottedName,
-      answer: Answer,
-      delayMs = getCommitDelay(answer.kind)
-    ) => {
-      writeDraft({ dottedName: name, answer })
-      scheduler.schedule(delayMs, () => {
-        dropDraft(name)
-        simulator.answerQuestion(name, answer)
-      })
-    },
+    edit,
     /** Commit the staged draft now, if any. */
     commit: (options?: { fold?: boolean }) => {
       if (!draft) return
@@ -86,10 +88,9 @@ export function createAnswerEditor(options: AnswerEditorOptions) {
       dropDraft(name)
       simulator.answerQuestion(name, answer, options)
     },
-    /** Apply a named suggestion, dropping any staged draft for the same question. */
+    /** Stage a named suggestion as a draft and schedule its commit with a 0 ms delay. */
     applySuggestion: (name: DottedName, label: string) => {
-      dropDraft(name)
-      simulator.applySuggestion(name, label)
+      edit(name, simulator.getSuggestionAnswer(name, label), 0)
     },
   }
 }

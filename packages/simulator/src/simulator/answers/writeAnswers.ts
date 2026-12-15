@@ -1,9 +1,7 @@
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
-import { utils } from 'publicodes'
 import type { SimulatorModel } from '../../model/createModel.ts'
 import type { Situation } from '../../types.ts'
-import { getQuestionKind } from '../questions/getQuestionKind.ts'
-import { answerToSituation, type Answer, type AnswerKind } from './answer.ts'
+import { answerToSituation, type Answer } from './answer.ts'
 import { isRuleRelevant } from './isRuleRelevant.ts'
 
 /** Base state read by answer writes. */
@@ -24,18 +22,6 @@ const isRelevant = (model: SimulatorModel, dottedName: DottedName) =>
     safeEvaluate: model.evaluate,
     rawMissingVariables: model.rawMissingVariables,
   })
-
-const getAnswerKind = (
-  model: SimulatorModel,
-  question: DottedName
-): AnswerKind | undefined => {
-  const kind = getQuestionKind({
-    dottedName: question,
-    rule: model.hasRule(question) ? model.getRule(question) : undefined,
-    evaluation: model.evaluate(question),
-  })
-  return kind && kind !== 'notQuestion' ? kind : undefined
-}
 
 /**
  * Applies a patch over `baseSituation`, evaluates applicability, and drops
@@ -123,63 +109,4 @@ export function dismissNotification(
     situation: writeToEngine(model, base.situation, { [notification]: 0 }),
     foldedSteps: keepRelevantAndFold(model, base.foldedSteps, []),
   }
-}
-
-/**
- * Apply a suggestion by name directly into the situation and fold the question.
- * Unknown names are a bug.
- */
-export function applySuggestion(
-  model: SimulatorModel,
-  base: SimulationBase,
-  question: DottedName,
-  label: string
-): SimulationUpdate {
-  model.setSituation(base.situation)
-  const suggestion = model
-    .getRule(question)
-    .suggestions.find((entry) => entry.label === label)
-  if (suggestion === undefined) {
-    throw new Error(`Unknown suggestion "${label}" for ${question}`)
-  }
-  const kind = getAnswerKind(model, question)
-  if (!kind) {
-    throw new Error(`${question} is not a question`)
-  }
-
-  return {
-    situation: writeToEngine(
-      model,
-      base.situation,
-      suggestionToSituation(model, question, kind, suggestion.value)
-    ),
-    foldedSteps: keepRelevantAndFold(model, base.foldedSteps, [question]),
-  }
-}
-
-function suggestionToSituation(
-  model: SimulatorModel,
-  question: DottedName,
-  kind: AnswerKind,
-  value: unknown
-): Situation {
-  if (kind === 'selectMosaic' || kind === 'numberMosaic') {
-    const mosaicChildren = model.everyMosaicChildrenWithParent[question] ?? []
-    const defaultValue = kind === 'selectMosaic' ? 'non' : 0
-    const patch: Situation = Object.fromEntries(
-      mosaicChildren.map((child) => [child, defaultValue])
-    )
-    for (const [child, childValue] of Object.entries(
-      value as Record<string, unknown>
-    )) {
-      const resolved = utils.disambiguateReference(
-        model.parsedRules ?? {},
-        question,
-        child
-      ) as DottedName
-      patch[resolved] = childValue as Situation[DottedName]
-    }
-    return patch
-  }
-  return { [question]: value as Situation[DottedName] }
 }
