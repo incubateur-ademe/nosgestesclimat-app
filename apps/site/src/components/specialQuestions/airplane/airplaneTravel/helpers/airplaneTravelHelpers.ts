@@ -1,4 +1,4 @@
-import type { AirportOption } from '@/design-system/inputs/airportComboBox/useAirportComboBox'
+import type { AirportOption } from '@/design-system/inputs/airportComboBox/airportHelpers'
 
 import type {
   AirplaneTravelData,
@@ -18,25 +18,28 @@ export interface AirplaneTravelTypeOptionConfig {
   value: AirplaneTravelType
   labelKey: string
   fallbackLabel: string
+  summaryLabelKey: string
+  summaryFallbackLabel: string
 }
 
-export const AIRPLANE_TRAVEL_TYPE_OPTIONS: readonly AirplaneTravelTypeOptionConfig[] =
-  [
-    {
-      value: 'roundTrip',
-      labelKey: 'airplaneTravel.type.roundTrip',
-      fallbackLabel: 'Aller retour',
-    },
-    {
-      value: 'oneWay',
-      labelKey: 'airplaneTravel.type.oneWay',
-      fallbackLabel: 'Aller simple',
-    },
-  ]
-
-const TRIP_TYPE_LABEL_KEYS: Record<AirplaneTravelType, string> = {
-  roundTrip: 'airplaneTravel.type.roundTripSummary',
-  oneWay: 'airplaneTravel.type.oneWaySummary',
+export const AIRPLANE_TRAVEL_TYPE_OPTIONS: Record<
+  AirplaneTravelType,
+  AirplaneTravelTypeOptionConfig
+> = {
+  roundTrip: {
+    value: 'roundTrip',
+    labelKey: 'airplaneTravel.type.roundTrip',
+    fallbackLabel: 'Aller retour',
+    summaryLabelKey: 'airplaneTravel.type.roundTripSummary',
+    summaryFallbackLabel: 'Aller-retour',
+  },
+  oneWay: {
+    value: 'oneWay',
+    labelKey: 'airplaneTravel.type.oneWay',
+    fallbackLabel: 'Aller simple',
+    summaryLabelKey: 'airplaneTravel.type.oneWaySummary',
+    summaryFallbackLabel: 'Aller simple',
+  },
 }
 
 export const getAirportDisplayName = (airport: AirportOption): string =>
@@ -60,12 +63,8 @@ export const getAirplaneTravelRoute = (
   to: getAirportDisplayName(travel.destination),
 })
 
-export const normalizeAirplaneTravelCount = (value: number | ''): number => {
-  if (value === '') return MIN_AIRPLANE_TRAVEL_COUNT
+export const normalizeAirplaneTravelCount = (value: number): number => {
   if (!Number.isFinite(value)) return MIN_AIRPLANE_TRAVEL_COUNT
 
   return Math.max(MIN_AIRPLANE_TRAVEL_COUNT, Math.trunc(value))
 }
-
-export const getTripTypeLabelKey = (type: AirplaneTravelType): string =>
-  TRIP_TYPE_LABEL_KEYS[type]

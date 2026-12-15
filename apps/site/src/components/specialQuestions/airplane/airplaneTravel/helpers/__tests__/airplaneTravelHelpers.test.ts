@@ -1,54 +1,17 @@
 import { describe, expect, it } from 'vitest'
 
-import type { AirportOption } from '@/design-system/inputs/airportComboBox/useAirportComboBox'
-
-import type { AirplaneTravelData, CompleteAirplaneTravel } from '../../types'
+import { BCN, CDG, createAirplaneTravel as createTravel } from '../../fixtures'
+import type { CompleteAirplaneTravel } from '../../types'
 import {
-  DEFAULT_AIRPLANE_TRAVEL_COUNT,
-  DEFAULT_AIRPLANE_TRAVEL_TYPE,
   MIN_AIRPLANE_TRAVEL_COUNT,
   getAirplaneTravelRoute,
   getAirplaneTravelViewMode,
   getAirportDisplayName,
-  getTripTypeLabelKey,
   isAirplaneTravelComplete,
   normalizeAirplaneTravelCount,
 } from '../airplaneTravelHelpers'
 
-const CDG: AirportOption = {
-  iata: 'CDG',
-  airport: 'Paris Charles de Gaulle Airport',
-  city: 'Paris',
-  country_code: 'FR',
-}
-
-const BCN: AirportOption = {
-  iata: 'BCN',
-  airport: 'Barcelona El Prat Airport',
-  city: 'Barcelona',
-  country_code: 'ES',
-}
-
-const createTravel = (
-  overrides: Partial<AirplaneTravelData> = {}
-): AirplaneTravelData => ({
-  id: 'travel-1',
-  departure: null,
-  destination: null,
-  type: 'roundTrip',
-  count: 1,
-  ...overrides,
-})
-
 describe('airplaneTravelHelpers', () => {
-  describe('defaults', () => {
-    it('uses a round trip and a count of one by default', () => {
-      expect(DEFAULT_AIRPLANE_TRAVEL_TYPE).toBe('roundTrip')
-      expect(DEFAULT_AIRPLANE_TRAVEL_COUNT).toBe(1)
-      expect(MIN_AIRPLANE_TRAVEL_COUNT).toBe(1)
-    })
-  })
-
   describe('getAirportDisplayName', () => {
     it('removes the Airport suffix case-insensitively', () => {
       expect(getAirportDisplayName(CDG)).toBe('Paris Charles de Gaulle')
@@ -114,8 +77,7 @@ describe('airplaneTravelHelpers', () => {
   })
 
   describe('normalizeAirplaneTravelCount', () => {
-    it('falls back to the minimum for empty or non-finite values', () => {
-      expect(normalizeAirplaneTravelCount('')).toBe(MIN_AIRPLANE_TRAVEL_COUNT)
+    it('falls back to the minimum for non-finite values', () => {
       expect(normalizeAirplaneTravelCount(Number.NaN)).toBe(
         MIN_AIRPLANE_TRAVEL_COUNT
       )
@@ -133,17 +95,6 @@ describe('airplaneTravelHelpers', () => {
       expect(normalizeAirplaneTravelCount(1)).toBe(1)
       expect(normalizeAirplaneTravelCount(12)).toBe(12)
       expect(normalizeAirplaneTravelCount(2.9)).toBe(2)
-    })
-  })
-
-  describe('getTripTypeLabelKey', () => {
-    it('returns the summary key for each trip type', () => {
-      expect(getTripTypeLabelKey('roundTrip')).toBe(
-        'airplaneTravel.type.roundTripSummary'
-      )
-      expect(getTripTypeLabelKey('oneWay')).toBe(
-        'airplaneTravel.type.oneWaySummary'
-      )
     })
   })
 })

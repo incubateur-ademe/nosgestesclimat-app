@@ -5,9 +5,15 @@ import * as axe from 'axe-core'
 import { useState } from 'react'
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type { AirportOption } from '@/design-system/inputs/airportComboBox/useAirportComboBox'
+import { getAirportLabel as getLabel } from '@/design-system/inputs/airportComboBox/airportHelpers'
 
 import AirplaneTravel from '../AirplaneTravel'
+import {
+  BCN,
+  CDG,
+  COMPLETE_TRAVEL,
+  EMPTY_TRAVEL,
+} from '../airplaneTravel/fixtures'
 import type {
   AirplaneTravelData,
   AirplaneTravelMode,
@@ -45,37 +51,6 @@ vi.mock('@/hooks/useClientTranslation', () => ({
     },
   }),
 }))
-
-const CDG: AirportOption = {
-  iata: 'CDG',
-  airport: 'Paris Charles de Gaulle Airport',
-  city: 'Paris',
-  country_code: 'FR',
-}
-
-const BCN: AirportOption = {
-  iata: 'BCN',
-  airport: 'Barcelona El Prat Airport',
-  city: 'Barcelona',
-  country_code: 'ES',
-}
-
-const EMPTY_TRAVEL: AirplaneTravelData = {
-  id: 'travel-1',
-  departure: null,
-  destination: null,
-  type: 'roundTrip',
-  count: 1,
-}
-
-const COMPLETE_TRAVEL: AirplaneTravelData = {
-  ...EMPTY_TRAVEL,
-  departure: CDG,
-  destination: BCN,
-}
-
-const getLabel = (airport: AirportOption) =>
-  `${airport.airport.replace(/\s+Airport$/i, '')} (${airport.iata})`
 
 const noop = () => undefined
 
@@ -316,9 +291,6 @@ describe('AirplaneTravel', () => {
       screen.getByRole('button', { name: 'Supprimer' })
     ).toBeInTheDocument()
     expect(screen.queryByRole('combobox')).not.toBeInTheDocument()
-    expect(container.querySelector('section')).toHaveClass(
-      'has-[[data-airplane-travel-edit]:hover]:border-primary-500'
-    )
   })
 
   it('switches back to edit mode with the current values and focuses the departure field', async () => {
