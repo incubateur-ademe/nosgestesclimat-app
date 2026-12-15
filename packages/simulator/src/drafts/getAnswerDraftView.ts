@@ -57,7 +57,7 @@ export function getAnswerDraftView(
   simulator: Simulator,
   draft: AnswerDraft | undefined,
   name: DottedName,
-  onChange?: (answer: Answer, delayMs?: number) => void
+  onChange: (answer: Answer, delayMs?: number) => void
 ): AnswerDraftView | undefined {
   const question = simulator.getQuestion(name)
   if (!question.kind || question.kind === 'notQuestion') return undefined
@@ -81,21 +81,21 @@ export function getAnswerDraftView(
       return {
         kind: 'boolean',
         value: answer.value,
-        onChange: (value) => onChange?.({ kind: 'boolean', value }),
+        onChange: (value) => onChange({ kind: 'boolean', value }),
         outOfBoundsQuestions,
       }
     case 'number':
       return {
         kind: 'number',
         value: answer.value,
-        onChange: (value) => onChange?.({ kind: 'number', value }),
+        onChange: (value) => onChange({ kind: 'number', value }),
         outOfBoundsQuestions,
       }
     case 'choices':
       return {
         kind: 'choices',
         value: answer.value,
-        onChange: (value) => onChange?.({ kind: 'choices', value }),
+        onChange: (value) => onChange({ kind: 'choices', value }),
         outOfBoundsQuestions,
       }
     case 'selectMosaic':
@@ -108,10 +108,9 @@ export function getAnswerDraftView(
           dottedName,
           value: answer.children[dottedName],
           onChange: (value) =>
-            onChange?.(setChild(answer, mosaicChildren, dottedName, value)),
+            onChange(setChild(answer, mosaicChildren, dottedName, value)),
         })),
-        onNoneChange: (selected) =>
-          onChange?.(setNone('selectMosaic', selected)),
+        onNoneChange: (selected) => onChange(setNone('selectMosaic', selected)),
         outOfBoundsQuestions,
       }
     case 'numberMosaic':
@@ -124,10 +123,10 @@ export function getAnswerDraftView(
           dottedName,
           value: answer.children[dottedName],
           onChange: (value) =>
-            onChange?.(setChild(answer, mosaicChildren, dottedName, value)),
+            onChange(setChild(answer, mosaicChildren, dottedName, value)),
         })),
         onNoneChange: (selected) =>
-          onChange?.(setNone('numberMosaic', selected), 0),
+          onChange(setNone('numberMosaic', selected), 0),
         outOfBoundsQuestions,
       }
   }

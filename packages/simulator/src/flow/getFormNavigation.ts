@@ -44,7 +44,12 @@ export function getFormNavigation(
     goPrev,
   } = flow
   const answerDraft = currentQuestion
-    ? getAnswerDraftView(simulator, answerDrafts.draft, currentQuestion)
+    ? getAnswerDraftView(
+        simulator,
+        answerDrafts.draft,
+        currentQuestion,
+        (answer, delayMs) => answerDrafts.edit(currentQuestion, answer, delayMs)
+      )
     : undefined
 
   const canGoNext =
