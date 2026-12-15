@@ -58,9 +58,10 @@ function getPersonaAnswer(
   }
 }
 
-function playPersona(situation: Persona['situation']): Simulator {
+function playPersona(situation: Persona['situation']) {
   const simulator = createTestSimulator()
   const flow = createTestFlowController(simulator)
+  const askedQuestions = new Set<DottedName>()
 
   while (true) {
     const currentFlow = flow.flow
@@ -69,6 +70,12 @@ function playPersona(situation: Persona['situation']): Simulator {
     // The last folded question shows the end button instead of a Next button.
     if (!currentFlow.hasNext && simulator.getQuestion(question).isFolded) {
       break
+    }
+
+    const questionProjection = simulator.getQuestion(question)
+    askedQuestions.add(question)
+    for (const child of questionProjection.mosaicChildren) {
+      askedQuestions.add(child)
     }
 
     const answer = getPersonaAnswer(simulator, question, situation)
@@ -82,13 +89,18 @@ function playPersona(situation: Persona['situation']): Simulator {
 
   // Clicking the end button runs goNext, which dismisses the last notification.
   flow.flow.goNext()
-  return simulator
+  return { simulator, askedQuestions }
 }
 
 describe('personas', () => {
   for (const [dottedName, persona] of Object.entries(personas)) {
     it(`writes the expected situation and folded steps for persona « ${persona.nom} »`, async () => {
-      const simulator = playPersona(persona.situation)
+      const { simulator, askedQuestions } = playPersona(persona.situation)
+      const uncovered = Object.keys(persona.situation).filter(
+        (dottedName) => !askedQuestions.has(dottedName as DottedName)
+      )
+      expect(uncovered).toEqual([])
+
       const situation = Object.fromEntries(
         Object.entries(simulator.situation).sort(([a], [b]) =>
           a.localeCompare(b)
