@@ -17,7 +17,7 @@ interface Props {
 }
 
 /**
- * « 1 000 km en voiture thermique, seul (0,2 t) = 2 100 km en voiture
+ * « 1 000 km en voiture thermique, seul (0,2 t) = 2 134 km en voiture
  * électrique = 32 allers-retours Paris–Marseille en TGV », a tile each, the
  * reference's footprint tagged on its tile's top edge. On mobile, the second
  * equivalent is left out.

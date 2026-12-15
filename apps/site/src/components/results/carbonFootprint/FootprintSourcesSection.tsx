@@ -8,7 +8,6 @@ import {
 } from '@/constants/tracking/trackers'
 import Button from '@/design-system/buttons/Button'
 import Title from '@/design-system/layout/Title'
-import { formatFootprint } from '@/helpers/formatters/formatFootprint'
 import { useClientTranslation } from '@/hooks/useClientTranslation'
 import type { Locale } from '@/i18nConfig'
 import { trackEvent } from '@/utils/analytics/trackEvent'
@@ -52,6 +51,7 @@ export default function FootprintSourcesSection({
   const rows = getFootprintSourceRows({
     footprintSources,
     locale,
+    t,
     visibleCount,
   })
 
@@ -69,17 +69,6 @@ export default function FootprintSourcesSection({
     'results.footprintSources.sameForEveryone',
     'Identique pour tous les citoyens'
   )
-
-  // Tonnes are spelled out for screen readers
-  const spokenAmount = ({ amountInKg }: FootprintSourceAmount) => {
-    const { formattedValue, unit } = formatFootprint(amountInKg, {
-      locale,
-      t,
-      metric: 'carbone',
-      unit: 't',
-    })
-    return `${formattedValue} ${unit}`
-  }
 
   const trackOpening = (
     index: number,
@@ -180,7 +169,7 @@ export default function FootprintSourcesSection({
                             {
                               title: spokenTitle,
                               share: row.share,
-                              value: spokenAmount(row.value),
+                              value: row.value.label,
                             }
                           )
                         : t(
@@ -189,8 +178,8 @@ export default function FootprintSourcesSection({
                             {
                               title: spokenTitle,
                               share: row.share,
-                              value: spokenAmount(row.value),
-                              average: spokenAmount(row.average),
+                              value: row.value.label,
+                              average: row.average.label,
                             }
                           )}
                     </span>
