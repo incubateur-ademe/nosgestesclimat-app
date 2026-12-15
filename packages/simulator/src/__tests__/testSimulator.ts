@@ -3,7 +3,7 @@ import {
   createAnswerDrafts,
   createModel,
   createSimulator,
-  type AnswerDraftMap,
+  type AnswerDraft,
   type AnswerDrafts,
   type CommitScheduler,
   type Logger,
@@ -38,14 +38,14 @@ export function createTestSimulator(
 export function createTestAnswerDrafts(
   simulator: Simulator,
   {
-    drafts = {},
+    draft,
     scheduler,
-  }: { drafts?: AnswerDraftMap; scheduler?: CommitScheduler } = {}
+  }: { draft?: AnswerDraft; scheduler?: CommitScheduler } = {}
 ): AnswerDrafts {
   return createAnswerDrafts({
     simulator,
-    drafts,
-    setDrafts: () => {},
+    draft,
+    setDraft: () => {},
     scheduler,
   })
 }

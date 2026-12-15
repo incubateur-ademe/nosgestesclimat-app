@@ -52,12 +52,15 @@ export type AnswerDraftView = (
   outOfBoundsQuestions: DottedName[]
 }
 
-export type AnswerDraftMap = Partial<Record<DottedName, Answer>>
+export interface AnswerDraft {
+  dottedName: DottedName
+  answer: Answer
+}
 
 export interface AnswerDraftsOptions {
   simulator: Simulator
-  drafts: AnswerDraftMap
-  setDrafts: (drafts: AnswerDraftMap) => void
+  draft: AnswerDraft | undefined
+  setDraft: (draft: AnswerDraft | undefined) => void
   scheduler?: CommitScheduler
 }
 
@@ -135,45 +138,43 @@ function buildAnswerDraftView(
 /** Layer staged question drafts and typed write views over a simulator. */
 export function createAnswerDrafts({
   simulator,
-  drafts: initialDrafts,
-  setDrafts,
+  draft: initialDraft,
+  setDraft,
   scheduler,
 }: AnswerDraftsOptions) {
-  let drafts = initialDrafts
+  let draft = initialDraft
 
-  const writeDrafts = (nextDrafts: AnswerDraftMap) => {
-    drafts = nextDrafts
-    setDrafts(nextDrafts)
+  const writeDraft = (nextDraft: AnswerDraft | undefined) => {
+    draft = nextDraft
+    setDraft(nextDraft)
   }
 
-  const dropDraft = (name: DottedName) => {
-    scheduler?.cancel(name)
-    if (!(name in drafts)) return
-    const nextDrafts = { ...drafts }
-    delete nextDrafts[name]
-    writeDrafts(nextDrafts)
+  const dropDraft = (dottedName: DottedName) => {
+    if (draft?.dottedName !== dottedName) return
+    scheduler?.cancel()
+    writeDraft(undefined)
   }
 
-  const setDraft = (name: DottedName, answer: Answer) => {
-    writeDrafts({ ...drafts, [name]: answer })
+  const stageDraft = (dottedName: DottedName, answer: Answer) => {
+    writeDraft({ dottedName, answer })
   }
 
   return {
-    get drafts(): AnswerDraftMap {
-      return drafts
+    get draft(): AnswerDraft | undefined {
+      return draft
     },
     getAnswerDraft: (name: DottedName): AnswerDraftView | undefined => {
       const question = simulator.getQuestion(name)
       if (!question.kind || question.kind === 'notQuestion') return undefined
-      const draft = drafts[name]
-      const answer = draft ?? question.answer
+      const staged = draft?.dottedName === name ? draft.answer : undefined
+      const answer = staged ?? question.answer
       if (!answer) return undefined
 
-      const outOfBoundsQuestions = draft
+      const outOfBoundsQuestions = staged
         ? getOutOfBoundsQuestions({
             getBounds: (dottedName) => simulator.getQuestion(dottedName),
             dottedName: name,
-            answer: draft,
+            answer: staged,
             mosaicChildren: question.mosaicChildren,
           })
         : question.outOfBoundsQuestions
@@ -190,8 +191,8 @@ export function createAnswerDrafts({
           commit()
           return
         }
-        setDraft(name, nextAnswer)
-        scheduler.schedule(name, delayMs, commit)
+        stageDraft(name, nextAnswer)
+        scheduler.schedule(delayMs, commit)
       }
 
       return buildAnswerDraftView(
@@ -201,14 +202,15 @@ export function createAnswerDrafts({
         onChange
       )
     },
-    flushDraft: (name: DottedName) => {
-      scheduler?.flush(name)
+    flushDraft: () => {
+      scheduler?.flush()
     },
-    commitDraft: (name: DottedName, options?: { fold?: boolean }) => {
-      const draft = drafts[name]
+    commitDraft: (options?: { fold?: boolean }) => {
       if (!draft) return
-      dropDraft(name)
-      simulator.answerQuestion(name, draft, options)
+      const { dottedName, answer } = draft
+      scheduler?.cancel()
+      writeDraft(undefined)
+      simulator.answerQuestion(dottedName, answer, options)
     },
     commitAnswer: (
       name: DottedName,

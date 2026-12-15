@@ -8,7 +8,7 @@ import {
 import {
   createAnswerDrafts,
   createSimulator,
-  type AnswerDraftMap,
+  type AnswerDraft,
   type CommitScheduler,
   type SimulationState,
 } from '../../index.ts'
@@ -24,25 +24,25 @@ const noopScheduler: CommitScheduler = {
 }
 
 describe('createAnswerDrafts', () => {
-  it('binds external drafts/setDrafts and drops a draft when committed', () => {
+  it('binds external draft/setDraft and drops the draft when committed', () => {
     let state: SimulationState = {
       situation: {},
       foldedSteps: [],
       status: 'not_started',
     }
-    let draftMap: AnswerDraftMap = {}
+    let draft: AnswerDraft | undefined
     const setState = (next: SimulationState) => {
       state = next
     }
-    const setDrafts = (next: AnswerDraftMap) => {
-      draftMap = next
+    const setDraft = (next: AnswerDraft | undefined) => {
+      draft = next
     }
 
     const sim1 = createSimulator({ model: testModel, state, setState })
     const drafts1 = createAnswerDrafts({
       simulator: sim1,
-      drafts: draftMap,
-      setDrafts,
+      draft,
+      setDraft,
       scheduler: noopScheduler,
     })
     const surface = drafts1.getAnswerDraft(SURFACE)
@@ -50,12 +50,15 @@ describe('createAnswerDrafts', () => {
     surface.onChange(85)
 
     expect(state.situation).toEqual({})
-    expect(draftMap).toEqual({ [SURFACE]: { kind: 'number', value: 85 } })
+    expect(draft).toEqual({
+      dottedName: SURFACE,
+      answer: { kind: 'number', value: 85 },
+    })
 
     const drafts2 = createAnswerDrafts({
       simulator: sim1,
-      drafts: draftMap,
-      setDrafts,
+      draft,
+      setDraft,
       scheduler: noopScheduler,
     })
     expect(drafts2.getAnswerDraft(SURFACE)).toMatchObject({
@@ -67,9 +70,9 @@ describe('createAnswerDrafts', () => {
       value: undefined,
     })
 
-    drafts2.commitDraft(SURFACE)
+    drafts2.commitDraft()
 
-    expect(draftMap).toEqual({})
+    expect(draft).toBeUndefined()
     expect(state.situation).toEqual({ [SURFACE]: 85 })
     expect(state.foldedSteps).toEqual([SURFACE])
   })
@@ -93,17 +96,17 @@ describe('createAnswerDrafts', () => {
     stage(999)
     answerDrafts.applySuggestion(CAR_KM, '2000km / an')
 
-    expect(answerDrafts.drafts[CAR_KM]).toBeUndefined()
+    expect(answerDrafts.draft).toBeUndefined()
     expect(simulator.getQuestion(CAR_KM).answer).toEqual({
       kind: 'number',
       value: 2000,
     })
 
-    answerDrafts.commitDraft(CAR_KM)
+    answerDrafts.commitDraft()
     expect(simulator.situation[CAR_KM]).toBe(2000)
   })
 
-  it('keeps drafts on other questions when answering or folding another question', () => {
+  it('keeps a staged draft when committing another question', () => {
     const simulator = createTestSimulator()
     const answerDrafts = createTestAnswerDrafts(simulator, {
       scheduler: noopScheduler,
@@ -118,9 +121,12 @@ describe('createAnswerDrafts', () => {
       value: 'propriétaire',
     })
 
-    expect(answerDrafts.drafts[SURFACE]).toEqual({ kind: 'number', value: 85 })
+    expect(answerDrafts.draft).toEqual({
+      dottedName: SURFACE,
+      answer: { kind: 'number', value: 85 },
+    })
 
-    answerDrafts.commitDraft(SURFACE)
+    answerDrafts.commitDraft()
     expect(simulator.situation).toEqual({
       [CAR_USER]: "'propriétaire'",
       [SURFACE]: 85,
@@ -142,7 +148,7 @@ describe('createAnswerDrafts', () => {
     expect(simulator.getQuestions()).toBe(initial)
     expect(simulator.getQuestion(SURFACE)).toBe(initialQuestion)
 
-    answerDrafts.commitDraft(SURFACE)
+    answerDrafts.commitDraft()
     expect(simulator.getQuestions()).not.toBe(initial)
     expect(simulator.getQuestion(SURFACE)).not.toBe(initialQuestion)
   })

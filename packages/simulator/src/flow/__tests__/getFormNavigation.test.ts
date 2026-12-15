@@ -118,7 +118,7 @@ describe('getFormNavigation', () => {
     const next = getFormNavigation(state.flow, answerDrafts).goNext()
     expect(next.kind).toBe('question')
     expect(simulator.situation[SURFACE]).toBe(75)
-    expect(answerDrafts.drafts[SURFACE]).toBeUndefined()
+    expect(answerDrafts.draft).toBeUndefined()
   })
 
   it('relays hasPrev, hasNext, and goPrev from the form flow', () => {

@@ -28,10 +28,9 @@ const noopScheduler: CommitScheduler = {
 }
 
 const createSchedulerSpy = () => ({
-  schedule:
-    vi.fn<(name: DottedName, delayMs: number, commit: () => void) => void>(),
-  flush: vi.fn<(name: DottedName) => void>(),
-  cancel: vi.fn<(name: DottedName) => void>(),
+  schedule: vi.fn<(delayMs: number, commit: () => void) => void>(),
+  flush: vi.fn<() => void>(),
+  cancel: vi.fn<() => void>(),
 })
 
 let simulator: Simulator
@@ -69,11 +68,7 @@ describe('getAnswerDraft', () => {
     answerDrafts = createTestAnswerDrafts(simulator, { scheduler })
     editNumber(SURFACE, 85)
 
-    expect(scheduler.schedule).toHaveBeenCalledWith(
-      SURFACE,
-      300,
-      expect.any(Function)
-    )
+    expect(scheduler.schedule).toHaveBeenCalledWith(300, expect.any(Function))
     expect(simulator.situation).toEqual({})
     expect(simulator.foldedSteps).toEqual([])
     expect(answerDrafts.getAnswerDraft(SURFACE)).toMatchObject({
@@ -81,9 +76,9 @@ describe('getAnswerDraft', () => {
       value: 85,
     })
 
-    answerDrafts.commitDraft(SURFACE)
+    answerDrafts.commitDraft()
 
-    expect(answerDrafts.drafts).toEqual({})
+    expect(answerDrafts.draft).toBeUndefined()
     expect(simulator.situation).toEqual({ [SURFACE]: 85 })
     expect(simulator.foldedSteps).toEqual([SURFACE])
   })
@@ -97,28 +92,20 @@ describe('getAnswerDraft', () => {
     }
 
     answer.children[0].onChange(2)
-    expect(scheduler.schedule).toHaveBeenCalledWith(
-      DEVICES,
-      800,
-      expect.any(Function)
-    )
+    expect(scheduler.schedule).toHaveBeenCalledWith(800, expect.any(Function))
     expect(simulator.situation).toEqual({})
-    expect(answerDrafts.drafts[DEVICES]).toBeDefined()
+    expect(answerDrafts.draft).toBeDefined()
 
     answer.onNoneChange(true)
-    expect(scheduler.schedule).toHaveBeenLastCalledWith(
-      DEVICES,
-      0,
-      expect.any(Function)
-    )
-    expect(answerDrafts.drafts[DEVICES]).toEqual({
+    expect(scheduler.schedule).toHaveBeenLastCalledWith(0, expect.any(Function))
+    expect(answerDrafts.draft?.answer).toEqual({
       kind: 'numberMosaic',
       none: true,
       children: {},
     })
 
-    answerDrafts.commitDraft(DEVICES)
-    expect(answerDrafts.drafts[DEVICES]).toBeUndefined()
+    answerDrafts.commitDraft()
+    expect(answerDrafts.draft).toBeUndefined()
     expect(simulator.situation[answer.children[0].dottedName]).toBe(0)
   })
 
@@ -129,12 +116,16 @@ describe('getAnswerDraft', () => {
     const boolAnswer = answerDrafts.getAnswerDraft(TWO_WHEELER_USER)
     if (boolAnswer?.kind !== 'boolean') throw new Error('Expected boolean')
     boolAnswer.onChange(true)
+    expect(scheduler.schedule).toHaveBeenLastCalledWith(0, expect.any(Function))
+    answerDrafts.commitDraft()
 
     const choicesAnswer = answerDrafts.getAnswerDraft(HOUSING_TYPE)
     if (choicesAnswer?.kind !== 'choices') {
       throw new Error('Expected choices')
     }
     choicesAnswer.onChange('maison')
+    expect(scheduler.schedule).toHaveBeenLastCalledWith(0, expect.any(Function))
+    answerDrafts.commitDraft()
 
     const mosaicAnswer = answerDrafts.getAnswerDraft(PUBLIC_TRANSPORT)
     if (mosaicAnswer?.kind !== 'selectMosaic') {
@@ -143,32 +134,11 @@ describe('getAnswerDraft', () => {
     const bus = mosaicAnswer.children.find((child) => child.dottedName === BUS)
     if (!bus) throw new Error(`Expected ${BUS} in mosaic children`)
     bus.onChange(true)
+    expect(scheduler.schedule).toHaveBeenLastCalledWith(0, expect.any(Function))
+    answerDrafts.commitDraft()
 
     expect(scheduler.schedule).toHaveBeenCalledTimes(3)
-    expect(scheduler.schedule).toHaveBeenNthCalledWith(
-      1,
-      TWO_WHEELER_USER,
-      0,
-      expect.any(Function)
-    )
-    expect(scheduler.schedule).toHaveBeenNthCalledWith(
-      2,
-      HOUSING_TYPE,
-      0,
-      expect.any(Function)
-    )
-    expect(scheduler.schedule).toHaveBeenNthCalledWith(
-      3,
-      PUBLIC_TRANSPORT,
-      0,
-      expect.any(Function)
-    )
-    expect(simulator.situation).toEqual({})
-
-    answerDrafts.commitDraft(TWO_WHEELER_USER)
-    answerDrafts.commitDraft(HOUSING_TYPE)
-    answerDrafts.commitDraft(PUBLIC_TRANSPORT)
-    expect(answerDrafts.drafts).toEqual({})
+    expect(answerDrafts.draft).toBeUndefined()
     expect(simulator.situation).toMatchObject({
       [TWO_WHEELER_USER]: 'oui',
       [HOUSING_TYPE]: "'maison'",
@@ -179,7 +149,7 @@ describe('getAnswerDraft', () => {
   it('commits immediately without a scheduler even on numeric questions', () => {
     editNumber(SURFACE, 75)
 
-    expect(answerDrafts.drafts).toEqual({})
+    expect(answerDrafts.draft).toBeUndefined()
     expect(simulator.situation).toEqual({ [SURFACE]: 75 })
     expect(simulator.foldedSteps).toEqual([SURFACE])
   })
@@ -206,7 +176,7 @@ describe('getAnswerDraft', () => {
       answerDrafts.getAnswerDraft(CAR_PASSENGERS)?.outOfBoundsQuestions
     ).toEqual([CAR_PASSENGERS])
 
-    answerDrafts.commitDraft(CAR_PASSENGERS)
+    answerDrafts.commitDraft()
     expect(simulator.getQuestion(CAR_PASSENGERS).outOfBoundsQuestions).toEqual([
       CAR_PASSENGERS,
     ])

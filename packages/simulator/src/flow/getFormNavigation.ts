@@ -53,9 +53,7 @@ export function getFormNavigation(
         hasAnswerDraft(answerDraft)))
 
   const goNext = (): Step => {
-    if (flow.currentQuestion) {
-      answerDrafts.commitDraft(flow.currentQuestion)
-    }
+    answerDrafts.commitDraft()
     return flow.goNext()
   }
 

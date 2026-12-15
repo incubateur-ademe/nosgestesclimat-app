@@ -12,7 +12,7 @@ export default function useAnswerDraft(
   const answerDrafts = useAnswerDrafts()
 
   useEffect(
-    () => () => answerDrafts.flushDraft(question),
+    () => () => answerDrafts.flushDraft(),
     // Flushing on every drafts update would commit mid-typing.
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [question]

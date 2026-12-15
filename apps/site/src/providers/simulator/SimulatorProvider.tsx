@@ -9,7 +9,7 @@ import {
   createCommitScheduler,
   createModel,
   createSimulator,
-  type AnswerDraftMap,
+  type AnswerDraft,
   type AnswerDrafts,
   type SimulationState,
   type Simulator,
@@ -84,7 +84,7 @@ export default function SimulatorProvider({
     foldedSteps: initialState?.foldedSteps ?? [],
     status: initialState?.status ?? 'not_started',
   }))
-  const [drafts, setDrafts] = useState<AnswerDraftMap>({})
+  const [draft, setDraft] = useState<AnswerDraft | undefined>(undefined)
   const [commitScheduler] = useState(createCommitScheduler)
 
   const model = useMemo(
@@ -108,11 +108,11 @@ export default function SimulatorProvider({
       simulator &&
       createAnswerDrafts({
         simulator,
-        drafts,
-        setDrafts,
+        draft,
+        setDraft,
         scheduler: commitScheduler,
       }),
-    [simulator, drafts, commitScheduler]
+    [simulator, draft, commitScheduler]
   )
 
   if (simulator && !simulator.hasRule(root)) {

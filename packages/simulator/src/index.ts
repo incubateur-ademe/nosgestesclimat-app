@@ -5,7 +5,7 @@ export {
 } from './drafts/commitScheduler.ts'
 export {
   createAnswerDrafts,
-  type AnswerDraftMap,
+  type AnswerDraft,
   type AnswerDraftView,
   type AnswerDrafts,
   type AnswerDraftsOptions,

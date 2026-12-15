@@ -1,41 +1,38 @@
-import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
-
 interface PendingCommit {
   timeout: ReturnType<typeof setTimeout>
   commit: () => void
 }
 
 export interface CommitScheduler {
-  schedule: (name: DottedName, delayMs: number, commit: () => void) => void
-  flush: (name: DottedName) => void
-  cancel: (name: DottedName) => void
+  schedule: (delayMs: number, commit: () => void) => void
+  flush: () => void
+  cancel: () => void
 }
 
-/** Debounce a commit per question until its delay elapses or it is flushed. */
+/** Debounce the staged answer commit until its delay elapses or it is flushed. */
 export function createCommitScheduler(): CommitScheduler {
-  const pending = new Map<DottedName, PendingCommit>()
+  let pending: PendingCommit | undefined
 
-  const cancel = (name: DottedName) => {
-    const entry = pending.get(name)
-    if (!entry) return
-    clearTimeout(entry.timeout)
-    pending.delete(name)
+  const cancel = () => {
+    if (!pending) return
+    clearTimeout(pending.timeout)
+    pending = undefined
   }
 
-  const flush = (name: DottedName) => {
-    const entry = pending.get(name)
-    if (!entry) return
-    cancel(name)
-    entry.commit()
+  const flush = () => {
+    if (!pending) return
+    const { commit } = pending
+    cancel()
+    commit()
   }
 
   return {
-    schedule: (name, delayMs, commit) => {
-      cancel(name)
-      pending.set(name, {
-        timeout: setTimeout(() => flush(name), delayMs),
+    schedule: (delayMs, commit) => {
+      cancel()
+      pending = {
+        timeout: setTimeout(flush, delayMs),
         commit,
-      })
+      }
     },
     flush,
     cancel,

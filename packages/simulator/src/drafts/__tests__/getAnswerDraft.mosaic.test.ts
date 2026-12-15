@@ -215,7 +215,7 @@ describe('numberMosaic', () => {
       }
       childOf(answer.children, child).onChange(undefined)
     }
-    answerDrafts.commitDraft(DEVICES)
+    answerDrafts.commitDraft()
 
     expect(numberMosaic(DEVICES).isMissing).toBe(true)
     for (const child of children) {
