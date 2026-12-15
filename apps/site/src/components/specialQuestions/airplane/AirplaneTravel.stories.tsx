@@ -3,38 +3,14 @@ import type { Meta, StoryObj } from '@storybook/nextjs'
 import { useState } from 'react'
 
 import AirplaneTravel from './AirplaneTravel'
+import {
+  COMPLETE_TRAVEL,
+  EMPTY_TRAVEL,
+} from './airplaneTravel/fixtures'
 import type {
   AirplaneTravelData,
   AirplaneTravelMode,
 } from './airplaneTravel/types'
-
-const PARIS_CDG = {
-  iata: 'CDG',
-  airport: 'Paris Charles de Gaulle Airport',
-  city: 'Paris',
-  country_code: 'FR',
-}
-
-const BARCELONA_BCN = {
-  iata: 'BCN',
-  airport: 'Barcelona El Prat Airport',
-  city: 'Barcelona',
-  country_code: 'ES',
-}
-
-const EMPTY_TRAVEL: AirplaneTravelData = {
-  id: 'story-travel-1',
-  departure: null,
-  destination: null,
-  type: 'roundTrip',
-  count: 1,
-}
-
-const COMPLETE_TRAVEL: AirplaneTravelData = {
-  ...EMPTY_TRAVEL,
-  departure: PARIS_CDG,
-  destination: BARCELONA_BCN,
-}
 
 interface ControlledAirplaneTravelProps {
   initialTravel: AirplaneTravelData

@@ -1,32 +1,26 @@
 'use client'
 
 import { cn } from 'cn'
-import { createElement, useCallback, useId, useState } from 'react'
+import { useCallback, useEffect, useId, useRef, useState } from 'react'
 
 import AirplaneTravelEditView from './airplaneTravel/components/AirplaneTravelEditView'
 import AirplaneTravelMinifiedView from './airplaneTravel/components/AirplaneTravelMinifiedView'
 import { useAirplaneTravel } from './airplaneTravel/hooks/useAirplaneTravel'
 import type { AirplaneTravelProps } from './airplaneTravel/types'
 
-const HEADING_TAGS = {
-  2: 'h2',
-  3: 'h3',
-  4: 'h4',
-  5: 'h5',
-  6: 'h6',
-} as const
-
 export default function AirplaneTravel({
   travel,
   mode,
   title,
-  headingLevel = 3,
   onChange,
   onModeChange,
   onRemove,
   className,
 }: AirplaneTravelProps) {
   const titleId = useId()
+  const sectionRef = useRef<HTMLElement>(null)
+  const [focusDepartureOnEdit, setFocusDepartureOnEdit] = useState(false)
+
   const {
     viewMode,
     showTripType,
@@ -56,75 +50,64 @@ export default function AirplaneTravel({
   const minifiedRoute = viewMode === 'minified' ? route : null
   const isMinified = minifiedRoute !== null
 
-  const [focusDepartureOnEdit, setFocusDepartureOnEdit] = useState(false)
+  useEffect(() => {
+    if (viewMode !== 'edit' || !focusDepartureOnEdit) return
 
-  const handleEdit = () => {
+    sectionRef.current
+      ?.querySelector<HTMLInputElement>('input[role="combobox"]')
+      ?.focus()
+    setFocusDepartureOnEdit(false)
+  }, [focusDepartureOnEdit, viewMode])
+
+  const handleEdit = useCallback(() => {
     setFocusDepartureOnEdit(true)
     edit()
-  }
-
-  const handleFocusDepartureHandled = useCallback(() => {
-    setFocusDepartureOnEdit(false)
-  }, [])
-
-  const heading = (minified: boolean) =>
-    createElement(
-      HEADING_TAGS[headingLevel],
-      {
-        id: titleId,
-        className: minified
-          ? 'sr-only'
-          : 'mb-6 text-lg font-bold text-slate-900',
-      },
-      title
-    )
-
-  const view = minifiedRoute ? (
-    <>
-      {heading(true)}
-      <AirplaneTravelMinifiedView
-        route={minifiedRoute}
-        subtitle={subtitle ?? ''}
-        labels={labels}
-        onEdit={handleEdit}
-        onRemove={remove}
-      />
-    </>
-  ) : (
-    <>
-      {heading(false)}
-      <AirplaneTravelEditView
-        travel={travel}
-        mode={viewMode}
-        labels={labels}
-        showTripType={showTripType}
-        countInputValue={countInputValue}
-        canDecrement={canDecrement}
-        countAnnouncement={countAnnouncement}
-        focusDepartureOnMount={focusDepartureOnEdit}
-        onFocusDepartureHandled={handleFocusDepartureHandled}
-        onDepartureChange={changeDeparture}
-        onDestinationChange={changeDestination}
-        onTypeChange={changeType}
-        onCountChange={changeCount}
-        onCountBlur={blurCount}
-        onIncrementCount={incrementCount}
-        onDecrementCount={decrementCount}
-      />
-    </>
-  )
+  }, [edit])
 
   return (
     <section
+      ref={sectionRef}
       aria-labelledby={titleId}
       className={cn(
-        'relative rounded-2xl border p-6 transition-colors duration-200 motion-reduce:transition-none',
+        'relative w-full rounded-2xl border p-6 transition-colors duration-200 motion-reduce:transition-none',
         isMinified
           ? 'border-primary-100 bg-primary-50 has-[[data-airplane-travel-edit]:hover]:border-primary-500'
           : 'border-slate-200 bg-white',
         className
       )}>
-      {view}
+      <h3
+        id={titleId}
+        className={
+          isMinified ? 'sr-only' : 'mb-6 text-lg font-bold text-slate-900'
+        }>
+        {title}
+      </h3>
+
+      {minifiedRoute ? (
+        <AirplaneTravelMinifiedView
+          route={minifiedRoute}
+          subtitle={subtitle ?? ''}
+          labels={labels}
+          onEdit={handleEdit}
+          onRemove={remove}
+        />
+      ) : (
+        <AirplaneTravelEditView
+          travel={travel}
+          labels={labels}
+          showTripType={showTripType}
+          countInputValue={countInputValue}
+          canDecrement={canDecrement}
+          countAnnouncement={countAnnouncement}
+          onDepartureChange={changeDeparture}
+          onDestinationChange={changeDestination}
+          onTypeChange={changeType}
+          onCountChange={changeCount}
+          onCountBlur={blurCount}
+          onIncrementCount={incrementCount}
+          onDecrementCount={decrementCount}
+        />
+      )}
     </section>
   )
 }

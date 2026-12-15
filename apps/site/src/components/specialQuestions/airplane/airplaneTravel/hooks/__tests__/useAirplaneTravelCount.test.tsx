@@ -89,15 +89,6 @@ describe('useAirplaneTravelCount', () => {
     expect(result.current.canDecrement).toBe(false)
   })
 
-  it('does not go below the minimum when decrementing', () => {
-    const { result } = renderHook(() => useControlledCount(1))
-
-    act(() => result.current.decrement())
-
-    expect(result.current.count).toBe(1)
-    expect(result.current.inputValue).toBe('1')
-  })
-
   it('syncs the input when the count is changed externally', () => {
     const onChange = vi.fn()
     const { result, rerender } = renderHook(

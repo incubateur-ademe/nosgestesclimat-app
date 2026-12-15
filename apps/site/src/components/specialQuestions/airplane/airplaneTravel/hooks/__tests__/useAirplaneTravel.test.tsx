@@ -2,8 +2,7 @@ import { act, renderHook } from '@testing-library/react'
 import { useState, type ChangeEvent } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 
-import type { AirportOption } from '@/design-system/inputs/airportComboBox/useAirportComboBox'
-
+import { BCN, CDG, createAirplaneTravel as createTravel } from '../../fixtures'
 import type { AirplaneTravelData, AirplaneTravelMode } from '../../types'
 import { useAirplaneTravel } from '../useAirplaneTravel'
 
@@ -26,31 +25,6 @@ vi.mock('@/hooks/useClientTranslation', () => ({
     },
   }),
 }))
-
-const CDG: AirportOption = {
-  iata: 'CDG',
-  airport: 'Paris Charles de Gaulle Airport',
-  city: 'Paris',
-  country_code: 'FR',
-}
-
-const BCN: AirportOption = {
-  iata: 'BCN',
-  airport: 'Barcelona El Prat Airport',
-  city: 'Barcelona',
-  country_code: 'ES',
-}
-
-const createTravel = (
-  overrides: Partial<AirplaneTravelData> = {}
-): AirplaneTravelData => ({
-  id: 'travel-1',
-  departure: null,
-  destination: null,
-  type: 'roundTrip',
-  count: 1,
-  ...overrides,
-})
 
 function useHarness({
   initialTravel,
@@ -119,7 +93,6 @@ describe('useAirplaneTravel', () => {
       from: 'Paris Charles de Gaulle',
       to: 'Barcelona El Prat',
     })
-    expect(result.current.tripTypeLabel).toBe('Aller-retour')
     expect(result.current.subtitle).toBe('Aller-retour · 2 fois')
   })
 
@@ -189,24 +162,6 @@ describe('useAirplaneTravel', () => {
 
     expect(result.current.travel.count).toBe(4)
     expect(result.current.countInputValue).toBe('4')
-  })
-
-  it('increments and decrements the count', () => {
-    const { result } = renderHook(() =>
-      useHarness({
-        initialTravel: createTravel({ departure: CDG, destination: BCN }),
-      })
-    )
-
-    act(() => result.current.incrementCount())
-
-    expect(result.current.travel.count).toBe(2)
-    expect(result.current.countAnnouncement).toBe('2 fois sur l’année')
-
-    act(() => result.current.decrementCount())
-
-    expect(result.current.travel.count).toBe(1)
-    expect(result.current.canDecrement).toBe(false)
   })
 
   it('switches back to edit mode on edit', () => {

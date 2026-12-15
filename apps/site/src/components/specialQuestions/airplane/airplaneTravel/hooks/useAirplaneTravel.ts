@@ -1,13 +1,12 @@
 'use client'
 
-import type { AirportOption } from '@/design-system/inputs/airportComboBox/useAirportComboBox'
+import type { AirportOption } from '@/design-system/inputs/airportComboBox/airportHelpers'
 import { useClientTranslation } from '@/hooks/useClientTranslation'
 
 import {
   AIRPLANE_TRAVEL_TYPE_OPTIONS,
   getAirplaneTravelRoute,
   getAirplaneTravelViewMode,
-  getTripTypeLabelKey,
   isAirplaneTravelComplete,
 } from '../helpers/airplaneTravelHelpers'
 import type {
@@ -24,11 +23,6 @@ interface UseAirplaneTravelOptions {
   onChange: (travel: AirplaneTravelData) => void
   onModeChange: (mode: AirplaneTravelMode) => void
   onRemove: (id: string) => void
-}
-
-const TRIP_TYPE_FALLBACK_LABELS: Record<AirplaneTravelType, string> = {
-  roundTrip: 'Aller-retour',
-  oneWay: 'Aller simple',
 }
 
 export function useAirplaneTravel({
@@ -68,21 +62,21 @@ export function useAirplaneTravel({
     edit: t('airplaneTravel.edit', 'Modifier'),
     remove: t('airplaneTravel.remove', 'Supprimer'),
     direction: t('airplaneTravel.route.direction', 'vers'),
-    typeOptions: AIRPLANE_TRAVEL_TYPE_OPTIONS.map((option) => ({
+    typeOptions: Object.values(AIRPLANE_TRAVEL_TYPE_OPTIONS).map((option) => ({
       value: option.value,
       label: t(option.labelKey, option.fallbackLabel),
     })),
   }
 
-  const tripTypeLabel = t(
-    getTripTypeLabelKey(travel.type),
-    TRIP_TYPE_FALLBACK_LABELS[travel.type]
-  )
+  const tripTypeConfig = AIRPLANE_TRAVEL_TYPE_OPTIONS[travel.type]
 
   const subtitle = isComplete
     ? t('airplaneTravel.summary', '{{tripType}} · {{count}} fois', {
         count: travel.count,
-        tripType: tripTypeLabel,
+        tripType: t(
+          tripTypeConfig.summaryLabelKey,
+          tripTypeConfig.summaryFallbackLabel
+        ),
       })
     : null
 
@@ -118,7 +112,6 @@ export function useAirplaneTravel({
     showTripType: isComplete,
     route,
     labels,
-    tripTypeLabel,
     subtitle,
     countInputValue: count.inputValue,
     canDecrement: count.canDecrement,

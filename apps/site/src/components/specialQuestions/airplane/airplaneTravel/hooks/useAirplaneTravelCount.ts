@@ -25,16 +25,18 @@ export function useAirplaneTravelCount({
     setInputValue(String(count))
   }
 
-  const getBaseCount = () => {
-    if (inputValue === '') return count
+  const parseValidCount = (value: string): number | null => {
+    if (value === '') return null
 
-    const parsedValue = Number(inputValue)
+    const parsedValue = Number(value)
 
     return Number.isInteger(parsedValue) &&
       parsedValue >= MIN_AIRPLANE_TRAVEL_COUNT
       ? parsedValue
-      : count
+      : null
   }
+
+  const getBaseCount = () => parseValidCount(inputValue) ?? count
 
   const commitCount = (nextCount: number) => {
     const normalizedCount = normalizeAirplaneTravelCount(nextCount)
@@ -52,15 +54,9 @@ export function useAirplaneTravelCount({
 
     setInputValue(nextValue)
 
-    if (nextValue === '') return
+    const parsedValue = parseValidCount(nextValue)
 
-    const parsedValue = Number(nextValue)
-
-    if (
-      Number.isInteger(parsedValue) &&
-      parsedValue >= MIN_AIRPLANE_TRAVEL_COUNT &&
-      parsedValue !== count
-    ) {
+    if (parsedValue !== null && parsedValue !== count) {
       onChange(parsedValue)
     }
   }

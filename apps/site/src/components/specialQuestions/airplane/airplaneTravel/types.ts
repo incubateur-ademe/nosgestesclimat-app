@@ -1,4 +1,4 @@
-import type { AirportOption } from '@/design-system/inputs/airportComboBox/useAirportComboBox'
+import type { AirportOption } from '@/design-system/inputs/airportComboBox/airportHelpers'
 
 export type AirplaneTravelMode = 'edit' | 'minified'
 
@@ -44,7 +44,6 @@ export interface AirplaneTravelProps {
   travel: AirplaneTravelData
   mode: AirplaneTravelMode
   title: string
-  headingLevel?: 2 | 3 | 4 | 5 | 6
   onChange: (travel: AirplaneTravelData) => void
   onModeChange: (mode: AirplaneTravelMode) => void
   onRemove: (id: string) => void

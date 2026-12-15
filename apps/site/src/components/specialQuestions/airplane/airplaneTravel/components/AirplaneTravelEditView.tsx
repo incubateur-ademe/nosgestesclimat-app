@@ -4,28 +4,24 @@ import Button from '@/design-system/buttons/Button'
 import AirportComboBox from '@/design-system/inputs/AirportComboBox'
 import { cn } from 'cn'
 import { Minus, Plus } from 'lucide-react'
-import { useEffect, useId, useRef, type ChangeEvent } from 'react'
+import { useId, type ChangeEvent } from 'react'
 
-import type { AirportOption } from '@/design-system/inputs/airportComboBox/useAirportComboBox'
+import type { AirportOption } from '@/design-system/inputs/airportComboBox/airportHelpers'
 
 import { MIN_AIRPLANE_TRAVEL_COUNT } from '../helpers/airplaneTravelHelpers'
 import type {
   AirplaneTravelData,
   AirplaneTravelLabels,
-  AirplaneTravelMode,
   AirplaneTravelType,
 } from '../types'
 
 interface AirplaneTravelEditViewProps {
   travel: AirplaneTravelData
-  mode: AirplaneTravelMode
   labels: AirplaneTravelLabels
   showTripType: boolean
   countInputValue: string
   canDecrement: boolean
   countAnnouncement: string
-  focusDepartureOnMount?: boolean
-  onFocusDepartureHandled?: () => void
   onDepartureChange: (airport: AirportOption) => void
   onDestinationChange: (airport: AirportOption) => void
   onTypeChange: (type: AirplaneTravelType) => void
@@ -37,14 +33,11 @@ interface AirplaneTravelEditViewProps {
 
 export default function AirplaneTravelEditView({
   travel,
-  mode,
   labels,
   showTripType,
   countInputValue,
   canDecrement,
   countAnnouncement,
-  focusDepartureOnMount = false,
-  onFocusDepartureHandled,
   onDepartureChange,
   onDestinationChange,
   onTypeChange,
@@ -56,22 +49,12 @@ export default function AirplaneTravelEditView({
   const id = useId()
   const countInputId = `airplane-travel-count-${id}`
   const typeInputName = `airplane-travel-type-${id}`
-  const containerRef = useRef<HTMLDivElement>(null)
-
-  useEffect(() => {
-    if (!focusDepartureOnMount) return
-
-    containerRef.current
-      ?.querySelector<HTMLInputElement>('input[role="combobox"]')
-      ?.focus()
-    onFocusDepartureHandled?.()
-  }, [focusDepartureOnMount, onFocusDepartureHandled])
 
   return (
-    <div ref={containerRef} className="flex flex-col gap-6">
+    <div className="flex flex-col gap-6">
       <div className="grid gap-6 sm:grid-cols-2">
         <AirportComboBox
-          key={`${travel.id}-departure-${mode}`}
+          key={`${travel.id}-departure`}
           name={`${travel.id}-departure`}
           label={labels.departure}
           defaultValue={travel.departure}
@@ -79,7 +62,7 @@ export default function AirplaneTravelEditView({
           required
         />
         <AirportComboBox
-          key={`${travel.id}-destination-${mode}`}
+          key={`${travel.id}-destination`}
           name={`${travel.id}-destination`}
           label={labels.destination}
           defaultValue={travel.destination}
