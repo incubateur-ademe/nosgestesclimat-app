@@ -1,46 +1,55 @@
+import type * as AirportSearchService from '@/services/airports/airport-search'
+import { AirportDataLoadError } from '@/services/airports/airport-search'
 import { act, renderHook, waitFor } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { CDG, LHR, ORY } from '../__tests__/fixtures'
 import { getAirportLabel, type AirportOption } from './airportHelpers'
 import { useAirportComboBox } from './useAirportComboBox'
 
-const { searchMock, getAirportsByCityMock, getAirportsByCityCodeMock } =
-  vi.hoisted(() => ({
-    searchMock: vi.fn(),
-    getAirportsByCityMock: vi.fn(),
-    getAirportsByCityCodeMock: vi.fn(),
-  }))
-
-vi.mock('airport-data-js/lite', () => ({
-  search: searchMock,
-  getAirportsByCity: getAirportsByCityMock,
-  getAirportsByCityCode: getAirportsByCityCodeMock,
+const { searchAirportsMock, getCityAirportsMock } = vi.hoisted(() => ({
+  searchAirportsMock: vi.fn(),
+  getCityAirportsMock: vi.fn(),
 }))
+
+vi.mock('@/services/airports/airport-search', async (importOriginal) => {
+  const actual = await importOriginal<typeof AirportSearchService>()
+  return {
+    ...actual,
+    searchAirports: searchAirportsMock,
+    getCityAirports: getCityAirportsMock,
+  }
+})
 
 describe('useAirportComboBox', () => {
   beforeEach(() => {
-    searchMock.mockReset()
-    searchMock.mockResolvedValue([CDG, LHR])
-    getAirportsByCityMock.mockReset()
-    getAirportsByCityMock.mockResolvedValue([])
-    getAirportsByCityCodeMock.mockReset()
-    getAirportsByCityCodeMock.mockResolvedValue([])
+    searchAirportsMock.mockReset()
+    searchAirportsMock.mockResolvedValue([CDG, LHR])
+    getCityAirportsMock.mockReset()
+    getCityAirportsMock.mockResolvedValue([])
   })
 
-  it('starts in loading state and becomes ready after the lazy import', async () => {
+  it('does not call the service on mount', () => {
     const { result } = renderHook(() => useAirportComboBox())
 
-    expect(result.current.status).toBe('loading')
-    expect(searchMock).not.toHaveBeenCalled()
+    expect(searchAirportsMock).not.toHaveBeenCalled()
+    expect(getCityAirportsMock).not.toHaveBeenCalled()
+    expect(result.current.loadError).toBe(false)
+    expect(result.current.isBusy).toBe(false)
+  })
 
-    await waitFor(() => expect(result.current.status).toBe('ready'))
-    expect(searchMock).not.toHaveBeenCalled()
+  it('calls the service on the first valid search', async () => {
+    const { result } = renderHook(() => useAirportComboBox())
+
+    act(() => result.current.handleInputValueChange('pa'))
+
+    await waitFor(() => expect(result.current.results).toEqual([CDG, LHR]))
+    expect(searchAirportsMock).toHaveBeenCalledWith('pa', { limit: 10 })
   })
 
   it('ignores stale search responses', async () => {
     let resolveFirstSearch: ((airports: AirportOption[]) => void) | undefined
 
-    searchMock
+    searchAirportsMock
       .mockImplementationOnce(
         () =>
           new Promise((resolve) => {
@@ -50,8 +59,6 @@ describe('useAirportComboBox', () => {
       .mockResolvedValueOnce([LHR])
 
     const { result } = renderHook(() => useAirportComboBox())
-
-    await waitFor(() => expect(result.current.status).toBe('ready'))
 
     act(() => result.current.handleInputValueChange('pa'))
     act(() => result.current.handleInputValueChange('paris'))
@@ -69,8 +76,6 @@ describe('useAirportComboBox', () => {
   it('clears results when the input goes back to the selected label', async () => {
     const { result } = renderHook(() => useAirportComboBox())
 
-    await waitFor(() => expect(result.current.status).toBe('ready'))
-
     act(() => result.current.handleValueChange(CDG))
     act(() => result.current.handleInputValueChange('lond'))
 
@@ -86,8 +91,6 @@ describe('useAirportComboBox', () => {
   it('clears results without searching when the input is emptied', async () => {
     const { result } = renderHook(() => useAirportComboBox())
 
-    await waitFor(() => expect(result.current.status).toBe('ready'))
-
     act(() => result.current.handleInputValueChange('paris'))
     await waitFor(() => expect(result.current.results).toEqual([CDG, LHR]))
 
@@ -96,13 +99,11 @@ describe('useAirportComboBox', () => {
     expect(result.current.results).toEqual([])
     expect(result.current.canSearch).toBe(false)
     expect(result.current.isBusy).toBe(false)
-    expect(searchMock).toHaveBeenCalledTimes(1)
+    expect(searchAirportsMock).toHaveBeenCalledTimes(1)
   })
 
-  it('restores the selected label when the popup closes', async () => {
+  it('restores the selected label when the popup closes', () => {
     const { result } = renderHook(() => useAirportComboBox())
-
-    await waitFor(() => expect(result.current.status).toBe('ready'))
 
     act(() => result.current.handleValueChange(CDG))
     act(() => result.current.handleInputValueChange('lond'))
@@ -115,30 +116,44 @@ describe('useAirportComboBox', () => {
     expect(result.current.canSearch).toBe(false)
   })
 
-  it('falls back to the city code when the city is empty', async () => {
+  it('loads city airports when the popup opens with a selected airport', async () => {
+    getCityAirportsMock.mockResolvedValue([ORY])
+
+    const { result } = renderHook(() =>
+      useAirportComboBox({ defaultValue: CDG })
+    )
+
+    act(() => result.current.handleOpenChange(true))
+
+    await waitFor(() => expect(result.current.results).toEqual([CDG, ORY]))
+    expect(getCityAirportsMock).toHaveBeenCalledWith({
+      city: 'Paris',
+      cityCode: undefined,
+    })
+  })
+
+  it('passes the selected airport city code to the service', async () => {
     const airportWithoutCity = { ...CDG, city: '', city_code: 'PAR' }
-    getAirportsByCityCodeMock.mockResolvedValue([ORY])
+    getCityAirportsMock.mockResolvedValue([ORY])
 
     const { result } = renderHook(() =>
       useAirportComboBox({ defaultValue: airportWithoutCity })
     )
 
-    await waitFor(() => expect(result.current.status).toBe('ready'))
-
     act(() => result.current.handleOpenChange(true))
 
     await waitFor(() =>
-      expect(getAirportsByCityCodeMock).toHaveBeenCalledWith('PAR')
-    )
-    await waitFor(() =>
       expect(result.current.results).toEqual([airportWithoutCity, ORY])
     )
-    expect(getAirportsByCityMock).not.toHaveBeenCalled()
+    expect(getCityAirportsMock).toHaveBeenCalledWith({
+      city: '',
+      cityCode: 'PAR',
+    })
   })
 
   it('ignores a city response arriving after the user starts typing', async () => {
     let resolveCity: ((airports: AirportOption[]) => void) | undefined
-    getAirportsByCityMock.mockImplementationOnce(
+    getCityAirportsMock.mockImplementationOnce(
       () =>
         new Promise((resolve) => {
           resolveCity = resolve
@@ -149,11 +164,12 @@ describe('useAirportComboBox', () => {
       useAirportComboBox({ defaultValue: CDG })
     )
 
-    await waitFor(() => expect(result.current.status).toBe('ready'))
-
     act(() => result.current.handleOpenChange(true))
     await waitFor(() =>
-      expect(getAirportsByCityMock).toHaveBeenCalledWith('Paris')
+      expect(getCityAirportsMock).toHaveBeenCalledWith({
+        city: 'Paris',
+        cityCode: undefined,
+      })
     )
 
     act(() => result.current.handleInputValueChange('lond'))
@@ -170,7 +186,7 @@ describe('useAirportComboBox', () => {
 
   it('ignores a city response arriving after the popup closes', async () => {
     let resolveCity: ((airports: AirportOption[]) => void) | undefined
-    getAirportsByCityMock.mockImplementationOnce(
+    getCityAirportsMock.mockImplementationOnce(
       () =>
         new Promise((resolve) => {
           resolveCity = resolve
@@ -181,11 +197,12 @@ describe('useAirportComboBox', () => {
       useAirportComboBox({ defaultValue: CDG })
     )
 
-    await waitFor(() => expect(result.current.status).toBe('ready'))
-
     act(() => result.current.handleOpenChange(true))
     await waitFor(() =>
-      expect(getAirportsByCityMock).toHaveBeenCalledWith('Paris')
+      expect(getCityAirportsMock).toHaveBeenCalledWith({
+        city: 'Paris',
+        cityCode: undefined,
+      })
     )
 
     act(() => result.current.handleOpenChange(false))
@@ -197,5 +214,54 @@ describe('useAirportComboBox', () => {
     })
 
     expect(result.current.results).toEqual([CDG])
+  })
+
+  it('sets loadError and closes the popup when the library cannot be loaded', async () => {
+    searchAirportsMock.mockRejectedValueOnce(
+      new AirportDataLoadError(new Error('Import failed'))
+    )
+
+    const { result } = renderHook(() => useAirportComboBox())
+
+    act(() => result.current.handleOpenChange(true))
+    expect(result.current.open).toBe(true)
+
+    act(() => result.current.handleInputValueChange('pa'))
+
+    await waitFor(() => expect(result.current.loadError).toBe(true))
+    expect(result.current.open).toBe(false)
+    expect(result.current.results).toEqual([])
+    expect(result.current.isBusy).toBe(false)
+  })
+
+  it('clears loadError and retries on a new search attempt', async () => {
+    searchAirportsMock
+      .mockRejectedValueOnce(
+        new AirportDataLoadError(new Error('Import failed'))
+      )
+      .mockResolvedValueOnce([CDG])
+
+    const { result } = renderHook(() => useAirportComboBox())
+
+    act(() => result.current.handleInputValueChange('pa'))
+    await waitFor(() => expect(result.current.loadError).toBe(true))
+
+    act(() => result.current.handleInputValueChange('paris'))
+
+    await waitFor(() => expect(result.current.loadError).toBe(false))
+    await waitFor(() => expect(result.current.results).toEqual([CDG]))
+    expect(searchAirportsMock).toHaveBeenCalledTimes(2)
+  })
+
+  it('keeps loadError false when a search fails for another reason', async () => {
+    searchAirportsMock.mockRejectedValueOnce(new Error('Search failed'))
+
+    const { result } = renderHook(() => useAirportComboBox())
+
+    act(() => result.current.handleInputValueChange('pa'))
+
+    await waitFor(() => expect(result.current.isBusy).toBe(false))
+    expect(result.current.results).toEqual([])
+    expect(result.current.loadError).toBe(false)
   })
 })

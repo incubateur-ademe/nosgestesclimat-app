@@ -1,21 +1,20 @@
 'use client'
 
-import type * as AirportData from 'airport-data-js/lite'
-import type { Dispatch, RefObject, SetStateAction } from 'react'
-import { useCallback, useEffect, useId, useRef, useState } from 'react'
+import type { Dispatch, SetStateAction } from 'react'
+import { useCallback, useEffect, useId, useState } from 'react'
 
 import { useClientTranslation } from '@/hooks/useClientTranslation'
+import {
+  AirportDataLoadError,
+  getCityAirports,
+  searchAirports,
+} from '@/services/airports/airport-search'
 
 import {
   getAirportLabel,
   getSearchQuery,
-  mapToAirportOption,
   type AirportOption,
 } from './airportHelpers'
-
-type AirportDataModule = typeof AirportData
-
-type Status = 'loading' | 'ready' | 'error'
 
 interface UseAirportComboBoxOptions {
   defaultValue?: AirportOption | null
@@ -49,30 +48,34 @@ export function useAirportComboBox({
     defaultValue ? getAirportLabel(defaultValue) : ''
   )
   const [open, setOpen] = useState(false)
+  const [loadError, setLoadError] = useState(false)
+
+  const handleLoadStart = useCallback(() => {
+    setLoadError(false)
+  }, [])
 
   const handleLoadError = useCallback(() => {
     setOpen(false)
+    setLoadError(true)
   }, [])
-
-  const { status, moduleRef } = useAirportDataModule(handleLoadError)
 
   const { results, setResults, isSearching, setIsSearching } = useAirportSearch(
     {
       inputValue,
       limit,
-      moduleRef,
+      onLoadError: handleLoadError,
+      onLoadStart: handleLoadStart,
       selectedAirport,
-      status,
     }
   )
 
   useAirportCityFallback({
     inputValue,
-    moduleRef,
+    onLoadError: handleLoadError,
+    onLoadStart: handleLoadStart,
     open,
     selectedAirport,
     setResults,
-    status,
   })
 
   const restoreSelectedLabel = useCallback(() => {
@@ -129,19 +132,19 @@ export function useAirportComboBox({
   )
 
   const canSearch = getSearchQuery(inputValue, selectedAirport) !== ''
-  const isBusy = status === 'loading' || (isSearching && canSearch)
+  const isBusy = isSearching && canSearch
 
   const describedBy =
     [
       helperText ? helperTextId : null,
       error ? errorId : null,
-      status === 'error' ? loadErrorId : null,
+      loadError ? loadErrorId : null,
     ]
       .filter(Boolean)
       .join(' ') || undefined
 
   const emptyMessage = (() => {
-    if (status === 'error') return null
+    if (loadError) return null
 
     if (isBusy) {
       return t('airportComboBox.searching', 'Recherche…')
@@ -169,7 +172,7 @@ export function useAirportComboBox({
   )
 
   return {
-    status,
+    loadError,
     isBusy,
     canSearch,
     inputValue,
@@ -192,78 +195,53 @@ export function useAirportComboBox({
   }
 }
 
-/** Loads the airport dataset lazily and reports its availability. */
-function useAirportDataModule(onError: () => void) {
-  const [status, setStatus] = useState<Status>('loading')
-  const moduleRef = useRef<AirportDataModule | null>(null)
-
-  useEffect(() => {
-    let cancelled = false
-
-    import('airport-data-js/lite')
-      .then((airportData) => {
-        if (cancelled) return
-        moduleRef.current = airportData
-        setStatus('ready')
-      })
-      .catch(() => {
-        if (cancelled) return
-        moduleRef.current = null
-        setStatus('error')
-        onError()
-      })
-
-    return () => {
-      cancelled = true
-    }
-  }, [onError])
-
-  return { status, moduleRef }
-}
-
 /** Searches the dataset for the current input and exposes the result list. */
 function useAirportSearch({
   inputValue,
   limit,
-  moduleRef,
+  onLoadError,
+  onLoadStart,
   selectedAirport,
-  status,
 }: {
   inputValue: string
   limit: number
-  moduleRef: RefObject<AirportDataModule | null>
+  onLoadError: () => void
+  onLoadStart: () => void
   selectedAirport: AirportOption | null
-  status: Status
 }) {
   const [results, setResults] = useState<AirportOption[]>([])
   const [isSearching, setIsSearching] = useState(false)
 
   useEffect(() => {
-    const airportData = moduleRef.current
-    if (status !== 'ready' || !airportData) return
-
     const searchQuery = getSearchQuery(inputValue, selectedAirport)
     if (!searchQuery) return
 
     let cancelled = false
 
-    airportData
-      .search(searchQuery, { limit })
-      .then((airports) => {
+    const runSearch = async () => {
+      onLoadStart()
+
+      try {
+        const airports = await searchAirports(searchQuery, { limit })
         if (cancelled) return
-        setResults(airports.map(mapToAirportOption))
+        setResults(airports)
         setIsSearching(false)
-      })
-      .catch(() => {
+      } catch (error) {
         if (cancelled) return
         setResults([])
         setIsSearching(false)
-      })
+        if (error instanceof AirportDataLoadError) {
+          onLoadError()
+        }
+      }
+    }
+
+    void runSearch()
 
     return () => {
       cancelled = true
     }
-  }, [inputValue, limit, moduleRef, selectedAirport, status])
+  }, [inputValue, limit, onLoadError, onLoadStart, selectedAirport])
 
   return { results, setResults, isSearching, setIsSearching }
 }
@@ -271,50 +249,43 @@ function useAirportSearch({
 /** Loads the selected airport's city airports while the list shows its label. */
 function useAirportCityFallback({
   inputValue,
-  moduleRef,
+  onLoadError,
+  onLoadStart,
   open,
   selectedAirport,
   setResults,
-  status,
 }: {
   inputValue: string
-  moduleRef: RefObject<AirportDataModule | null>
+  onLoadError: () => void
+  onLoadStart: () => void
   open: boolean
   selectedAirport: AirportOption | null
   setResults: Dispatch<SetStateAction<AirportOption[]>>
-  status: Status
 }) {
   useEffect(() => {
-    if (status !== 'ready' || !open || !selectedAirport) return
+    if (!open || !selectedAirport) return
     if (inputValue !== getAirportLabel(selectedAirport)) return
-
-    const airportData = moduleRef.current
-    if (!airportData) return
 
     const selected = selectedAirport
     let cancelled = false
     const isCancelled = () => cancelled
 
     const loadCityContext = async () => {
+      onLoadStart()
+
       try {
-        let airports = selected.city
-          ? await airportData.getAirportsByCity(selected.city)
-          : []
+        const airports = await getCityAirports({
+          city: selected.city,
+          cityCode: selected.city_code,
+        })
 
         if (isCancelled()) return
 
-        if (airports.length === 0 && selected.city_code) {
-          airports = await airportData.getAirportsByCityCode(selected.city_code)
-        }
-
-        if (isCancelled()) return
-
-        const cityResults = airports.map(mapToAirportOption)
-        const withSelected = cityResults.some(
+        const withSelected = airports.some(
           (result) => result.iata === selected.iata
         )
-          ? cityResults
-          : [selected, ...cityResults]
+          ? airports
+          : [selected, ...airports]
         const uniqueResults = withSelected.filter(
           (result, index, list) =>
             list.findIndex((candidate) => candidate.iata === result.iata) ===
@@ -322,10 +293,13 @@ function useAirportCityFallback({
         )
 
         setResults(uniqueResults)
-      } catch {
-        if (!isCancelled()) {
-          setResults([selected])
+      } catch (error) {
+        if (isCancelled()) return
+        if (error instanceof AirportDataLoadError) {
+          onLoadError()
+          return
         }
+        setResults([selected])
       }
     }
 
@@ -334,5 +308,5 @@ function useAirportCityFallback({
     return () => {
       cancelled = true
     }
-  }, [inputValue, moduleRef, open, selectedAirport, setResults, status])
+  }, [inputValue, onLoadError, onLoadStart, open, selectedAirport, setResults])
 }

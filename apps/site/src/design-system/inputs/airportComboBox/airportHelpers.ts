@@ -1,23 +1,9 @@
-import type { Airport } from 'airport-data-js/lite'
+import type { Airport } from '@/services/airports/airport-search'
 
-export interface AirportOption {
-  iata: string
-  airport: string
-  city: string
-  country_code: string
-  city_code?: string
-}
+export type AirportOption = Airport
 
 export const getAirportLabel = (airport: AirportOption) =>
   `${airport.airport.replace(/\s+Airport$/i, '')} (${airport.iata})`
-
-export const mapToAirportOption = (airport: Airport): AirportOption => ({
-  iata: airport.iata,
-  airport: airport.airport,
-  city: airport.city,
-  country_code: airport.country_code,
-  city_code: airport.city_code,
-})
 
 export const isSearchable = (query: string) => query.trim().length >= 2
 

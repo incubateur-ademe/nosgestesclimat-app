@@ -53,7 +53,7 @@ export default function AirportComboBox({
   className,
 }: AirportComboBoxProps) {
   const {
-    status,
+    loadError,
     isBusy,
     inputValue,
     results,
@@ -161,7 +161,7 @@ export default function AirportComboBox({
         </ComboboxContent>
       </Combobox>
 
-      {status === 'error' ? (
+      {loadError ? (
         <span
           id={loadErrorId}
           role="alert"
