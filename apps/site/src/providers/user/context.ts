@@ -1,8 +1,8 @@
 'use client'
 
+import type { Tutorials, User } from '@/types/simulation'
 import type { Dispatch, SetStateAction } from 'react'
 import { createContext } from 'react'
-import type { Tutorials, User } from '../../types'
 
 interface UserContextType {
   user: User | null

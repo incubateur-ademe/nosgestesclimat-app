@@ -1,7 +1,8 @@
 'use client'
 
+import useAnswer from '@/hooks/simulation/useAnswer'
+import useQuestion from '@/hooks/simulation/useQuestion'
 import { useClientTranslation } from '@/hooks/useClientTranslation'
-import { useAnswer, useQuestion } from '@/publicodes-state'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import { useCallback, useState } from 'react'
 

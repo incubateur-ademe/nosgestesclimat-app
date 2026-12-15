@@ -14,7 +14,7 @@ import {
 } from '@/helpers/server/model/models'
 import { useIframe } from '@/hooks/useIframe'
 import { useLocale } from '@/hooks/useLocale'
-import { useUser } from '@/publicodes-state'
+import useUser from '@/hooks/user/useUser'
 import { isServerSide } from '@/utils/nextjs/isServerSide'
 import Trans from './trans/TransClient'
 

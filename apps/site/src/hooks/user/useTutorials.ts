@@ -1,5 +1,5 @@
+import type { Tutorials } from '@/types/simulation'
 import type { Dispatch, SetStateAction } from 'react'
-import type { Tutorials } from '../../../types'
 interface Props {
   setTutorials: Dispatch<SetStateAction<Tutorials>>
 }

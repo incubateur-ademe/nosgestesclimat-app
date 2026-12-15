@@ -1,7 +1,7 @@
 'use client'
 
-import { useSimulationMeta } from '@/components/providers/SimulationMetaProvider'
-import { useSimulator } from '@/publicodes-state'
+import { useSimulationMeta } from '@/providers/SimulationMetaProvider'
+import { useSimulator } from '@/providers/simulator/SimulatorProvider'
 import { updateSimulationSituation } from '@/services/simulations/update-simulation-situation'
 import type { UpdateSimulationSituationPayload } from '@/services/simulations/update-simulation-situation-payload.schema'
 import { useDebounce } from '@/utils/debounce'

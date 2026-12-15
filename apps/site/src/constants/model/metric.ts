@@ -1,4 +1,4 @@
-import type { Metric } from '@/publicodes-state/types'
+import type { Metric } from '@/types/simulation'
 
 export const carboneMetric = 'carbone' as const
 

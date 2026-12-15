@@ -3,9 +3,9 @@ import rules from '@incubateur-ademe/nosgestesclimat/public/co2-model.FR-lang.fr
 import { act, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import useAnswer from '../../../hooks/useAnswer/useAnswer'
-import useQuestion from '../../../hooks/useQuestion/useQuestion'
-import SimulatorProvider, { useRule, useSimulator } from '../provider'
+import useAnswer from '@/hooks/simulation/useAnswer'
+import useQuestion from '@/hooks/simulation/useQuestion'
+import SimulatorProvider, { useRule, useSimulator } from '../SimulatorProvider'
 
 const CAR_USER_QUESTION =
   'transport . voiture . utilisateur' satisfies DottedName

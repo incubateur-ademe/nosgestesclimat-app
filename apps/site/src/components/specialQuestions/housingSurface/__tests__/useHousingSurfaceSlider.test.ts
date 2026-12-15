@@ -7,9 +7,12 @@ const { useAnswerMock, useQuestionMock } = vi.hoisted(() => ({
   useQuestionMock: vi.fn(),
 }))
 
-vi.mock('@/publicodes-state', () => ({
-  useAnswer: useAnswerMock,
-  useQuestion: useQuestionMock,
+vi.mock('@/hooks/simulation/useAnswer', () => ({
+  default: useAnswerMock,
+}))
+
+vi.mock('@/hooks/simulation/useQuestion', () => ({
+  default: useQuestionMock,
 }))
 
 vi.mock('@/hooks/useClientTranslation', () => ({

@@ -1,5 +1,4 @@
 import { useCookieManagement } from '@/components/cookies/useCookieManagement'
-import { useSimulationMeta } from '@/components/providers/SimulationMetaProvider'
 import {
   gtmSimulationCompleted,
   gtmSimulationStarted,
@@ -9,7 +8,9 @@ import {
   captureSimulationFirstQuestionSeen,
   captureSimulationStarted,
 } from '@/constants/tracking/trackers'
-import { useFormFlow, useSimulator } from '@/publicodes-state'
+import { useFormFlow } from '@/providers/form/FormFlowProvider'
+import { useSimulationMeta } from '@/providers/SimulationMetaProvider'
+import { useSimulator } from '@/providers/simulator/SimulatorProvider'
 import { trackEvent } from '@/utils/analytics/trackEvent'
 import { trackGTMEvent } from '@/utils/analytics/trackGTMEvent'
 import {

@@ -21,7 +21,7 @@ import {
   useOptimistic,
   useState,
 } from 'react'
-import { useOptionalSimulator } from '../simulatorProvider/provider'
+import { useOptionalSimulator } from '../simulator/SimulatorProvider'
 
 const FormFlowContext = createContext<FormFlow | undefined>(undefined)
 

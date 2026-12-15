@@ -1,9 +1,9 @@
 'use client'
 
+import { useAnswerDrafts } from '@/providers/simulator/SimulatorProvider'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import type { AnswerView, CommitScheduler } from '@nosgestesclimat/simulator'
 import { useEffect, useMemo } from 'react'
-import { useAnswerDrafts } from '../../providers/simulatorProvider/provider'
 
 interface QuestionCommitScheduler extends CommitScheduler {
   flush: () => void

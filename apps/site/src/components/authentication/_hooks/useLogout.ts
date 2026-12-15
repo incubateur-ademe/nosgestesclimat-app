@@ -1,7 +1,7 @@
 'use client'
 
 import { STORAGE_KEY } from '@/constants/storage'
-import { useUser } from '@/publicodes-state'
+import useUser from '@/hooks/user/useUser'
 import { logout } from '@/services/auth/logout'
 import { PostHog } from '@/services/tracking/Posthog'
 import { safeLocalStorage } from '@/utils/browser/safeLocalStorage'

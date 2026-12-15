@@ -1,7 +1,7 @@
 import QueryClientProviderWrapper from '@/app/[locale]/_components/mainLayoutProviders/QueryClientProviderWrapper'
 import { t } from '@/helpers/metadata/fakeMetadataT'
 import { getCommonMetadata } from '@/helpers/metadata/getCommonMetadata'
-import { UserProvider } from '@/publicodes-state'
+import UserProvider from '@/providers/user/UserProvider'
 import { getUserSession } from '@/services/auth/get-user-session'
 import type { PropsWithChildren } from 'react'
 

@@ -9,7 +9,7 @@ import { useIframe } from '@/hooks/useIframe'
 
 import CategoryIllustration from '@/app/[locale]/simulateur/(simulator-flow)/(root)/bilan/_components/summary/CategoryIllustration'
 import { useIsClient } from '@/hooks/useIsClient'
-import { useFormFlow } from '@/publicodes-state'
+import { useFormFlow } from '@/providers/form/FormFlowProvider'
 import { cn } from 'cn'
 import { useEffect } from 'react'
 import { useCompleteSimulation } from '../_hooks/useCompleteSimulation'

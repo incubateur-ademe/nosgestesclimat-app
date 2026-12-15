@@ -8,7 +8,8 @@ import {
   getBorderCategoryColor,
   getTextCategoryColor,
 } from '@/helpers/getCategoryColorClass'
-import { useFormFlow, useRule, useSimulator } from '@/publicodes-state'
+import { useFormFlow } from '@/providers/form/FormFlowProvider'
+import { useRule, useSimulator } from '@/providers/simulator/SimulatorProvider'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import { motion } from 'framer-motion'
 

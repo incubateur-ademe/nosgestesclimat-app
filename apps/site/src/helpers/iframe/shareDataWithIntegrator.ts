@@ -1,5 +1,5 @@
 import { carboneMetric, eauMetric } from '@/constants/model/metric'
-import type { ComputedResults } from '@/publicodes-state/types'
+import type { ComputedResults } from '@/types/simulation'
 import { postMessageToIntegrator } from './postMessageToIntegrator'
 
 export function shareDataWithIntegrator(computedResults: ComputedResults) {

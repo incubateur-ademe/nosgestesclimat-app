@@ -1,9 +1,9 @@
 'use client'
 
+import userContext from '@/providers/user/context'
+import type { User } from '@/types/simulation'
 import { useCallback, useContext } from 'react'
-import userContext from '../../providers/userProvider/context'
-import type { User } from '../../types'
-import useTutorials from './hooks/useTutorials'
+import useTutorials from './useTutorials'
 
 /**
  * A hook to get and set every info about a user

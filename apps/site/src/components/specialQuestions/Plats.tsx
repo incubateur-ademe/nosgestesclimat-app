@@ -1,5 +1,5 @@
 import Question from '@/components/form/Question'
-import { useQuestion } from '@/publicodes-state'
+import useQuestion from '@/hooks/simulation/useQuestion'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import DishesNumberInfo from './plats/DishesNumberInfo'
 

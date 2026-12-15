@@ -1,7 +1,7 @@
 import { getCachedRules } from '@/helpers/modelFetching/getCachedRules'
 import type { Simulation } from '@/helpers/server/model/simulations'
 import type { Locale } from '@/i18nConfig'
-import type { Metric } from '@/publicodes-state/types'
+import type { Metric } from '@/types/simulation'
 import { getLastCompletedSimulation } from '@/services/simulations/get-last-completed-simulation'
 import type { Group } from '@/types/groups'
 import type { AppUser } from '@nosgestesclimat/core/features/auth/types/user-session'
