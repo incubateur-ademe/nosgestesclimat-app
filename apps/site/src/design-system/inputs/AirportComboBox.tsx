@@ -59,7 +59,7 @@ export default function AirportComboBox({
     inputValue,
     results,
     selectedAirport,
-    open,
+    isOpen,
     handleOpenChange,
     handleInputValueChange,
     handleValueChange,
@@ -108,7 +108,7 @@ export default function AirportComboBox({
         onValueChange={handleValueChange}
         inputValue={inputValue}
         onInputValueChange={handleInputValueChange}
-        open={open}
+        open={isOpen}
         onOpenChange={handleOpenChange}
         filter={null}
         itemToStringLabel={getAirportLabel}
