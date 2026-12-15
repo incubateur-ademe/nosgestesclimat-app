@@ -2,7 +2,11 @@ import { act, renderHook } from '@testing-library/react'
 import { useState, type ChangeEvent } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 
-import { useAirplaneTravelCount } from '../useAirplaneTravelCount'
+import { MIN_AIRPLANE_TRAVEL_COUNT } from '../../constants'
+import {
+  normalizeAirplaneTravelCount,
+  useAirplaneTravelCount,
+} from '../useAirplaneTravelCount'
 
 const changeEvent = (value: string) =>
   ({ target: { value } }) as ChangeEvent<HTMLInputElement>
@@ -100,5 +104,27 @@ describe('useAirplaneTravelCount', () => {
     rerender({ count: 5 })
 
     expect(result.current.inputValue).toBe('5')
+  })
+})
+
+describe('normalizeAirplaneTravelCount', () => {
+  it('falls back to the minimum for non-finite values', () => {
+    expect(normalizeAirplaneTravelCount(Number.NaN)).toBe(
+      MIN_AIRPLANE_TRAVEL_COUNT
+    )
+    expect(normalizeAirplaneTravelCount(Number.POSITIVE_INFINITY)).toBe(
+      MIN_AIRPLANE_TRAVEL_COUNT
+    )
+  })
+
+  it('clamps values below the minimum', () => {
+    expect(normalizeAirplaneTravelCount(0)).toBe(MIN_AIRPLANE_TRAVEL_COUNT)
+    expect(normalizeAirplaneTravelCount(-4)).toBe(MIN_AIRPLANE_TRAVEL_COUNT)
+  })
+
+  it('keeps valid integers and truncates decimals', () => {
+    expect(normalizeAirplaneTravelCount(1)).toBe(1)
+    expect(normalizeAirplaneTravelCount(12)).toBe(12)
+    expect(normalizeAirplaneTravelCount(2.9)).toBe(2)
   })
 })

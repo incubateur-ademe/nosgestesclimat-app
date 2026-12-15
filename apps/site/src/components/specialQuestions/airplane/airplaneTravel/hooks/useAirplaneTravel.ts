@@ -3,19 +3,43 @@
 import type { Airport } from '@/design-system/inputs/AirportComboBox'
 import { useClientTranslation } from '@/hooks/useClientTranslation'
 
-import {
-  AIRPLANE_TRAVEL_TYPE_OPTIONS,
-  getAirplaneTravelRoute,
-  getAirplaneTravelViewMode,
-  isAirplaneTravelComplete,
-} from '../helpers/airplaneTravelHelpers'
 import type {
   AirplaneTravelData,
   AirplaneTravelLabels,
   AirplaneTravelMode,
+  AirplaneTravelRoute,
   AirplaneTravelType,
+  CompleteAirplaneTravel,
 } from '../types'
 import { useAirplaneTravelCount } from './useAirplaneTravelCount'
+
+export interface AirplaneTravelTypeOptionConfig {
+  value: AirplaneTravelType
+  labelKey: string
+  fallbackLabel: string
+  summaryLabelKey: string
+  summaryFallbackLabel: string
+}
+
+export const AIRPLANE_TRAVEL_TYPE_OPTIONS: Record<
+  AirplaneTravelType,
+  AirplaneTravelTypeOptionConfig
+> = {
+  roundTrip: {
+    value: 'roundTrip',
+    labelKey: 'airplaneTravel.type.roundTrip',
+    fallbackLabel: 'Aller retour',
+    summaryLabelKey: 'airplaneTravel.type.roundTripSummary',
+    summaryFallbackLabel: 'Aller-retour',
+  },
+  oneWay: {
+    value: 'oneWay',
+    labelKey: 'airplaneTravel.type.oneWay',
+    fallbackLabel: 'Aller simple',
+    summaryLabelKey: 'airplaneTravel.type.oneWaySummary',
+    summaryFallbackLabel: 'Aller simple',
+  },
+}
 
 interface UseAirplaneTravelOptions {
   travel: AirplaneTravelData
@@ -127,3 +151,24 @@ export function useAirplaneTravel({
     remove,
   }
 }
+
+export const getAirportDisplayName = (airport: Airport): string =>
+  airport.airport.replace(/\s+Airport$/i, '')
+
+export const isAirplaneTravelComplete = (
+  travel: AirplaneTravelData
+): travel is CompleteAirplaneTravel =>
+  travel.departure !== null && travel.destination !== null
+
+export const getAirplaneTravelViewMode = (
+  mode: AirplaneTravelMode,
+  travel: AirplaneTravelData
+): AirplaneTravelMode =>
+  mode === 'minified' && isAirplaneTravelComplete(travel) ? 'minified' : 'edit'
+
+export const getAirplaneTravelRoute = (
+  travel: CompleteAirplaneTravel
+): AirplaneTravelRoute => ({
+  from: getAirportDisplayName(travel.departure),
+  to: getAirportDisplayName(travel.destination),
+})

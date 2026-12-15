@@ -2,10 +2,7 @@
 
 import { useState, type ChangeEvent } from 'react'
 
-import {
-  MIN_AIRPLANE_TRAVEL_COUNT,
-  normalizeAirplaneTravelCount,
-} from '../helpers/airplaneTravelHelpers'
+import { MIN_AIRPLANE_TRAVEL_COUNT } from '../constants'
 
 interface UseAirplaneTravelCountOptions {
   count: number
@@ -84,4 +81,10 @@ export function useAirplaneTravelCount({
     increment,
     decrement,
   }
+}
+
+export const normalizeAirplaneTravelCount = (value: number): number => {
+  if (!Number.isFinite(value)) return MIN_AIRPLANE_TRAVEL_COUNT
+
+  return Math.max(MIN_AIRPLANE_TRAVEL_COUNT, Math.trunc(value))
 }
