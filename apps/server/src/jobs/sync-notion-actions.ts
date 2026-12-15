@@ -105,9 +105,9 @@ export const NotionActionRowSchema = v.pipe(
     ),
     published_at: nullishString(v.pipe(v.string(), v.toDate())),
     rule_id: v.pipe(trimmedLowercaseString, v.uuid()),
+    rule_name: v.pipe(trimmedString, v.nonEmpty()),
     // A Notion checkbox: absent only when the column is
     targeted: v.nullish(v.boolean()),
-    rule_name: nullishTrimmedString,
     slug: v.pipe(trimmedLowercaseString, v.slug()),
     tracking_id: v.pipe(trimmedLowercaseString, trackingIdSchema),
     front_title_fr: trimmedString,
@@ -139,7 +139,7 @@ export const NotionActionRowSchema = v.pipe(
 type NotionActionRow = InferOutput<typeof NotionActionRowSchema>
 
 /** A valid row, with the id of the Rule row its `rule_name` names. */
-type LinkedNotionActionRow = NotionActionRow & { ruleIdV2: number | null }
+type LinkedNotionActionRow = NotionActionRow & { ruleIdV2: number }
 
 export interface NotionRawRow {
   ID?: string | number
@@ -261,8 +261,8 @@ export async function syncNotionActions({
 }
 
 /**
- * Keeps the rows that parse, name a known theme and, when they name a rule,
- * name one already stored: the sync never creates a Rule row.
+ * Keeps the rows that parse, name a known theme and name a rule already
+ * stored: the sync never creates a Rule row.
  */
 function validateNotionRows(
   themes: Theme[],
@@ -293,8 +293,7 @@ function validateNotionRows(
       invalidRows.push({ row, reason: 'invalid_theme' })
       continue
     }
-    const ruleName = result.output.rule_name
-    const ruleIdV2 = ruleName ? ruleIds.get(ruleName) : null
+    const ruleIdV2 = ruleIds.get(result.output.rule_name)
     if (ruleIdV2 === undefined) {
       invalidRows.push({ row, reason: 'unknown_rule' })
       continue
