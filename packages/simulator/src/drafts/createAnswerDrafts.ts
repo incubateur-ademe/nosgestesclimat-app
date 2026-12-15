@@ -39,56 +39,49 @@ export function createAnswerDrafts({
     writeDrafts({ ...drafts, [name]: answer })
   }
 
-  const answerQuestion = (
-    name: DottedName,
-    answer: Answer,
-    options?: { fold?: boolean }
-  ) => {
-    dropDraft(name)
-    simulator.answerQuestion(name, answer, options)
-  }
-
-  const applySuggestion = (name: DottedName, label: string) => {
-    dropDraft(name)
-    simulator.applySuggestion(name, label)
-  }
-
-  const clearAnswer = (name: DottedName) => {
-    dropDraft(name)
-    simulator.clearAnswer(name)
-  }
-
-  const commitDraft = (name: DottedName, options?: { fold?: boolean }) => {
-    const draft = drafts[name]
-    if (!draft) return
-    dropDraft(name)
-    simulator.answerQuestion(name, draft, options)
-  }
-
-  const getAnswerDraft = (
-    name: DottedName,
-    commitScheduler?: CommitScheduler
-  ): AnswerDraftView | undefined =>
-    getAnswerDraftView({
-      simulator,
-      name,
-      draft: drafts[name],
-      actions: {
-        stage: (answer) => setDraft(name, answer),
-        commit: (answer) => answerQuestion(name, answer),
-      },
-      commitScheduler,
-    })
-
   return {
     get drafts(): AnswerDraftMap {
       return drafts
     },
-    getAnswerDraft,
-    commitDraft,
-    answerQuestion,
-    applySuggestion,
-    clearAnswer,
+    getAnswerDraft: (
+      name: DottedName,
+      commitScheduler?: CommitScheduler
+    ): AnswerDraftView | undefined =>
+      getAnswerDraftView({
+        simulator,
+        name,
+        draft: drafts[name],
+        actions: {
+          stage: (answer) => setDraft(name, answer),
+          commit: (answer) => {
+            dropDraft(name)
+            simulator.answerQuestion(name, answer)
+          },
+        },
+        commitScheduler,
+      }),
+    commitDraft: (name: DottedName, options?: { fold?: boolean }) => {
+      const draft = drafts[name]
+      if (!draft) return
+      dropDraft(name)
+      simulator.answerQuestion(name, draft, options)
+    },
+    answerQuestion: (
+      name: DottedName,
+      answer: Answer,
+      options?: { fold?: boolean }
+    ) => {
+      dropDraft(name)
+      simulator.answerQuestion(name, answer, options)
+    },
+    applySuggestion: (name: DottedName, label: string) => {
+      dropDraft(name)
+      simulator.applySuggestion(name, label)
+    },
+    clearAnswer: (name: DottedName) => {
+      dropDraft(name)
+      simulator.clearAnswer(name)
+    },
   }
 }
 
