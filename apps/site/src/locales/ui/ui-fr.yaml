@@ -1412,7 +1412,6 @@ entries:
   shared.french: français
   switchLang.linkTitle: '{{languageAbbreviation}} - Définir le {{completeLanguageString}} comme langue du site'
   actions.commitToActionButton.error: Une erreur s'est produite, veuillez réessayer.
-  actions.plan.header.description: Ces actions sont personnalisées selon vos réponses au test. Choisissez celles qui vous semblent atteignables et ajoutez-les à votre plan d’action !
   actions.plan.header.title: Construisez votre plan d'action
   actions.plan.otherActions.title: Toutes vos actions, par catégorie
   actions.basket.informativeBlock.content: Votre sélection est vide

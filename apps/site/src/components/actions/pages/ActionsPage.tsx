@@ -17,7 +17,7 @@ interface ActionsPageProps extends Omit<
   'title'
 > {
   title: React.ReactNode
-  description: React.ReactNode
+  description?: React.ReactNode
   isHeaderHidden?: boolean
   otherActionsTitle?: React.ReactNode
   withOtherActionsDescription?: boolean
@@ -60,9 +60,11 @@ export default function ActionsPage({
         <h1 className="mb-0 text-2xl/normal font-medium md:text-4xl/normal">
           {title}
         </h1>
-        <p className="w-190 max-w-full text-base/normal md:text-lg/normal">
-          {description}
-        </p>
+        {description && (
+          <p className="w-190 max-w-full text-base/normal md:text-lg/normal">
+            {description}
+          </p>
+        )}
       </div>
 
       <div className="relative flex items-start gap-10">

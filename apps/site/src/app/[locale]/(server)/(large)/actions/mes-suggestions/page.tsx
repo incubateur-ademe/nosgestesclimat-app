@@ -49,10 +49,6 @@ export default async function SuggestedActionsPage({
             'actions.plan.header.title',
             "Construisez votre plan d'action"
           )}
-          description={t(
-            'actions.plan.header.description',
-            'Ces actions sont personnalisées selon vos réponses au test. Choisissez celles qui vous semblent atteignables et ajoutez-les à votre plan d’action !'
-          )}
           isHeaderHidden
           otherActionsTitle={t(
             'actions.plan.otherActions.title',
