@@ -9,3 +9,6 @@ export const ISOSupportedLanguageSchema = v.picklist(['fr', 'en'])
 export type ISOSupportedLanguage = v.InferOutput<
   typeof ISOSupportedLanguageSchema
 >
+
+/** A value provided in every supported language, indexed by locale */
+export type Translated<T = string> = Record<ISOSupportedLanguage, T>

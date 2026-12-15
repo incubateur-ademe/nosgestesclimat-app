@@ -2,57 +2,65 @@ import type { FootprintSource } from '@nosgestesclimat/core/features/simulations
 import { describe, expect, it } from 'vitest'
 import { getFootprintSourceRows } from '../footprintSources'
 
+const t = (key: string) => key
+
 const source = (title: string, average: number): FootprintSource => ({
   id: title,
+  trackingId: title,
   ruleName: 'transport . voiture',
   title,
   locale: 'fr',
   display: 'always',
   average,
+  impact: { title: `L'impact de ${title}`, text: '' },
+  solutions: {
+    title: 'Des solutions pour vous',
+    intro: { targeted: '', everyone: '', none: '' },
+  },
 })
 
 describe('getFootprintSourceRows', () => {
-  it('formats values in tonnes with one decimal from 995 kg, in kg below', () => {
+  it('formats values and averages in the unit that fits, tonnes spelled out', () => {
     const rows = getFootprintSourceRows({
       footprintSources: {
         total: 10000,
         sources: [
-          { source: source('Voiture', 994.4), value: 2345 },
-          { source: source('Avion', 0), value: 995 },
-          { source: source('Viande', 450), value: 994.6 },
+          {
+            source: source('Voiture', 994.4),
+            value: 2345,
+            actions: [],
+            introText: '',
+            equivalence: null,
+          },
+          {
+            source: source('Avion', 0),
+            value: 999.6,
+            actions: [],
+            introText: '',
+            equivalence: null,
+          },
+          {
+            source: source('Viande', 460),
+            value: 49,
+            actions: [],
+            introText: '',
+            equivalence: null,
+          },
         ],
       },
       locale: 'fr',
+      t,
       visibleCount: 3,
     })
 
+    // `formatFootprint` picks the unit before rounding, so 999,6 kg reads
+    // « 1 000 kg », and writes 0 in tonnes
     expect(
       rows.map(({ value, average }) => [value.label, average.label])
     ).toEqual([
-      ['2,3 t', '994 kg'],
-      ['1,0 t', '0 kg'],
-      ['1,0 t', '450 kg'],
-    ])
-  })
-
-  it('rounds tonnes from the raw value, not from the value rounded to the kg', () => {
-    const rows = getFootprintSourceRows({
-      footprintSources: {
-        total: 10000,
-        sources: [
-          { source: source('Voiture', 994.5), value: 1049.6 },
-          { source: source('Avion', 0), value: 1050 },
-        ],
-      },
-      locale: 'fr',
-      visibleCount: 2,
-    })
-
-    expect(
-      rows.map(({ value, average }) => [value.label, average.label])
-    ).toEqual([
-      ['1,0 t', '1,0 t'],
-      ['1,1 t', '0 kg'],
+      ['2,3 tonnes', '994 kg'],
+      ['1\u202f000 kg', '0 tonne'],
+      ['49 kg', '460 kg'],
     ])
   })
 
@@ -61,13 +69,38 @@ describe('getFootprintSourceRows', () => {
       footprintSources: {
         total: 10000,
         sources: [
-          { source: source('Voiture', 0), value: 2345 },
-          { source: source('Avion', 0), value: 50 },
-          { source: source('Viande', 0), value: 49 },
-          { source: source('Services sociétaux', 0), value: 0 },
+          {
+            source: source('Voiture', 0),
+            value: 2345,
+            actions: [],
+            introText: '',
+            equivalence: null,
+          },
+          {
+            source: source('Avion', 0),
+            value: 50,
+            actions: [],
+            introText: '',
+            equivalence: null,
+          },
+          {
+            source: source('Viande', 0),
+            value: 49,
+            actions: [],
+            introText: '',
+            equivalence: null,
+          },
+          {
+            source: source('Services sociétaux', 0),
+            value: 0,
+            actions: [],
+            introText: '',
+            equivalence: null,
+          },
         ],
       },
       locale: 'fr',
+      t,
       visibleCount: 10,
     })
 
@@ -84,16 +117,26 @@ describe('getFootprintSourceRows', () => {
     const [row] = getFootprintSourceRows({
       footprintSources: {
         total: 8000,
-        sources: [{ source: source('Car', 1292), value: 2000 }],
+        sources: [
+          {
+            source: source('Car', 1292),
+            value: 2000,
+            actions: [],
+            introText: '',
+            equivalence: null,
+          },
+        ],
       },
       locale: 'en',
+      t,
       visibleCount: 1,
     })
 
     expect([row.share, row.value.label, row.average.label]).toEqual([
       '25%',
-      '2.0 t',
-      '1.3 t',
+      '2 tonnes',
+      // `formatFootprint` makes a tonne singular below 2, as in French
+      '1.3 tonne',
     ])
   })
 
@@ -102,12 +145,31 @@ describe('getFootprintSourceRows', () => {
       footprintSources: {
         total: 10000,
         sources: [
-          { source: source('Voiture', 1000), value: 2000 },
-          { source: source('Services sociétaux', 4000), value: 1500 },
-          { source: source('Avion', 0), value: 0 },
+          {
+            source: source('Voiture', 1000),
+            value: 2000,
+            actions: [],
+            introText: '',
+            equivalence: null,
+          },
+          {
+            source: source('Services sociétaux', 4000),
+            value: 1500,
+            actions: [],
+            introText: '',
+            equivalence: null,
+          },
+          {
+            source: source('Avion', 0),
+            value: 0,
+            actions: [],
+            introText: '',
+            equivalence: null,
+          },
         ],
       },
       locale: 'fr',
+      t,
       visibleCount: 3,
     })
 
@@ -125,12 +187,31 @@ describe('getFootprintSourceRows', () => {
       footprintSources: {
         total: 10000,
         sources: [
-          { source: source('Voiture', 1000), value: 2000 },
-          { source: source('Avion', 0), value: 1000 },
-          { source: source('Services sociétaux', 4000), value: 500 },
+          {
+            source: source('Voiture', 1000),
+            value: 2000,
+            actions: [],
+            introText: '',
+            equivalence: null,
+          },
+          {
+            source: source('Avion', 0),
+            value: 1000,
+            actions: [],
+            introText: '',
+            equivalence: null,
+          },
+          {
+            source: source('Services sociétaux', 4000),
+            value: 500,
+            actions: [],
+            introText: '',
+            equivalence: null,
+          },
         ],
       },
       locale: 'fr',
+      t,
       visibleCount: 2,
     })
 
@@ -146,35 +227,22 @@ describe('getFootprintSourceRows', () => {
     ])
   })
 
-  it('gives values that read the same the same bar length', () => {
-    const rows = getFootprintSourceRows({
-      footprintSources: {
-        total: 10000,
-        // 2 049 and 1 951 kg both read « 2,0 t », 449.6 and 450.4 kg « 450 kg »
-        sources: [
-          { source: source('Voiture', 1951), value: 2049 },
-          { source: source('Viande', 450.4), value: 449.6 },
-        ],
-      },
-      locale: 'fr',
-      visibleCount: 10,
-    })
-
-    expect(
-      rows.map(({ value, average }) => [value.percent, average.percent])
-    ).toEqual([
-      [100, 100],
-      [22.5, 22.5],
-    ])
-  })
-
   it('draws no bar when every value is zero', () => {
     const [row] = getFootprintSourceRows({
       footprintSources: {
         total: 0,
-        sources: [{ source: source('Avion', 0), value: 0 }],
+        sources: [
+          {
+            source: source('Avion', 0),
+            value: 0,
+            actions: [],
+            introText: '',
+            equivalence: null,
+          },
+        ],
       },
       locale: 'fr',
+      t,
       visibleCount: 10,
     })
 

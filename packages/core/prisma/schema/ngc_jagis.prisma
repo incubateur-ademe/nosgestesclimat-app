@@ -3,6 +3,7 @@ model Action {
   trackingId    String
   ruleId        String              @db.Uuid
   themeId       String              @db.Uuid
+  targeted      Boolean?
   translations  ActionTranslation[]
   createdAt     DateTime            @default(now())
   updatedAt     DateTime            @updatedAt
