@@ -15,8 +15,10 @@ import {
 import { cn } from '@/utils/cn'
 
 import { defaultInputStyleClassNames } from './TextInput'
-import { getAirportLabel } from './airportComboBox/airportHelpers'
-import { useAirportComboBox } from './airportComboBox/useAirportComboBox'
+import {
+  getAirportLabel,
+  useAirportComboBox,
+} from './airportComboBox/useAirportComboBox'
 
 export type { Airport }
 
