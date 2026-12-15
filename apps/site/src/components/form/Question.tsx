@@ -13,11 +13,11 @@ import {
 } from '@/constants/accessibility'
 import Button from '@/design-system/buttons/Button'
 import { getWarningId } from '@/helpers/question/getWarningId'
+import useAnswerDraft from '@/hooks/simulation/useAnswerDraft'
+import useQuestion from '@/hooks/simulation/useQuestion'
 import { useUpdatePageTitle } from '@/hooks/simulation/useUpdatePageTitle'
 import { useLocale } from '@/hooks/useLocale'
-import useAnswerDraft from '@/hooks/simulation/useAnswerDraft'
 import { useFormFlow } from '@/providers/form/FormFlowProvider'
-import useQuestion from '@/hooks/simulation/useQuestion'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import { cn } from 'cn'
 import { AnimatePresence } from 'framer-motion'
@@ -34,6 +34,8 @@ interface Props {
   beforeInputsHelpText?: React.ReactNode | string | null
   inputOverride?: React.ReactNode
   hideDescription?: boolean
+  labelOverride?: string
+  descriptionOverride?: string
 }
 
 export default function Question({
@@ -44,6 +46,8 @@ export default function Question({
   beforeInputsHelpText,
   inputOverride,
   hideDescription,
+  labelOverride,
+  descriptionOverride,
 }: Props) {
   const {
     category,
@@ -59,6 +63,9 @@ export default function Question({
   const answerDraft = useAnswerDraft(question)
 
   const { questionsByCategories } = useFormFlow()
+
+  const displayedLabel = labelOverride ?? label
+  const displayedDescription = descriptionOverride ?? description
 
   const currentCategoryQuestions = category
     ? questionsByCategories[category]
@@ -85,8 +92,8 @@ export default function Question({
       <div className={cn('mb-6 flex flex-col items-start', className)}>
         <Label
           question={question}
-          label={label}
-          description={hideDescription ? undefined : description}
+          label={displayedLabel}
+          description={hideDescription ? undefined : displayedDescription}
           headingLevel={headingLevel}
           id="question-label"
         />
@@ -131,7 +138,7 @@ export default function Question({
                   value={answerDraft.value}
                   onChange={answerDraft.onChange}
                   data-testid={question}
-                  label={label ?? ''}
+                  label={displayedLabel ?? ''}
                   firstInputId={DEFAULT_FOCUS_ELEMENT_ID}
                   aria-describedby={describedBy}
                   aria-labelledby="question-label"
@@ -145,7 +152,7 @@ export default function Question({
                   value={answerDraft.value}
                   onChange={answerDraft.onChange}
                   data-testid={question}
-                  label={label ?? ''}
+                  label={displayedLabel || ''}
                   firstInputId={DEFAULT_FOCUS_ELEMENT_ID}
                   aria-describedby={describedBy}
                   aria-labelledby="question-label"
@@ -158,7 +165,7 @@ export default function Question({
                   question={question}
                   firstInputId={DEFAULT_FOCUS_ELEMENT_ID}
                   mosaic={answerDraft}
-                  label={label}
+                  label={displayedLabel || ''}
                 />
               )}
             </>
@@ -167,13 +174,15 @@ export default function Question({
 
       {/* AnimatePresence stays mounted so exit animations play when a warning is removed */}
       <AnimatePresence>
-        {(answerDraft?.outOfBoundsQuestions ?? []).map((outOfBoundsQuestion) => (
-          <Warning
-            key={outOfBoundsQuestion}
-            question={outOfBoundsQuestion}
-            id={getWarningId(outOfBoundsQuestion)}
-          />
-        ))}
+        {(answerDraft?.outOfBoundsQuestions ?? []).map(
+          (outOfBoundsQuestion) => (
+            <Warning
+              key={outOfBoundsQuestion}
+              question={outOfBoundsQuestion}
+              id={getWarningId(outOfBoundsQuestion)}
+            />
+          )
+        )}
       </AnimatePresence>
 
       {activeNotifications.length > 0 && (
@@ -181,11 +190,7 @@ export default function Question({
           notification={activeNotifications[activeNotifications.length - 1]}
         />
       )}
-      <DontKnowButton
-        question={question}
-        isMissing={isMissing}
-        value={value}
-      />
+      <DontKnowButton question={question} isMissing={isMissing} value={value} />
     </>
   )
 }
