@@ -3,7 +3,7 @@
 import Trans from '@/components/translation/trans/TransClient'
 import UserEmailForm from '@/components/user/UserEmailForm'
 import Button from '@/design-system/buttons/Button'
-import { UserProvider } from '@/publicodes-state'
+import UserProvider from '@/providers/user/UserProvider'
 import type { AuthUser } from '@nosgestesclimat/core/features/auth/types/user-session'
 import { useCallback, useState } from 'react'
 interface Props {

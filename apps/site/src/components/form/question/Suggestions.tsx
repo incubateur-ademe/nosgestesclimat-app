@@ -11,7 +11,8 @@ import {
   getHoverBorderCategoryColor,
   getTextCategoryColor,
 } from '@/helpers/getCategoryColorClass'
-import { useAnswerDrafts, useFormFlow } from '@/publicodes-state'
+import { useAnswerDrafts } from '@/providers/simulator/SimulatorProvider'
+import { useFormFlow } from '@/providers/form/FormFlowProvider'
 import { trackEvent } from '@/utils/analytics/trackEvent'
 import { capitalizeString } from '@/utils/capitalizeString'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'

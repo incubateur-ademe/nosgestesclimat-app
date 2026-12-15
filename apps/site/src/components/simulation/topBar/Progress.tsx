@@ -3,7 +3,7 @@ import {
   getBackgroundLightColor,
 } from '@/helpers/getCategoryColorClass'
 import { useIsClient } from '@/hooks/useIsClient'
-import { useOptionalFormFlow } from '@/publicodes-state'
+import { useOptionalFormFlow } from '@/providers/form/FormFlowProvider'
 import { cn } from 'cn'
 
 export default function Progress() {

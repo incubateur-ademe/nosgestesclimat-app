@@ -1,6 +1,6 @@
 'use client'
 
-import { useQuestion } from '@/publicodes-state'
+import useQuestion from '@/hooks/simulation/useQuestion'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 
 interface Props {

@@ -1,6 +1,6 @@
 'use client'
 
-import { useOptionalSimulationMeta } from '@/components/providers/SimulationMetaProvider'
+import { useOptionalSimulationMeta } from '@/providers/SimulationMetaProvider'
 import Trans from '@/components/translation/trans/TransClient'
 import { QUESTION_DESCRIPTION_BUTTON_ID } from '@/constants/accessibility'
 import { captureClickInfo } from '@/constants/tracking/trackers'

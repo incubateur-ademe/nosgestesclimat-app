@@ -1,6 +1,3 @@
-import { vi } from 'vitest'
-vi.mock('@/publicodes-state')
-
 import { useGetGroupStats } from '@/hooks/groups/useGetGroupStats'
 import type { Participant } from '@/types/groups'
 import { faker } from '@faker-js/faker'

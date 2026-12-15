@@ -15,7 +15,7 @@ import {
 import { useIframe } from '@/hooks/useIframe'
 import { useIsClient } from '@/hooks/useIsClient'
 import { useLocale } from '@/hooks/useLocale'
-import { useUser } from '@/publicodes-state'
+import useUser from '@/hooks/user/useUser'
 import Trans from './trans/TransClient'
 
 export default function LocalisationBanner({ model }: { model: Model }) {

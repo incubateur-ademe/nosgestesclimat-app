@@ -2,8 +2,9 @@
 
 import { captureHousingSurfaceAnswer } from '@/constants/tracking/trackers'
 import type { SliderNumberInputSource } from '@/design-system/inputs/SliderNumberInput'
+import useAnswer from '@/hooks/simulation/useAnswer'
+import useQuestion from '@/hooks/simulation/useQuestion'
 import { useClientTranslation } from '@/hooks/useClientTranslation'
-import { useAnswer, useQuestion } from '@/publicodes-state'
 import { trackEvent } from '@/utils/analytics/trackEvent'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import { useCallback, useState } from 'react'
