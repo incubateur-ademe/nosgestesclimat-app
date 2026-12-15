@@ -1,25 +1,41 @@
 'use client'
 
-import { useState, type PropsWithChildren } from 'react'
-
+import { STORAGE_KEY } from '@/constants/storage'
+import { safeLocalStorage } from '@/utils/browser/safeLocalStorage'
 import type { UserSession } from '@nosgestesclimat/core/features/auth/types/user-session'
-import UserContext from './context'
-import usePersistentTutorials from './hooks/usePersistentTutorials'
+import { useEffect, useState, type PropsWithChildren } from 'react'
+import UserContext, { type Tutorials } from './context'
+
+function readStoredTutorials(): Tutorials {
+  if (typeof window === 'undefined') return {}
+  try {
+    const parsedStorage = JSON.parse(
+      safeLocalStorage.getItem(STORAGE_KEY) || '{}'
+    )
+    return parsedStorage.tutorials ?? {}
+  } catch {
+    return {}
+  }
+}
 
 interface Props {
-  /**
-   * The localstorage key in use
-   */
-  storageKey?: string
   userSession: UserSession
 }
+
 export default function UserProvider({
   children,
   userSession,
 }: PropsWithChildren<Props>) {
   const [user, setUser] = useState(userSession)
+  const [tutorials, setTutorials] = useState<Tutorials>(readStoredTutorials)
 
-  const { tutorials, setTutorials } = usePersistentTutorials()
+  useEffect(() => {
+    const currentStorage = JSON.parse(
+      safeLocalStorage.getItem(STORAGE_KEY) || '{}'
+    )
+    const updatedStorage = { ...currentStorage, tutorials }
+    safeLocalStorage.setItem(STORAGE_KEY, JSON.stringify(updatedStorage))
+  }, [tutorials])
 
   return (
     <UserContext.Provider
