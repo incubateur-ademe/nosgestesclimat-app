@@ -45,9 +45,8 @@ export function getFormNavigation(
   } = flow
   const answerDraft = currentQuestion
     ? getAnswerDraftView(
-        simulator,
+        simulator.getQuestion(currentQuestion),
         answerEditor.draft,
-        currentQuestion,
         (answer, delayMs) => answerEditor.edit(currentQuestion, answer, delayMs)
       )
     : undefined

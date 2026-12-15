@@ -1,6 +1,5 @@
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import type { Answer } from '../simulator/answers/answer.ts'
-import type { Simulator } from '../simulator/createSimulator.ts'
 import { getOutOfBoundsQuestions } from '../simulator/questions/bounds.ts'
 import type { Question } from '../simulator/questions/getQuestion.ts'
 import type { AnswerDraft } from './createAnswerEditor.ts'
@@ -54,21 +53,23 @@ export type AnswerDraftView = (
 
 /** Build the typed edit view for one question, overlaying its staged draft when present. */
 export function getAnswerDraftView(
-  simulator: Simulator,
+  question: Question,
   draft: AnswerDraft | undefined,
-  name: DottedName,
   onChange: (answer: Answer, delayMs?: number) => void
 ): AnswerDraftView | undefined {
-  const question = simulator.getQuestion(name)
   if (!question.kind || question.kind === 'notQuestion') return undefined
-  const staged = draft?.dottedName === name ? draft.answer : undefined
+  const staged =
+    draft?.dottedName === question.dottedName ? draft.answer : undefined
   const answer = staged ?? question.answer
   if (!answer) return undefined
 
   const outOfBoundsQuestions = staged
     ? getOutOfBoundsQuestions({
-        getBounds: (dottedName) => simulator.getQuestion(dottedName),
-        dottedName: name,
+        getBounds: (dottedName) =>
+          dottedName === question.dottedName
+            ? question
+            : (question.mosaicChildrenBounds[dottedName] ?? question),
+        dottedName: question.dottedName,
         answer: staged,
         mosaicChildren: question.mosaicChildren,
       })

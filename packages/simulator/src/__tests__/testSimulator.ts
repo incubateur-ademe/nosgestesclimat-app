@@ -66,9 +66,8 @@ export function getTestAnswerDraftView(
   name: DottedName
 ): AnswerDraftView | undefined {
   return getAnswerDraftView(
-    simulator,
+    simulator.getQuestion(name),
     answerEditor.draft,
-    name,
     (answer, delayMs) => answerEditor.edit(name, answer, delayMs)
   )
 }

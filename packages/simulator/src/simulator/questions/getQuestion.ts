@@ -34,12 +34,23 @@ function computeQuestion(
     rule: exists ? rule : undefined,
     evaluation,
   })
+  const mosaicChildren = rule.mosaic?.children ?? []
+  const mosaicChildrenBounds: Partial<
+    Record<DottedName, { floor: number; ceiling: number }>
+  > =
+    kind === 'numberMosaic'
+      ? (Object.fromEntries(
+          mosaicChildren.map((child) => {
+            const { floor, ceiling } = model.getRule(child)
+            return [child, { floor, ceiling }]
+          })
+        ) as Partial<Record<DottedName, { floor: number; ceiling: number }>>)
+      : {}
   const { activeNotifications } = getNotifications({
     dottedName,
     everyNotifications: model.everyNotifications,
     safeEvaluate: model.evaluate,
   })
-  const mosaicChildren = rule.mosaic?.children ?? []
   const noneOption = rule.mosaic?.noneOption
   const choices = getChoices({
     dottedName,
@@ -59,13 +70,15 @@ function computeQuestion(
       ? answerFromSituation(kind, situation, dottedName, mosaicChildren)
       : undefined
   const outOfBoundsQuestions = getOutOfBoundsQuestions({
-    getBounds: (name) => model.getRule(name),
+    getBounds: (name) =>
+      name === dottedName ? rule : (mosaicChildrenBounds[name] ?? rule),
     dottedName,
     answer,
     mosaicChildren,
   })
 
   return {
+    dottedName,
     ...rule,
     value,
     numericValue,
@@ -77,6 +90,8 @@ function computeQuestion(
     /** The mosaic's none option label kind; undefined for a non-mosaic. */
     noneOption,
     displayValue,
+    /** Bounds per mosaic child, used to validate live drafts. */
+    mosaicChildrenBounds,
     isMissing: missing,
     /** True when in `foldedSteps`, answered or not. */
     isFolded,

@@ -1,7 +1,7 @@
 'use client'
 
+import useQuestion from '@/hooks/simulation/useQuestion'
 import { useAnswerEditor } from '@/providers/form/FormFlowProvider'
-import { useSimulator } from '@/providers/simulator/SimulatorProvider'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import {
   getAnswerDraftView,
@@ -13,7 +13,7 @@ import { useEffect, useMemo } from 'react'
 export default function useAnswerDraft(
   question: DottedName
 ): AnswerDraftView | undefined {
-  const simulator = useSimulator()
+  const questionProjection = useQuestion(question)
   const answerEditor = useAnswerEditor()
 
   useEffect(
@@ -26,11 +26,11 @@ export default function useAnswerDraft(
   return useMemo(
     () =>
       getAnswerDraftView(
-        simulator,
+        questionProjection,
         answerEditor.draft,
-        question,
-        (answer, delayMs) => answerEditor.edit(question, answer, delayMs)
+        (answer, delayMs) =>
+          answerEditor.edit(questionProjection.dottedName, answer, delayMs)
       ),
-    [simulator, answerEditor, question]
+    [questionProjection, answerEditor]
   )
 }
