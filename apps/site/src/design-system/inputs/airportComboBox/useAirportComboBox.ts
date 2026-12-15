@@ -1,18 +1,10 @@
 'use client'
 
-import { useCallback, useEffect, useId, useState } from 'react'
-
+import { useClientTranslation } from '@/hooks/useClientTranslation'
 import { AirportDataLoadError } from '@nosgestesclimat/core/features/airports/errors/airport-data-load.error'
 import { searchAirports } from '@nosgestesclimat/core/features/airports/services/search-airports.service'
 import type { Airport } from '@nosgestesclimat/core/features/airports/types/airport.type'
-
-import { useClientTranslation } from '@/hooks/useClientTranslation'
-
-import {
-  getAirportLabel,
-  getDisplayedAirports,
-  getSearchQuery,
-} from './airportHelpers'
+import { useCallback, useEffect, useId, useState } from 'react'
 
 interface UseAirportComboBoxOptions {
   defaultValue?: Airport | null
@@ -236,4 +228,34 @@ function useAirportSearch({ query }: { query: string }) {
     isLoading: !isSettled,
     error: isSettled && state.status === 'error' ? state.error : null,
   }
+}
+
+export const getAirportLabel = (airport: Airport) =>
+  `${airport.airport.replace(/\s+Airport$/i, '')} (${airport.iata})`
+
+const isSearchable = (query: string) => query.trim().length >= 2
+
+const getSearchQuery = (inputValue: string, selected: Airport | null) => {
+  if (!isSearchable(inputValue)) return ''
+  if (selected && inputValue === getAirportLabel(selected)) return ''
+
+  return inputValue
+}
+
+const getDisplayedAirports = ({
+  open,
+  inputValue,
+  selectedAirport,
+  searchResults,
+}: {
+  open: boolean
+  inputValue: string
+  selectedAirport: Airport | null
+  searchResults: Airport[]
+}) => {
+  if (getSearchQuery(inputValue, selectedAirport)) return searchResults
+  if (!open || !selectedAirport) return []
+  if (inputValue !== getAirportLabel(selectedAirport)) return []
+
+  return [selectedAirport]
 }
