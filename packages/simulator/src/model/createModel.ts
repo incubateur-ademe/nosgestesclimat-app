@@ -16,7 +16,7 @@ import {
   type Situation,
 } from '../types.ts'
 import { orderedCategories } from './categories.ts'
-import { getRuleMetadata, type Rule } from './getRule.ts'
+import { getRule, type Rule } from './getRule.ts'
 import { getSubcategories } from './getSubcategories.ts'
 import { indexRules } from './indexRules.ts'
 import { safeEvaluate } from './safeEvaluate.ts'
@@ -96,13 +96,6 @@ export function createModel({
     logger,
   })
 
-  const getRule = (rule: DottedName): Rule =>
-    getRuleMetadata(
-      rule,
-      getRuleNode(rule),
-      index.everyMosaicChildrenWithParent
-    )
-
   const hasRule = (rule: DottedName): boolean => getRuleNode(rule) !== undefined
 
   let currentSituation: Situation | undefined
@@ -117,7 +110,8 @@ export function createModel({
     root,
     engine,
     evaluate,
-    getRule,
+    getRule: (rule: DottedName): Rule =>
+      getRule(rule, getRuleNode(rule), index.everyMosaicChildrenWithParent),
     hasRule,
     setSituation,
     parsedRules: index.parsedRules,

@@ -14,7 +14,7 @@ import {
   type SimulationUpdate,
 } from './answers/writeAnswers.ts'
 import { getQuestions } from './questions/getQuestions.ts'
-import { getQuestionProjection } from './rule/getQuestionProjection.ts'
+import { getQuestion } from './rule/getQuestion.ts'
 import {
   deriveSimulationStatus,
   isCompletedSimulationStatus,
@@ -65,7 +65,7 @@ export function createSimulator({
       return state.status
     },
     getQuestion: (name: DottedName) =>
-      getQuestionProjection({
+      getQuestion({
         model,
         dottedName: name,
         situation: state.situation,

@@ -18,7 +18,7 @@ interface Props {
   foldedSteps: DottedName[]
 }
 
-function projectQuestion({ model, dottedName, situation, foldedSteps }: Props) {
+function computeQuestion({ model, dottedName, situation, foldedSteps }: Props) {
   const exists = model.hasRule(dottedName)
   const rule = model.getRule(dottedName)
   const evaluation = model.evaluate(dottedName, CARBONE)
@@ -82,29 +82,29 @@ function projectQuestion({ model, dottedName, situation, foldedSteps }: Props) {
   }
 }
 
-export type QuestionProjection = ReturnType<typeof projectQuestion>
+type Question = ReturnType<typeof computeQuestion>
 
-const projectionsByState = memoize(
+const questionsByState = memoize(
   (model: SimulatorModel, situation: Situation, foldedSteps: DottedName[]) => {
-    const projections = new Map<DottedName, QuestionProjection>()
-    return (dottedName: DottedName): QuestionProjection => {
-      const cached = projections.get(dottedName)
+    const questions = new Map<DottedName, Question>()
+    return (dottedName: DottedName): Question => {
+      const cached = questions.get(dottedName)
       if (cached) return cached
-      const projection = projectQuestion({
+      const question = computeQuestion({
         model,
         dottedName,
         situation,
         foldedSteps,
       })
-      projections.set(dottedName, projection)
-      return projection
+      questions.set(dottedName, question)
+      return question
     }
   }
 )
 
 /** Committed question state and form metadata for one rule. */
-export function getQuestionProjection(props: Props): QuestionProjection {
-  return projectionsByState(
+export function getQuestion(props: Props): Question {
+  return questionsByState(
     props.model,
     props.situation,
     props.foldedSteps

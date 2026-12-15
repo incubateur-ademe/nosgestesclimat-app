@@ -22,8 +22,8 @@ export interface MosaicRule {
   noneOption: MosaiqueNode['option aucun']
 }
 
-/** Project static metadata for one rule from its compiled Publicodes node. */
-export function getRuleMetadata(
+/** Read static metadata for one rule from its compiled Publicodes node. */
+export function getRule(
   dottedName: DottedName,
   rule: NGCRuleNode | undefined,
   everyMosaicChildrenWithParent: Record<DottedName, DottedName[]>
@@ -86,4 +86,4 @@ export function getRuleMetadata(
   }
 }
 
-export type Rule = ReturnType<typeof getRuleMetadata>
+export type Rule = ReturnType<typeof getRule>
