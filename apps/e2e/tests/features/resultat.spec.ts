@@ -221,7 +221,7 @@ base.describe(
         carPanel.getByRole('heading', { name: 'Des solutions pour vous' })
       ).toBeVisible()
       await expect(
-        carPanel.getByText(/Se passer de la voiture dès que possible/)
+        carPanel.getByText(/Découvrez des solutions pour vous déplacer/)
       ).toBeVisible()
       await expect(
         carPanel.getByRole('link', { name: SEEDED_CAR_ACTION.title })

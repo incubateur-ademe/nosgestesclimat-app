@@ -66,11 +66,11 @@ export const footprintSources: FootprintSourceRow[] = [
       title: { fr: 'Des solutions pour vous', en: 'Solutions for you' },
       intro: {
         targeted: {
-          fr: "Se passer de la voiture dès que possible, c'est bon pour **le climat, la santé et le porte-monnaie** !",
+          fr: 'Découvrez des solutions pour vous déplacer avec un **bonus santé** et des **économies à la clé** !',
           en: 'Going without the car whenever you can is good for **the climate, your health and your wallet**!',
         },
         everyone: {
-          fr: 'Vous semblez avoir un usage modéré de la voiture, bravo ! Et si vous proposiez à vos proches, vos voisins et vos collègues de passer également à une mobilité moins carbonée ?',
+          fr: 'Vous semblez avoir un usage modéré de la voiture, bravo ! Découvrez encore plus de pistes pour vous déplacer sans polluer et embarquer vos proches.',
           en: 'You seem to use the car in moderation, well done! Why not suggest that your family, neighbours and colleagues switch to lower-carbon travel too?',
         },
         none: {
@@ -154,11 +154,11 @@ export const footprintSources: FootprintSourceRow[] = [
       title: { fr: 'Des solutions pour vous', en: 'Solutions for you' },
       intro: {
         targeted: {
-          fr: "En France, seulement **33 %** des vols sont pour motifs professionnels ou familiaux : le reste relève de voyages récréatifs, et bonne nouvelle : il existe **plein de façons de s'évader sans prendre l'avion**.",
+          fr: 'En France, seulement **33 %** des vols sont pour motifs professionnels ou familiaux : le reste relève de voyages récréatifs : explorez des **idées pour vous évader en limitant votre empreinte carbone**.',
           en: 'In France, only **33%** of flights are for work or family reasons: the rest are leisure trips, and the good news is that there are **plenty of ways to get away without flying**.',
         },
         everyone: {
-          fr: "Ces dernières années, vous n'avez pas pris l'avion ou très peu, bravo, c'est un des gestes les plus impactants ! Parlez-en autour de vous pour inspirer votre entourage à faire de même.",
+          fr: "Ces dernières années, vous n'avez pas pris l'avion ou très peu, bravo, c'est un des gestes les plus impactants !",
           en: "You have flown little or not at all in recent years, well done: it's one of the most impactful choices! Talk about it to inspire the people around you to do the same.",
         },
         none: {
@@ -347,11 +347,11 @@ export const footprintSources: FootprintSourceRow[] = [
       title: { fr: 'Des solutions pour vous', en: 'Solutions for you' },
       intro: {
         targeted: {
-          fr: "Changer d'horizon... cela fait un bien fou. Découvrez nos recommandations pour alléger l'empreinte carbone de vos vacances !",
+          fr: 'Explorez des idées de vacances à faible empreinte carbone.',
           en: 'A change of scenery does you a world of good. Discover our tips to lighten the carbon footprint of your holidays!',
         },
         everyone: {
-          fr: "Changer d'horizon... cela fait un bien fou. Découvrez nos recommandations pour alléger l'empreinte carbone de vos vacances !",
+          fr: 'Explorez des idées de vacances à faible empreinte carbone.',
           en: 'A change of scenery does you a world of good. Discover our tips to lighten the carbon footprint of your holidays!',
         },
         none: {
@@ -411,11 +411,11 @@ export const footprintSources: FootprintSourceRow[] = [
       title: { fr: 'Des solutions pour vous', en: 'Solutions for you' },
       intro: {
         targeted: {
-          fr: 'Moins de viande rouge, plus de légumineuses : toutes ces solutions sont aussi **bonnes pour votre santé** !',
+          fr: 'Moins de viande rouge, plus de légumineuses : toutes ces solutions sont aussi **bonnes pour votre santé** : essayez de nouvelles recettes !',
           en: 'Less red meat, more pulses: all these solutions are also **good for your health**!',
         },
         everyone: {
-          fr: 'Vous semblez déjà avoir une consommation de viande raisonnée : découvrez nos recommandations pour continuer et partagez-les !',
+          fr: 'Vous semblez déjà avoir une consommation de viande raisonnée : découvrez nos recommandations pour continuer à vous alimenter sainement et durablement !',
           en: 'You already seem to eat meat in moderation: discover our tips to keep it up, and share them!',
         },
         none: {
@@ -486,10 +486,7 @@ export const footprintSources: FootprintSourceRow[] = [
       title: { fr: 'Des solutions pour vous', en: 'Solutions for you' },
       intro: {
         targeted: { fr: '', en: '' },
-        everyone: {
-          fr: 'Vous semblez déjà avoir une consommation de poisson raisonnée : découvrez nos recommandations pour continuer et partagez-les !',
-          en: 'You already seem to eat fish in moderation: discover our tips to keep it up, and share them!',
-        },
+        everyone: { fr: '', en: '' },
         none: {
           fr: "Nous n'avons pas encore de contenus spécifiques à vous proposer.",
           en: "We don't have specific content to suggest to you yet.",
@@ -592,7 +589,7 @@ export const footprintSources: FootprintSourceRow[] = [
           en: 'Keep decarbonising your diet by eating plant-based, local and seasonal food!',
         },
         everyone: {
-          fr: 'Continuez à décarboner votre alimentation en mangeant végétal, local et de saison, et embarquez vos proches !',
+          fr: 'Continuez à décarboner votre alimentation en mangeant végétal, local et de saison !',
           en: 'Keep decarbonising your diet by eating plant-based, local and seasonal food, and bring your loved ones along!',
         },
         none: {
@@ -736,11 +733,11 @@ export const footprintSources: FootprintSourceRow[] = [
       title: { fr: 'Des solutions pour vous', en: 'Solutions for you' },
       intro: {
         targeted: {
-          fr: "Découvrez nos recommandations pour maîtriser vos dépenses d'énergie à la maison.",
+          fr: 'Découvrez nos conseils pour vous chauffer sans trop dépenser.',
           en: 'Discover our tips to keep your energy use at home under control.',
         },
         everyone: {
-          fr: "Découvrez nos recommandations pour maîtriser vos dépenses d'énergie à la maison.",
+          fr: 'Découvrez nos conseils pour vous chauffer sans trop dépenser.',
           en: 'Discover our tips to keep your energy use at home under control.',
         },
         none: {
@@ -1234,11 +1231,11 @@ export const footprintSources: FootprintSourceRow[] = [
       title: { fr: 'Comment agir', en: 'How to act' },
       intro: {
         targeted: {
-          fr: "Ce poste ne dépend pas de vos choix individuels, mais peut baisser **par le biais d'actions collectives** !",
+          fr: 'Ce poste ne dépend pas de vos choix individuels, mais votre engagement dans des **actions collectives** peut faire la différence !',
           en: "This part of your footprint doesn't depend on your individual choices, but it can go down **through collective action**!",
         },
         everyone: {
-          fr: "Ce poste ne dépend pas de vos choix individuels, mais peut baisser **par le biais d'actions collectives** !",
+          fr: 'Ce poste ne dépend pas de vos choix individuels, mais votre engagement dans des **actions collectives** peut faire la différence !',
           en: "This part of your footprint doesn't depend on your individual choices, but it can go down **through collective action**!",
         },
         none: {

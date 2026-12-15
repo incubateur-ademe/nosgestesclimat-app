@@ -597,13 +597,13 @@ describe('getSimulationFootprintDetails', () => {
         situation: 'a targeted action is shown',
         ruleIds: [ECO_DRIVING, LOW_CARBON_HOLIDAYS],
         introText:
-          "Se passer de la voiture dès que possible, c'est bon pour **le climat, la santé et le porte-monnaie** !",
+          'Découvrez des solutions pour vous déplacer avec un **bonus santé** et des **économies à la clé** !',
       },
       {
         situation: 'only actions for everyone are shown',
         ruleIds: [LOW_CARBON_HOLIDAYS],
         introText:
-          'Vous semblez avoir un usage modéré de la voiture, bravo ! Et si vous proposiez à vos proches, vos voisins et vos collègues de passer également à une mobilité moins carbonée ?',
+          'Vous semblez avoir un usage modéré de la voiture, bravo ! Découvrez encore plus de pistes pour vous déplacer sans polluer et embarquer vos proches.',
       },
       {
         situation: 'no action is shown',
@@ -652,7 +652,7 @@ describe('getSimulationFootprintDetails', () => {
       expect(
         sourceByRuleName(footprintSources, 'transport . voiture')?.introText
       ).toBe(
-        'Vous semblez avoir un usage modéré de la voiture, bravo ! Et si vous proposiez à vos proches, vos voisins et vos collègues de passer également à une mobilité moins carbonée ?'
+        'Vous semblez avoir un usage modéré de la voiture, bravo ! Découvrez encore plus de pistes pour vous déplacer sans polluer et embarquer vos proches.'
       )
     })
 
