@@ -8,7 +8,7 @@ import { useId, type ChangeEvent } from 'react'
 
 import type { Airport } from '@/design-system/inputs/AirportComboBox'
 
-import { MIN_AIRPLANE_TRAVEL_COUNT } from '../helpers/airplaneTravelHelpers'
+import { MIN_AIRPLANE_TRAVEL_COUNT } from '../constants'
 import type {
   AirplaneTravelData,
   AirplaneTravelLabels,

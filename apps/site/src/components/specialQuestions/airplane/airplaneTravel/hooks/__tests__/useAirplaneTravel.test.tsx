@@ -3,8 +3,18 @@ import { useState, type ChangeEvent } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 
 import { BCN, CDG, createAirplaneTravel as createTravel } from '../../fixtures'
-import type { AirplaneTravelData, AirplaneTravelMode } from '../../types'
-import { useAirplaneTravel } from '../useAirplaneTravel'
+import type {
+  AirplaneTravelData,
+  AirplaneTravelMode,
+  CompleteAirplaneTravel,
+} from '../../types'
+import {
+  getAirplaneTravelRoute,
+  getAirplaneTravelViewMode,
+  getAirportDisplayName,
+  isAirplaneTravelComplete,
+  useAirplaneTravel,
+} from '../useAirplaneTravel'
 
 vi.mock('@/hooks/useClientTranslation', () => ({
   useClientTranslation: () => ({
@@ -189,5 +199,69 @@ describe('useAirplaneTravel', () => {
     act(() => result.current.remove())
 
     expect(result.current.onRemove).toHaveBeenCalledWith('travel-1')
+  })
+})
+
+describe('getAirportDisplayName', () => {
+  it('removes the Airport suffix case-insensitively', () => {
+    expect(getAirportDisplayName(CDG)).toBe('Paris Charles de Gaulle')
+    expect(
+      getAirportDisplayName({ ...CDG, airport: 'Paris Orly airport' })
+    ).toBe('Paris Orly')
+  })
+
+  it('keeps names that do not have the suffix', () => {
+    expect(getAirportDisplayName({ ...CDG, airport: 'Paris Orly' })).toBe(
+      'Paris Orly'
+    )
+  })
+})
+
+describe('isAirplaneTravelComplete', () => {
+  it('is false when an airport is missing', () => {
+    expect(isAirplaneTravelComplete(createTravel())).toBe(false)
+    expect(isAirplaneTravelComplete(createTravel({ departure: CDG }))).toBe(
+      false
+    )
+    expect(isAirplaneTravelComplete(createTravel({ destination: BCN }))).toBe(
+      false
+    )
+  })
+
+  it('is true when both airports are selected', () => {
+    expect(
+      isAirplaneTravelComplete(
+        createTravel({ departure: CDG, destination: BCN })
+      )
+    ).toBe(true)
+  })
+})
+
+describe('getAirplaneTravelViewMode', () => {
+  it('keeps edit mode when the travel is incomplete', () => {
+    expect(getAirplaneTravelViewMode('edit', createTravel())).toBe('edit')
+    expect(getAirplaneTravelViewMode('minified', createTravel())).toBe('edit')
+  })
+
+  it('returns the requested mode when the travel is complete', () => {
+    const travel = createTravel({ departure: CDG, destination: BCN })
+
+    expect(getAirplaneTravelViewMode('edit', travel)).toBe('edit')
+    expect(getAirplaneTravelViewMode('minified', travel)).toBe('minified')
+  })
+})
+
+describe('getAirplaneTravelRoute', () => {
+  it('returns display names for both airports', () => {
+    const travel: CompleteAirplaneTravel = {
+      ...createTravel(),
+      departure: CDG,
+      destination: BCN,
+    }
+
+    expect(getAirplaneTravelRoute(travel)).toEqual({
+      from: 'Paris Charles de Gaulle',
+      to: 'Barcelona El Prat',
+    })
   })
 })
