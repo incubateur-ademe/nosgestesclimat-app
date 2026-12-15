@@ -30,26 +30,41 @@ export interface ModelOptions {
 
 /** Compiled rules model and engine wrappers, reusable across state updates. */
 export interface SimulatorModel {
+  /** Root rule the simulation evaluates. */
   root: DottedName
+  /** Publicodes engine holding the model's current situation. */
   engine: Engine<DottedName>
+  /** Evaluate an expression against the current situation, for the given metric (carbone by default). */
   evaluate: SafeEvaluate
+  /** Static metadata for one rule, without evaluating it. */
   getRule: (rule: DottedName) => Rule
+  /** Whether the compiled rules contain a rule. */
   hasRule: (rule: DottedName) => boolean
+  /** Replace the engine situation; no-op when passing the current situation. */
   setSituation: (situation: Situation) => void
+  /** Parsed Publicodes rules. */
   parsedRules: ParsedRules | undefined
+  /** Every question rule in the model. */
   everyQuestions: DottedName[]
+  /** Every notification rule in the model. */
   everyNotifications: DottedName[]
+  /** Mosaic parents with their ordered child rules. */
   everyMosaicChildrenWithParent: Record<DottedName, DottedName[]>
+  /** Missing variables of unconditional question rules on an empty situation. */
   rawMissingVariables: MissingVariables
+  /** Subcategory rules derived from the ordered categories. */
   subcategories: DottedName[]
 }
 
-/** Compile Publicodes rules and static indexes once; reusable across state updates. */
-export function createModel({
-  rules,
-  root = 'bilan',
-  logger,
-}: ModelOptions): SimulatorModel {
+/**
+ * Compile a Publicodes rule set and index the rules the simulator reads.
+ *
+ * @param options.rules - Publicodes rules to compile.
+ * @param options.root - Root rule the simulation evaluates. Defaults to `bilan`.
+ * @param options.logger - Sink for Publicodes compilation and evaluation logs.
+ */
+export function createModel(options: ModelOptions): SimulatorModel {
+  const { rules, root = 'bilan', logger } = options
   const engine = new Engine<DottedName>(rules, {
     logger: {
       log: (msg) => logger.debug(msg, { scope: 'simulator.engine' }),

@@ -52,8 +52,11 @@ export type AnswerDraftView = (
   outOfBoundsQuestions: DottedName[]
 }
 
+/** A staged answer waiting to be committed. */
 export interface AnswerDraft {
+  /** Question the answer is staged for. */
   dottedName: DottedName
+  /** Staged answer value. */
   answer: Answer
 }
 
@@ -135,13 +138,16 @@ function buildAnswerDraftView(
   }
 }
 
-/** Layer staged question drafts and typed write views over a simulator. */
-export function createAnswerDrafts({
-  simulator,
-  draft: initialDraft,
-  setDraft,
-  scheduler,
-}: AnswerDraftsOptions) {
+/**
+ * Layer staged answer drafts and typed edit views over a simulator.
+ *
+ * @param options.simulator - Simulator drafts are committed to.
+ * @param options.draft - Currently staged draft, or `undefined`.
+ * @param options.setDraft - Receives the next staged draft.
+ * @param options.scheduler - Debounces scheduled commits; without it edits commit immediately.
+ */
+export function createAnswerDrafts(options: AnswerDraftsOptions) {
+  const { simulator, draft: initialDraft, setDraft, scheduler } = options
   let draft = initialDraft
 
   const writeDraft = (nextDraft: AnswerDraft | undefined) => {
@@ -160,9 +166,11 @@ export function createAnswerDrafts({
   }
 
   return {
+    /** Currently staged answer draft, if any. */
     get draft(): AnswerDraft | undefined {
       return draft
     },
+    /** Typed edit view for one question, using its staged draft when present. */
     getAnswerDraft: (name: DottedName): AnswerDraftView | undefined => {
       const question = simulator.getQuestion(name)
       if (!question.kind || question.kind === 'notQuestion') return undefined
@@ -202,9 +210,11 @@ export function createAnswerDrafts({
         onChange
       )
     },
+    /** Run the scheduler's pending commit immediately, if any. */
     flushDraft: () => {
       scheduler?.flush()
     },
+    /** Commit the staged draft now, if any. */
     commitDraft: (options?: { fold?: boolean }) => {
       if (!draft) return
       const { dottedName, answer } = draft
@@ -212,6 +222,7 @@ export function createAnswerDrafts({
       writeDraft(undefined)
       simulator.answerQuestion(dottedName, answer, options)
     },
+    /** Commit an explicit answer, dropping any staged draft for the same question. */
     commitAnswer: (
       name: DottedName,
       answer: Answer,
@@ -220,6 +231,7 @@ export function createAnswerDrafts({
       dropDraft(name)
       simulator.answerQuestion(name, answer, options)
     },
+    /** Apply a named suggestion, dropping any staged draft for the same question. */
     applySuggestion: (name: DottedName, label: string) => {
       dropDraft(name)
       simulator.applySuggestion(name, label)

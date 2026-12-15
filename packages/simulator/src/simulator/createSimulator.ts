@@ -30,12 +30,15 @@ export interface SimulatorOptions {
   setState: (state: SimulationState) => void
 }
 
-/** Bind a compiled model, owned by this simulator, to controlled simulation state. */
-export function createSimulator({
-  model,
-  state: initialState,
-  setState,
-}: SimulatorOptions) {
+/**
+ * Bind a compiled model to its controlled simulation state.
+ *
+ * @param options.model - Compiled model owned by this simulator; commits mutate its situation.
+ * @param options.state - Simulation state read and updated by the simulator.
+ * @param options.setState - Receives the next state after each effective commit.
+ */
+export function createSimulator(options: SimulatorOptions) {
+  const { model, state: initialState, setState } = options
   let state = initialState
   model.setSituation(state.situation)
 
@@ -57,15 +60,19 @@ export function createSimulator({
   }
 
   return {
+    /** Situation values committed so far. */
     get situation(): SimulationState['situation'] {
       return state.situation
     },
+    /** Questions answered or skipped, in fold order. */
     get foldedSteps(): DottedName[] {
       return state.foldedSteps
     },
+    /** Lifecycle status derived at commit time; a completed simulation never downgrades. */
     get status(): SimulationStatus {
       return state.status
     },
+    /** Committed state and metadata for one question. */
     getQuestion: (name: DottedName) =>
       getQuestion({
         model,
@@ -73,17 +80,22 @@ export function createSimulator({
         situation: state.situation,
         foldedSteps: state.foldedSteps,
       }),
+    /** Question lists for the current state. */
     getQuestions: () =>
       getQuestions({
         model,
         situation: state.situation,
         foldedSteps: state.foldedSteps,
       }),
+    /** Numeric value for `name` under `metric` (carbone by default), 0 when non-numeric. */
     getNumericValue: (name: DottedName, metric?: Metric): number =>
       toNumericValue(model.evaluate(name, metric)?.nodeValue),
+    /** Whether the model defines `name`. */
     hasRule: model.hasRule,
+    /** Whether `name` is not applicable in the current situation. */
     isNotApplicable: (name: DottedName): boolean =>
       model.evaluate({ 'est non applicable': name })?.nodeValue === true,
+    /** Commit an answer; folds the question unless `fold` is false. */
     answerQuestion: (
       name: DottedName,
       answer: Answer,
@@ -91,19 +103,25 @@ export function createSimulator({
     ) => {
       commit(writeAnswer(model, state, name, answer, options))
     },
+    /** Apply a named suggestion to the situation and fold its question. */
     applySuggestion: (name: DottedName, label: string) => {
       commit(writeSuggestion(model, state, name, label))
     },
+    /** Move past questions without answering them. */
     foldQuestions: (names: DottedName[]) => {
       commit(writeFoldQuestions(state.foldedSteps, names))
     },
+    /** Silence a notification in the current situation without folding. */
     dismissNotification: (name: DottedName) => {
       commit(writeDismissNotification(model, state, name))
     },
+    /** Categories in display order. */
     categories: orderedCategories,
+    /** Subcategory rules derived from the model. */
     subcategories: model.subcategories,
+    /** Every question rule in the model. */
     everyQuestions: model.everyQuestions,
-    // Still read by RulePage and getComputedResults.
+    /** Underlying Publicodes engine, still read by RulePage and getComputedResults. */
     get engine() {
       return model.engine
     },

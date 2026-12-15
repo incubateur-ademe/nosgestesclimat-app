@@ -3,13 +3,17 @@ interface PendingCommit {
   commit: () => void
 }
 
+/** Debounces a single staged answer commit. */
 export interface CommitScheduler {
+  /** Schedule `commit` after `delayMs`, replacing any pending commit. */
   schedule: (delayMs: number, commit: () => void) => void
+  /** Run the pending commit immediately, if any. */
   flush: () => void
+  /** Drop the pending commit, if any. */
   cancel: () => void
 }
 
-/** Debounce the staged answer commit until its delay elapses or it is flushed. */
+/** Create a debouncer that keeps at most one commit pending. */
 export function createCommitScheduler(): CommitScheduler {
   let pending: PendingCommit | undefined
 
