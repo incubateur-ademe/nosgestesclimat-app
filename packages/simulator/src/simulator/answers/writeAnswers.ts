@@ -2,7 +2,7 @@ import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import { utils } from 'publicodes'
 import type { SimulatorModel } from '../../model/createModel.ts'
 import type { Situation } from '../../types.ts'
-import { getQuestionKind } from '../rule/getQuestionKind.ts'
+import { getQuestionKind } from '../questions/getQuestionKind.ts'
 import {
   answerToSituation,
   clearedSituation,

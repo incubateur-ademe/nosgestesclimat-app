@@ -4,8 +4,8 @@ import type {
 } from '@incubateur-ademe/nosgestesclimat'
 import type { Answer, MosaicKind } from '../simulator/answers/answer.ts'
 import type { Simulator } from '../simulator/createSimulator.ts'
-import { getOutOfBoundsQuestions } from '../simulator/rule/bounds.ts'
-import type { QuestionKind } from '../simulator/rule/getQuestionKind.ts'
+import { getOutOfBoundsQuestions } from '../simulator/questions/bounds.ts'
+import type { QuestionKind } from '../simulator/questions/getQuestionKind.ts'
 import { setChild, setNone } from './editMosaic.ts'
 
 /** Delay (ms) before staged edits commit, so rapid typing does not write on every keystroke. */

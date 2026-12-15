@@ -13,8 +13,8 @@ import {
   type SimulationBase,
   type SimulationUpdate,
 } from './answers/writeAnswers.ts'
+import { getQuestion } from './questions/getQuestion.ts'
 import { getQuestions } from './questions/getQuestions.ts'
-import { getQuestion } from './rule/getQuestion.ts'
 import {
   deriveSimulationStatus,
   isCompletedSimulationStatus,
