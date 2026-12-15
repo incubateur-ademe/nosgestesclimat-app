@@ -1,5 +1,5 @@
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
-import type { Answer } from '../simulator/answers/answer.ts'
+import { hasAnswer, type Answer } from '../simulator/answers/answer.ts'
 import { getOutOfBoundsQuestions } from '../simulator/questions/bounds.ts'
 import type { Question } from '../simulator/questions/getQuestion.ts'
 import type { AnswerDraft } from './createAnswerEditor.ts'
@@ -49,6 +49,8 @@ export type AnswerDraftView = (
     }
 ) & {
   outOfBoundsQuestions: DottedName[]
+  /** Whether the displayed answer holds a value. */
+  hasAnswer: boolean
 }
 
 /** Build the typed edit view for one question, overlaying its staged draft when present. */
@@ -75,6 +77,7 @@ export function getAnswerDraftView(
       })
     : question.outOfBoundsQuestions
 
+  const answerHasValue = hasAnswer(answer)
   const mosaicChildren = question.mosaicChildren
 
   switch (answer.kind) {
@@ -84,6 +87,7 @@ export function getAnswerDraftView(
         value: answer.value,
         onChange: (value) => onChange({ kind: 'boolean', value }),
         outOfBoundsQuestions,
+        hasAnswer: answerHasValue,
       }
     case 'number':
       return {
@@ -91,6 +95,7 @@ export function getAnswerDraftView(
         value: answer.value,
         onChange: (value) => onChange({ kind: 'number', value }),
         outOfBoundsQuestions,
+        hasAnswer: answerHasValue,
       }
     case 'choices':
       return {
@@ -98,6 +103,7 @@ export function getAnswerDraftView(
         value: answer.value,
         onChange: (value) => onChange({ kind: 'choices', value }),
         outOfBoundsQuestions,
+        hasAnswer: answerHasValue,
       }
     case 'selectMosaic':
       return {
@@ -113,6 +119,7 @@ export function getAnswerDraftView(
         })),
         onNoneChange: (selected) => onChange(setNone('selectMosaic', selected)),
         outOfBoundsQuestions,
+        hasAnswer: answerHasValue,
       }
     case 'numberMosaic':
       return {
@@ -129,6 +136,7 @@ export function getAnswerDraftView(
         onNoneChange: (selected) =>
           onChange(setNone('numberMosaic', selected), 0),
         outOfBoundsQuestions,
+        hasAnswer: answerHasValue,
       }
   }
 }
