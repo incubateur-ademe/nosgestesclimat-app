@@ -1,4 +1,4 @@
-import type { AirplaneTravelType } from '../types/airplane-travel.type.ts'
+import type { AirplaneTravelType } from './types'
 
 export const DEFAULT_AIRPLANE_TRAVEL_TYPE: AirplaneTravelType = 'roundTrip'
 

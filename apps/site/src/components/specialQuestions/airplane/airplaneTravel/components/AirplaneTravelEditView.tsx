@@ -1,21 +1,23 @@
 'use client'
 
 import Button from '@/design-system/buttons/Button'
+import type { Airport } from '@/design-system/inputs/AirportComboBox'
 import AirportComboBox from '@/design-system/inputs/AirportComboBox'
-import { useClientTranslation } from '@/hooks/useClientTranslation'
-import { MIN_AIRPLANE_TRAVEL_COUNT } from '@nosgestesclimat/core/features/airplane-travel/constants/airplane-travel'
-import type {
-  AirplaneTravel,
-  AirplaneTravelType,
-} from '@nosgestesclimat/core/features/airplane-travel/types/airplane-travel.type'
-import type { Airport } from '@nosgestesclimat/core/features/airports/types/airport.type'
 import { cn } from 'cn'
 import { Minus, Plus } from 'lucide-react'
 import { useId } from 'react'
+import { MIN_AIRPLANE_TRAVEL_COUNT } from '../constants'
+import type {
+  AirplaneTravelData,
+  AirplaneTravelLabels,
+  AirplaneTravelType,
+} from '../types'
 
 interface AirplaneTravelEditViewProps {
-  travel: AirplaneTravel
+  travel: AirplaneTravelData
+  labels: AirplaneTravelLabels
   isDisplayingAllFields: boolean
+  countAnnouncement: string
   onDepartureChange: (airport: Airport) => void
   onDestinationChange: (airport: Airport) => void
   onTypeChange: (type: AirplaneTravelType) => void
@@ -25,25 +27,16 @@ interface AirplaneTravelEditViewProps {
 
 export default function AirplaneTravelEditView({
   travel,
+  labels,
   isDisplayingAllFields,
+  countAnnouncement,
   onDepartureChange,
   onDestinationChange,
   onTypeChange,
   onDecrementCount,
   onIncrementCount,
 }: AirplaneTravelEditViewProps) {
-  const { t } = useClientTranslation()
   const id = useId()
-  const typeOptions: { value: AirplaneTravelType; label: string }[] = [
-    {
-      value: 'roundTrip',
-      label: t('airplaneTravel.type.roundTrip', 'Aller-retour'),
-    },
-    {
-      value: 'oneWay',
-      label: t('airplaneTravel.type.oneWay', 'Aller simple'),
-    },
-  ]
   const countInputId = `airplane-travel-count-${id}`
   const typeInputName = `airplane-travel-type-${id}`
 
@@ -53,7 +46,7 @@ export default function AirplaneTravelEditView({
         <AirportComboBox
           key={`${travel.id}-departure`}
           name={`${travel.id}-departure`}
-          label={t('airplaneTravel.departure.label', 'Aéroport de départ')}
+          label={labels.departure}
           defaultValue={travel.departure}
           onChange={onDepartureChange}
           required
@@ -61,10 +54,7 @@ export default function AirplaneTravelEditView({
         <AirportComboBox
           key={`${travel.id}-destination`}
           name={`${travel.id}-destination`}
-          label={t(
-            'airplaneTravel.destination.label',
-            'Aéroport de destination'
-          )}
+          label={labels.destination}
           defaultValue={travel.destination}
           onChange={onDestinationChange}
           required
@@ -75,11 +65,11 @@ export default function AirplaneTravelEditView({
         <div className="grid gap-6 sm:grid-cols-2">
           <fieldset className="flex flex-col gap-2">
             <legend className="mb-2 w-full text-left text-base font-bold text-slate-900">
-              {t('airplaneTravel.type.label', 'Type de voyage')}
+              {labels.tripType}
             </legend>
 
             <div className="flex flex-wrap gap-2">
-              {typeOptions.map((option) => (
+              {labels.typeOptions.map((option) => (
                 <label
                   key={option.value}
                   className={cn(
@@ -111,7 +101,7 @@ export default function AirplaneTravelEditView({
             <label
               htmlFor={countInputId}
               className="text-base font-bold text-slate-900">
-              {t('airplaneTravel.count.label', 'Nombre de fois sur l’année')}
+              {labels.count}
             </label>
 
             <div className="flex items-center gap-2">
@@ -119,10 +109,7 @@ export default function AirplaneTravelEditView({
                 type="button"
                 size="sm"
                 className="size-11 shrink-0 rounded-full p-0"
-                aria-label={t(
-                  'airplaneTravel.count.decrement',
-                  'Diminuer le nombre de fois sur l’année'
-                )}
+                aria-label={labels.decrementCount}
                 disabled={travel.count === MIN_AIRPLANE_TRAVEL_COUNT}
                 onClick={onDecrementCount}>
                 <Minus aria-hidden="true" className="size-4" />
@@ -144,23 +131,14 @@ export default function AirplaneTravelEditView({
                 type="button"
                 size="sm"
                 className="size-11 shrink-0 rounded-full p-0"
-                aria-label={t(
-                  'airplaneTravel.count.increment',
-                  'Augmenter le nombre de fois sur l’année'
-                )}
+                aria-label={labels.incrementCount}
                 onClick={onIncrementCount}>
                 <Plus aria-hidden="true" className="size-4" />
               </Button>
             </div>
 
             <span role="status" aria-live="polite" className="sr-only">
-              {t(
-                'airplaneTravel.count.announcement',
-                '{{count}} fois sur l’année',
-                {
-                  count: travel.count,
-                }
-              )}
+              {countAnnouncement}
             </span>
           </div>
         </div>

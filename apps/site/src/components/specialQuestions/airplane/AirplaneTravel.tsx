@@ -3,11 +3,15 @@
 import { cn } from 'cn'
 import { useId, useRef } from 'react'
 
+import type { Airport } from '@/design-system/inputs/AirportComboBox'
 import AirplaneTravelEditView from './airplaneTravel/components/AirplaneTravelEditView'
 import AirplaneTravelMinifiedView from './airplaneTravel/components/AirplaneTravelMinifiedView'
 import { useAirplaneTravel } from './airplaneTravel/hooks/useAirplaneTravel'
 import { useAutoFocusFirstField } from './airplaneTravel/hooks/useAutoFocusFirstField'
-import type { AirplaneTravelProps } from './airplaneTravel/types'
+import type {
+  AirplaneTravelProps,
+  AirplaneTravelType,
+} from './airplaneTravel/types'
 
 export default function AirplaneTravel({
   travel,
@@ -25,11 +29,9 @@ export default function AirplaneTravel({
     viewMode,
     isDisplayingAllFields,
     route,
-    changeDeparture,
-    changeDestination,
-    changeType,
-    decrementCount,
-    incrementCount,
+    labels,
+    subtitle,
+    countAnnouncement,
     edit,
     remove,
   } = useAirplaneTravel({
@@ -71,19 +73,32 @@ export default function AirplaneTravel({
       {isMinified ? (
         <AirplaneTravelMinifiedView
           route={route!}
-          travel={travel}
+          subtitle={subtitle ?? ''}
+          labels={labels}
           onEdit={edit}
           onRemove={remove}
         />
       ) : (
         <AirplaneTravelEditView
           travel={travel}
+          labels={labels}
           isDisplayingAllFields={isDisplayingAllFields}
-          onDepartureChange={changeDeparture}
-          onDestinationChange={changeDestination}
-          onTypeChange={changeType}
-          onDecrementCount={decrementCount}
-          onIncrementCount={incrementCount}
+          countAnnouncement={countAnnouncement}
+          onDepartureChange={(departure: Airport) =>
+            onChange({ ...travel, departure })
+          }
+          onDestinationChange={(destination: Airport) =>
+            onChange({ ...travel, destination })
+          }
+          onTypeChange={(type: AirplaneTravelType) =>
+            onChange({ ...travel, type })
+          }
+          onDecrementCount={() =>
+            onChange({ ...travel, count: travel.count - 1 })
+          }
+          onIncrementCount={() =>
+            onChange({ ...travel, count: travel.count + 1 })
+          }
         />
       )}
     </section>
