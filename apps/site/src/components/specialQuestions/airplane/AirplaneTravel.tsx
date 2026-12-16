@@ -25,22 +25,14 @@ export default function AirplaneTravel({
   const titleId = useId()
   const sectionRef = useRef<HTMLElement>(null)
 
-  const {
-    viewMode,
-    isDisplayingAllFields,
-    route,
-    labels,
-    subtitle,
-    countAnnouncement,
-    edit,
-    remove,
-  } = useAirplaneTravel({
-    travel,
-    mode,
-    onChange,
-    onModeChange,
-    onRemove,
-  })
+  const { viewMode, isDisplayingAllFields, route, edit, remove } =
+    useAirplaneTravel({
+      travel,
+      mode,
+      onChange,
+      onModeChange,
+      onRemove,
+    })
 
   // Focus the first field on the edit view when switching from minified
   // to edit mode
@@ -73,17 +65,14 @@ export default function AirplaneTravel({
       {isMinified ? (
         <AirplaneTravelMinifiedView
           route={route!}
-          subtitle={subtitle ?? ''}
-          labels={labels}
+          travel={travel}
           onEdit={edit}
           onRemove={remove}
         />
       ) : (
         <AirplaneTravelEditView
           travel={travel}
-          labels={labels}
           isDisplayingAllFields={isDisplayingAllFields}
-          countAnnouncement={countAnnouncement}
           onDepartureChange={(departure: Airport) =>
             onChange({ ...travel, departure })
           }

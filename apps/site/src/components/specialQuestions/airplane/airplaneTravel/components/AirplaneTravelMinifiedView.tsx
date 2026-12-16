@@ -1,27 +1,39 @@
 'use client'
 
 import Button from '@/design-system/buttons/Button'
+import { useClientTranslation } from '@/hooks/useClientTranslation'
 import { Plane } from 'lucide-react'
 import { useId } from 'react'
 
-import type { AirplaneTravelLabels, AirplaneTravelRoute } from '../types'
+import type { AirplaneTravelData, AirplaneTravelRoute } from '../types'
 
 interface AirplaneTravelMinifiedViewProps {
   route: AirplaneTravelRoute
-  subtitle: string
-  labels: Pick<AirplaneTravelLabels, 'edit' | 'remove' | 'direction'>
+  travel: AirplaneTravelData
   onEdit: () => void
   onRemove: () => void
 }
 
 export default function AirplaneTravelMinifiedView({
   route,
-  subtitle,
-  labels,
+  travel,
   onEdit,
   onRemove,
 }: AirplaneTravelMinifiedViewProps) {
+  const { t } = useClientTranslation()
   const id = useId()
+  const tripTypeLabel =
+    travel.type === 'roundTrip'
+      ? t('airplaneTravel.type.roundTrip', 'Aller-retour')
+      : t('airplaneTravel.type.oneWay', 'Aller simple')
+  const subtitle = t(
+    'airplaneTravel.summary',
+    '{{tripType}} · {{count}} fois',
+    {
+      count: travel.count,
+      tripType: tripTypeLabel,
+    }
+  )
   const actionId = `airplane-travel-edit-${id}`
   const routeId = `airplane-travel-route-${id}`
   const subtitleId = `airplane-travel-subtitle-${id}`
@@ -39,7 +51,9 @@ export default function AirplaneTravelMinifiedView({
             <span aria-hidden="true" className="font-normal text-slate-700">
               ⇄
             </span>{' '}
-            <span className="sr-only">{labels.direction}</span>{' '}
+            <span className="sr-only">
+              {t('airplaneTravel.route.direction', 'vers')}
+            </span>{' '}
             <span>{route.to}</span>
             <span className="sr-only">,</span>
           </p>
@@ -56,13 +70,13 @@ export default function AirplaneTravelMinifiedView({
         onClick={onEdit}
         className="focus-visible:ring-primary-700 absolute -inset-6 z-10 cursor-pointer rounded-2xl focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-hidden">
         <span id={actionId} className="sr-only">
-          {labels.edit}
+          {t('airplaneTravel.edit', 'Modifier')}
         </span>
       </button>
 
       <div className="relative z-20 flex shrink-0 items-center self-end sm:self-center">
         <Button type="button" variant="link" onClick={onRemove}>
-          {labels.remove}
+          {t('airplaneTravel.remove', 'Supprimer')}
         </Button>
       </div>
     </div>

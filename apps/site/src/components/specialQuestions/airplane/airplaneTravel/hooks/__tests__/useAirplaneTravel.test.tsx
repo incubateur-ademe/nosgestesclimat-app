@@ -16,26 +16,6 @@ import {
   useAirplaneTravel,
 } from '../useAirplaneTravel'
 
-vi.mock('@/hooks/useClientTranslation', () => ({
-  useClientTranslation: () => ({
-    t: (
-      key: string,
-      defaultValue?: string,
-      options?: Record<string, unknown>
-    ) => {
-      const template = defaultValue ?? key
-
-      if (!options) return template
-
-      return Object.entries(options).reduce(
-        (result, [name, value]) =>
-          result.split(`{{${name}}}`).join(String(value)),
-        template
-      )
-    },
-  }),
-}))
-
 function useHarness({
   initialTravel,
   initialMode = 'edit',
@@ -67,7 +47,6 @@ describe('useAirplaneTravel', () => {
     expect(result.current.viewMode).toBe('edit')
     expect(result.current.isDisplayingAllFields).toBe(false)
     expect(result.current.route).toBeNull()
-    expect(result.current.subtitle).toBeNull()
   })
 
   it('falls back to edit mode when minified is requested for an incomplete travel', () => {
@@ -100,41 +79,6 @@ describe('useAirplaneTravel', () => {
       from: 'Paris Charles de Gaulle',
       to: 'Barcelona El Prat',
     })
-    expect(result.current.subtitle).toBe('Aller-retour · 2 fois')
-  })
-
-  it('exposes the translated labels', () => {
-    const { result } = renderHook(() =>
-      useHarness({ initialTravel: createTravel() })
-    )
-
-    expect(result.current.labels).toMatchObject({
-      departure: 'Aéroport de départ',
-      destination: 'Aéroport de destination',
-      tripType: 'Type de voyage',
-      count: 'Nombre de fois sur l’année',
-      edit: 'Modifier',
-      remove: 'Supprimer',
-      direction: 'vers',
-    })
-    expect(result.current.labels.typeOptions).toEqual([
-      { value: 'roundTrip', label: 'Aller-retour' },
-      { value: 'oneWay', label: 'Aller simple' },
-    ])
-  })
-
-  it('exposes the count announcement', () => {
-    const { result } = renderHook(() =>
-      useHarness({
-        initialTravel: createTravel({
-          departure: CDG,
-          destination: BCN,
-          count: 4,
-        }),
-      })
-    )
-
-    expect(result.current.countAnnouncement).toBe('4 fois sur l’année')
   })
 
   it('switches back to edit mode on edit', () => {

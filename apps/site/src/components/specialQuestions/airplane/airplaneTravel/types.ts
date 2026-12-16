@@ -22,24 +22,6 @@ export interface AirplaneTravelRoute {
   to: string
 }
 
-export interface AirplaneTravelLabelOption {
-  value: AirplaneTravelType
-  label: string
-}
-
-export interface AirplaneTravelLabels {
-  departure: string
-  destination: string
-  tripType: string
-  count: string
-  incrementCount: string
-  decrementCount: string
-  edit: string
-  remove: string
-  direction: string
-  typeOptions: AirplaneTravelLabelOption[]
-}
-
 export interface AirplaneTravelProps {
   travel: AirplaneTravelData
   mode: AirplaneTravelMode
