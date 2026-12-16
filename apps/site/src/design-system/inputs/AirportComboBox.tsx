@@ -20,8 +20,6 @@ import {
   useAirportComboBox,
 } from './airportComboBox/useAirportComboBox'
 
-export type { Airport }
-
 interface BaseProps {
   name?: string
   defaultValue?: Airport | null

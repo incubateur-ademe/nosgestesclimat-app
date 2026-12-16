@@ -3,15 +3,13 @@
 import { cn } from 'cn'
 import { useId, useRef } from 'react'
 
-import type { Airport } from '@/design-system/inputs/AirportComboBox'
+import type { AirplaneTravelType } from '@nosgestesclimat/core/features/airplane-travel/types/airplane-travel.type'
+import type { Airport } from '@nosgestesclimat/core/features/airports/types/airport.type'
 import AirplaneTravelEditView from './airplaneTravel/components/AirplaneTravelEditView'
 import AirplaneTravelMinifiedView from './airplaneTravel/components/AirplaneTravelMinifiedView'
 import { useAirplaneTravel } from './airplaneTravel/hooks/useAirplaneTravel'
 import { useAutoFocusFirstField } from './airplaneTravel/hooks/useAutoFocusFirstField'
-import type {
-  AirplaneTravelProps,
-  AirplaneTravelType,
-} from './airplaneTravel/types'
+import type { AirplaneTravelProps } from './airplaneTravel/types'
 
 export default function AirplaneTravel({
   travel,

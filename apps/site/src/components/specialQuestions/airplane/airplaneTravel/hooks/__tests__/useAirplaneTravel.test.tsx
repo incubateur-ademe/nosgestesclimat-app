@@ -1,13 +1,13 @@
+import type {
+  AirplaneTravelData,
+  CompleteAirplaneTravel,
+} from '@nosgestesclimat/core/features/airplane-travel/types/airplane-travel.type'
 import { act, renderHook } from '@testing-library/react'
 import { useState } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 
 import { BCN, CDG, createAirplaneTravel as createTravel } from '../../fixtures'
-import type {
-  AirplaneTravelData,
-  AirplaneTravelMode,
-  CompleteAirplaneTravel,
-} from '../../types'
+import type { AirplaneTravelMode } from '../../types'
 import {
   getAirplaneTravelRoute,
   getAirplaneTravelViewMode,

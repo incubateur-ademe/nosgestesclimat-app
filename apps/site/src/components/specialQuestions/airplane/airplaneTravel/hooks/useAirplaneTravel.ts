@@ -1,14 +1,13 @@
 'use client'
 
-import type { Airport } from '@/design-system/inputs/AirportComboBox'
-
 import type {
   AirplaneTravelData,
-  AirplaneTravelMode,
-  AirplaneTravelRoute,
   AirplaneTravelType,
   CompleteAirplaneTravel,
-} from '../types'
+} from '@nosgestesclimat/core/features/airplane-travel/types/airplane-travel.type'
+import type { Airport } from '@nosgestesclimat/core/features/airports/types/airport.type'
+
+import type { AirplaneTravelMode, AirplaneTravelRoute } from '../types'
 
 interface UseAirplaneTravelOptions {
   travel: AirplaneTravelData

@@ -1,5 +1,9 @@
-import type { Airport } from '@/design-system/inputs/AirportComboBox'
-import type { AirplaneTravelData } from './types'
+import {
+  DEFAULT_AIRPLANE_TRAVEL_COUNT,
+  DEFAULT_AIRPLANE_TRAVEL_TYPE,
+} from '@nosgestesclimat/core/features/airplane-travel/constants/airplane-travel'
+import type { AirplaneTravelData } from '@nosgestesclimat/core/features/airplane-travel/types/airplane-travel.type'
+import type { Airport } from '@nosgestesclimat/core/features/airports/types/airport.type'
 
 export const CDG: Airport = {
   iata: 'CDG',
@@ -17,8 +21,8 @@ export const createAirplaneTravel = (
   id: 'travel-1',
   departure: null,
   destination: null,
-  type: 'roundTrip',
-  count: 1,
+  type: DEFAULT_AIRPLANE_TRAVEL_TYPE,
+  count: DEFAULT_AIRPLANE_TRAVEL_COUNT,
   ...overrides,
 })
 

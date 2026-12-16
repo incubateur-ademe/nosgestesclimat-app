@@ -1,21 +1,6 @@
-import type { Airport } from '@/design-system/inputs/AirportComboBox'
+import type { AirplaneTravelData } from '@nosgestesclimat/core/features/airplane-travel/types/airplane-travel.type'
 
 export type AirplaneTravelMode = 'edit' | 'minified'
-
-export type AirplaneTravelType = 'roundTrip' | 'oneWay'
-
-export interface AirplaneTravelData {
-  id: string
-  departure: Airport | null
-  destination: Airport | null
-  type: AirplaneTravelType
-  count: number
-}
-
-export interface CompleteAirplaneTravel extends AirplaneTravelData {
-  departure: Airport
-  destination: Airport
-}
 
 export interface AirplaneTravelRoute {
   from: string
