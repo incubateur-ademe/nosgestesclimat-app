@@ -1,15 +1,14 @@
-import type {
-  AirplaneTravelData,
-  AirplaneTravelMode,
-} from '../airplaneTravel/types'
+import type { AirplaneTravel } from '@nosgestesclimat/core/features/airplane-travel/types/airplane-travel.type'
+
+import type { AirplaneTravelMode } from '../airplaneTravel/types'
 
 export interface AirplaneTravelListState {
-  travels: AirplaneTravelData[]
+  travels: AirplaneTravel[]
   modes: Record<string, AirplaneTravelMode>
 }
 
 export interface AirplaneTravelListProps {
-  initialTravels?: AirplaneTravelData[]
-  onChange?: (travels: AirplaneTravelData[]) => void
+  initialTravels?: AirplaneTravel[]
+  onChange?: (travels: AirplaneTravel[]) => void
   className?: string
 }

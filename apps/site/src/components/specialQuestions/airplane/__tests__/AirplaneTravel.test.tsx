@@ -2,7 +2,7 @@ import '@testing-library/jest-dom'
 import { act, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import * as axe from 'axe-core'
-import { useState } from 'react'
+import { createElement, Fragment, useState, type ReactNode } from 'react'
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { getAirportLabel as getLabel } from '@/design-system/inputs/airportComboBox/useAirportComboBox'
@@ -50,6 +50,29 @@ vi.mock('@/hooks/useClientTranslation', () => ({
       )
     },
   }),
+}))
+
+vi.mock('@/components/translation/trans/TransClient', () => ({
+  __esModule: true,
+  default: ({
+    children,
+    values,
+  }: {
+    children?: ReactNode
+    values?: Record<string, unknown>
+  }) => {
+    if (typeof children !== 'string' || !values) {
+      return createElement(Fragment, null, children)
+    }
+
+    const interpolated = Object.entries(values).reduce(
+      (result, [name, value]) =>
+        result.split(`{{${name}}}`).join(String(value)),
+      children
+    )
+
+    return createElement(Fragment, null, interpolated)
+  },
 }))
 
 const noop = () => undefined
@@ -191,7 +214,7 @@ describe('AirplaneTravel', () => {
       await screen.findByRole('group', { name: 'Type de voyage' })
     ).toBeInTheDocument()
     expect(
-      screen.getByRole('radio', { name: 'Aller retour' })
+      screen.getByRole('radio', { name: 'Aller-retour' })
     ).toBeInTheDocument()
     expect(
       screen.getByRole('spinbutton', { name: 'Nombre de fois sur l’année' })
@@ -201,7 +224,7 @@ describe('AirplaneTravel', () => {
   it('defaults to a round trip with a count of one', () => {
     render(<Harness initialTravel={COMPLETE_TRAVEL} />)
 
-    expect(screen.getByRole('radio', { name: 'Aller retour' })).toBeChecked()
+    expect(screen.getByRole('radio', { name: 'Aller-retour' })).toBeChecked()
     expect(
       screen.getByRole('spinbutton', { name: 'Nombre de fois sur l’année' })
     ).toHaveValue(1)
@@ -251,11 +274,14 @@ describe('AirplaneTravel', () => {
     const countInput = screen.getByRole('spinbutton', {
       name: 'Nombre de fois sur l’année',
     })
+    const increment = screen.getByRole('button', {
+      name: 'Augmenter le nombre de fois sur l’année',
+    })
 
-    await user.clear(countInput)
-    await user.type(countInput, '3')
+    act(() => increment.focus())
+    await user.keyboard('{Enter}')
 
-    expect(countInput).toHaveValue(3)
+    expect(countInput).toHaveValue(2)
 
     const oneWay = screen.getByRole('radio', { name: 'Aller simple' })
     act(() => oneWay.focus())
@@ -265,7 +291,7 @@ describe('AirplaneTravel', () => {
   })
 
   it('renders the minified summary with a clickable edit area and remove action', () => {
-    const { container } = render(
+    render(
       <Harness
         initialTravel={{ ...COMPLETE_TRAVEL, count: 2 }}
         initialMode="minified"
