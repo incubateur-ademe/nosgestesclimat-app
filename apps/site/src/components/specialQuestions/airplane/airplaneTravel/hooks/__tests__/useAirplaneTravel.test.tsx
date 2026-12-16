@@ -1,5 +1,5 @@
 import { act, renderHook } from '@testing-library/react'
-import { useState, type ChangeEvent } from 'react'
+import { useState } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 
 import { BCN, CDG, createAirplaneTravel as createTravel } from '../../fixtures'
@@ -58,9 +58,6 @@ function useHarness({
   return { ...state, travel, mode, onRemove }
 }
 
-const changeEvent = (value: string) =>
-  ({ target: { value } }) as ChangeEvent<HTMLInputElement>
-
 describe('useAirplaneTravel', () => {
   it('stays in edit mode and hides the trip type until both airports are set', () => {
     const { result } = renderHook(() =>
@@ -68,7 +65,7 @@ describe('useAirplaneTravel', () => {
     )
 
     expect(result.current.viewMode).toBe('edit')
-    expect(result.current.showTripType).toBe(false)
+    expect(result.current.isDisplayingAllFields).toBe(false)
     expect(result.current.route).toBeNull()
     expect(result.current.subtitle).toBeNull()
   })
@@ -98,7 +95,7 @@ describe('useAirplaneTravel', () => {
     )
 
     expect(result.current.viewMode).toBe('minified')
-    expect(result.current.showTripType).toBe(true)
+    expect(result.current.isDisplayingAllFields).toBe(true)
     expect(result.current.route).toEqual({
       from: 'Paris Charles de Gaulle',
       to: 'Barcelona El Prat',
@@ -121,7 +118,7 @@ describe('useAirplaneTravel', () => {
       direction: 'vers',
     })
     expect(result.current.labels.typeOptions).toEqual([
-      { value: 'roundTrip', label: 'Aller retour' },
+      { value: 'roundTrip', label: 'Aller-retour' },
       { value: 'oneWay', label: 'Aller simple' },
     ])
   })
@@ -161,17 +158,19 @@ describe('useAirplaneTravel', () => {
     expect(result.current.travel.type).toBe('oneWay')
   })
 
-  it('updates the count from the input', () => {
+  it('exposes the count input value and announcement', () => {
     const { result } = renderHook(() =>
       useHarness({
-        initialTravel: createTravel({ departure: CDG, destination: BCN }),
+        initialTravel: createTravel({
+          departure: CDG,
+          destination: BCN,
+          count: 4,
+        }),
       })
     )
 
-    act(() => result.current.changeCount(changeEvent('4')))
-
-    expect(result.current.travel.count).toBe(4)
-    expect(result.current.countInputValue).toBe('4')
+    expect(result.current.countInputValue).toBe(4)
+    expect(result.current.countAnnouncement).toBe('4 fois sur l’année')
   })
 
   it('switches back to edit mode on edit', () => {

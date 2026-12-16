@@ -8,7 +8,10 @@ import AirplaneTravelEditView from './airplaneTravel/components/AirplaneTravelEd
 import AirplaneTravelMinifiedView from './airplaneTravel/components/AirplaneTravelMinifiedView'
 import { useAirplaneTravel } from './airplaneTravel/hooks/useAirplaneTravel'
 import { useAutoFocusFirstField } from './airplaneTravel/hooks/useAutoFocusFirstField'
-import type { AirplaneTravelProps } from './airplaneTravel/types'
+import type {
+  AirplaneTravelProps,
+  AirplaneTravelType,
+} from './airplaneTravel/types'
 
 export default function AirplaneTravel({
   travel,
@@ -87,7 +90,9 @@ export default function AirplaneTravel({
           onDestinationChange={(destination: Airport) =>
             onChange({ ...travel, destination })
           }
-          onTypeChange={() => onModeChange('edit')}
+          onTypeChange={(type: AirplaneTravelType) =>
+            onChange({ ...travel, type })
+          }
           onDecrementCount={() =>
             onChange({ ...travel, count: travel.count - 1 })
           }
