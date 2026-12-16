@@ -2,7 +2,7 @@ import {
   DEFAULT_AIRPLANE_TRAVEL_COUNT,
   DEFAULT_AIRPLANE_TRAVEL_TYPE,
 } from '@nosgestesclimat/core/features/airplane-travel/constants/airplane-travel'
-import type { AirplaneTravelData } from '@nosgestesclimat/core/features/airplane-travel/types/airplane-travel.type'
+import type { AirplaneTravel } from '@nosgestesclimat/core/features/airplane-travel/types/airplane-travel.type'
 import type { Airport } from '@nosgestesclimat/core/features/airports/types/airport.type'
 
 export const CDG: Airport = {
@@ -16,8 +16,8 @@ export const BCN: Airport = {
 }
 
 export const createAirplaneTravel = (
-  overrides: Partial<AirplaneTravelData> = {}
-): AirplaneTravelData => ({
+  overrides: Partial<AirplaneTravel> = {}
+): AirplaneTravel => ({
   id: 'travel-1',
   departure: null,
   destination: null,
@@ -26,9 +26,9 @@ export const createAirplaneTravel = (
   ...overrides,
 })
 
-export const EMPTY_TRAVEL: AirplaneTravelData = createAirplaneTravel()
+export const EMPTY_TRAVEL: AirplaneTravel = createAirplaneTravel()
 
-export const COMPLETE_TRAVEL: AirplaneTravelData = createAirplaneTravel({
+export const COMPLETE_TRAVEL: AirplaneTravel = createAirplaneTravel({
   departure: CDG,
   destination: BCN,
 })

@@ -1,7 +1,7 @@
 'use client'
 
 import type {
-  AirplaneTravelData,
+  AirplaneTravel,
   AirplaneTravelType,
   CompleteAirplaneTravel,
 } from '@nosgestesclimat/core/features/airplane-travel/types/airplane-travel.type'
@@ -10,9 +10,9 @@ import type { Airport } from '@nosgestesclimat/core/features/airports/types/airp
 import type { AirplaneTravelMode, AirplaneTravelRoute } from '../types'
 
 interface UseAirplaneTravelOptions {
-  travel: AirplaneTravelData
+  travel: AirplaneTravel
   mode: AirplaneTravelMode
-  onChange: (travel: AirplaneTravelData) => void
+  onChange: (travel: AirplaneTravel) => void
   onModeChange: (mode: AirplaneTravelMode) => void
   onRemove: (id: string) => void
 }
@@ -64,13 +64,13 @@ export const getAirportDisplayName = (airport: Airport): string =>
   airport.airport.replace(/\s+Airport$/i, '')
 
 export const isAirplaneTravelComplete = (
-  travel: AirplaneTravelData
+  travel: AirplaneTravel
 ): travel is CompleteAirplaneTravel =>
   travel.departure !== null && travel.destination !== null
 
 export const getAirplaneTravelViewMode = (
   mode: AirplaneTravelMode,
-  travel: AirplaneTravelData
+  travel: AirplaneTravel
 ): AirplaneTravelMode =>
   mode === 'minified' && isAirplaneTravelComplete(travel) ? 'minified' : 'edit'
 

@@ -1,5 +1,5 @@
 import type {
-  AirplaneTravelData,
+  AirplaneTravel,
   CompleteAirplaneTravel,
 } from '@nosgestesclimat/core/features/airplane-travel/types/airplane-travel.type'
 import { act, renderHook } from '@testing-library/react'
@@ -20,7 +20,7 @@ function useTravelStateHarness({
   initialTravel,
   initialMode = 'edit',
 }: {
-  initialTravel: AirplaneTravelData
+  initialTravel: AirplaneTravel
   initialMode?: AirplaneTravelMode
 }) {
   const [travel, setTravel] = useState(initialTravel)

@@ -6,13 +6,13 @@ import { useClientTranslation } from '@/hooks/useClientTranslation'
 import { Plane } from 'lucide-react'
 import { useId } from 'react'
 
-import type { AirplaneTravelData } from '@nosgestesclimat/core/features/airplane-travel/types/airplane-travel.type'
+import type { AirplaneTravel } from '@nosgestesclimat/core/features/airplane-travel/types/airplane-travel.type'
 
 import type { AirplaneTravelRoute } from '../types'
 
 interface AirplaneTravelMinifiedViewProps {
   route: AirplaneTravelRoute
-  travel: AirplaneTravelData
+  travel: AirplaneTravel
   onEdit: () => void
   onRemove: () => void
 }

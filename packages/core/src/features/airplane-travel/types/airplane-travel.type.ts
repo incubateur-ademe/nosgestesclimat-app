@@ -2,7 +2,7 @@ import type { Airport } from '../../airports/types/airport.type.ts'
 
 export type AirplaneTravelType = 'roundTrip' | 'oneWay'
 
-export interface AirplaneTravelData {
+export interface AirplaneTravel {
   id: string
   departure: Airport | null
   destination: Airport | null
@@ -10,7 +10,7 @@ export interface AirplaneTravelData {
   count: number
 }
 
-export interface CompleteAirplaneTravel extends AirplaneTravelData {
+export interface CompleteAirplaneTravel extends AirplaneTravel {
   departure: Airport
   destination: Airport
 }
