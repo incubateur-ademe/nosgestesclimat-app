@@ -1,5 +1,6 @@
 'use client'
 
+import Trans from '@/components/translation/trans/TransClient'
 import Button from '@/design-system/buttons/Button'
 import { useClientTranslation } from '@/hooks/useClientTranslation'
 import { Plane } from 'lucide-react'
@@ -26,14 +27,6 @@ export default function AirplaneTravelMinifiedView({
     travel.type === 'roundTrip'
       ? t('airplaneTravel.type.roundTrip', 'Aller-retour')
       : t('airplaneTravel.type.oneWay', 'Aller simple')
-  const subtitle = t(
-    'airplaneTravel.summary',
-    '{{tripType}} · {{count}} fois',
-    {
-      count: travel.count,
-      tripType: tripTypeLabel,
-    }
-  )
   const actionId = `airplane-travel-edit-${id}`
   const routeId = `airplane-travel-route-${id}`
   const subtitleId = `airplane-travel-subtitle-${id}`
@@ -52,13 +45,17 @@ export default function AirplaneTravelMinifiedView({
               ⇄
             </span>{' '}
             <span className="sr-only">
-              {t('airplaneTravel.route.direction', 'vers')}
+              <Trans i18nKey="airplaneTravel.route.direction">vers</Trans>
             </span>{' '}
             <span>{route.to}</span>
             <span className="sr-only">,</span>
           </p>
           <p id={subtitleId} className="text-base text-slate-700">
-            {subtitle}
+            <Trans
+              i18nKey="airplaneTravel.summary"
+              values={{ count: travel.count, tripType: tripTypeLabel }}>
+              {'{{tripType}} · {{count}} fois'}
+            </Trans>
           </p>
         </div>
       </div>
@@ -70,13 +67,13 @@ export default function AirplaneTravelMinifiedView({
         onClick={onEdit}
         className="focus-visible:ring-primary-700 absolute -inset-6 z-10 cursor-pointer rounded-2xl focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-hidden">
         <span id={actionId} className="sr-only">
-          {t('airplaneTravel.edit', 'Modifier')}
+          <Trans i18nKey="airplaneTravel.edit">Modifier</Trans>
         </span>
       </button>
 
       <div className="relative z-20 flex shrink-0 items-center self-end sm:self-center">
         <Button type="button" variant="link" onClick={onRemove}>
-          {t('airplaneTravel.remove', 'Supprimer')}
+          <Trans i18nKey="airplaneTravel.remove">Supprimer</Trans>
         </Button>
       </div>
     </div>
