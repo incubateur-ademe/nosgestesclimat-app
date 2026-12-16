@@ -17,13 +17,17 @@ export default function CategoriesChart({ className }: Props) {
   // mount keeps both renders identical.
   const isClient = useIsClient()
 
-  const { sortedCategories } = useSortedCategoriesByFootprint()
-  const { getNumericValue } = useSimulator()
-  const firstCategoryValue = getNumericValue(sortedCategories[0] ?? 'logement')
-
   if (!isClient) {
     return null
   }
+
+  return <CategoriesChartContent className={className} />
+}
+
+function CategoriesChartContent({ className }: Props) {
+  const { sortedCategories } = useSortedCategoriesByFootprint()
+  const { getNumericValue } = useSimulator()
+  const firstCategoryValue = getNumericValue(sortedCategories[0] ?? 'logement')
 
   return (
     <VerticalBarChart className={cn('md:hidden', className)}>

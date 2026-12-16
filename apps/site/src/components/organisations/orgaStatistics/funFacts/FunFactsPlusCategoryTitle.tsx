@@ -8,16 +8,24 @@ export default function FunFactsPlusCategoryTitle({
 }: {
   category: DottedName
 }) {
-  const { title } = useRule(category)
-
-  // The engine only exists on the client (see `useSimulator`): the title it holds
-  // would be missing from the server's render, and React would regenerate the
-  // tree. Waiting for the mount keeps both renders identical.
+  // The engine only exists on the client (see `useSimulator`): the title it
+  // holds would be missing from the server's render, and React would regenerate
+  // the tree. Waiting for the mount keeps both renders identical.
   const isClient = useIsClient()
 
   if (!isClient) {
     return null
   }
+
+  return <FunFactsPlusCategoryTitleContent category={category} />
+}
+
+function FunFactsPlusCategoryTitleContent({
+  category,
+}: {
+  category: DottedName
+}) {
+  const { title } = useRule(category)
 
   return <Title tag="h3">{title}</Title>
 }

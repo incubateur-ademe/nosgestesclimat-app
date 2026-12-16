@@ -11,7 +11,20 @@ interface Props {
   small?: boolean
 }
 
-export default function FunFactsItem({
+export default function FunFactsItem(props: Props) {
+  // The engine only exists on the client (see `useSimulator`): the icon and the
+  // title it holds would be missing from the server's render, and React would
+  // regenerate the tree. Waiting for the mount keeps both renders identical.
+  const isClient = useIsClient()
+
+  if (!isClient) {
+    return null
+  }
+
+  return <FunFactsItemContent {...props} />
+}
+
+function FunFactsItemContent({
   funFactKey,
   dottedName,
   funFacts,
@@ -19,14 +32,9 @@ export default function FunFactsItem({
 }: Props) {
   const { title, icons } = useRule(dottedName)
 
-  // The engine only exists on the client (see `useSimulator`): the icon and the
-  // title it holds would be missing from the server's render, and React would
-  // regenerate the tree. Waiting for the mount keeps both renders identical.
-  const isClient = useIsClient()
-
   const itemValue = funFacts?.[funFactKey as keyof FunFacts]
 
-  if (!isClient || itemValue === undefined || itemValue === null) {
+  if (itemValue === undefined || itemValue === null) {
     return null
   }
 
