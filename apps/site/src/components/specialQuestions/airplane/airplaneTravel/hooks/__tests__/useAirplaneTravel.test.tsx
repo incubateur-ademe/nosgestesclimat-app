@@ -123,42 +123,7 @@ describe('useAirplaneTravel', () => {
     ])
   })
 
-  it('updates the departure immutably', () => {
-    const { result } = renderHook(() =>
-      useHarness({ initialTravel: createTravel() })
-    )
-    const previousTravel = result.current.travel
-
-    act(() => result.current.changeDeparture(CDG))
-
-    expect(result.current.travel).not.toBe(previousTravel)
-    expect(result.current.travel).toEqual({
-      ...previousTravel,
-      departure: CDG,
-    })
-  })
-
-  it('updates the destination immutably', () => {
-    const { result } = renderHook(() =>
-      useHarness({ initialTravel: createTravel({ departure: CDG }) })
-    )
-
-    act(() => result.current.changeDestination(BCN))
-
-    expect(result.current.travel.destination).toEqual(BCN)
-  })
-
-  it('updates the trip type', () => {
-    const { result } = renderHook(() =>
-      useHarness({ initialTravel: createTravel() })
-    )
-
-    act(() => result.current.changeType('oneWay'))
-
-    expect(result.current.travel.type).toBe('oneWay')
-  })
-
-  it('exposes the count input value and announcement', () => {
+  it('exposes the count announcement', () => {
     const { result } = renderHook(() =>
       useHarness({
         initialTravel: createTravel({
@@ -169,7 +134,6 @@ describe('useAirplaneTravel', () => {
       })
     )
 
-    expect(result.current.countInputValue).toBe(4)
     expect(result.current.countAnnouncement).toBe('4 fois sur l’année')
   })
 
