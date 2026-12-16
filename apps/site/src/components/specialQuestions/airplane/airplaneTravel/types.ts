@@ -1,21 +1,13 @@
-import type { Airport } from '@nosgestesclimat/core/features/airports/types/airport.type'
+import type { AirplaneTravel } from '@nosgestesclimat/core/features/airplane-travel/types/airplane-travel.type'
+
+export type {
+  AirplaneTravelType,
+  CompleteAirplaneTravel,
+} from '@nosgestesclimat/core/features/airplane-travel/types/airplane-travel.type'
 
 export type AirplaneTravelMode = 'edit' | 'minified'
 
-export type AirplaneTravelType = 'roundTrip' | 'oneWay'
-
-export interface AirplaneTravelData {
-  id: string
-  departure: Airport | null
-  destination: Airport | null
-  type: AirplaneTravelType
-  count: number
-}
-
-export interface CompleteAirplaneTravel extends AirplaneTravelData {
-  departure: Airport
-  destination: Airport
-}
+export type AirplaneTravelData = AirplaneTravel
 
 export type AirplaneTravels = AirplaneTravelData[]
 
@@ -24,29 +16,11 @@ export interface AirplaneTravelRoute {
   to: string
 }
 
-export interface AirplaneTravelLabelOption {
-  value: AirplaneTravelType
-  label: string
-}
-
-export interface AirplaneTravelLabels {
-  departure: string
-  destination: string
-  tripType: string
-  count: string
-  incrementCount: string
-  decrementCount: string
-  edit: string
-  remove: string
-  direction: string
-  typeOptions: AirplaneTravelLabelOption[]
-}
-
 export interface AirplaneTravelProps {
-  travel: AirplaneTravelData
+  travel: AirplaneTravel
   mode: AirplaneTravelMode
   title: string
-  onChange: (travel: AirplaneTravelData) => void
+  onChange: (travel: AirplaneTravel) => void
   onModeChange: (mode: AirplaneTravelMode) => void
   onRemove?: (id: string) => void
   className?: string

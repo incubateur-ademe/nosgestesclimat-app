@@ -1,13 +1,13 @@
+import type {
+  AirplaneTravel,
+  CompleteAirplaneTravel,
+} from '@nosgestesclimat/core/features/airplane-travel/types/airplane-travel.type'
 import { act, renderHook } from '@testing-library/react'
 import { useState } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 
 import { BCN, CDG, createAirplaneTravel as createTravel } from '../../fixtures'
-import type {
-  AirplaneTravelData,
-  AirplaneTravelMode,
-  CompleteAirplaneTravel,
-} from '../../types'
+import type { AirplaneTravelMode } from '../../types'
 import {
   getAirplaneTravelRoute,
   getAirplaneTravelViewMode,
@@ -16,31 +16,11 @@ import {
   useAirplaneTravel,
 } from '../useAirplaneTravel'
 
-vi.mock('@/hooks/useClientTranslation', () => ({
-  useClientTranslation: () => ({
-    t: (
-      key: string,
-      defaultValue?: string,
-      options?: Record<string, unknown>
-    ) => {
-      const template = defaultValue ?? key
-
-      if (!options) return template
-
-      return Object.entries(options).reduce(
-        (result, [name, value]) =>
-          result.split(`{{${name}}}`).join(String(value)),
-        template
-      )
-    },
-  }),
-}))
-
-function useHarness({
+function useTravelStateHarness({
   initialTravel,
   initialMode = 'edit',
 }: {
-  initialTravel: AirplaneTravelData
+  initialTravel: AirplaneTravel
   initialMode?: AirplaneTravelMode
 }) {
   const [travel, setTravel] = useState(initialTravel)
@@ -61,18 +41,17 @@ function useHarness({
 describe('useAirplaneTravel', () => {
   it('stays in edit mode and hides the trip type until both airports are set', () => {
     const { result } = renderHook(() =>
-      useHarness({ initialTravel: createTravel() })
+      useTravelStateHarness({ initialTravel: createTravel() })
     )
 
     expect(result.current.viewMode).toBe('edit')
     expect(result.current.isDisplayingAllFields).toBe(false)
     expect(result.current.route).toBeNull()
-    expect(result.current.subtitle).toBeNull()
   })
 
   it('falls back to edit mode when minified is requested for an incomplete travel', () => {
     const { result } = renderHook(() =>
-      useHarness({
+      useTravelStateHarness({
         initialTravel: createTravel({ departure: CDG }),
         initialMode: 'minified',
       })
@@ -84,7 +63,7 @@ describe('useAirplaneTravel', () => {
 
   it('builds the minified view model for a complete travel', () => {
     const { result } = renderHook(() =>
-      useHarness({
+      useTravelStateHarness({
         initialTravel: createTravel({
           departure: CDG,
           destination: BCN,
@@ -100,82 +79,11 @@ describe('useAirplaneTravel', () => {
       from: 'Paris Charles de Gaulle',
       to: 'Barcelona El Prat',
     })
-    expect(result.current.subtitle).toBe('Aller-retour · 2 fois')
-  })
-
-  it('exposes the translated labels', () => {
-    const { result } = renderHook(() =>
-      useHarness({ initialTravel: createTravel() })
-    )
-
-    expect(result.current.labels).toMatchObject({
-      departure: 'Aéroport de départ',
-      destination: 'Aéroport de destination',
-      tripType: 'Type de voyage',
-      count: 'Nombre de fois sur l’année',
-      edit: 'Modifier',
-      remove: 'Supprimer',
-      direction: 'vers',
-    })
-    expect(result.current.labels.typeOptions).toEqual([
-      { value: 'roundTrip', label: 'Aller-retour' },
-      { value: 'oneWay', label: 'Aller simple' },
-    ])
-  })
-
-  it('updates the departure immutably', () => {
-    const { result } = renderHook(() =>
-      useHarness({ initialTravel: createTravel() })
-    )
-    const previousTravel = result.current.travel
-
-    act(() => result.current.changeDeparture(CDG))
-
-    expect(result.current.travel).not.toBe(previousTravel)
-    expect(result.current.travel).toEqual({
-      ...previousTravel,
-      departure: CDG,
-    })
-  })
-
-  it('updates the destination immutably', () => {
-    const { result } = renderHook(() =>
-      useHarness({ initialTravel: createTravel({ departure: CDG }) })
-    )
-
-    act(() => result.current.changeDestination(BCN))
-
-    expect(result.current.travel.destination).toEqual(BCN)
-  })
-
-  it('updates the trip type', () => {
-    const { result } = renderHook(() =>
-      useHarness({ initialTravel: createTravel() })
-    )
-
-    act(() => result.current.changeType('oneWay'))
-
-    expect(result.current.travel.type).toBe('oneWay')
-  })
-
-  it('exposes the count input value and announcement', () => {
-    const { result } = renderHook(() =>
-      useHarness({
-        initialTravel: createTravel({
-          departure: CDG,
-          destination: BCN,
-          count: 4,
-        }),
-      })
-    )
-
-    expect(result.current.countInputValue).toBe(4)
-    expect(result.current.countAnnouncement).toBe('4 fois sur l’année')
   })
 
   it('switches back to edit mode on edit', () => {
     const { result } = renderHook(() =>
-      useHarness({
+      useTravelStateHarness({
         initialTravel: createTravel({ departure: CDG, destination: BCN }),
         initialMode: 'minified',
       })
@@ -189,7 +97,7 @@ describe('useAirplaneTravel', () => {
 
   it('requests the removal with the travel id', () => {
     const { result } = renderHook(() =>
-      useHarness({
+      useTravelStateHarness({
         initialTravel: createTravel({ departure: CDG, destination: BCN }),
         initialMode: 'minified',
       })
