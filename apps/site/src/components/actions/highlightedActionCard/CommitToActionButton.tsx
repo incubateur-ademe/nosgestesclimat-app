@@ -11,6 +11,7 @@ import {
   TooltipTrigger,
 } from '@/design-system/shadcn/tooltip'
 import { useClientTranslation } from '@/hooks/useClientTranslation'
+import type { ActionCommitFrom } from '@/utils/analytics/trackUniqueEvent'
 import type { PersonalizedAction } from '@nosgestesclimat/core/features/actions/types/action'
 import { cn } from 'cn'
 import { useActionCommitment } from './commitToActionButton/useActionCommitment'
@@ -19,12 +20,14 @@ interface Props {
   action: PersonalizedAction
   className?: string
   buttonVariant?: Extract<ButtonVariant, 'filled' | 'outlined'>
+  from?: ActionCommitFrom
 }
 
 export default function CommitToActionButton({
   action,
   className,
   buttonVariant = 'outlined',
+  from = 'catalogue',
 }: Props) {
   const { t } = useClientTranslation()
 
@@ -33,7 +36,7 @@ export default function CommitToActionButton({
     abandonActionCommitment,
     isPending,
     shouldDisplayAnimation,
-  } = useActionCommitment(action)
+  } = useActionCommitment(action, from)
 
   if (action.choice?.type === 'committed') {
     return (

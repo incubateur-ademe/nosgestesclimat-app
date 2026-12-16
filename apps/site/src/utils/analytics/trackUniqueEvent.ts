@@ -19,11 +19,14 @@ export const markAsEventTracked = (...keys: string[]): void => {
 
 export type ActionEventSource = 'cross-sell'
 
+export type ActionCommitFrom = 'modal' | 'action_page' | 'catalogue'
+
 export const captureUniqueSessionActionEvent = ({
   actionTrackingId,
   actionThemeTrackingId,
   co2PotentialInKg,
   eventName,
+  from,
 }: {
   actionTrackingId: string
   actionThemeTrackingId: string
@@ -33,6 +36,7 @@ export const captureUniqueSessionActionEvent = ({
     | 'action consulted'
     | 'action committed'
     | 'action abandonned'
+  from?: ActionCommitFrom
 }) => {
   // We deduplicate all action events, only one is processed per session
   const sessionId =
@@ -47,6 +51,7 @@ export const captureUniqueSessionActionEvent = ({
         action_name: actionTrackingId,
         action_theme: actionThemeTrackingId,
         co2_potential_kg: co2PotentialInKg,
+        from,
       },
     })
 

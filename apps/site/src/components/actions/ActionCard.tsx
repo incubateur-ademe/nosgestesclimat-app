@@ -104,6 +104,7 @@ export default async function ActionCard({
 
       <Link
         href={href}
+        data-action-slug={action.slug}
         className={cn(
           'focus-visible:inset-ring-primary-700 absolute -inset-px -top-2 z-10 rounded-lg',
           styles.actionLink
