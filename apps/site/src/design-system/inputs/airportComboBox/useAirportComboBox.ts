@@ -1,10 +1,24 @@
 'use client'
 
 import { useClientTranslation } from '@/hooks/useClientTranslation'
+<<<<<<< HEAD
 import { AirportDataLoadError } from '@nosgestesclimat/core/features/airports/errors/airport-data-load.error'
 import { searchAirports } from '@nosgestesclimat/core/features/airports/services/search-airports.service'
 import type { Airport } from '@nosgestesclimat/core/features/airports/types/airport.type'
 import { useCallback, useEffect, useId, useState } from 'react'
+=======
+
+import {
+  getAirportLabel,
+  getSearchQuery,
+  mapToAirportOption,
+  type AirportOption,
+} from './airportHelpers'
+
+type AirportDataModule = typeof AirportData
+
+type Status = 'loading' | 'ready' | 'error'
+>>>>>>> b43cb2faa (fix(site): re-export AirportOption type from useAirportComboBox)
 
 interface UseAirportComboBoxOptions {
   defaultValue?: Airport | null
