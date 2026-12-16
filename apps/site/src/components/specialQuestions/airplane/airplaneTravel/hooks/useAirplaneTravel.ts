@@ -40,6 +40,14 @@ export function useAirplaneTravel({
     onChange({ ...travel, type })
   }
 
+  const decrementCount = () => {
+    onChange({ ...travel, count: travel.count - 1 })
+  }
+
+  const incrementCount = () => {
+    onChange({ ...travel, count: travel.count + 1 })
+  }
+
   const edit = () => {
     onModeChange('edit')
   }
@@ -55,6 +63,8 @@ export function useAirplaneTravel({
     changeDeparture,
     changeDestination,
     changeType,
+    decrementCount,
+    incrementCount,
     edit,
     remove,
   }

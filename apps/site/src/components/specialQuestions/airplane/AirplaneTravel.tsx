@@ -3,8 +3,6 @@
 import { cn } from 'cn'
 import { useId, useRef } from 'react'
 
-import type { AirplaneTravelType } from '@nosgestesclimat/core/features/airplane-travel/types/airplane-travel.type'
-import type { Airport } from '@nosgestesclimat/core/features/airports/types/airport.type'
 import AirplaneTravelEditView from './airplaneTravel/components/AirplaneTravelEditView'
 import AirplaneTravelMinifiedView from './airplaneTravel/components/AirplaneTravelMinifiedView'
 import { useAirplaneTravel } from './airplaneTravel/hooks/useAirplaneTravel'
@@ -23,14 +21,24 @@ export default function AirplaneTravel({
   const titleId = useId()
   const sectionRef = useRef<HTMLElement>(null)
 
-  const { viewMode, isDisplayingAllFields, route, edit, remove } =
-    useAirplaneTravel({
-      travel,
-      mode,
-      onChange,
-      onModeChange,
-      onRemove,
-    })
+  const {
+    viewMode,
+    isDisplayingAllFields,
+    route,
+    changeDeparture,
+    changeDestination,
+    changeType,
+    decrementCount,
+    incrementCount,
+    edit,
+    remove,
+  } = useAirplaneTravel({
+    travel,
+    mode,
+    onChange,
+    onModeChange,
+    onRemove,
+  })
 
   // Focus the first field on the edit view when switching from minified
   // to edit mode
@@ -71,21 +79,11 @@ export default function AirplaneTravel({
         <AirplaneTravelEditView
           travel={travel}
           isDisplayingAllFields={isDisplayingAllFields}
-          onDepartureChange={(departure: Airport) =>
-            onChange({ ...travel, departure })
-          }
-          onDestinationChange={(destination: Airport) =>
-            onChange({ ...travel, destination })
-          }
-          onTypeChange={(type: AirplaneTravelType) =>
-            onChange({ ...travel, type })
-          }
-          onDecrementCount={() =>
-            onChange({ ...travel, count: travel.count - 1 })
-          }
-          onIncrementCount={() =>
-            onChange({ ...travel, count: travel.count + 1 })
-          }
+          onDepartureChange={changeDeparture}
+          onDestinationChange={changeDestination}
+          onTypeChange={changeType}
+          onDecrementCount={decrementCount}
+          onIncrementCount={incrementCount}
         />
       )}
     </section>
