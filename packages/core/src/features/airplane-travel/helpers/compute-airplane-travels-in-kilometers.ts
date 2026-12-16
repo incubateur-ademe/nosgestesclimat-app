@@ -1,20 +1,15 @@
-import type { Airport } from '@nosgestesclimat/core/features/airports/types/airport.type'
-
-import type { AirplaneTravels, CompleteAirplaneTravel } from '../types'
-import { isAirplaneTravelComplete } from './airplaneTravelHelpers'
+import type { Airport } from '../../airports/types/airport.type.ts'
+import type { CompleteAirplaneTravel } from '../types/airplane-travel.type.ts'
 
 const EARTH_RADIUS_KM = 6371
 const LONG_FLIGHT_THRESHOLD_KM = 1500
 const LONG_FLIGHT_STOPOVER_FACTOR = 1.1
 
 export const computeAirplaneTravelsInKilometers = (
-  travels: AirplaneTravels
+  travels: CompleteAirplaneTravel[]
 ): number =>
   travels.reduce(
-    (total, travel) =>
-      isAirplaneTravelComplete(travel)
-        ? total + computeAirplaneTravelInKilometers(travel)
-        : total,
+    (total, travel) => total + computeAirplaneTravelInKilometers(travel),
     0
   )
 
