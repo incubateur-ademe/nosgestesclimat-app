@@ -2,10 +2,10 @@
 
 import { useSimulator } from '@/providers/simulator/SimulatorProvider'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
+import { computeAirplaneTravelsInKilometersByTravelLength } from '@nosgestesclimat/core/features/airplane-travel/helpers/compute-airplane-travels-in-kilometers-by-travel-length'
 import { useCallback } from 'react'
 
-import { isAirplaneTravelComplete } from '../airplaneTravel/helpers/airplaneTravelHelpers'
-import { computeAirplaneTravelsInKilometersByTravelLength } from '../airplaneTravel/helpers/computeAirplaneTravelsInKilometersByTravelLength'
+import { isAirplaneTravelComplete } from '../airplaneTravel/hooks/useAirplaneTravel'
 import type { AirplaneTravels } from '../airplaneTravel/types'
 
 const SHORT_HAUL_KM_RULE_NAME: DottedName =

@@ -1,11 +1,9 @@
 import { safeLocalStorage } from '@/utils/browser/safeLocalStorage'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
+import { AirplaneTravelSchema } from '@nosgestesclimat/core/features/airplane-travel/types/airplane-travel.schema'
 import * as v from 'valibot'
 
-import {
-  AirplaneTravelDataSchema,
-  type AirplaneTravels,
-} from '../airplaneTravel/types'
+import type { AirplaneTravels } from '../airplaneTravel/types'
 
 export const getAirplaneTravelStorageKey = (
   simulationId: string,
@@ -18,7 +16,7 @@ const parseStoredTravels = (stored: string | null): AirplaneTravels => {
   try {
     const parsed: unknown = JSON.parse(stored)
     return Array.isArray(parsed)
-      ? parsed.filter((travel) => v.is(AirplaneTravelDataSchema, travel))
+      ? parsed.filter((travel) => v.is(AirplaneTravelSchema, travel))
       : []
   } catch {
     return []

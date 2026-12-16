@@ -3,13 +3,13 @@ import SimulatorProvider, {
 } from '@/providers/simulator/SimulatorProvider'
 import type { DottedName, NGCRules } from '@incubateur-ademe/nosgestesclimat'
 import rules from '@incubateur-ademe/nosgestesclimat/public/co2-model.FR-lang.fr.json'
+import { computeAirplaneTravelsInKilometersByTravelLength } from '@nosgestesclimat/core/features/airplane-travel/helpers/compute-airplane-travels-in-kilometers-by-travel-length'
+import type { AirplaneTravel } from '@nosgestesclimat/core/features/airplane-travel/types/airplane-travel.type'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 
 import { BCN, CDG, createAirplaneTravel } from '../../airplaneTravel/fixtures'
-import { computeAirplaneTravelsInKilometersByTravelLength } from '../../airplaneTravel/helpers/computeAirplaneTravelsInKilometersByTravelLength'
-import type { AirplaneTravelData } from '../../airplaneTravel/types'
 import { AIRPLANE_TRAVEL_ANNUAL_QUESTION } from '../constants'
 import { useAirplaneTravelLengthSync } from '../useAirplaneTravelLengthSync'
 
@@ -18,7 +18,7 @@ const SHORT_HAUL_KM_RULE =
   'transport . avion . court courrier . km' as DottedName
 const SHORT_HAUL_EMISSION_PER_KM = 0.3
 
-const SHORT_TRAVEL: AirplaneTravelData = createAirplaneTravel({
+const SHORT_TRAVEL: AirplaneTravel = createAirplaneTravel({
   id: 'travel-short',
   departure: CDG,
   destination: BCN,
@@ -31,7 +31,7 @@ function Probe({
   travels,
 }: {
   question: DottedName
-  travels: AirplaneTravelData[]
+  travels: AirplaneTravel[]
 }) {
   const { syncTravels } = useAirplaneTravelLengthSync(question)
   const simulator = useSimulator()
@@ -56,7 +56,7 @@ function Tree({
   travels,
 }: {
   question: DottedName
-  travels: AirplaneTravelData[]
+  travels: AirplaneTravel[]
 }) {
   return (
     <SimulatorProvider
