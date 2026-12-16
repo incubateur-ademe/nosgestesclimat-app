@@ -1,11 +1,12 @@
 import { AirportDataLoadError } from '@nosgestesclimat/core/features/airports/errors/airport-data-load.error'
+import { AirportSearchError } from '@nosgestesclimat/core/features/airports/errors/airport-search.error'
 import type * as AirportSearchService from '@nosgestesclimat/core/features/airports/services/search-airports.service'
 import type { Airport } from '@nosgestesclimat/core/features/airports/types/airport.type'
+import { failure, success, type Result } from '@nosgestesclimat/core/lib/result'
 import { act, renderHook, waitFor } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { CDG, LHR } from '../__tests__/fixtures'
-import { getAirportLabel } from './airportHelpers'
-import { useAirportComboBox } from './useAirportComboBox'
+import { getAirportLabel, useAirportComboBox } from './useAirportComboBox'
 
 const { searchAirportsMock } = vi.hoisted(() => ({
   searchAirportsMock: vi.fn(),
@@ -25,7 +26,7 @@ vi.mock(
 describe('useAirportComboBox', () => {
   beforeEach(() => {
     searchAirportsMock.mockReset()
-    searchAirportsMock.mockResolvedValue([CDG, LHR])
+    searchAirportsMock.mockResolvedValue(success([CDG, LHR]))
   })
 
   it('does not call the service on mount', () => {
@@ -46,16 +47,20 @@ describe('useAirportComboBox', () => {
   })
 
   it('ignores stale search responses', async () => {
-    let resolveFirstSearch: ((airports: Airport[]) => void) | undefined
+    type SearchResult = Result<
+      Airport[],
+      AirportSearchService.SearchAirportsError
+    >
+    let resolveFirstSearch: ((result: SearchResult) => void) | undefined
 
     searchAirportsMock
       .mockImplementationOnce(
         () =>
-          new Promise((resolve) => {
+          new Promise<SearchResult>((resolve) => {
             resolveFirstSearch = resolve
           })
       )
-      .mockResolvedValueOnce([LHR])
+      .mockResolvedValueOnce(success([LHR]))
 
     const { result } = renderHook(() => useAirportComboBox())
 
@@ -66,7 +71,7 @@ describe('useAirportComboBox', () => {
     await waitFor(() => expect(result.current.results).toEqual([LHR]))
 
     await act(async () => {
-      resolveFirstSearch?.([CDG])
+      resolveFirstSearch?.(success([CDG]))
       await Promise.resolve()
     })
 
@@ -127,29 +132,29 @@ describe('useAirportComboBox', () => {
   })
 
   it('sets loadError and closes the popup when the library cannot be loaded', async () => {
-    searchAirportsMock.mockRejectedValueOnce(
-      new AirportDataLoadError(new Error('Import failed'))
+    searchAirportsMock.mockResolvedValueOnce(
+      failure(new AirportDataLoadError(new Error('Import failed')))
     )
 
     const { result } = renderHook(() => useAirportComboBox())
 
     act(() => result.current.handleOpenChange(true))
-    expect(result.current.open).toBe(true)
+    expect(result.current.isOpen).toBe(true)
 
     act(() => result.current.handleInputValueChange('pa'))
 
     await waitFor(() => expect(result.current.loadError).toBe(true))
-    expect(result.current.open).toBe(false)
+    expect(result.current.isOpen).toBe(false)
     expect(result.current.results).toEqual([])
     expect(result.current.isBusy).toBe(false)
   })
 
   it('clears loadError and retries on a new search attempt', async () => {
     searchAirportsMock
-      .mockRejectedValueOnce(
-        new AirportDataLoadError(new Error('Import failed'))
+      .mockResolvedValueOnce(
+        failure(new AirportDataLoadError(new Error('Import failed')))
       )
-      .mockResolvedValueOnce([CDG])
+      .mockResolvedValueOnce(success([CDG]))
 
     const { result } = renderHook(() => useAirportComboBox())
 
@@ -164,7 +169,9 @@ describe('useAirportComboBox', () => {
   })
 
   it('keeps loadError false when a search fails for another reason', async () => {
-    searchAirportsMock.mockRejectedValueOnce(new Error('Search failed'))
+    searchAirportsMock.mockResolvedValueOnce(
+      failure(new AirportSearchError(new Error('Search failed')))
+    )
 
     const { result } = renderHook(() => useAirportComboBox())
 

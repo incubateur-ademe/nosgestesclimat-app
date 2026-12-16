@@ -1,6 +1,7 @@
 import { AirportDataLoadError } from '@nosgestesclimat/core/features/airports/errors/airport-data-load.error'
 import type * as AirportSearchService from '@nosgestesclimat/core/features/airports/services/search-airports.service'
 import type { Airport } from '@nosgestesclimat/core/features/airports/types/airport.type'
+import { failure, success, type Result } from '@nosgestesclimat/core/lib/result'
 import '@testing-library/jest-dom'
 import { act, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
@@ -83,7 +84,7 @@ beforeAll(() => {
 describe('AirportComboBox', () => {
   beforeEach(() => {
     searchAirportsMock.mockReset()
-    searchAirportsMock.mockResolvedValue([CDG])
+    searchAirportsMock.mockResolvedValue(success([CDG]))
   })
 
   it('shows the hint until 2 characters are typed', async () => {
@@ -163,11 +164,15 @@ describe('AirportComboBox', () => {
   })
 
   it('shows the searching state while the search is pending', async () => {
-    let resolveSearch: ((airports: Airport[]) => void) | undefined
+    type SearchResult = Result<
+      Airport[],
+      AirportSearchService.SearchAirportsError
+    >
+    let resolveSearch: ((result: SearchResult) => void) | undefined
 
     searchAirportsMock.mockImplementation(
       () =>
-        new Promise((resolve) => {
+        new Promise<SearchResult>((resolve) => {
           resolveSearch = resolve
         })
     )
@@ -185,7 +190,7 @@ describe('AirportComboBox', () => {
     expect(input).toHaveAttribute('aria-busy', 'true')
 
     await act(async () => {
-      resolveSearch?.([CDG])
+      resolveSearch?.(success([CDG]))
       await Promise.resolve()
     })
 
@@ -262,8 +267,8 @@ describe('AirportComboBox', () => {
   })
 
   it('shows an accessible error when the airport library cannot be loaded', async () => {
-    searchAirportsMock.mockRejectedValue(
-      new AirportDataLoadError(new Error('Airport data import failed'))
+    searchAirportsMock.mockResolvedValue(
+      failure(new AirportDataLoadError(new Error('Airport data import failed')))
     )
     const user = userEvent.setup()
 
