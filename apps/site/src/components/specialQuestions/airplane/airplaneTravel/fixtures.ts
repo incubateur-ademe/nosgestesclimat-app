@@ -11,11 +11,9 @@ export const BCN: Airport = {
   airport: 'Barcelona El Prat Airport',
 }
 
-export const LHR: AirportOption = {
+export const LHR: Airport = {
   iata: 'LHR',
   airport: 'London Heathrow Airport',
-  city: 'London',
-  country_code: 'GB',
 }
 
 export const createAirplaneTravel = (

@@ -3,15 +3,26 @@
 import { useId, useRef, useState } from 'react'
 
 import {
-  createEmptyAirplaneTravel,
+  DEFAULT_AIRPLANE_TRAVEL_COUNT,
+  DEFAULT_AIRPLANE_TRAVEL_TYPE,
+} from '../../airplaneTravel/constants'
+import {
   getAirplaneTravelViewMode,
   isAirplaneTravelComplete,
-} from '../../airplaneTravel/helpers/airplaneTravelHelpers'
+} from '../../airplaneTravel/hooks/useAirplaneTravel'
 import type {
   AirplaneTravelData,
   AirplaneTravelMode,
 } from '../../airplaneTravel/types'
 import type { AirplaneTravelListState } from '../types'
+
+const createEmptyAirplaneTravel = (id: string): AirplaneTravelData => ({
+  id,
+  departure: null,
+  destination: null,
+  type: DEFAULT_AIRPLANE_TRAVEL_TYPE,
+  count: DEFAULT_AIRPLANE_TRAVEL_COUNT,
+})
 
 interface UseAirplaneTravelListOptions {
   initialTravels?: AirplaneTravelData[]

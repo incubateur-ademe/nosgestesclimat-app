@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event'
 import * as axe from 'axe-core'
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { getAirportLabel as getLabel } from '@/design-system/inputs/airportComboBox/airportHelpers'
+import { getAirportLabel as getLabel } from '@/design-system/inputs/airportComboBox/useAirportComboBox'
 
 import AirplaneTravelList from '../AirplaneTravelList'
 import { BCN, CDG, LHR, createAirplaneTravel } from '../airplaneTravel/fixtures'
