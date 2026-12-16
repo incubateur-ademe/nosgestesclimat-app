@@ -6,7 +6,7 @@ import '@testing-library/jest-dom'
 import { act, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import * as axe from 'axe-core'
-import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import AirportComboBox from '../AirportComboBox'
 import { getAirportLabel } from '../airportComboBox/useAirportComboBox'
 import { CDG } from './fixtures'
@@ -36,50 +36,6 @@ const getLabel = getAirportLabel
 
 const waitForReady = (input: HTMLElement) =>
   waitFor(() => expect(input).not.toHaveAttribute('aria-busy'))
-
-beforeAll(() => {
-  vi.stubGlobal(
-    'ResizeObserver',
-    class ResizeObserver {
-      observe = vi.fn()
-      unobserve = vi.fn()
-      disconnect = vi.fn()
-    }
-  )
-
-  vi.stubGlobal(
-    'matchMedia',
-    vi.fn().mockImplementation((query: string) => ({
-      matches: false,
-      media: query,
-      onchange: null,
-      addListener: vi.fn(),
-      removeListener: vi.fn(),
-      addEventListener: vi.fn(),
-      removeEventListener: vi.fn(),
-      dispatchEvent: vi.fn(),
-    }))
-  )
-
-  vi.stubGlobal('PointerEvent', MouseEvent)
-
-  Object.defineProperty(Element.prototype, 'scrollIntoView', {
-    configurable: true,
-    value: vi.fn(),
-  })
-  Object.defineProperty(Element.prototype, 'hasPointerCapture', {
-    configurable: true,
-    value: vi.fn(() => false),
-  })
-  Object.defineProperty(Element.prototype, 'setPointerCapture', {
-    configurable: true,
-    value: vi.fn(),
-  })
-  Object.defineProperty(Element.prototype, 'releasePointerCapture', {
-    configurable: true,
-    value: vi.fn(),
-  })
-})
 
 describe('AirportComboBox', () => {
   beforeEach(() => {
