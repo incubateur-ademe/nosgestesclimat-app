@@ -1,11 +1,13 @@
 'use client'
 
 import { cn } from 'cn'
-import { useCallback, useEffect, useId, useRef, useState } from 'react'
+import { useId, useRef } from 'react'
 
+import type { Airport } from '@/design-system/inputs/AirportComboBox'
 import AirplaneTravelEditView from './airplaneTravel/components/AirplaneTravelEditView'
 import AirplaneTravelMinifiedView from './airplaneTravel/components/AirplaneTravelMinifiedView'
 import { useAirplaneTravel } from './airplaneTravel/hooks/useAirplaneTravel'
+import { useAutoFocusFirstField } from './airplaneTravel/hooks/useAutoFocusFirstField'
 import type { AirplaneTravelProps } from './airplaneTravel/types'
 
 export default function AirplaneTravel({
@@ -19,24 +21,14 @@ export default function AirplaneTravel({
 }: AirplaneTravelProps) {
   const titleId = useId()
   const sectionRef = useRef<HTMLElement>(null)
-  const [focusDepartureOnEdit, setFocusDepartureOnEdit] = useState(false)
 
   const {
     viewMode,
-    showTripType,
+    isDisplayingAllFields,
     route,
     labels,
     subtitle,
-    countInputValue,
-    canDecrement,
     countAnnouncement,
-    changeDeparture,
-    changeDestination,
-    changeType,
-    changeCount,
-    blurCount,
-    incrementCount,
-    decrementCount,
     edit,
     remove,
   } = useAirplaneTravel({
@@ -47,22 +39,14 @@ export default function AirplaneTravel({
     onRemove,
   })
 
-  const minifiedRoute = viewMode === 'minified' ? route : null
-  const isMinified = minifiedRoute !== null
+  // Focus the first field on the edit view when switching from minified
+  // to edit mode
+  useAutoFocusFirstField({
+    viewMode,
+    sectionRef,
+  })
 
-  useEffect(() => {
-    if (viewMode !== 'edit' || !focusDepartureOnEdit) return
-
-    sectionRef.current
-      ?.querySelector<HTMLInputElement>('input[role="combobox"]')
-      ?.focus()
-    setFocusDepartureOnEdit(false)
-  }, [focusDepartureOnEdit, viewMode])
-
-  const handleEdit = useCallback(() => {
-    setFocusDepartureOnEdit(true)
-    edit()
-  }, [edit])
+  const isMinified = viewMode === 'minified'
 
   return (
     <section
@@ -83,29 +67,33 @@ export default function AirplaneTravel({
         {title}
       </h3>
 
-      {minifiedRoute ? (
+      {isMinified ? (
         <AirplaneTravelMinifiedView
-          route={minifiedRoute}
+          route={route!}
           subtitle={subtitle ?? ''}
           labels={labels}
-          onEdit={handleEdit}
+          onEdit={edit}
           onRemove={remove}
         />
       ) : (
         <AirplaneTravelEditView
           travel={travel}
           labels={labels}
-          showTripType={showTripType}
-          countInputValue={countInputValue}
-          canDecrement={canDecrement}
+          isDisplayingAllFields={isDisplayingAllFields}
           countAnnouncement={countAnnouncement}
-          onDepartureChange={changeDeparture}
-          onDestinationChange={changeDestination}
-          onTypeChange={changeType}
-          onCountChange={changeCount}
-          onCountBlur={blurCount}
-          onIncrementCount={incrementCount}
-          onDecrementCount={decrementCount}
+          onDepartureChange={(departure: Airport) =>
+            onChange({ ...travel, departure })
+          }
+          onDestinationChange={(destination: Airport) =>
+            onChange({ ...travel, destination })
+          }
+          onTypeChange={() => onModeChange('edit')}
+          onDecrementCount={() =>
+            onChange({ ...travel, count: travel.count - 1 })
+          }
+          onIncrementCount={() =>
+            onChange({ ...travel, count: travel.count + 1 })
+          }
         />
       )}
     </section>

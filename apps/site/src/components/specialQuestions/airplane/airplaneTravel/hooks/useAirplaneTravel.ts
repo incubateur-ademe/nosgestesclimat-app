@@ -11,7 +11,6 @@ import type {
   AirplaneTravelType,
   CompleteAirplaneTravel,
 } from '../types'
-import { useAirplaneTravelCount } from './useAirplaneTravelCount'
 
 export interface AirplaneTravelTypeOptionConfig {
   value: AirplaneTravelType
@@ -62,11 +61,6 @@ export function useAirplaneTravel({
   const viewMode = getAirplaneTravelViewMode(mode, travel)
   const route = isComplete ? getAirplaneTravelRoute(travel) : null
 
-  const count = useAirplaneTravelCount({
-    count: travel.count,
-    onChange: (nextCount) => onChange({ ...travel, count: nextCount }),
-  })
-
   const labels: AirplaneTravelLabels = {
     departure: t('airplaneTravel.departure.label', 'Aéroport de départ'),
     destination: t(
@@ -104,13 +98,6 @@ export function useAirplaneTravel({
       })
     : null
 
-  const countAnnouncement =
-    count.announcedCount === null
-      ? ''
-      : t('airplaneTravel.count.announcement', '{{count}} fois sur l’année', {
-          count: count.announcedCount,
-        })
-
   const changeDeparture = (departure: Airport) => {
     onChange({ ...travel, departure })
   }
@@ -133,20 +120,21 @@ export function useAirplaneTravel({
 
   return {
     viewMode,
-    showTripType: isComplete,
+    isDisplayingAllFields: isComplete,
     route,
     labels,
     subtitle,
-    countInputValue: count.inputValue,
-    canDecrement: count.canDecrement,
-    countAnnouncement,
+    countInputValue: travel.count,
+    countAnnouncement: t(
+      'airplaneTravel.count.announcement',
+      '{{count}} fois sur l’année',
+      {
+        count: travel.count,
+      }
+    ),
     changeDeparture,
     changeDestination,
     changeType,
-    changeCount: count.handleChange,
-    blurCount: count.handleBlur,
-    incrementCount: count.increment,
-    decrementCount: count.decrement,
     edit,
     remove,
   }

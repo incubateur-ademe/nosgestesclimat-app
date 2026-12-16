@@ -1,13 +1,11 @@
 'use client'
 
 import Button from '@/design-system/buttons/Button'
+import type { Airport } from '@/design-system/inputs/AirportComboBox'
 import AirportComboBox from '@/design-system/inputs/AirportComboBox'
 import { cn } from 'cn'
 import { Minus, Plus } from 'lucide-react'
-import { useId, type ChangeEvent } from 'react'
-
-import type { Airport } from '@/design-system/inputs/AirportComboBox'
-
+import { useId } from 'react'
 import { MIN_AIRPLANE_TRAVEL_COUNT } from '../constants'
 import type {
   AirplaneTravelData,
@@ -18,33 +16,25 @@ import type {
 interface AirplaneTravelEditViewProps {
   travel: AirplaneTravelData
   labels: AirplaneTravelLabels
-  showTripType: boolean
-  countInputValue: string
-  canDecrement: boolean
+  isDisplayingAllFields: boolean
   countAnnouncement: string
   onDepartureChange: (airport: Airport) => void
   onDestinationChange: (airport: Airport) => void
   onTypeChange: (type: AirplaneTravelType) => void
-  onCountChange: (event: ChangeEvent<HTMLInputElement>) => void
-  onCountBlur: () => void
-  onIncrementCount: () => void
   onDecrementCount: () => void
+  onIncrementCount: () => void
 }
 
 export default function AirplaneTravelEditView({
   travel,
   labels,
-  showTripType,
-  countInputValue,
-  canDecrement,
+  isDisplayingAllFields,
   countAnnouncement,
   onDepartureChange,
   onDestinationChange,
   onTypeChange,
-  onCountChange,
-  onCountBlur,
-  onIncrementCount,
   onDecrementCount,
+  onIncrementCount,
 }: AirplaneTravelEditViewProps) {
   const id = useId()
   const countInputId = `airplane-travel-count-${id}`
@@ -71,7 +61,7 @@ export default function AirplaneTravelEditView({
         />
       </div>
 
-      {showTripType ? (
+      {isDisplayingAllFields ? (
         <div className="grid gap-6 sm:grid-cols-2">
           <fieldset className="flex flex-col gap-2">
             <legend className="mb-2 w-full text-left text-base font-bold text-slate-900">
@@ -85,7 +75,7 @@ export default function AirplaneTravelEditView({
                   className={cn(
                     'group inline-flex cursor-pointer items-center gap-2 rounded-xl border border-slate-500 bg-white px-4 py-3 text-base text-slate-900 transition-colors',
                     'hover:bg-primary-50',
-                    'group-has-[:checked]:border-primary-700 group-has-[:checked]:bg-primary-50',
+                    'group-has-checked:border-primary-700 group-has-checked:bg-primary-50',
                     'focus-within:ring-primary-700 focus-within:ring-2 focus-within:ring-offset-2'
                   )}>
                   <input
@@ -98,8 +88,8 @@ export default function AirplaneTravelEditView({
                   />
                   <span
                     aria-hidden="true"
-                    className="group-has-[:checked]:border-primary-700 relative flex size-5 shrink-0 items-center justify-center rounded-full border-2 border-slate-500 bg-white">
-                    <span className="group-has-[:checked]:bg-primary-700 absolute size-2.5 rounded-full bg-transparent" />
+                    className="group-has-checked:border-primary-700 relative flex size-5 shrink-0 items-center justify-center rounded-full border-2 border-slate-500 bg-white">
+                    <span className="group-has-checked:bg-primary-700 absolute size-2.5 rounded-full bg-transparent" />
                   </span>
                   <span>{option.label}</span>
                 </label>
@@ -120,7 +110,7 @@ export default function AirplaneTravelEditView({
                 size="sm"
                 className="size-11 shrink-0 rounded-full p-0"
                 aria-label={labels.decrementCount}
-                disabled={!canDecrement}
+                disabled={travel.count === 1}
                 onClick={onDecrementCount}>
                 <Minus aria-hidden="true" className="size-4" />
               </Button>
@@ -128,13 +118,11 @@ export default function AirplaneTravelEditView({
               <input
                 id={countInputId}
                 name={`${travel.id}-count`}
+                value={travel.count}
                 type="number"
                 inputMode="numeric"
                 min={MIN_AIRPLANE_TRAVEL_COUNT}
                 step={1}
-                value={countInputValue}
-                onChange={onCountChange}
-                onBlur={onCountBlur}
                 autoComplete="off"
                 className="focus-visible:ring-primary-700 h-11 w-16 rounded-md border border-slate-500 bg-white text-center text-base focus-visible:ring-2 focus-visible:ring-offset-3 focus-visible:outline-hidden"
               />
