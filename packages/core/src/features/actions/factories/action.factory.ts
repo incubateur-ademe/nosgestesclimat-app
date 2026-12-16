@@ -2,6 +2,7 @@ import { faker } from '@faker-js/faker'
 import { Factory } from 'fishery'
 import { prisma } from '../../../prisma/client.ts'
 import type { ISOSupportedLanguage } from '../../geo/types/language.ts'
+import { ruleFactory } from '../../models/factories/rule.factory.ts'
 import { themes } from '../data/themes/index.ts'
 import { mapActionTranslationsToPrismaCreate } from '../repositories/action-translation.mapper.ts'
 import type { ActionMedia } from '../types/action-media.ts'
@@ -91,8 +92,12 @@ class ActionFactory extends Factory<Action, ActionFactoryTransientParams> {
 }
 
 export const actionFactory = ActionFactory.define(
-  ({ onCreate, transientParams }) => {
-    onCreate(async (data) => {
+  ({ params, onCreate, transientParams }) => {
+    onCreate(async (built) => {
+      const data =
+        params.ruleId === undefined
+          ? { ...built, ruleId: (await ruleFactory.create()).id }
+          : built
       const translations: NewAction['translations'] = {
         fr: {
           title: data.title,
@@ -114,7 +119,6 @@ export const actionFactory = ActionFactory.define(
           trackingId: data.trackingId,
           themeId: data.theme.id,
           ruleId: data.ruleId,
-          ruleIdV2: data.ruleIdV2,
           targeted: data.targeted,
           publishedAt: data.publishedAt,
           deletedAt: data.deletedAt,
@@ -144,8 +148,7 @@ export const actionFactory = ActionFactory.define(
         title: theme.title,
         emoji: theme.emoji,
       },
-      ruleId: faker.string.uuid(),
-      ruleIdV2: null,
+      ruleId: faker.number.int({ min: 1, max: 2_147_483_647 }),
       targeted: faker.datatype.boolean(),
       media: faker.helpers.maybe(randomMedia),
       tips: faker.helpers.maybe(() => md(faker.lorem.sentence())),

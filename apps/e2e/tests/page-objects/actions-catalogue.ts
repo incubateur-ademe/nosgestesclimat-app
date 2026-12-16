@@ -196,13 +196,12 @@ export class ActionsCatalogue {
   }
 
   /**
-   * The site worker assesses the actions out of band, a couple of seconds
-   * after the simulation is completed. Until its computation is completed,
-   * the personalized catalogue lists every action, unfiltered, and its
-   * impacts read « En cours de calcul »: the highlighted actions alone are no
-   * sign of completion, as the assessments are saved before the computation
-   * is marked completed. The cache entry of a non-final status expires within
-   * seconds: reload until no impact is being computed anymore.
+   * The site worker evaluates the action rules out of band, a couple of
+   * seconds after the simulation is completed. Until its computation is
+   * completed, the personalized catalogue lists every action, unfiltered, and
+   * its impacts read « En cours de calcul ». The cache entry of a non-final
+   * status expires within seconds: reload until no impact is being computed
+   * anymore.
    */
   async waitForAssessments() {
     await expect(async () => {

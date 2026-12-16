@@ -1,6 +1,4 @@
-import type { Transaction } from '../../../lib/transaction.ts'
 import { prisma } from '../../../prisma/client.ts'
-import type { ActionChoice } from '../../../prisma/generated/client.ts'
 import type { ISOSupportedLanguage } from '../../geo/types/language.ts'
 import { themesById } from '../data/themes/index.ts'
 import type {
@@ -51,21 +49,6 @@ export const findAllActions = async (
     })
 }
 
-/**
- * Published and scheduled actions, drafts excluded: a draft may carry a rule
- * id the model no longer has.
- */
-export const findActionRuleIds = async ({
-  session = prisma,
-}: { session?: Transaction } = {}): Promise<
-  { id: string; ruleId: string }[]
-> => {
-  return session.action.findMany({
-    where: { deletedAt: null, publishedAt: { not: null } },
-    select: { id: true, ruleId: true },
-  })
-}
-
 export const findVisibleActions = async (
   locale: ISOSupportedLanguage,
   {
@@ -102,10 +85,12 @@ export const findVisibleActions = async (
       ...(actionIds ? { id: { in: actionIds } } : {}),
       ...(applicableInSimulationId
         ? {
-            assessments: {
-              some: {
-                simulationId: applicableInSimulationId,
-                applicable: true,
+            rule: {
+              evaluations: {
+                some: {
+                  simulationId: applicableInSimulationId,
+                  applicable: true,
+                },
               },
             },
           }
@@ -273,91 +258,72 @@ export const findVisiblePersonalizedActionBySlug = async ({
 }: {
   slug: string
   locale: ISOSupportedLanguage
-  /** Assessments are read for this simulation, `undefined` for none. */
   simulationId: string | undefined
   userId: string | undefined
 }): Promise<PersonalizedAction | null> => {
   const action = await findVisibleActionBySlug(slug, locale)
-
   if (!action) return null
-  if (!simulationId)
-    return mapPersonalizedAction({
-      action,
-      assessment: null,
-      actionChoice: null,
-    })
 
-  const assessment = await prisma.actionAssessment.findUnique({
-    where: {
-      simulationId_actionId: {
-        actionId: action.id,
-        simulationId,
-      },
-    },
+  const [personalizedAction] = await personalizeActions([action], {
+    simulationId,
+    userId,
   })
-
-  let actionChoice = null
-  if (userId) {
-    actionChoice = await prisma.actionChoice.findUnique({
-      where: {
-        userId_actionId: {
-          actionId: action.id,
-          userId,
-        },
-      },
-    })
-  }
-
-  return mapPersonalizedAction({ action, assessment, actionChoice })
+  return personalizedAction
 }
 
+/**
+ * The actions with the user's choices and their assessments, read from the
+ * evaluations of their rules for the simulation.
+ */
 const personalizeActions = async (
   actions: Action[],
-  /** Assessments are read for this simulation, `undefined` for none. */
-  simulationId: string | undefined,
-  userId: string | undefined
+  {
+    simulationId,
+    userId,
+  }: {
+    simulationId: string | undefined
+    userId: string | undefined
+  }
 ): Promise<PersonalizedAction[]> => {
   if (actions.length === 0) return []
   if (!simulationId)
     return actions.map((action) =>
-      mapPersonalizedAction({ action, assessment: null, actionChoice: null })
+      mapPersonalizedAction({
+        action,
+        ruleEvaluation: null,
+        actionChoice: null,
+      })
     )
 
-  const actionsIds = actions.map((a) => a.id)
-
-  const [assessments, actionChoices] = await Promise.all([
-    prisma.actionAssessment.findMany({
+  const [ruleEvaluations, actionChoices] = await Promise.all([
+    prisma.ruleEvaluation.findMany({
       where: {
-        actionId: { in: actionsIds },
         simulationId,
+        ruleId: { in: actions.map(({ ruleId }) => ruleId) },
       },
     }),
     userId
       ? prisma.actionChoice.findMany({
-          where: {
-            actionId: {
-              in: actionsIds,
-            },
-            userId,
-          },
+          where: { actionId: { in: actions.map(({ id }) => id) }, userId },
         })
-      : Promise.resolve<ActionChoice[] | null>(null),
+      : [],
   ])
 
-  const assessmentsByActionId = new Map(assessments.map((a) => [a.actionId, a]))
-
-  let actionChoicesByActionId = null
-  if (actionChoices) {
-    actionChoicesByActionId = new Map(
-      actionChoices.map((actionChoice) => [actionChoice.actionId, actionChoice])
-    )
-  }
+  const ruleEvaluationsByRuleId = new Map(
+    ruleEvaluations.map((ruleEvaluation) => [
+      ruleEvaluation.ruleId,
+      ruleEvaluation,
+    ])
+  )
+  const actionChoicesByActionId = new Map(
+    actionChoices.map((actionChoice) => [actionChoice.actionId, actionChoice])
+  )
 
   return actions.map((action) =>
     mapPersonalizedAction({
       action,
-      assessment: assessmentsByActionId.get(action.id) ?? null,
-      actionChoice: actionChoicesByActionId?.get(action.id) ?? null,
+      ruleEvaluation: ruleEvaluationsByRuleId.get(action.ruleId) ?? null,
+      actionChoice: actionChoicesByActionId.get(action.id) ?? null,
     })
   )
 }
@@ -381,7 +347,7 @@ export const findAllVisiblePersonalizedActions = async ({
     themeId,
   })
 
-  return personalizeActions(actions, simulationId, userId)
+  return personalizeActions(actions, { simulationId, userId })
 }
 
 /**
@@ -408,11 +374,12 @@ export const findVisibleApplicablePersonalizedActions = async ({
     applicableInSimulationId: simulationId,
   })
 
-  return personalizeActions(actions, simulationId, userId)
+  return personalizeActions(actions, { simulationId, userId })
 }
 
 /**
- * The actions the user committed to, with their assessments and choices.
+ * The actions the user committed to, with their choices and their
+ * assessments.
  *
  * Only the committed actions are loaded: the filter is applied at the
  * database level.
@@ -441,5 +408,5 @@ export const findAllVisibleCommittedPersonalizedActions = async ({
     actionIds: committedActionIds,
   })
 
-  return personalizeActions(actions, simulationId, userId)
+  return personalizeActions(actions, { simulationId, userId })
 }
