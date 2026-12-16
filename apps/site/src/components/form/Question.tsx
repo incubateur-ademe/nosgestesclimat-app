@@ -14,13 +14,13 @@ import {
 import Button from '@/design-system/buttons/Button'
 import { getWarningId } from '@/helpers/question/getWarningId'
 import { useUpdatePageTitle } from '@/hooks/simulation/useUpdatePageTitle'
-import { useIsDisabledByBounds } from '@/hooks/useIsDisabledByBounds'
 import { useLocale } from '@/hooks/useLocale'
-import { useFormState, useRule } from '@/publicodes-state'
+import useAnswerDraft from '@/hooks/simulation/useAnswerDraft'
+import { useFormFlow } from '@/providers/form/FormFlowProvider'
+import useQuestion from '@/hooks/simulation/useQuestion'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import { cn } from 'cn'
 import { AnimatePresence } from 'framer-motion'
-import type { Evaluation } from 'publicodes'
 import { useRef, useState } from 'react'
 import Trans from '../translation/trans/TransClient'
 import DontKnowButton from './question/DontKnowButton'
@@ -32,6 +32,8 @@ interface Props {
   headingLevel?: 1 | 2 | 3
   className?: string
   beforeInputsHelpText?: React.ReactNode | string | null
+  inputOverride?: React.ReactNode
+  hideDescription?: boolean
 }
 
 export default function Question({
@@ -40,33 +42,33 @@ export default function Question({
   headingLevel,
   className,
   beforeInputsHelpText,
+  inputOverride,
+  hideDescription,
 }: Props) {
   const {
-    type,
+    category,
     label,
     description,
+    suggestions,
     unit,
-    value,
-    situationValue,
-    setValue,
     isMissing,
+    value,
     choices,
-    questionsOfMosaicFromParent,
     activeNotifications,
-    category,
-  } = useRule(question)
+  } = useQuestion(question)
+  const answerDraft = useAnswerDraft(question)
 
-  const { overLimitQuestions } = useIsDisabledByBounds(question)
+  const { questionsByCategories } = useFormFlow()
 
-  const { questionsByCategories } = useFormState()
-
-  const currentCategoryQuestions = questionsByCategories[category]
+  const currentCategoryQuestions = category
+    ? questionsByCategories[category]
+    : []
 
   const refCurrentCategoryQuestions = useRef(currentCategoryQuestions)
 
   // Set dynamically the page title
   useUpdatePageTitle({
-    category,
+    category: category ?? '',
     countCategoryQuestions: currentCategoryQuestions.length,
     currentQuestionIndex:
       refCurrentCategoryQuestions.current.indexOf(question) + 1,
@@ -76,24 +78,7 @@ export default function Question({
   const locale = useLocale()
 
   const warningId = getWarningId(question)
-
-  const numberInputProps = {
-    question,
-    unit,
-    value: situationValue as Evaluation<number>,
-    setValue: (value: number | string | undefined) =>
-      setValue(value, { questionDottedName: question }),
-    placeholder:
-      isMissing && typeof value === 'number'
-        ? value.toLocaleString(locale, {
-            maximumFractionDigits: value < 10 ? 1 : 0,
-          })
-        : '',
-    'data-testid': question,
-    id: DEFAULT_FOCUS_ELEMENT_ID,
-    'aria-describedby': `${QUESTION_DESCRIPTION_BUTTON_ID}-content ${warningId} notification-message`,
-    'aria-labelledby': 'question-label',
-  }
+  const describedBy = `${QUESTION_DESCRIPTION_BUTTON_ID}-content ${warningId} notification-message`
 
   return (
     <>
@@ -101,17 +86,12 @@ export default function Question({
         <Label
           question={question}
           label={label}
-          description={description}
+          description={hideDescription ? undefined : description}
           headingLevel={headingLevel}
           id="question-label"
         />
 
-        <Suggestions
-          question={question}
-          setValue={(value) =>
-            setValue(value, { questionDottedName: question })
-          }
-        />
+        <Suggestions question={question} suggestions={suggestions} />
 
         {showInputsLabel ? (
           <Button
@@ -124,62 +104,74 @@ export default function Question({
         ) : null}
 
         {beforeInputsHelpText}
-        {isOpen && (
-          <>
-            {type === 'number' && <NumberInput {...numberInputProps} />}
+        {isOpen &&
+          (inputOverride ?? (
+            <>
+              {answerDraft?.kind === 'number' && (
+                <NumberInput
+                  unit={unit}
+                  value={answerDraft.value}
+                  onChange={(values) => answerDraft.onChange(values.floatValue)}
+                  placeholder={
+                    isMissing && typeof value === 'number'
+                      ? value.toLocaleString(locale, {
+                          maximumFractionDigits: value < 10 ? 1 : 0,
+                        })
+                      : ''
+                  }
+                  data-testid={question}
+                  id={DEFAULT_FOCUS_ELEMENT_ID}
+                  aria-describedby={describedBy}
+                  aria-labelledby="question-label"
+                />
+              )}
 
-            {type === 'boolean' && (
-              <BooleanInput
-                value={situationValue}
-                setValue={(value: string | undefined) =>
-                  setValue(value, { questionDottedName: question })
-                }
-                data-testid={question}
-                label={label || ''}
-                firstInputId={DEFAULT_FOCUS_ELEMENT_ID}
-                aria-describedby={`${QUESTION_DESCRIPTION_BUTTON_ID}-content  ${warningId} notification-message`}
-                aria-labelledby="question-label"
-              />
-            )}
+              {answerDraft?.kind === 'boolean' && (
+                <BooleanInput
+                  value={answerDraft.value}
+                  onChange={answerDraft.onChange}
+                  data-testid={question}
+                  label={label ?? ''}
+                  firstInputId={DEFAULT_FOCUS_ELEMENT_ID}
+                  aria-describedby={describedBy}
+                  aria-labelledby="question-label"
+                />
+              )}
 
-            {type === 'choices' && (
-              <ChoicesInput
-                question={question}
-                choices={choices}
-                value={situationValue as Evaluation<string>}
-                setValue={(value) =>
-                  setValue(value, { questionDottedName: question })
-                }
-                data-testid={question}
-                label={label || ''}
-                firstInputId={DEFAULT_FOCUS_ELEMENT_ID}
-                aria-describedby={`${QUESTION_DESCRIPTION_BUTTON_ID}-content ${warningId} notification-message`}
-                aria-labelledby="question-label"
-              />
-            )}
+              {answerDraft?.kind === 'choices' && (
+                <ChoicesInput
+                  question={question}
+                  choices={choices}
+                  value={answerDraft.value}
+                  onChange={answerDraft.onChange}
+                  data-testid={question}
+                  label={label ?? ''}
+                  firstInputId={DEFAULT_FOCUS_ELEMENT_ID}
+                  aria-describedby={describedBy}
+                  aria-labelledby="question-label"
+                />
+              )}
 
-            {(type === 'numberMosaic' || type === 'selectMosaic') && (
-              <Mosaic
-                question={question}
-                questionsOfMosaic={questionsOfMosaicFromParent}
-                aria-describedby={`${QUESTION_DESCRIPTION_BUTTON_ID}-content  ${warningId} notification-message`}
-                aria-labelledby="question-label"
-                firstInputId={DEFAULT_FOCUS_ELEMENT_ID}
-                label={label || ''}
-                overLimitQuestions={overLimitQuestions}
-              />
-            )}
-          </>
-        )}
+              {(answerDraft?.kind === 'selectMosaic' ||
+                answerDraft?.kind === 'numberMosaic') && (
+                <Mosaic
+                  question={question}
+                  firstInputId={DEFAULT_FOCUS_ELEMENT_ID}
+                  mosaic={answerDraft}
+                  label={label}
+                />
+              )}
+            </>
+          ))}
       </div>
 
       {/* AnimatePresence stays mounted so exit animations play when a warning is removed */}
       <AnimatePresence>
-        {overLimitQuestions.map((overLimitQuestion) => (
+        {(answerDraft?.outOfBoundsQuestions ?? []).map((outOfBoundsQuestion) => (
           <Warning
-            key={overLimitQuestion}
-            question={overLimitQuestion}
-            id={getWarningId(overLimitQuestion)}
+            key={outOfBoundsQuestion}
+            question={outOfBoundsQuestion}
+            id={getWarningId(outOfBoundsQuestion)}
           />
         ))}
       </AnimatePresence>
@@ -189,7 +181,11 @@ export default function Question({
           notification={activeNotifications[activeNotifications.length - 1]}
         />
       )}
-      <DontKnowButton question={question} />
+      <DontKnowButton
+        question={question}
+        isMissing={isMissing}
+        value={value}
+      />
     </>
   )
 }

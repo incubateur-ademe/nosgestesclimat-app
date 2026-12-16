@@ -2,7 +2,7 @@ import { getServerTranslation } from '@/helpers/getServerTranslation'
 import { getMetadataObject } from '@/helpers/metadata/getMetadataObject'
 import { getCachedRules } from '@/helpers/modelFetching/getCachedRules'
 import type { Locale } from '@/i18nConfig'
-import { EngineProvider } from '@/publicodes-state'
+import SimulatorProvider from '@/providers/simulator/SimulatorProvider'
 import type { DefaultPageProps } from '@/types'
 export async function generateMetadata({
   params,
@@ -28,5 +28,5 @@ export default async function Layout({
 }: LayoutProps<'/[locale]/organisations/[orgaSlug]/campagnes/[pollSlug]'>) {
   const locale = (await params).locale as Locale
   const rules = await getCachedRules({ locale })
-  return <EngineProvider rules={rules}>{children}</EngineProvider>
+  return <SimulatorProvider rules={rules}>{children}</SimulatorProvider>
 }

@@ -83,7 +83,7 @@
     "logement . vacances . locations . présent": "non",
     "logement . vacances . résidence secondaire . présent": "non",
     "profil . âge": "'entre 35 et 44 ans'",
-    "transport . avion . usager": "'jamais'",
+    "transport . avion . usager": "non",
     "transport . deux roues . usager": "non",
     "transport . ferry . usager": "non",
     "transport . mobilité douce . autres véhicules à moteur . présent": "non",

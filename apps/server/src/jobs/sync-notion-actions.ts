@@ -103,6 +103,8 @@ export const NotionActionRowSchema = v.pipe(
     ),
     published_at: nullishString(v.pipe(v.string(), v.toDate())),
     rule_id: v.pipe(trimmedLowercaseString, v.uuid()),
+    // A Notion checkbox: absent only when the column is
+    targeted: v.nullish(v.boolean()),
     slug: v.pipe(trimmedLowercaseString, v.slug()),
     tracking_id: v.pipe(trimmedLowercaseString, trackingIdSchema),
     front_title_fr: trimmedString,
@@ -138,6 +140,7 @@ export interface NotionRawRow {
   theme?: string | null
   published_at?: string | null
   rule_id?: string | null
+  targeted?: boolean | null
   slug?: string | null
   tracking_id?: string | null
   front_title_fr?: string | null
@@ -558,6 +561,7 @@ function mapNotionRowToAction(
     trackingId: row.tracking_id,
     ruleId: row.rule_id,
     themeId: row.theme,
+    targeted: row.targeted ?? null,
     publishedAt: row.published_at ?? null,
     deletedAt: null, // Actions from Notion are active
     translations: {

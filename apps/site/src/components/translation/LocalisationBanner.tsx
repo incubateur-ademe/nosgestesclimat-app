@@ -13,15 +13,21 @@ import {
   type Region,
 } from '@/helpers/server/model/models'
 import { useIframe } from '@/hooks/useIframe'
+import { useIsClient } from '@/hooks/useIsClient'
 import { useLocale } from '@/hooks/useLocale'
-import { useUser } from '@/publicodes-state'
-import { isServerSide } from '@/utils/nextjs/isServerSide'
+import useUser from '@/hooks/user/useUser'
 import Trans from './trans/TransClient'
 
 export default function LocalisationBanner({ model }: { model: Model }) {
   const { tutorials, hideTutorial } = useUser()
   const currentLocale = useLocale()
   const { iframeRegion } = useIframe()
+
+  // Client only, and from the mount: a check on `window` would render the banner
+  // on the first client render but not on the server, and React would regenerate
+  // the tree during hydration for any simulation outside France (as the e2e
+  // runners, geolocated in the US, get).
+  const isClient = useIsClient()
 
   if ([DEFAULT_REGION, 'ED'].includes(model.region)) {
     return null
@@ -33,7 +39,7 @@ export default function LocalisationBanner({ model }: { model: Model }) {
   const regionParams = supportedRegions[region]
   const versionName = regionParams[currentLocale].gentilé
 
-  if (tutorials.localisationBanner || isServerSide()) return null
+  if (tutorials.localisationBanner || !isClient) return null
 
   // Hide banner for the default region and for our Swiss partners
   if (region === DEFAULT_REGION || region === 'CH') return null

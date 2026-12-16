@@ -1,12 +1,15 @@
-import { useCurrentSimulation, useFormState, useRule } from '@/publicodes-state'
+import { useFormFlow } from '@/providers/form/FormFlowProvider'
+import { useSimulator } from '@/providers/simulator/SimulatorProvider'
 import type { Metrics } from '@incubateur-ademe/nosgestesclimat'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 
 export function useGetDifference({ metric }: { metric: Metrics }): {
   difference: number
   updateKey: number
 } {
-  const { numericValue } = useRule('bilan', metric)
+  const simulator = useSimulator()
+  const { foldedSteps, situation } = simulator
+  const numericValue = simulator.getNumericValue('bilan', metric)
 
   const [difference, setDifference] = useState(0)
   const [countValueUpdate, setCountValueUpdate] = useState(0)
@@ -17,11 +20,13 @@ export function useGetDifference({ metric }: { metric: Metrics }): {
     boolean | undefined
   >()
 
-  const { foldedSteps, situation } = useCurrentSimulation()
+  const { currentQuestion } = useFormFlow()
 
-  const { currentQuestion } = useFormState()
-
-  const { type } = useRule(currentQuestion!)
+  const kind = useMemo(
+    () =>
+      currentQuestion ? simulator.getQuestion(currentQuestion).kind : undefined,
+    [simulator, currentQuestion]
+  )
 
   const prevValue = useRef(numericValue)
   const prevQuestion = useRef(currentQuestion)
@@ -75,7 +80,7 @@ export function useGetDifference({ metric }: { metric: Metrics }): {
 
   // The question contains a number input
   // User hasn't updated twice his/her answer
-  if (countValueUpdate <= 1 || type === 'numberMosaic' || type === 'number') {
+  if (countValueUpdate <= 1 || kind === 'numberMosaic' || kind === 'number') {
     return {
       difference: 0,
       updateKey: keyFromNumericValue,

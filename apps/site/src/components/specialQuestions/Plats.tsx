@@ -1,10 +1,10 @@
 import Question from '@/components/form/Question'
-import { useRule } from '@/publicodes-state'
+import useQuestion from '@/hooks/simulation/useQuestion'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import DishesNumberInfo from './plats/DishesNumberInfo'
 
 export default function Plats({ question }: { question: DottedName }) {
-  const { isMissing } = useRule(question)
+  const { isMissing } = useQuestion(question)
 
   return (
     <Question

@@ -6,15 +6,17 @@ import { getTextDarkColor } from '@/helpers/getCategoryColorClass'
 import { useClientTranslation } from '@/hooks/useClientTranslation'
 import { useIsClient } from '@/hooks/useIsClient'
 import { useLocale } from '@/hooks/useLocale'
-import { useFormState, useRule } from '@/publicodes-state'
-import type { DottedName, Metrics } from '@incubateur-ademe/nosgestesclimat'
+import { useFormFlow } from '@/providers/form/FormFlowProvider'
+import { useRule, useSimulator } from '@/providers/simulator/SimulatorProvider'
+import type { Metrics } from '@incubateur-ademe/nosgestesclimat'
+import type { TestCategory } from '@nosgestesclimat/simulator'
 import { cn } from 'cn'
 
 export default function CategoryResult({
   category,
   metric,
 }: {
-  category: DottedName
+  category: TestCategory
   metric: Metrics
 }) {
   const locale = useLocale()
@@ -24,11 +26,13 @@ export default function CategoryResult({
     remainingQuestionsByCategories,
     currentCategory,
     questionsByCategories,
-  } = useFormState()
+  } = useFormFlow()
 
-  const { title, icons, numericValue } = useRule(category, metric)
+  const { getNumericValue } = useSimulator()
+  const { title, icons } = useRule(category)
+  const numericValue = getNumericValue(category, metric)
 
-  // The engine only exists on the client (see `useEngine`), so the title, the
+  // The engine only exists on the client (see `useSimulator`), so the title, the
   // icons and the completion are unknown on the server: rendered there, `Emoji`
   // falls back to text where the client renders an image. Waiting for the mount
   // keeps both renders identical.

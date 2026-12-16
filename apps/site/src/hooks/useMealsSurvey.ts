@@ -9,7 +9,7 @@
  * Remove together with its call in `Navigation`.
  */
 
-import { useEngine } from '@/publicodes-state'
+import { useSimulator } from '@/providers/simulator/SimulatorProvider'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import posthog from 'posthog-js'
 import { useCallback } from 'react'
@@ -33,8 +33,8 @@ const MEAL_FIELDS = {
 
 type Meals = Record<keyof typeof MEAL_FIELDS, number>
 
-export function useMealsSurvey(question: DottedName) {
-  const { getNumericValue } = useEngine()
+export function useMealsSurvey(question: DottedName | null) {
+  const { getNumericValue } = useSimulator()
 
   const captureMealsSurvey = useCallback((): void => {
     if (question !== MEALS_QUESTION) return

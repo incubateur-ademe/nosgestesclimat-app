@@ -1,6 +1,6 @@
 import CarbonFootprintResults from '@/components/results/carbonFootprint/CarbonFootprintResults'
 import type { Locale } from '@/i18nConfig'
-import type { ComputedResults } from '@/publicodes-state/types'
+import type { ComputedResults } from '@/types/simulation'
 import type { PropsWithChildren } from 'react'
 
 const DUMMY_COMPUTED_RESULTS = {
@@ -48,6 +48,7 @@ export default function ErrorPage({
       <div>
         <CarbonFootprintResults
           computedResults={DUMMY_COMPUTED_RESULTS}
+          footprintSources={null}
           locale={locale as Locale}
           hideSaveBlock
         />

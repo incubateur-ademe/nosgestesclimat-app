@@ -1,5 +1,6 @@
 import type { ISOSupportedLanguage } from '../../geo/types/language.ts'
 import { findLastFinishedSimulationByUserId } from '../../simulation-computation/repositories/simulation-computations.repository.ts'
+import { byImpactDesc } from '../helpers/by-impact-desc.ts'
 import {
   findAllVisiblePersonalizedActions,
   findVisiblePersonalizedActionBySlug,
@@ -46,7 +47,7 @@ export const getPersonalizedActionDetails = async (
   const otherThemeActions = themeActions
     .filter(({ id }) => id !== action.id)
     .filter(isNotRuledOut)
-    .sort(byDescendingImpact)
+    .sort(byImpactDesc)
 
   return { action, otherThemeActions }
 }
@@ -58,18 +59,3 @@ export const getPersonalizedActionDetails = async (
  */
 const isNotRuledOut = ({ assessment }: PersonalizedAction) =>
   assessment?.applicable !== false
-
-const getImpact = ({ assessment }: PersonalizedAction): number | undefined =>
-  typeof assessment?.impact === 'number' ? assessment.impact : undefined
-
-const byDescendingImpact = (a: PersonalizedAction, b: PersonalizedAction) => {
-  const impactA = getImpact(a)
-  const impactB = getImpact(b)
-
-  if (impactA === impactB) return 0
-  // Actions without a known impact sink to the bottom of the list
-  if (impactA === undefined) return 1
-  if (impactB === undefined) return -1
-
-  return impactB - impactA
-}

@@ -60,18 +60,18 @@ export default async function CarbonFootprintHero({
   if (deltaKg === 0) {
     comparisonLabel = t(
       'results.footprintBlock.carbone.comparison.equal',
-      'Égal à la moyenne de nos utilisateurs*'
+      'Égal à la moyenne des participants'
     )
   } else if (deltaKg > 0) {
     comparisonLabel = t(
       'results.footprintBlock.carbone.comparison.more',
-      '{{delta}} {{unit}} de plus que la moyenne de nos utilisateurs*',
+      '{{delta}} {{unit}} de plus que la moyenne des participants',
       deltaValues
     )
   } else {
     comparisonLabel = t(
       'results.footprintBlock.carbone.comparison.less',
-      '{{delta}} {{unit}} de moins que la moyenne de nos utilisateurs*',
+      '{{delta}} {{unit}} de moins que la moyenne des participants',
       deltaValues
     )
   }
@@ -160,7 +160,6 @@ export default async function CarbonFootprintHero({
           value={value}
           variant="inline"
           className="lg:hidden"
-          describedById="footprint-average-legend"
         />
 
         <p className="mb-0 max-w-[46ch] leading-normal text-slate-600">
@@ -190,7 +189,7 @@ export default async function CarbonFootprintHero({
                 <strong className="text-default">
                   Bravo, vous montrez que c’est possible !
                 </strong>{' '}
-                Votre empreinte tire la moyenne de nos utilisateurs vers le bas.
+                Votre empreinte tire la moyenne des participants vers le bas.
                 Continuez sur votre lancée, et embarquez vos proches !
               </Trans>
             ))
@@ -210,21 +209,12 @@ export default async function CarbonFootprintHero({
             →
           </span>
         </ButtonLink>
-
-        <p
-          id="footprint-average-legend"
-          className="mb-0 text-sm text-slate-600">
-          <Trans i18nKey="results.footprintBlock.carbone.legend">
-            * Moyenne de nos utilisateurs (plus de 600 000 simulations par an).
-          </Trans>
-        </p>
       </div>
 
       <FootprintComparisonChart
         value={value}
         variant="aside"
         className="hidden lg:block"
-        describedById="footprint-average-legend"
       />
     </div>
   )

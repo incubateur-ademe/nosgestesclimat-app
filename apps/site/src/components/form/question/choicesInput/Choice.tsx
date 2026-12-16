@@ -1,14 +1,14 @@
 import ChoiceInput from '@/components/misc/ChoiceInput'
 import Emoji from '@/design-system/utils/Emoji'
-import { useRule } from '@/publicodes-state'
+import { useRule } from '@/providers/simulator/SimulatorProvider'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import { cn } from 'cn'
 
 interface Props {
   question: DottedName
-  choice: string | number
+  choice: string
   active: boolean
-  setValue: (value: string | number) => void
+  setValue: (value: string) => void
   id?: string
   isWithinGrid?: boolean
 }

@@ -3,7 +3,7 @@
 import Link from '@/components/Link'
 import { formatFootprint } from '@/helpers/formatters/formatFootprint'
 import { useClientTranslation } from '@/hooks/useClientTranslation'
-import { useRule } from '@/publicodes-state'
+import { useRule, useSimulator } from '@/providers/simulator/SimulatorProvider'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import Image from 'next/image'
 
@@ -12,11 +12,13 @@ export default function TotalCategoryBlock({
 }: {
   category: DottedName
 }) {
-  const { numericValue: totalNumericValue } = useRule('bilan')
+  const { getNumericValue } = useSimulator()
+  const totalNumericValue = getNumericValue('bilan')
+  const numericValue = getNumericValue(category)
 
   const { t } = useClientTranslation()
 
-  const { title, numericValue } = useRule(category)
+  const { title } = useRule(category)
 
   const { formattedValue, unit } = formatFootprint(numericValue, {
     shouldUseAbbreviation: true,

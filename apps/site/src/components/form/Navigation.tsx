@@ -10,25 +10,22 @@ import Button from '@/design-system/buttons/Button'
 import Loader from '@/design-system/layout/Loader'
 import { useClientTranslation } from '@/hooks/useClientTranslation'
 import { useIframe } from '@/hooks/useIframe'
-import { useIsDisabledByBounds } from '@/hooks/useIsDisabledByBounds'
 import { useMagicKey } from '@/hooks/useMagicKey'
 import { useMealsSurvey } from '@/hooks/useMealsSurvey'
 import logger from '@/logger/logger.browser'
+import useAnswerDraft from '@/hooks/simulation/useAnswerDraft'
 import {
-  useCurrentSimulation,
-  useEngine,
-  useFormState,
-  useRule,
-  useUser,
-} from '@/publicodes-state'
-import { useGotoNextQuestion } from '@/publicodes-state/hooks/useGotoNextQuestion/useGotoNextQuestion'
+  useAnswerEditor,
+  useFormFlow,
+} from '@/providers/form/FormFlowProvider'
+import { useSimulator } from '@/providers/simulator/SimulatorProvider'
 import { trackEvent } from '@/utils/analytics/trackEvent'
-import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import { ErrorWithCode } from '@nosgestesclimat/core/lib/errors'
+import { getFormNavigation } from '@nosgestesclimat/simulator'
 import { cn } from 'cn'
 import { useRouter } from 'next/navigation'
 import type { MouseEvent } from 'react'
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef } from 'react'
 
 type SubmitButtonKind = 'loading' | 'finish' | 'next'
 
@@ -74,16 +71,10 @@ function SubmitButtonContent({ kind }: { kind: SubmitButtonKind }) {
 }
 
 export default function Navigation({
-  question,
   onComplete = () => '',
-  isEmbedded,
-  remainingQuestions,
   isPending,
 }: {
-  question: DottedName
   onComplete?: () => void
-  isEmbedded?: boolean
-  remainingQuestions: DottedName[]
   isPending?: boolean
 }) {
   const { t } = useClientTranslation()
@@ -92,33 +83,25 @@ export default function Navigation({
 
   const { isIframe } = useIframe()
 
-  const [persistedRemainingQuestions] = useState(remainingQuestions)
+  const flow = useFormFlow()
+  const answerEditor = useAnswerEditor()
+  const simulator = useSimulator()
+  const { currentQuestion: question, forgottenQuestions } = flow
+  const answerDraft = useAnswerDraft(question)
+  const { hasPrev, hasNext, canGoNext, goNext, goPrev } = useMemo(
+    () => getFormNavigation(flow, answerDraft, answerEditor.commit),
+    [flow, answerDraft, answerEditor]
+  )
 
-  const {
-    gotoPrevQuestion,
-    noPrevQuestion,
-    noNextQuestion,
-    currentQuestion,
-    setCurrentQuestion,
-    forgottenQuestions,
-  } = useFormState()
-
-  const { goToNextQuestion, isIntercalaireNext } = useGotoNextQuestion()
+  const isLastQuestion = !hasNext
 
   // Temporary hook to remove after meals Posthog survey is closed
   const { captureMealsSurvey } = useMealsSurvey(question)
 
-  // Determines if the current question is the last one of the test
-  const isLastQuestion = isEmbedded
-    ? (remainingQuestions.length === 1 &&
-        remainingQuestions[0] === currentQuestion) ||
-      remainingQuestions.length === 0
-    : noNextQuestion
-
   const hasForgottenQuestionsOnLastQuestion =
     isLastQuestion && forgottenQuestions.length > 0
 
-  const { situation } = useCurrentSimulation()
+  const { situation } = simulator
   useEffect(() => {
     if (hasForgottenQuestionsOnLastQuestion) {
       logger.error(
@@ -137,46 +120,10 @@ export default function Navigation({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hasForgottenQuestionsOnLastQuestion])
 
-  const {
-    isMissing,
-    isFolded,
-    value,
-    activeNotifications,
-    questionsOfMosaicFromParent,
-  } = useRule(question)
-
-  const { getValue } = useEngine()
-
-  const canNavigateFromAnsweredForgottenQuestion =
-    forgottenQuestions.includes(question) && !isMissing
-
-  // Reset notifications when navigating away
-  const hasActiveNotifications = activeNotifications.length > 0
-  const { setValue: setNotificationValue } = useRule(
-    hasActiveNotifications
-      ? activeNotifications[activeNotifications.length - 1]
-      : question
-  )
-  const resetNotification = useCallback(() => {
-    if (hasActiveNotifications) {
-      setNotificationValue(false, {})
-    }
-  }, [hasActiveNotifications, setNotificationValue])
-
-  const { updateCurrentSimulation } = useUser()
-
-  // Check if the numeric value or one of numeric mosaic children is out of bounds (floor/ceiling)
-  const { isNextDisabled } = useIsDisabledByBounds(question)
-
-  // Disable "Précédent" only when there's truly no previous question
-  const hasNoPreviousQuestion = isEmbedded
-    ? persistedRemainingQuestions.indexOf(question) === 0
-    : noPrevQuestion
-
-  const [startTime, setStartTime] = useState(() => Date.now())
+  const startTimeRef = useRef(0)
 
   useEffect(() => {
-    setStartTime(Date.now())
+    startTimeRef.current = Date.now()
   }, [question])
 
   const handleMoveFocus = () => {
@@ -192,158 +139,84 @@ export default function Navigation({
     })
   }
 
-  const handleAnswerQuestion = useCallback(() => {
-    if (questionsOfMosaicFromParent.length > 0) {
-      questionsOfMosaicFromParent.forEach((mosaicQuestion) => {
-        updateCurrentSimulation({
-          foldedStepToAdd: {
-            foldedStep: mosaicQuestion,
-            value: getValue(mosaicQuestion),
-            isMosaicChild: true,
-          },
-        })
-      })
-    }
-
-    updateCurrentSimulation({
-      foldedStepToAdd: {
-        foldedStep: question,
-        value,
-        isMosaicParent: questionsOfMosaicFromParent.length > 0,
-      },
-    })
-  }, [
-    getValue,
-    question,
-    questionsOfMosaicFromParent,
-    updateCurrentSimulation,
-    value,
-  ])
-
   const trackNextNavigation = useCallback(
     (timeSpentOnQuestion: number) => {
+      if (!question) return
       trackEvent(
         captureClickFormNav({
           actionType: 'suivant',
           question,
-          answer: value,
+          answer: simulator.getQuestion(question).value,
           timeSpentOnQuestion,
         })
       )
     },
-    [question, value]
+    [question, simulator]
   )
 
   const trackPrevNavigation = useCallback(
     (timeSpentOnQuestion: number) => {
+      if (!question) return
       trackEvent(
         captureClickFormNav({
           actionType: 'précédent',
           question,
-          answer: value,
+          answer: simulator.getQuestion(question).value,
           timeSpentOnQuestion,
         })
       )
     },
-    [question, value]
+    [question, simulator]
   )
-
-  const navigateToNextEmbeddedQuestion = useCallback(() => {
-    const nextIndex = (persistedRemainingQuestions.indexOf(question) || 0) + 1
-    setCurrentQuestion(persistedRemainingQuestions[nextIndex] ?? null)
-  }, [question, setCurrentQuestion, persistedRemainingQuestions])
-
-  const navigateToPrevEmbeddedQuestion = useCallback(() => {
-    const prevIndex = (persistedRemainingQuestions.indexOf(question) || 0) - 1
-    setCurrentQuestion(persistedRemainingQuestions[prevIndex] ?? null)
-  }, [question, setCurrentQuestion, persistedRemainingQuestions])
 
   const handleGoToNextQuestion = useCallback(
     (e: KeyboardEvent | MouseEvent) => {
       e.preventDefault()
 
-      const timeSpentOnQuestion = Date.now() - startTime
+      const timeSpentOnQuestion = Date.now() - startTimeRef.current
+
+      // Commit pending drafts before reading values for tracking and surveys.
+      const step = goNext()
 
       captureMealsSurvey()
 
       trackNextNavigation(timeSpentOnQuestion)
 
-      if (isMissing) {
-        handleAnswerQuestion()
-      }
-
       handleMoveFocus()
 
-      resetNotification()
-
-      if (isEmbedded && persistedRemainingQuestions.length > 0) {
-        navigateToNextEmbeddedQuestion()
-      } else {
-        goToNextQuestion()
-      }
-
-      if (isLastQuestion && !isIntercalaireNext) {
+      if (step.kind === 'end') {
         onComplete()
       }
     },
-    [
-      captureMealsSurvey,
-      startTime,
-      trackNextNavigation,
-      isMissing,
-      handleAnswerQuestion,
-      resetNotification,
-      isEmbedded,
-      goToNextQuestion,
-      navigateToNextEmbeddedQuestion,
-      isLastQuestion,
-      isIntercalaireNext,
-      onComplete,
-      persistedRemainingQuestions.length,
-    ]
+    [captureMealsSurvey, trackNextNavigation, goNext, onComplete]
   )
 
   const handleGoToPrevQuestion = useCallback(
     (e: KeyboardEvent | MouseEvent) => {
       e.preventDefault()
 
-      if (hasNoPreviousQuestion) {
+      if (!hasPrev) {
         router.back()
         return
       }
 
-      trackPrevNavigation(Date.now() - startTime)
+      trackPrevNavigation(Date.now() - startTimeRef.current)
 
-      if (isEmbedded) {
-        navigateToPrevEmbeddedQuestion()
-      } else {
-        gotoPrevQuestion()
-      }
-
-      resetNotification()
+      goPrev()
 
       handleMoveFocus()
     },
-    [
-      hasNoPreviousQuestion,
-      startTime,
-      trackPrevNavigation,
-      isEmbedded,
-      gotoPrevQuestion,
-      navigateToPrevEmbeddedQuestion,
-      resetNotification,
-      router,
-    ]
+    [hasPrev, trackPrevNavigation, goPrev, router]
   )
 
   useMagicKey({
-    gotToNextQuestion: handleGoToNextQuestion,
+    goToNextQuestion: handleGoToNextQuestion,
     isLastQuestion,
   })
 
   const submitButtonKind = getSubmitButtonKind({
     isPending,
-    isLastQuestion: isLastQuestion && !isIntercalaireNext,
+    isLastQuestion,
   })
 
   const submitButtonTitle = {
@@ -361,26 +234,20 @@ export default function Navigation({
     ),
   }[submitButtonKind]
 
-  const submitButtonIsDisabled =
-    isPending === true ||
-    isNextDisabled ||
-    (!isFolded && !canNavigateFromAnsweredForgottenQuestion)
+  const submitButtonIsDisabled = isPending === true || !canGoNext
 
-  const submitButtonColor = 'primary'
+  if (!question) {
+    return null
+  }
 
   return (
     <div
       className={cn(
         'fixed right-0 bottom-0 left-0 z-50 min-h-16.5 bg-gray-100 py-3',
-        isEmbedded && 'static bg-transparent p-0',
         isIframe &&
           'relative right-auto bottom-auto left-auto z-0 bg-transparent'
       )}>
-      <div
-        className={cn(
-          'relative mx-auto flex w-full max-w-6xl justify-between gap-1 px-4 md:gap-4 lg:justify-start',
-          isEmbedded && 'justify-start'
-        )}>
+      <div className="relative mx-auto flex w-full max-w-6xl justify-between gap-1 px-4 md:gap-4 lg:justify-start">
         <Button
           size="md"
           onClick={handleGoToPrevQuestion}
@@ -398,7 +265,7 @@ export default function Navigation({
         </Button>
 
         <Button
-          color={submitButtonColor}
+          color="primary"
           disabled={submitButtonIsDisabled}
           size="md"
           title={submitButtonTitle}

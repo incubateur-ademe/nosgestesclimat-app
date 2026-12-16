@@ -30,6 +30,7 @@ minimumReleaseAgeExclude:
 onlyBuiltDependencies:
   - '@incubateur-ademe/nosgestesclimat'
   - '@nosgestesclimat/core'
+  - '@nosgestesclimat/simulator'
   # Downloads its binary in a postinstall; `@posthog/nextjs-config` spawns it to
   # upload the build's source maps.
   - '@posthog/cli'

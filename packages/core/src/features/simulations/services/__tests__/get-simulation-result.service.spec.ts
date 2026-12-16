@@ -2,19 +2,37 @@ import { randomUUID } from 'node:crypto'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { prisma } from '../../../../prisma/client.ts'
 import { emptyDatabase } from '../../../../test-utils/empty-database.ts'
+import { createTestLogger } from '../../../../test-utils/logger.ts'
 import { groupFactory } from '../../../groups/factories/group.factory.ts'
 import { pollFactory } from '../../../polls/factories/poll.factory.ts'
 import { userFactory } from '../../../users/factories/user.factory.ts'
 import { simulationFactory } from '../../factories/simulation.factory.ts'
-import { getSimulationResult } from '../get-simulation-result.service.ts'
+import type { FetchManyEcv } from '../get-simulation-footprint-details.service.ts'
+import { createGetSimulationResult } from '../get-simulation-result.service.ts'
 
 vi.mock('../../helpers/migrate-simulation.ts', () => ({
   migrateSimulationIfNeeded: vi.fn((simulation) => simulation),
 }))
 
+const footprintDetailsMock = vi.hoisted(() => ({
+  getSimulationFootprintDetails: vi.fn(),
+}))
+
+vi.mock('../get-simulation-footprint-details.service.ts', () => ({
+  createGetSimulationFootprintDetails: () =>
+    footprintDetailsMock.getSimulationFootprintDetails,
+}))
+
+const logger = createTestLogger()
+const getSimulationResult = createGetSimulationResult({
+  logger,
+  fetchManyEcv: vi.fn<FetchManyEcv>(),
+})
+
 describe('getSimulationResult', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    footprintDetailsMock.getSimulationFootprintDetails.mockResolvedValue(null)
   })
 
   afterEach(async () => {
@@ -27,6 +45,7 @@ describe('getSimulationResult', () => {
     const result = await getSimulationResult({
       id: randomUUID(),
       userId: user.id,
+      locale: 'fr',
     })
 
     expect(result).toBeNull()
@@ -46,6 +65,7 @@ describe('getSimulationResult', () => {
     const result = await getSimulationResult({
       id: simulation.id,
       userId: user.id,
+      locale: 'fr',
     })
 
     expect(result).toBeNull()
@@ -62,6 +82,7 @@ describe('getSimulationResult', () => {
     const result = await getSimulationResult({
       id: simulation.id,
       userId: user.id,
+      locale: 'fr',
     })
 
     expect(result).toEqual(
@@ -88,6 +109,7 @@ describe('getSimulationResult', () => {
     const result = await getSimulationResult({
       id: simulation.id,
       userId: user.id,
+      locale: 'fr',
     })
 
     expect(result?.group).toEqual({
@@ -111,6 +133,7 @@ describe('getSimulationResult', () => {
     const result = await getSimulationResult({
       id: simulation.id,
       userId: user.id,
+      locale: 'fr',
     })
 
     expect(result?.group).toEqual({
@@ -145,6 +168,7 @@ describe('getSimulationResult', () => {
     const result = await getSimulationResult({
       id: simulation.id,
       userId: user.id,
+      locale: 'fr',
     })
 
     expect(result?.group).toEqual(
@@ -153,6 +177,29 @@ describe('getSimulationResult', () => {
         value: expect.objectContaining({ id: lastPoll.id }),
       })
     )
+  })
+
+  it('calls getSimulationFootprintDetails with the simulation id, the user id and the locale', async () => {
+    const user = await userFactory.create()
+    const simulation = await simulationFactory
+      .withModelRegion('FR')
+      .withValidComputedResults()
+      .params({ userId: user.id })
+      .create()
+
+    await getSimulationResult({
+      id: simulation.id,
+      userId: user.id,
+      locale: 'en',
+    })
+
+    expect(
+      footprintDetailsMock.getSimulationFootprintDetails
+    ).toHaveBeenCalledWith({
+      simulationId: simulation.id,
+      userId: user.id,
+      locale: 'en',
+    })
   })
 
   it('delegates migration to migrateSimulationIfNeeded', async () => {
@@ -165,7 +212,11 @@ describe('getSimulationResult', () => {
       .params({ userId: user.id })
       .create()
 
-    await getSimulationResult({ id: simulation.id, userId: user.id })
+    await getSimulationResult({
+      id: simulation.id,
+      userId: user.id,
+      locale: 'fr',
+    })
 
     expect(migrateSimulationIfNeeded).toHaveBeenCalledTimes(1)
     expect(migrateSimulationIfNeeded).toHaveBeenCalledWith(

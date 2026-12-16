@@ -1,6 +1,6 @@
 'use client'
 
-import { useRule } from '@/publicodes-state'
+import useQuestion from '@/hooks/simulation/useQuestion'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 
 interface Props {
@@ -8,12 +8,12 @@ interface Props {
 }
 
 export default function Question({ question }: Props) {
-  const { label, type, choices } = useRule(question)
+  const { label, kind, choices } = useQuestion(question)
   return (
     <li>
       <strong>- {question}</strong>
       <div>question: {label} </div>
-      <div>type: {type} </div>
+      <div>type: {kind} </div>
       {choices && (
         <ul>
           {Object.entries(choices).map(([key, value]) => (

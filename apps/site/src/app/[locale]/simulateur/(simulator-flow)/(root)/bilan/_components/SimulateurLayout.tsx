@@ -4,7 +4,7 @@ import TopBar from '@/components/simulation/TopBar'
 import { useDebug } from '@/hooks/useDebug'
 import { useIframe } from '@/hooks/useIframe'
 import { useIsClient } from '@/hooks/useIsClient'
-import { useFormState } from '@/publicodes-state'
+import { useOptionalFormFlow } from '@/providers/form/FormFlowProvider'
 import { cn } from 'cn'
 import { useCallback, useState } from 'react'
 import Summary from './Summary'
@@ -16,10 +16,11 @@ export default function SimulateurLayout({
   children: React.ReactNode
 }) {
   const { isIframe } = useIframe()
-  const { currentCategory } = useFormState()
+  const flow = useOptionalFormFlow()
+  const currentCategory = flow?.currentCategory ?? null
 
   // The engine — and therefore the current category — only exists on the client
-  // (see `useEngine`), so the skeleton must stay until the client has taken
+  // (see `useSimulator`), so the skeleton must stay until the client has taken
   // over: on the first client render the category is already known, and the
   // skeleton rendered by the server would be swapped during hydration.
   const isClient = useIsClient()
@@ -42,7 +43,7 @@ export default function SimulateurLayout({
       <TopBar toggleQuestionList={toggleQuestionList} />
 
       <div className="flex flex-1 flex-col pb-20 md:pt-8 lg:px-0">
-        {isQuestionListOpen && isDebug && (
+        {isInitialized && isQuestionListOpen && isDebug && (
           <Summary
             toggleQuestionList={toggleQuestionList}
             isQuestionListOpen={isQuestionListOpen}
@@ -54,8 +55,7 @@ export default function SimulateurLayout({
             'flex flex-1 flex-col md:pt-8',
             isQuestionListOpen && !isDebug ? 'hidden' : 'flex'
           )}>
-          {!isInitialized ? <SimulateurSkeleton /> : null}
-          <div className={!isInitialized ? 'hidden' : ''}>{children}</div>
+          {isInitialized ? children : <SimulateurSkeleton />}
         </div>
       </div>
     </div>

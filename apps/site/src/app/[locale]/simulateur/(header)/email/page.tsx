@@ -5,7 +5,7 @@ import { EMAIL_SIMULATOR_PATH, END_PAGE_PATH } from '@/constants/urls/paths'
 import ButtonLink from '@/design-system/buttons/ButtonLink'
 import Subtitle from '@/design-system/layout/Subtitle'
 import { getServerTranslation } from '@/helpers/getServerTranslation'
-import { UserProvider } from '@/publicodes-state'
+import UserProvider from '@/providers/user/UserProvider'
 import { getUserSession } from '@/services/auth/get-user-session'
 import { getEmailPageData } from './_actions/getEmailPageData'
 import EmailConfirmation from './_components/EmailConfirmation'
@@ -17,13 +17,8 @@ export default async function Email({
   const { t } = await getServerTranslation()
 
   const user = await getUserSession()
-  const {
-    currentSimulation,
-    isSchoolMode,
-    hasContest,
-    hasPoll,
-    organisationName,
-  } = await getEmailPageData()
+  const { isSchoolMode, hasContest, hasPoll, organisationName } =
+    await getEmailPageData()
 
   if (confirm === 'true') {
     return <EmailConfirmation organisationName={organisationName ?? ''} />
@@ -91,7 +86,7 @@ export default async function Email({
           <Trans i18nKey="common.optional">facultatif</Trans>
         </span>
       </Subtitle>
-      <UserProvider userSession={user} simulation={currentSimulation}>
+      <UserProvider userSession={user}>
         <QueryClientProviderWrapper>
           <AuthenticateUserForm
             intent={hasPoll ? 'participate-to-poll' : 'save-simulation'}

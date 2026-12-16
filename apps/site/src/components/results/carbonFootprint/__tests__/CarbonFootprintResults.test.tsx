@@ -1,5 +1,5 @@
 import type { GroupDisplayInfo } from '@/helpers/server/model/utils/getGroupDisplayInfo'
-import type { ComputedResults } from '@/publicodes-state/types'
+import type { ComputedResults } from '@/types/simulation'
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import CarbonFootprintResults from '../CarbonFootprintResults'
@@ -23,11 +23,13 @@ vi.mock('@/components/layout/HideInIframe', () => ({ default: () => null }))
 const computedResults = { carbone: { bilan: 7600 } } as ComputedResults
 
 const organisationCampaign: GroupDisplayInfo = {
+  type: 'poll',
   name: 'Campagne',
   href: '/organisations/orga/campagnes/campagne',
 }
 
 const friendsGroup: GroupDisplayInfo = {
+  type: 'group',
   name: 'Amis',
   href: '/amis/resultats?groupId=1',
 }
@@ -35,7 +37,11 @@ const friendsGroup: GroupDisplayInfo = {
 describe('CarbonFootprintResults', () => {
   it('shows the new footprint section', () => {
     render(
-      <CarbonFootprintResults computedResults={computedResults} locale="fr" />
+      <CarbonFootprintResults
+        computedResults={computedResults}
+        footprintSources={null}
+        locale="fr"
+      />
     )
 
     expect(screen.getByText('new section')).toBeInTheDocument()
@@ -48,6 +54,7 @@ describe('CarbonFootprintResults', () => {
     render(
       <CarbonFootprintResults
         computedResults={computedResults}
+        footprintSources={null}
         locale="fr"
         group={group}
       />

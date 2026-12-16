@@ -1,0 +1,41 @@
+import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
+import type { Answer } from '../answers/answer.ts'
+
+export function isOutOfBounds(
+  value: number,
+  { floor, ceiling }: { floor: number; ceiling: number }
+): boolean {
+  return value < floor || value > ceiling
+}
+
+/** Return the question (or mosaic children) whose current numeric value is outside bounds. */
+export function getOutOfBoundsQuestions({
+  getBounds,
+  dottedName,
+  answer,
+  mosaicChildren,
+}: {
+  getBounds: (name: DottedName) => { floor: number; ceiling: number }
+  dottedName: DottedName
+  answer: Answer | undefined
+  mosaicChildren: DottedName[]
+}): DottedName[] {
+  if (answer?.kind === 'number') {
+    return typeof answer.value === 'number' &&
+      isOutOfBounds(answer.value, getBounds(dottedName))
+      ? [dottedName]
+      : []
+  }
+
+  if (answer?.kind === 'numberMosaic') {
+    return mosaicChildren.filter((child) => {
+      const childValue = answer.children[child]
+      return (
+        typeof childValue === 'number' &&
+        isOutOfBounds(childValue, getBounds(child))
+      )
+    })
+  }
+
+  return []
+}

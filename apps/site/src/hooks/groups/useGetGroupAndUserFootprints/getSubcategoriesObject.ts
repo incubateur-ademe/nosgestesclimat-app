@@ -1,5 +1,5 @@
-import type { ComputedResultsSubcategories } from '@/publicodes-state/types'
 import type { Participant, ValueObject } from '@/types/groups'
+import type { ComputedResultsSubcategories } from '@/types/simulation'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 
 export function getSubcategoriesObject({

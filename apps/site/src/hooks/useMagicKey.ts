@@ -1,23 +1,24 @@
-import { useEffect } from 'react'
+import { useEffect, useEffectEvent } from 'react'
 
 interface Props {
-  gotToNextQuestion: (e: KeyboardEvent) => void
+  goToNextQuestion: (e: KeyboardEvent) => void
   isLastQuestion: boolean
 }
 
-export function useMagicKey({ gotToNextQuestion, isLastQuestion }: Props) {
-  useEffect(() => {
-    const handleMagicKey = (e: KeyboardEvent) => {
-      // Avoid calling multiple time onComplete on the last question
-      if (isLastQuestion && e.repeat) return
-      if (e.altKey && (e.key === 'Escape' || e.key === 'Enter')) {
-        gotToNextQuestion(e)
-      }
+export function useMagicKey({ goToNextQuestion, isLastQuestion }: Props) {
+  const onKeyDown = useEffectEvent((e: KeyboardEvent) => {
+    // Avoid calling onComplete multiple times when holding the shortcut on the last question.
+    if (isLastQuestion && e.repeat) return
+    if (e.altKey && (e.key === 'Escape' || e.key === 'Enter')) {
+      goToNextQuestion(e)
     }
-    document.addEventListener('keydown', handleMagicKey)
+  })
+
+  useEffect(() => {
+    document.addEventListener('keydown', onKeyDown)
 
     return () => {
-      document.removeEventListener('keydown', handleMagicKey)
+      document.removeEventListener('keydown', onKeyDown)
     }
-  }, [gotToNextQuestion, isLastQuestion])
+  }, [])
 }

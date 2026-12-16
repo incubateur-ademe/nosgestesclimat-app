@@ -78,7 +78,7 @@
     "logement . vacances . locations . présent": "non",
     "logement . vacances . résidence secondaire . présent": "non",
     "profil . âge": "'entre 25 et 34 ans'",
-    "transport . avion . usager": "'jamais'",
+    "transport . avion . usager": "non",
     "transport . deux roues . usager": "non",
     "transport . vacances . camping car . propriétaire": "non",
     "transport . vacances . caravane . distance": 8000,

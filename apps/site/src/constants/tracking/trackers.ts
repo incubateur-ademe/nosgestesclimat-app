@@ -1,3 +1,4 @@
+import type { FootprintSourceToggleTrigger } from '@/components/results/carbonFootprint/FootprintSourceAccordionItem'
 import type { Locale } from '@/i18nConfig'
 import type { CookieState } from '@/services/tracking/cookieStateStore'
 import type { AuthenticationMode } from '@/types/authentication'
@@ -21,6 +22,7 @@ interface PosthogProps {
   age?: string
   location?: string
   intent?: Intent
+  inputMethod?: 'slider' | 'text'
 }
 
 // Form
@@ -53,6 +55,21 @@ export const captureClickSuggestion = ({
       question,
       answer: answer,
       suggestion: label,
+    },
+  }
+}
+
+export const captureHousingSurfaceAnswer = ({
+  question,
+  answer,
+  inputMethod,
+}: PosthogProps) => {
+  return {
+    eventName: 'housing surface answered',
+    properties: {
+      question,
+      answer,
+      inputMethod,
     },
   }
 }
@@ -220,6 +237,41 @@ export const captureClickHeaderMonEspace = ({
 export const captureClickShareSimulationButton = {
   eventName: 'click share simulation button',
 }
+
+// Results
+
+export const captureClickFootprintSourcesExpandButton = {
+  eventName: 'click results footprint sources expand button',
+}
+
+export const captureClickFootprintSourcesCollapseButton = {
+  eventName: 'click results footprint sources collapse button',
+}
+
+export const captureFootprintSourceOpened = ({
+  footprintSource,
+  rank,
+  footprintSharePercent,
+  differenceFromAverageKg,
+  trigger,
+}: {
+  footprintSource: string
+  /** 1-based position in the list */
+  rank: number
+  footprintSharePercent: number
+  differenceFromAverageKg: number
+  /** `auto` for the source opened on load */
+  trigger: FootprintSourceToggleTrigger
+}) => ({
+  eventName: 'results footprint source opened',
+  properties: {
+    footprint_source: footprintSource,
+    rank,
+    footprint_share_percent: footprintSharePercent,
+    difference_from_average_kg: differenceFromAverageKg,
+    trigger,
+  },
+})
 
 // Cookies
 

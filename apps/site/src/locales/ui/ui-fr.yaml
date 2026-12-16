@@ -630,6 +630,13 @@ entries:
   copyInput.sharingInProgress: Partage en cours...
   cookieConsent.banner.title: Fenêtre modale de gestion des cookies
   cookieConsent.board.title: Panneau de gestion des cookies
+  simulator.customQuestions.housingSurface.instruction: 'Utilisez le curseur ou saisissez une valeur :'
+  simulator.customQuestions.housingSurface.hint.studio: une pièce environ (studio)
+  simulator.customQuestions.housingSurface.hint.twoRooms: environ un 2 pièces (1 chambre)
+  simulator.customQuestions.housingSurface.hint.threeRooms: environ un 3 pièces (2 chambres)
+  simulator.customQuestions.housingSurface.hint.fourRooms: environ un 4 pièces (3 chambres)
+  simulator.customQuestions.housingSurface.hint.fiveRooms: Plus de 5 pièces (4 chambres)
+  simulator.customQuestions.housingSurface.inputError: Saisir un nombre entier entre {{min}} et {{max}} m²
   simulator.customQuestions.voiture.passengers: passager(s)
   simulator.customQuestions.voiture.summaryEnd: C’est bien cette distance qui sera comptabilisée en fin de test.
   simulator.customQuestions.voiture.summaryKmPerPerson: km par personne
@@ -841,6 +848,7 @@ entries:
   mon-espace.noResults.description: Passez le test pour débloquer le contenu ici
   mon-espace.noResults.link.text: Je calcule mon empreinte
   mon-espace.settings.title: Paramètres
+  mon-espace.tabs.actionPlan: Plan d'action
   mon-espace.tabs.actions: J'agis
   mon-espace.tabs.groups: Groupes
   mon-espace.tabs.results: Résultats
@@ -848,7 +856,7 @@ entries:
   mon-espace.welcome.close-banner: Fermer la bannière de bienvenue
   mon-espace.welcome.description.part1: Ici, vous pourrez <1>suivre vos résultats</1>, passer à <4>l’action</4>, et <7>embarquer d’autres personnes</7> avec vous.
   mon-espace.welcome.title: Bienvenue dans votre espace Nos Gestes climat !
-  mon-espace.tabs.myActions: J'agis
+  mon-espace.tabs.myActions: Mes actions
   mon-espace.tabs.myGroups: Tests collectifs
   mon-espace.tabs.myResults: Mes résultats
   mon-espace.evolutionGraph.title: Evolution de mes résultats d'empreinte
@@ -987,7 +995,7 @@ entries:
   footer.wantToAct.button: Je choisis mes infolettres
   footer.wantToAct.description: Recevez nos infolettres pour comprendre, apprendre et passer à l'action simplement.
   footer.wantToAct.title: Envie d'agir, pas à pas ?
-  footer.resources.actions: J’agis
+  footer.resources.actions: Mon plan d'action
   ui.emailInput.error.invalid: 'Veuillez entrer une adresse e-mail valide (format attendu : nom@exemple.org)'
   ui.emailInput.error.required: Veuillez entrer une adresse e-mail
   ui.emailInput.label: Votre adresse e-mail
@@ -1077,20 +1085,42 @@ entries:
   results.actions.text: Nous avons préparé des <1>actions personnalisées</1> pour vous aider à aller plus loin
   results.actions.title: Votre plan d'action
   results.where.title: 'Répartition de votre empreinte :'
+  results.footprintSources.title: D’où vient votre empreinte ?
+  results.footprintSources.rank.first: 1er poste
+  results.footprintSources.rank.second: 2e poste
+  results.footprintSources.rank.third: 3e poste
+  results.footprintSources.you: Vous
+  results.footprintSources.average: Moyenne
+  results.footprintSources.sameForEveryone: Identique pour tous les citoyens
+  results.footprintSources.row.label: '{{title}} : {{share}} de votre empreinte. Vous : {{value}}. Moyenne : {{average}}.'
+  results.footprintSources.row.sameForEveryoneLabel: '{{title}} : {{share}} de votre empreinte. Moyenne : {{value}}, identique pour tous les citoyens.'
+  results.footprintSources.button.expand: Voir plus de postes composant mon empreinte carbone
+  results.footprintSources.button.expandShort: Voir plus de postes
+  results.footprintSources.impact.showMore: Voir plus
+  results.footprintSources.impact.showLess: Voir moins
+  results.footprintSources.equivalence.footprint: '{{footprint}} CO₂e'
+  results.footprintSources.action.collective: Action collective
+  results.footprintSources.button.counter: ({{visible}}/{{total}})
+  results.footprintSources.button.collapse: Masquer les autres postes
+  results.footprintSources.detail.show: Voir le détail
+  results.footprintSources.detail.hide: Masquer
+  results.footprintSources.solutions.showActions_one: Voir {{count}} autre(s) action(s)
+  results.footprintSources.solutions.showActions_many: Voir {{count}} autre(s) action(s)
+  results.footprintSources.solutions.showActions_other: Voir {{count}} autre(s) action(s)
+  results.footprintSources.solutions.hideActions: Masquer
   carbonResults.tendency.decrease: <0>En baisse depuis</0><1>votre dernier résultat</1>
   carbonResults.tendency.increase: <0>En hausse depuis</0><1>votre dernier résultat</1>
   mon-espace.resultsDetail.breadcrumb.waterFootprint: Empreinte eau
   results.saveResults.title: 'Retrouvez facilement vos résultats '
   pages.result.notfound: <0>Impossible de retrouver ces résultats</0><1>Cela signifie qu'ils n'existent pas, ou qu'ils ne sont pas reliés à votre e-mail.</1><2>Dans ce dernier cas, vous pouvez essayer de vous re-connecter avec d'autres identifiants.</2><3>Retour à mon espace</3>
   pages.result.unauthorized: <0>Ces résultats sont protégés</0><1>Pour y accéder, vous devez vous connecter avec le même e-mail que celui utilisé lors de leur sauvegarde.</1><2>Me connecter</2>
-  results.groupThankYou.cta: Voir les résultats
-  results.groupThankYou.title: Merci d'avoir complété le test !
+  results.groupThankYou.cta: Voir les résultats du collectif
   results.year: an
   common.navigation.nextQuestion.loading.label: Terminer le test et accéder à la page de résultats, chargement en cours
   results.saveResults.buttonLabel.authenticated.noPreviousResults: Accéder à mon espace
   results.saveResults.buttonLabel.authenticated.withPreviousResults: Voir l’évolution de mon résultat
   simulator.navigation.nextButton.loading: <0></0> Terminer
-  results.groupThankYou.description: Découvrez les résultats du test collectif <2>"{{groupName}}"</2>
+  results.groupThankYou.description: Merci d'avoir fait le test ! Vous pouvez comparer vos résultats à ceux du groupe.
   results.objective.collectiveEffort.collectivities: Les collectivités
   results.objective.collectiveEffort.collectivitiesDescription: Par leurs choix d’aménagements du territoire, elles participent à <2>l'adoption de nouvelles pratiques plus durables</2> à l’échelle locale.
   results.objective.collectiveEffort.companies: Les entreprises
@@ -1179,48 +1209,9 @@ entries:
   '{group.administrator.name} vous a invité à rejoindre le groupe <3>{group.name}</3>': '{group.administrator.name} vous a invité à rejoindre le groupe <3>{group.name}</3>'
   common.previous: Précédent
   Créez une organisation afin de diffuser un ou plusieurs liens de test collectif: Créez une organisation afin de diffuser un ou plusieurs liens de test collectif
-  simulator.intercalaire.graphDefault: Ce graphique te permet de mieux comprendre les différents impacts
-  simulator.intercalaire.seeResults: Voir mes résultats
-  simulator.intercalaire.subtitle.remaining.all: Plus que {{remainingCategories}} !
-  simulator.intercalaire.subtitle.remaining.one: Plus qu'une !
-  simulator.intercalaire.title.default: Section {{category}} terminée
-  simulator.intercalaire.title.last: Bravo, tu as répondu à toutes les questions
-  simulator.intercalaire.logement.meta.title: Section logement terminée - Nos Gestes Climat
-  simulator.intercalaire.logement.meta.description: Bravo, tu as terminé la section logement. Découvre l’impact des différents modes de chauffage sur le climat.
-  simulator.intercalaire.logement.iframe.title: Comparateur d'impact CO₂ du chauffage
-  simulator.intercalaire.alimentation.meta.title: Section alimentation terminée - Nos Gestes Climat
-  simulator.intercalaire.alimentation.meta.description: Bravo, tu as terminé la section alimentation. Découvre l’impact carbone de différents repas.
-  simulator.intercalaire.alimentation.iframe.title: Comparateur d'impact CO₂ de l'alimentation
-  simulator.intercalaire.transport.meta.title: Section transport terminée - Nos Gestes Climat
-  simulator.intercalaire.transport.meta.description: Bravo, tu as terminé la section transport. Découvre l’impact carbone de différents moyens de transport.
-  simulator.intercalaire.transport.iframe.title: Comparateur d'impact CO₂ des transports
-  simulator.intercalaire.divers.meta.title: Section consommation terminée - Nos Gestes Climat
-  simulator.intercalaire.divers.meta.description: Bravo, tu as terminé la section consommation. Découvre l’impact du numérique et de la consommation.
-  simulator.intercalaire.divers.iframe.title: Comparateur d'impact CO₂ du numérique
-  simulator.transition.alimentation.funFact.line1: Tous les repas
-  simulator.transition.alimentation.funFact.line2: n'ont pas
-  simulator.transition.alimentation.funFact.line2Suffix: <0>le même impact !</0>
-  simulator.transition.alimentation.info.title: <0>À retenir</0> sur l'alimentation
-  simulator.transition.divers.funFact.line1: 85% de l'impact
-  simulator.transition.divers.funFact.line2: d'un appareil numérique
-  simulator.transition.divers.funFact.line3: provient de sa
-  simulator.transition.divers.funFact.line4: fabrication
-  simulator.transition.divers.info.title: <0>À retenir</0> sur le numérique
-  simulator.transition.logement.funFact.line1: Tous les modes de <1>chauffage</1>
-  simulator.transition.logement.funFact.line2: n'ont pas
-  simulator.transition.logement.funFact.line3: <0>le même impact</0> sur le climat
-  simulator.transition.logement.info.title: <0>À retenir</0> sur le chauffage
-  simulator.transition.transport.funFact.graphDescription: Ce graphique te permet de comparer l'impact de différents moyens de transport
-  simulator.transition.transport.funFact.line1: Privilégie
-  simulator.transition.transport.funFact.line2: la marche, le vélo ou la trottinette
-  simulator.transition.transport.info.title: <0>À retenir</0> sur les transports
   common.previousExtended: Précédent, revenir à la page précédente
   common.consommation: consommation
   common.logement: logement
-  simulator.intercalaire.goToAlimentation: Passer à l'alimentation
-  simulator.intercalaire.goToConsommation: Passer à la consommation
-  simulator.intercalaire.goToLogement: Passer au logement
-  simulator.intercalaire.goToTransport: Passer au transport
   common.authentication.verifyEmail: Vérifier mon adresse e-mail
   common.optional: facultatif
   common.skip: Passer
@@ -1240,9 +1231,6 @@ entries:
   components.carousel.itemRoleDescriptionMessage: Diapo
   components.carousel.roleDescription: Carrousel
   common.byDay: / jour
-  simulator.transition.alimentation.graph.arrowText: Ce graphique te permet de mieux comprendre l’impact carbone de tout ce que tu manges
-  simulator.transition.divers.graph.arrowText: Ce graphique te permet d’observer l’empreinte carbone de tous tes appareils numériques
-  simulator.transition.housing.graph.arrowText: Ce graphique te permet de mieux comprendre l’impact carbone des différents modes de chauffage
   simulator.tutorial.letsGoButton.label: C'est parti !
   L'empreinte moyenne d'un Français est de <2>8,2 tonnes de CO2e par an</2> (source SDES).: L'empreinte moyenne d'un Français est de <2>8,2 tonnes de CO2e par an</2> (source SDES).
   iframe.safari.askPermission: Autoriser
@@ -1405,7 +1393,6 @@ entries:
   shared.french: français
   switchLang.linkTitle: '{{languageAbbreviation}} - Définir le {{completeLanguageString}} comme langue du site'
   actions.commitToActionButton.error: Une erreur s'est produite, veuillez réessayer.
-  actions.plan.header.description: Ces actions sont personnalisées selon vos réponses au test. Choisissez celles qui vous semblent atteignables et ajoutez-les à votre plan d’action !
   actions.plan.header.title: Construisez votre plan d'action
   actions.plan.otherActions.title: Toutes vos actions, par catégorie
   actions.basket.informativeBlock.content: Votre sélection est vide
@@ -1426,18 +1413,18 @@ entries:
   save-results-form.verification.button-label: Enregistrer mes résultats
   group.ranking.expand.button.label.plural: Afficher les {{croppedParticipantsLength}} autres participants
   group.ranking.expand.button.label.singular: Afficher 1 autre participant
-  results.footprintBlock.carbone.comparison.less: '{{delta}} {{unit}} de moins que la moyenne de nos utilisateurs*'
-  results.footprintBlock.carbone.comparison.more: '{{delta}} {{unit}} de plus que la moyenne de nos utilisateurs*'
+  results.footprintBlock.carbone.comparison.less: '{{delta}} {{unit}} de moins que la moyenne des participants'
+  results.footprintBlock.carbone.comparison.more: '{{delta}} {{unit}} de plus que la moyenne des participants'
   results.footprintBlock.carbone.info.impact: 'Ces gaz retiennent la chaleur dans l’atmosphère : plus ils s’accumulent, plus le climat se réchauffe, avec des canicules, sécheresses et inondations plus fréquentes.'
   results.footprintBlock.carbone.info.label: Qu’est-ce que l’empreinte carbone ?
   results.footprintBlock.carbone.message.above: <0>Il est toujours temps de réduire votre impact !</0> Explorez les actions que vous pourriez mettre en place à votre échelle pour faire baisser vos émissions.
   results.footprintBlock.carbone.title: Votre empreinte carbone
   results.footprintBlock.carbone.unitSuffix: de CO₂e / an
-  results.footprintBlock.carbone.message.below: <0>Bravo, vous montrez que c’est possible !</0> Votre empreinte tire la moyenne de nos utilisateurs vers le bas. Continuez sur votre lancée, et embarquez vos proches !
+  results.footprintBlock.carbone.message.below: <0>Bravo, vous montrez que c’est possible !</0> Votre empreinte tire la moyenne des participants vers le bas. Continuez sur votre lancée, et embarquez vos proches !
   results.footprintBlock.carbone.message.close: <0>Votre empreinte carbone est proche de celle de millions d’utilisateurs.</0> Ensemble, nous pouvons encore limiter les émissions de gaz à effet de serre. Consultez nos propositions d’actions et embarquez vos proches.
-  results.footprintBlock.carbone.comparison.equal: Égal à la moyenne de nos utilisateurs*
-  results.footprintBlock.carbone.chart.average: Moyenne de nos utilisateurs*
-  results.footprintBlock.carbone.chart.label: 'Votre empreinte : {{footprint}}. Moyenne de nos utilisateurs : {{average}}. Objectif 2050 : {{objective}}.'
+  results.footprintBlock.carbone.comparison.equal: Égal à la moyenne des participants
+  results.footprintBlock.carbone.chart.average: Moyenne participants
+  results.footprintBlock.carbone.chart.label: 'Votre empreinte : {{footprint}}. Moyenne des participants : {{average}}. Objectif 2050 : {{objective}}.'
   results.footprintBlock.carbone.chart.objective: Objectif 2050
   results.footprintBlock.carbone.chart.you: Vous
   errors.unexpected: Une erreur innattendue s'est produite. Veuillez réessayer.
@@ -1511,9 +1498,10 @@ entries:
   results.footprintBlock.carbone.objective.info.everyone: Réduire les émissions de gaz à effet de serre, c’est l’affaire de tous ! Citoyens, associations, collectivités, entreprises, pouvoirs publics… nous avons tous un rôle à jouer.
   results.footprintBlock.carbone.objective.info.neutrality: Pour limiter le changement climatique sous 2 °C, il faut rétablir un équilibre entre la quantité de gaz émis et la capacité de la planète à les absorber. C’est ce qu’on appelle la <2>neutralité carbone</2>. L’objectif est d’atteindre cet équilibre en 2050.
   results.footprintBlock.carbone.objective.info.target: Atteindre la neutralité carbone, c’est possible si nous émettons <2>moins de 2 tonnes de CO₂e par personne et par an</2>.
-  results.footprintBlock.carbone.legend: '* Moyenne de nos utilisateurs (plus de 600 000 simulations par an).'
   stats.description: Cette section est générée via Posthog.
   stats.impact_matrix.description: Consultez notre <2>matrice d'impact</2> afin de prendre connaissance de <5>nos indicateurs d’usage et d’impact</5>.
   stats.impact_matrix.title: Matrice d'impact
   stats.title: Statistiques
   Le saviez-vous ?: Le saviez-vous ?
+  results.groupThankYou.title.friends: Où vous situez-vous dans le groupe <2></2><3>« {{groupName}} »</3> ?
+  results.groupThankYou.title.organisation: Où vous situez-vous parmi les participants de <2></2><3>« {{groupName}} »</3> ?

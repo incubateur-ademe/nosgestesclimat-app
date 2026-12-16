@@ -2,19 +2,22 @@ import { DEFAULT_FOCUS_ELEMENT_ID } from '@/constants/accessibility'
 import Button from '@/design-system/buttons/Button'
 import Emoji from '@/design-system/utils/Emoji'
 import { useClientTranslation } from '@/hooks/useClientTranslation'
-import { useRule } from '@/publicodes-state'
-import { NUMBER_MOSAIC_WITHOUT_BUTTONS } from '@/publicodes-state/constants/questions'
+import { useRule } from '@/providers/simulator/SimulatorProvider'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import RawNumberInput from '../../numberInput/RawNumberInput'
+
+const NUMBER_MOSAIC_WITHOUT_BUTTONS = new Set<DottedName>([
+  'transport . avion . vols annuels',
+])
 
 interface Props {
   question: DottedName
   title?: string
   icons?: string
   description?: string
-  setValue: (value: number | '' | undefined) => void
+  setValue: (value: number | undefined) => void
   index: number
-  value: number | undefined | '' | null
+  value: number | undefined
   parentMosaic: string
   warningId?: string
 }
@@ -30,11 +33,11 @@ export default function MosaicNumberInput({
   parentMosaic,
   warningId,
 }: Props) {
-  const { plafond, unit } = useRule(question)
+  const { ceiling, unit } = useRule(question)
 
   const { t } = useClientTranslation()
 
-  const isPlusDisabled = !!value && value >= plafond
+  const isPlusDisabled = !!value && value >= ceiling
 
   const shouldNotContainButtons = NUMBER_MOSAIC_WITHOUT_BUTTONS.has(
     parentMosaic as DottedName
@@ -85,15 +88,15 @@ export default function MosaicNumberInput({
         )}
         <RawNumberInput
           className="focus-within:border-primary-700 focus-within:ring-primary-700 max-h-8 w-16 rounded-sm text-center ring-offset-2 focus-within:ring-2 focus-visible:outline-none"
-          value={value === null ? 0 : (value ?? '')}
-          placeholder={value === null ? '' : '_'}
+          value={value ?? ''}
+          placeholder="_"
           unit={shouldNotContainButtons ? unit : undefined}
           handleValueChange={({ floatValue, value: inputValue }) => {
             if (value === undefined && inputValue === '') {
               // If the input is cleared and the current value is undefined, do nothing
               return
             }
-            setValue(inputValue === '' ? inputValue : floatValue)
+            setValue(inputValue === '' ? undefined : floatValue)
           }}
           data-testid={question}
           id={`${DEFAULT_FOCUS_ELEMENT_ID}-${index}`}

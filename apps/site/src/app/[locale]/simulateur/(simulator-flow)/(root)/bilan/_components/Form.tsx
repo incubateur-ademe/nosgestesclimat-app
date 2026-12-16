@@ -9,7 +9,7 @@ import { useIframe } from '@/hooks/useIframe'
 
 import CategoryIllustration from '@/app/[locale]/simulateur/(simulator-flow)/(root)/bilan/_components/summary/CategoryIllustration'
 import { useIsClient } from '@/hooks/useIsClient'
-import { useFormState } from '@/publicodes-state'
+import { useFormFlow } from '@/providers/form/FormFlowProvider'
 import { cn } from 'cn'
 import { useEffect } from 'react'
 import { useCompleteSimulation } from '../_hooks/useCompleteSimulation'
@@ -17,15 +17,14 @@ import ResultsBlocksDesktop from './form/ResultsBlockDesktop'
 import ResultsBlockMobile from './form/ResultsBlockMobile'
 
 export default function Form() {
-  const { remainingQuestions, currentQuestion, currentCategory } =
-    useFormState()
+  const { currentQuestion, currentCategory } = useFormFlow()
 
   const { completeSimulation, isPending } = useCompleteSimulation()
 
   const { isIframe } = useIframe()
 
   // The current question comes from the engine, which only exists on the client
-  // (see `useEngine`): the server has none, so it would render nothing where
+  // (see `useSimulator`): the server has none, so it would render nothing where
   // the client renders the question. `SimulateurLayout` shows the skeleton until
   // the mount, so waiting here costs no visible frame.
   const isClient = useIsClient()
@@ -55,8 +54,6 @@ export default function Form() {
             {isIframe && (
               <Navigation
                 key="iframe-navigation"
-                question={currentQuestion}
-                remainingQuestions={remainingQuestions}
                 onComplete={completeSimulation}
                 isPending={isPending}
               />
@@ -81,8 +78,6 @@ export default function Form() {
       {!isIframe && (
         <Navigation
           key="default-navigation"
-          question={currentQuestion}
-          remainingQuestions={remainingQuestions}
           onComplete={completeSimulation}
           isPending={isPending}
         />

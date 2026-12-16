@@ -1,7 +1,8 @@
 /** Requests that serve a file, not a page. Mirrors the proxy matcher
  * exclusions, kept in step by hand. */
 const STATIC_PATH = new URLPattern({
-  pathname: '/(_next|_static|images|scripts|demos|misc|videos|\\.well-known)/*',
+  pathname:
+    '/(_next|_static|storybook|images|scripts|demos|misc|videos|\\.well-known)/*',
 })
 
 const STATIC_FILE = new URLPattern({

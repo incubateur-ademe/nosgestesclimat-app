@@ -1,78 +1,41 @@
 'use client'
 
+import { useOptionalSimulationMeta } from '@/providers/SimulationMetaProvider'
 import Trans from '@/components/translation/trans/TransClient'
 import { captureClickFormNav } from '@/constants/tracking/trackers'
 import Button from '@/design-system/buttons/Button'
 import { getSimulationMode } from '@/helpers/server/model/simulations'
 import { useClientTranslation } from '@/hooks/useClientTranslation'
-import {
-  useEngine,
-  useOptionalSimulation,
-  useRule,
-  useUser,
-} from '@/publicodes-state'
-import { useGotoNextQuestion } from '@/publicodes-state/hooks/useGotoNextQuestion/useGotoNextQuestion'
+import { useFormFlow } from '@/providers/form/FormFlowProvider'
 import { trackEvent } from '@/utils/analytics/trackEvent'
-import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
-import { useCallback } from 'react'
+import type { DottedName, NodeValue } from '@incubateur-ademe/nosgestesclimat'
 
 interface Props {
   question: DottedName
+  isMissing: boolean
+  value: NodeValue
 }
 
-export default function DontKnowButton({ question }: Props) {
+export default function DontKnowButton({ question, isMissing, value }: Props) {
   const { t } = useClientTranslation()
-  const { goToNextQuestion } = useGotoNextQuestion()
-  const { updateCurrentSimulation } = useUser()
-  const maybeSimulation = useOptionalSimulation()
+  const { skip } = useFormFlow()
+  const simulationMeta = useOptionalSimulationMeta()
 
-  const simulationMode = getSimulationMode(maybeSimulation)
+  const simulationMode = getSimulationMode(simulationMeta)
   const isSchoolMode = simulationMode === 'scolaire'
-
-  const { questionsOfMosaicFromParent, isMissing } = useRule(question)
-
-  const { getValue } = useEngine()
-
-  // @TODO: refacto this with the logic from https://github.com/incubateur-ademe/nosgestesclimat-site-nextjs/blob/ddf31819dfb0628c0e883cec90113cb2f823afe0/apps/site/src/components/form/Navigation.tsx#L240-L311
-  const handleFoldWithDefaultValue = useCallback(() => {
-    if (questionsOfMosaicFromParent.length > 0) {
-      questionsOfMosaicFromParent.forEach((mosaicChild) => {
-        updateCurrentSimulation({
-          foldedStepToAdd: {
-            foldedStep: mosaicChild,
-            value: getValue(mosaicChild),
-            isMosaicChild: true,
-          },
-        })
-      })
-    }
-
-    updateCurrentSimulation({
-      foldedStepToAdd: {
-        foldedStep: question,
-        // Use getValue to read the current engine state (after potential reset)
-        // rather than the stale `value` from the render closure
-        value: getValue(question),
-        isMosaicParent: questionsOfMosaicFromParent.length > 0,
-      },
-    })
-  }, [question, questionsOfMosaicFromParent, updateCurrentSimulation, getValue])
 
   const handleClick = () => {
     trackEvent(
       captureClickFormNav({
         actionType: 'passer',
         question,
-        answer: getValue(question),
+        answer: value,
         // Dummy time for AB test
         timeSpentOnQuestion: 0,
       })
     )
 
-    // Fold the step with the default value (skip behavior)
-    handleFoldWithDefaultValue()
-
-    goToNextQuestion()
+    skip()
   }
 
   return (

@@ -3,10 +3,10 @@ import MainHooks from '@/app/[locale]/_components/mainLayoutProviders/MainHooks'
 import QueryClientProviderWrapper from '@/app/[locale]/_components/mainLayoutProviders/QueryClientProviderWrapper'
 import { CookieConsentProvider } from '@/components/cookies/useCookieManagement'
 import ErrorBoundary from '@/components/error/ErrorBoundary'
-import PRNumberHook from '@/components/providers/simulationProviders/PRNumberHook'
+import { SimulationMetaProvider } from '@/providers/SimulationMetaProvider'
 import type { Simulation } from '@/helpers/server/model/simulations'
-import { EngineProvider } from '@/publicodes-state'
-import UserProvider from '@/publicodes-state/providers/userProvider/provider'
+import SimulatorProvider from '@/providers/simulator/SimulatorProvider'
+import UserProvider from '@/providers/user/UserProvider'
 import { faker } from '@faker-js/faker'
 import type { DottedName, NGCRules } from '@incubateur-ademe/nosgestesclimat'
 import rules from '@incubateur-ademe/nosgestesclimat/public/co2-model.FR-lang.fr.json'
@@ -90,27 +90,37 @@ interface ProviderConfig {
   iframeOptions?: boolean
   mainHooks?: boolean
   engine?: boolean
-  PRNumber?: boolean
   cookieConsent?: boolean
 }
 
 const TestWrapper = ({
   children,
   providers,
+  simulation,
   userProviderProps,
 }: {
   children: ReactElement
   providers: ProviderConfig
+  simulation?: Simulation
   userProviderProps?: ComponentProps<typeof UserProvider>
 }) => {
   let wrapped = children
 
   if (providers.engine) {
     wrapped = (
-      <EngineProvider rules={rules as unknown as NGCRules}>
+      <SimulatorProvider
+        rules={rules as unknown as NGCRules}
+        initialState={simulation}>
         {wrapped}
-      </EngineProvider>
+      </SimulatorProvider>
     )
+    if (simulation) {
+      wrapped = (
+        <SimulationMetaProvider id={simulation.id} model={simulation.model}>
+          {wrapped}
+        </SimulationMetaProvider>
+      )
+    }
   }
 
   if (providers.mainHooks) {
@@ -128,9 +138,7 @@ const TestWrapper = ({
 
   if (providers.user) {
     wrapped = (
-      <UserProvider
-        userSession={userProviderProps?.userSession ?? null}
-        simulation={userProviderProps?.simulation}>
+      <UserProvider userSession={userProviderProps?.userSession ?? null}>
         {wrapped}
       </UserProvider>
     )
@@ -148,12 +156,7 @@ const TestWrapper = ({
     wrapped = <ErrorBoundary>{wrapped}</ErrorBoundary>
   }
 
-  return (
-    <>
-      {providers.PRNumber && <PRNumberHook setPRNumber={() => {}} />}
-      {wrapped}
-    </>
-  )
+  return wrapped
 }
 
 export const renderWithWrapper = (
@@ -190,17 +193,18 @@ export const renderWithWrapper = (
     })
   )
 
-  // Pass user provider props for server-hydrated mode to avoid async localStorage loading issues
   const userProviderProps: ComponentProps<typeof UserProvider> | undefined =
     providers.user
       ? {
-          simulation: simulations.at(0),
           userSession: null,
         }
       : undefined
 
   return render(
-    <TestWrapper providers={providers} userProviderProps={userProviderProps}>
+    <TestWrapper
+      providers={providers}
+      simulation={simulations.at(0)}
+      userProviderProps={userProviderProps}>
       {ui}
     </TestWrapper>,
     options

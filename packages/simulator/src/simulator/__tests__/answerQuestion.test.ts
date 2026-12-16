@@ -1,0 +1,144 @@
+import { beforeEach, describe, expect, it } from 'vitest'
+import {
+  CAR_KM,
+  CAR_PASSENGERS,
+  CAR_USER,
+  HOUSING_TYPE,
+  SURFACE,
+  TWO_WHEELER_USER,
+} from '../../__tests__/questions.ts'
+import { createTestSimulator } from '../../__tests__/testSimulator.ts'
+import type { Simulator } from '../../index.ts'
+
+let simulator: Simulator
+
+beforeEach(() => {
+  simulator = createTestSimulator()
+})
+
+describe('answerQuestion', () => {
+  it('round-trips a boolean answer and clears it on undefined', () => {
+    expect(simulator.getQuestion(TWO_WHEELER_USER).isMissing).toBe(true)
+
+    simulator.answerQuestion(TWO_WHEELER_USER, { kind: 'boolean', value: true })
+    expect(simulator.situation).toEqual({ [TWO_WHEELER_USER]: 'oui' })
+    expect(simulator.foldedSteps).toEqual([TWO_WHEELER_USER])
+    expect(simulator.getQuestion(TWO_WHEELER_USER)).toMatchObject({
+      isMissing: false,
+      isFolded: true,
+      answer: { kind: 'boolean', value: true },
+    })
+
+    simulator.answerQuestion(TWO_WHEELER_USER, {
+      kind: 'boolean',
+      value: false,
+    })
+    expect(simulator.situation).toEqual({ [TWO_WHEELER_USER]: 'non' })
+    expect(simulator.getQuestion(TWO_WHEELER_USER).answer).toEqual({
+      kind: 'boolean',
+      value: false,
+    })
+
+    simulator.answerQuestion(TWO_WHEELER_USER, {
+      kind: 'boolean',
+      value: undefined,
+    })
+    expect(simulator.situation[TWO_WHEELER_USER]).toBeUndefined()
+    expect(simulator.getQuestion(TWO_WHEELER_USER)).toMatchObject({
+      isMissing: true,
+      isFolded: true,
+      answer: { kind: 'boolean', value: undefined },
+    })
+  })
+
+  it('round-trips a numeric answer (including 0) and clears it on undefined', () => {
+    simulator.answerQuestion(SURFACE, { kind: 'number', value: 0 })
+    expect(simulator.situation).toEqual({ [SURFACE]: 0 })
+    expect(simulator.getQuestion(SURFACE)).toMatchObject({
+      isMissing: false,
+      isFolded: true,
+      answer: { kind: 'number', value: 0 },
+    })
+
+    simulator.answerQuestion(SURFACE, { kind: 'number', value: 75 })
+    expect(simulator.getQuestion(SURFACE).answer).toEqual({
+      kind: 'number',
+      value: 75,
+    })
+
+    simulator.answerQuestion(SURFACE, { kind: 'number', value: undefined })
+    expect(simulator.situation[SURFACE]).toBeUndefined()
+    expect(simulator.getQuestion(SURFACE).isMissing).toBe(true)
+  })
+
+  it('round-trips a choices answer and handles already-quoted values', () => {
+    simulator.answerQuestion(HOUSING_TYPE, {
+      kind: 'choices',
+      value: 'maison',
+    })
+    expect(simulator.situation).toEqual({ [HOUSING_TYPE]: "'maison'" })
+    expect(simulator.getQuestion(HOUSING_TYPE).answer).toEqual({
+      kind: 'choices',
+      value: 'maison',
+    })
+
+    simulator.answerQuestion(HOUSING_TYPE, {
+      kind: 'choices',
+      value: "'appartement'",
+    })
+    expect(simulator.situation).toEqual({ [HOUSING_TYPE]: "'appartement'" })
+    expect(simulator.getQuestion(HOUSING_TYPE).answer).toEqual({
+      kind: 'choices',
+      value: 'appartement',
+    })
+
+    simulator.answerQuestion(HOUSING_TYPE, {
+      kind: 'choices',
+      value: undefined,
+    })
+    expect(simulator.situation[HOUSING_TYPE]).toBeUndefined()
+    expect(simulator.getQuestion(HOUSING_TYPE).isMissing).toBe(true)
+  })
+
+  it('keeps prior answers and appends the fold', () => {
+    simulator.foldQuestions([HOUSING_TYPE])
+    simulator.answerQuestion(CAR_USER, {
+      kind: 'choices',
+      value: 'propriétaire',
+    })
+    simulator.answerQuestion(CAR_KM, { kind: 'number', value: 1000 })
+
+    expect(simulator.situation).toEqual({
+      [CAR_USER]: "'propriétaire'",
+      [CAR_KM]: 1000,
+    })
+    expect(simulator.foldedSteps).toEqual([HOUSING_TYPE, CAR_USER, CAR_KM])
+  })
+
+  it('drops dependent answers and folds when a parent answer makes them inapplicable', () => {
+    simulator.answerQuestion(CAR_USER, {
+      kind: 'choices',
+      value: 'propriétaire',
+    })
+    simulator.answerQuestion(CAR_KM, { kind: 'number', value: 1000 })
+    simulator.answerQuestion(CAR_USER, { kind: 'choices', value: 'jamais' })
+
+    expect(simulator.situation).toEqual({ [CAR_USER]: "'jamais'" })
+    expect(simulator.foldedSteps).toEqual([CAR_USER])
+  })
+
+  it('writes without folding when fold is false', () => {
+    simulator.answerQuestion(CAR_USER, {
+      kind: 'choices',
+      value: 'propriétaire',
+    })
+    simulator.answerQuestion(
+      CAR_PASSENGERS,
+      { kind: 'number', value: 2 },
+      { fold: false }
+    )
+
+    expect(simulator.situation).toMatchObject({ [CAR_PASSENGERS]: 2 })
+    expect(simulator.foldedSteps).toEqual([CAR_USER])
+  })
+})

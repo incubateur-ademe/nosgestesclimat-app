@@ -1,8 +1,9 @@
 import HideInIframe from '@/components/layout/HideInIframe'
 import type { GroupDisplayInfo } from '@/helpers/server/model/utils/getGroupDisplayInfo'
 import type { Locale } from '@/i18nConfig'
-import type { ComputedResults } from '@/publicodes-state/types'
+import type { ComputedResults } from '@/types/simulation'
 import type { Tendency } from '@nosgestesclimat/core/features/simulations/services/get-simulation-result.service'
+import type { FootprintSources } from '@nosgestesclimat/core/features/simulations/types/footprint-source'
 import Trans from '../../translation/trans/TransServer'
 import ActionsBlock from '../ActionsBlock'
 import FootprintDetail from '../FootprintDetail'
@@ -10,9 +11,13 @@ import GroupThankYouBlock from '../GroupThankYouBlock'
 import Objective from '../objective/Objective'
 import SaveResultsBlock from '../SaveResultsBlock'
 import CarbonFootprintHero from './CarbonFootprintHero'
+import FootprintSourceActionCard from './FootprintSourceActionCard'
+import FootprintSourcesSection from './FootprintSourcesSection'
 
 interface Props {
   computedResults: ComputedResults
+  /** Server-computed footprint sources; `null` keeps the old breakdown */
+  footprintSources: FootprintSources | null
   locale: Locale
   hideSaveBlock?: boolean
   tendency?: Tendency
@@ -22,6 +27,7 @@ interface Props {
 
 export default function CarbonFootprintResults({
   computedResults,
+  footprintSources,
   locale,
   hideSaveBlock = false,
   tendency,
@@ -31,16 +37,24 @@ export default function CarbonFootprintResults({
   return (
     <>
       <CarbonFootprintHero
-        className="mb-8 md:mb-12"
+        className="my-8 md:my-12"
         value={computedResults.carbone.bilan}
         tendency={tendency}
       />
 
-      <FootprintDetail
-        computedResults={computedResults}
-        locale={locale}
-        metric="carbone"
-      />
+      {footprintSources ? (
+        <FootprintSourcesSection
+          footprintSources={footprintSources}
+          actionCards={getActionCards(footprintSources)}
+          locale={locale}
+        />
+      ) : (
+        <FootprintDetail
+          computedResults={computedResults}
+          locale={locale}
+          metric="carbone"
+        />
+      )}
 
       {group && <GroupThankYouBlock group={group} />}
 
@@ -63,3 +77,21 @@ export default function CarbonFootprintResults({
     </>
   )
 }
+
+/**
+ * The cards of the actions shown in any source, by action id: rendered here,
+ * on the server, as the impact tag and the action link need to be.
+ */
+const getActionCards = ({ sources }: FootprintSources) =>
+  Object.fromEntries(
+    sources.flatMap(({ source, actions }) =>
+      actions.map((action) => [
+        action.id,
+        <FootprintSourceActionCard
+          key={action.id}
+          action={action}
+          isSameForEveryone={source.isSameForEveryone}
+        />,
+      ])
+    )
+  )

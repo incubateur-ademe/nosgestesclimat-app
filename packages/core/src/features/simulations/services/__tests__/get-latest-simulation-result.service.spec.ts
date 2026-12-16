@@ -11,17 +11,32 @@ import {
   evaluateSimulationWith,
   footprintModel,
 } from '../../test-utils/rule-evaluations.ts'
-import { getLatestSimulationResult } from '../get-latest-simulation-result.service.ts'
+import { createGetLatestSimulationResult } from '../get-latest-simulation-result.service.ts'
+import type { FetchManyEcv } from '../get-simulation-footprint-details.service.ts'
 
 vi.mock('../../helpers/migrate-simulation.ts', () => ({
   migrateSimulationIfNeeded: vi.fn((simulation) => simulation),
 }))
 
+const footprintDetailsMock = vi.hoisted(() => ({
+  getSimulationFootprintDetails: vi.fn(),
+}))
+
+vi.mock('../get-simulation-footprint-details.service.ts', () => ({
+  createGetSimulationFootprintDetails: () =>
+    footprintDetailsMock.getSimulationFootprintDetails,
+}))
+
 const logger = createTestLogger()
+const getLatestSimulationResult = createGetLatestSimulationResult({
+  logger,
+  fetchManyEcv: vi.fn<FetchManyEcv>(),
+})
 
 describe('getLatestSimulationResult', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    footprintDetailsMock.getSimulationFootprintDetails.mockResolvedValue(null)
   })
 
   afterEach(async () => {
@@ -34,7 +49,7 @@ describe('getLatestSimulationResult', () => {
     const result = await getLatestSimulationResult({
       userId: user.id,
       withTendency: false,
-      logger,
+      locale: 'fr',
     })
 
     expect(result).toBeNull()
@@ -52,7 +67,7 @@ describe('getLatestSimulationResult', () => {
     const result = await getLatestSimulationResult({
       userId: user.id,
       withTendency: false,
-      logger,
+      locale: 'fr',
     })
 
     expect(result).toBeNull()
@@ -78,7 +93,7 @@ describe('getLatestSimulationResult', () => {
     const result = await getLatestSimulationResult({
       userId: user.id,
       withTendency: false,
-      logger,
+      locale: 'fr',
     })
 
     expect(result).toEqual(
@@ -110,7 +125,7 @@ describe('getLatestSimulationResult', () => {
     const result = await getLatestSimulationResult({
       userId: user.id,
       withTendency: false,
-      logger,
+      locale: 'fr',
     })
 
     expect(result?.tendency).toBeNull()
@@ -148,7 +163,7 @@ describe('getLatestSimulationResult', () => {
     const result = await getLatestSimulationResult({
       userId: user.id,
       withTendency: true,
-      logger,
+      locale: 'fr',
     })
 
     expect(result).toEqual(expect.objectContaining({ tendency: 'increase' }))
@@ -186,7 +201,7 @@ describe('getLatestSimulationResult', () => {
     const result = await getLatestSimulationResult({
       userId: user.id,
       withTendency: true,
-      logger,
+      locale: 'fr',
     })
 
     expect(result).toEqual(expect.objectContaining({ tendency: 'decrease' }))
@@ -223,7 +238,7 @@ describe('getLatestSimulationResult', () => {
     const result = await getLatestSimulationResult({
       userId: user.id,
       withTendency: false,
-      logger,
+      locale: 'fr',
     })
 
     expect(result?.simulation.computedResults).toEqual(column)
@@ -245,7 +260,7 @@ describe('getLatestSimulationResult', () => {
     const result = await getLatestSimulationResult({
       userId: user.id,
       withTendency: false,
-      logger,
+      locale: 'fr',
     })
 
     expect(result?.simulation.computedResults).toEqual(
@@ -286,7 +301,7 @@ describe('getLatestSimulationResult', () => {
     const result = await getLatestSimulationResult({
       userId: user.id,
       withTendency: false,
-      logger,
+      locale: 'fr',
     })
 
     expect(result?.simulation.computedResults).toEqual(stored)
@@ -313,7 +328,7 @@ describe('getLatestSimulationResult', () => {
     const result = await getLatestSimulationResult({
       userId: user.id,
       withTendency: true,
-      logger,
+      locale: 'fr',
     })
 
     expect(result?.simulation.id).toBe(latest.id)
@@ -340,7 +355,7 @@ describe('getLatestSimulationResult', () => {
     const result = await getLatestSimulationResult({
       userId: user.id,
       withTendency: false,
-      logger,
+      locale: 'fr',
     })
 
     expect(result?.simulation.id).toBe(latest.id)
@@ -388,7 +403,7 @@ describe('getLatestSimulationResult', () => {
     const result = await getLatestSimulationResult({
       userId: user.id,
       withTendency: true,
-      logger,
+      locale: 'fr',
     })
 
     expect(result?.simulation.computedResults.carbone.bilan).toBe(1200)
@@ -409,7 +424,7 @@ describe('getLatestSimulationResult', () => {
     const result = await getLatestSimulationResult({
       userId: user.id,
       withTendency: true,
-      logger,
+      locale: 'fr',
     })
 
     expect(result).toEqual(
@@ -434,7 +449,7 @@ describe('getLatestSimulationResult', () => {
     const result = await getLatestSimulationResult({
       userId: user.id,
       withTendency: false,
-      logger,
+      locale: 'fr',
     })
 
     expect(result).toBeNull()
@@ -469,7 +484,7 @@ describe('getLatestSimulationResult', () => {
     const result = await getLatestSimulationResult({
       userId: user.id,
       withTendency: true,
-      logger,
+      locale: 'fr',
     })
 
     expect(result).toEqual(expect.objectContaining({ tendency: null }))
@@ -492,7 +507,7 @@ describe('getLatestSimulationResult', () => {
     const result = await getLatestSimulationResult({
       userId: user.id,
       withTendency: false,
-      logger,
+      locale: 'fr',
     })
 
     expect(result?.group).toEqual({
@@ -517,7 +532,7 @@ describe('getLatestSimulationResult', () => {
     const result = await getLatestSimulationResult({
       userId: user.id,
       withTendency: false,
-      logger,
+      locale: 'fr',
     })
 
     expect(result?.group).toEqual({
@@ -535,6 +550,30 @@ describe('getLatestSimulationResult', () => {
     })
   })
 
+  it('calls getSimulationFootprintDetails with the latest simulation id, the user id and the locale', async () => {
+    const user = await userFactory.create()
+    const simulation = await simulationFactory
+      .withModelRegion('FR')
+      .withStatus('full_result_seen')
+      .withValidComputedResults()
+      .params({ userId: user.id })
+      .create()
+
+    await getLatestSimulationResult({
+      userId: user.id,
+      withTendency: false,
+      locale: 'en',
+    })
+
+    expect(
+      footprintDetailsMock.getSimulationFootprintDetails
+    ).toHaveBeenCalledWith({
+      simulationId: simulation.id,
+      userId: user.id,
+      locale: 'en',
+    })
+  })
+
   it('delegates migration to migrateSimulationIfNeeded', async () => {
     const { migrateSimulationIfNeeded } =
       await import('../../helpers/migrate-simulation.ts')
@@ -549,7 +588,7 @@ describe('getLatestSimulationResult', () => {
     await getLatestSimulationResult({
       userId: user.id,
       withTendency: false,
-      logger,
+      locale: 'fr',
     })
 
     expect(migrateSimulationIfNeeded).toHaveBeenCalledTimes(1)

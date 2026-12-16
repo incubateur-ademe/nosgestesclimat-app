@@ -30,7 +30,7 @@ const nextConfig = withMDX({
   env: browserEnv,
   pageExtensions: ['ts', 'tsx', 'js', 'jsx', 'md', 'mdx'],
   reactStrictMode: true,
-  transpilePackages: ['@nosgestesclimat/core'],
+  transpilePackages: ['@nosgestesclimat/core', '@nosgestesclimat/simulator'],
   // ioredis relies on native Node modules and must not be bundled.
   serverExternalPackages: ['ioredis'],
   images: {
@@ -61,6 +61,14 @@ const nextConfig = withMDX({
   // rewrite, that request gets a 404 and the optimizer returns 400.
   async rewrites() {
     return [
+      // Storybook is built into `public/storybook` for review apps. Serving
+      // the manager at `/storybook` (no trailing slash) requires the
+      // `<base href="/storybook/">` injected by `managerHead` in
+      // `.storybook/main.ts`, since its asset paths are relative.
+      {
+        source: '/storybook',
+        destination: '/storybook/index.html',
+      },
       {
         source: '/_static/cms/:path*',
         destination:

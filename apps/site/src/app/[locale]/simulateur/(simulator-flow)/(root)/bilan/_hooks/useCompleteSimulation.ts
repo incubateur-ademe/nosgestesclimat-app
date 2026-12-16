@@ -1,29 +1,28 @@
-import { useCurrentSimulation, useEngine } from '@/publicodes-state'
+import { useSimulationMeta } from '@/providers/SimulationMetaProvider'
+import { useSimulator } from '@/providers/simulator/SimulatorProvider'
 import { completeSimulation as completeSimulationAction } from '@/services/simulations/complete-simulation'
 import type { CompleteSimulationPayload } from '@/services/simulations/complete-simulation-payload.schema'
 import { getComputedResults } from '@nosgestesclimat/core/features/simulations/helpers/get-computed-results'
 import { useTransition } from 'react'
 
 export function useCompleteSimulation() {
-  const currentSimulation = useCurrentSimulation()
+  const { id, model } = useSimulationMeta()
   const [isPending, startTransition] = useTransition()
-  const { engine } = useEngine()
+  const simulator = useSimulator()
 
   return {
     isPending,
     completeSimulation() {
       startTransition(async () => {
-        const { id, model, status, situation, foldedSteps } = currentSimulation
-        // An incomplete simulation is not filtered out here on purpose: the
-        // action answers with an `invalid_payload` failure, which no side
-        // reports.
+        // Live getters include drafts, folds, and status committed by goNext() in the same tick.
         await completeSimulationAction({
           id,
           model,
-          status,
-          situation: situation as CompleteSimulationPayload['situation'],
-          foldedSteps,
-          computedResults: getComputedResults(engine),
+          status: simulator.status,
+          situation:
+            simulator.situation as CompleteSimulationPayload['situation'],
+          foldedSteps: simulator.foldedSteps,
+          computedResults: getComputedResults(simulator.engine),
         })
       })
     },

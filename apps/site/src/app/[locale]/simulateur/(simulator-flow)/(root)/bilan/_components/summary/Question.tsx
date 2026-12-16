@@ -2,7 +2,6 @@
 
 import ChoicesValue from '@/components/misc/ChoicesValue'
 import NumberValue from '@/components/misc/NumberValue'
-import { foldEveryQuestionsUntil } from '@/helpers/foldEveryQuestionsUntil'
 import {
   getBackgroundDarkColor,
   getBackgroundLightColor,
@@ -10,12 +9,9 @@ import {
   getTextDarkColor,
 } from '@/helpers/getCategoryColorClass'
 import { useDebug } from '@/hooks/useDebug'
-import {
-  useCurrentSimulation,
-  useFormState,
-  useRule,
-  useUser,
-} from '@/publicodes-state'
+import { useFormFlow } from '@/providers/form/FormFlowProvider'
+import useQuestion from '@/hooks/simulation/useQuestion'
+import { useSimulator } from '@/providers/simulator/SimulatorProvider'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import { cn } from 'cn'
 
@@ -35,19 +31,14 @@ export default function Question({
     value,
     displayValue,
     unit,
-    type,
+    kind,
     category,
-  } = useRule(question)
+  } = useQuestion(question)
 
-  const { foldedSteps } = useCurrentSimulation()
-  const { updateCurrentSimulation } = useUser()
+  const { foldedSteps, foldQuestions } = useSimulator()
 
-  const {
-    currentQuestion,
-    setCurrentQuestion,
-    relevantQuestions,
-    missingVariables,
-  } = useFormState()
+  const { currentQuestion, goTo, relevantQuestions, missingVariables } =
+    useFormFlow()
 
   const isDebug = useDebug()
 
@@ -75,13 +66,11 @@ export default function Question({
         if (isDisabled) return
 
         if (isDebug) {
-          foldEveryQuestionsUntil({
-            question,
-            relevantQuestions,
-            updateCurrentSimulation,
-          })
+          foldQuestions(
+            relevantQuestions.slice(0, relevantQuestions.indexOf(question))
+          )
         }
-        setCurrentQuestion(question)
+        goTo(question)
 
         // Reset the scroll position to the top of the page
         window.scrollTo({ top: 0, behavior: 'instant' })
@@ -91,7 +80,7 @@ export default function Question({
       <div className={cn('text-sm md:w-2/3 md:text-base')}>
         {isDebug ? (
           <>
-            {question} ({type}, {missingVariables[question] ?? 0})
+            {question} ({kind}, {missingVariables[question] ?? 0})
           </>
         ) : (
           label
@@ -105,11 +94,11 @@ export default function Question({
               isMissing ? 'text-gray-300' : 'text-primary-700',
               getBorderColor(category)
             )}>
-            {type === 'number' && (
+            {kind === 'number' && (
               <NumberValue displayValue={displayValue} unit={unit} />
             )}
-            {type === 'boolean' && displayValue}
-            {type === 'choices' &&
+            {kind === 'boolean' && displayValue}
+            {kind === 'choices' &&
               (value ? (
                 <ChoicesValue value={value} question={question} />
               ) : null)}

@@ -1,6 +1,7 @@
 'use client'
 
-import { useCurrentSimulation, useEngine } from '@/publicodes-state'
+import { useSimulationMeta } from '@/providers/SimulationMetaProvider'
+import { useSimulator } from '@/providers/simulator/SimulatorProvider'
 import { updateSimulationSituation } from '@/services/simulations/update-simulation-situation'
 import type { UpdateSimulationSituationPayload } from '@/services/simulations/update-simulation-situation-payload.schema'
 import { useDebounce } from '@/utils/debounce'
@@ -13,8 +14,8 @@ import { useEffect } from 'react'
  * 5 seconds: the delay is what turns a burst of answers into a single write.
  */
 export function useAutoSaveSimulation() {
-  const currentSimulation = useCurrentSimulation()
-  const { engine } = useEngine()
+  const { id, model } = useSimulationMeta()
+  const { situation, foldedSteps, status, engine } = useSimulator()
 
   const debouncedSave = useDebounce(
     async (payload: UpdateSimulationSituationPayload) => {
@@ -26,8 +27,6 @@ export function useAutoSaveSimulation() {
   )
 
   useEffect(() => {
-    const { id, model, situation, foldedSteps, status } = currentSimulation
-
     /**
      * Persisting a completed status freezes the simulation server-side and
      * makes the simulator layout redirect to the end page. Completing is the
@@ -41,9 +40,8 @@ export function useAutoSaveSimulation() {
       situation: situation as UpdateSimulationSituationPayload['situation'],
       foldedSteps,
       status,
-      // The engine holds fresher results than the provider state, which only
-      // catches up on the next render.
       computedResults: getComputedResults(engine),
     })
-  }, [currentSimulation.situation, currentSimulation.foldedSteps])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [situation, foldedSteps])
 }

@@ -1,116 +1,64 @@
-import { failure, success, type Result } from '../../../lib/result.ts'
+import { request, type JsonResponse } from '../../../lib/request.ts'
+import { failure, type Result } from '../../../lib/result.ts'
 import { EmailRequestError } from '../errors.ts'
-import type { BrevoConfig, RequestOptions } from './types.ts'
+import type { BrevoConfig, BrevoRequestOptions } from './types.ts'
 
 const DEFAULT_TIMEOUT = 5_000
 const DEFAULT_RETRIES = 2
 const RETRY_DELAY = 200
 
-const wait = (delay: number) =>
-  new Promise((resolve) => setTimeout(resolve, delay))
-
-// Brevo is only worth retrying when the request never got a verdict: a network
-// failure, a timeout, or a server error. Everything else is a client error we
-// would just replay.
-const isRetryableStatus = (status: number) => status >= 500 && status <= 599
-
-const isRetryableError = (error: unknown) =>
-  error instanceof TypeError ||
-  (error instanceof Error &&
-    (error.name === 'TimeoutError' || error.name === 'AbortError'))
-
-const createRequest =
-  (method: 'GET' | 'POST' | 'PUT') =>
+export const createBrevoRequest =
   ({ url, apiKey }: BrevoConfig) =>
   async (
     path: string,
-    body?: unknown,
     {
+      method = 'GET',
+      body,
       timeout = DEFAULT_TIMEOUT,
       retries = DEFAULT_RETRIES,
       tolerateStatuses = [],
-    }: RequestOptions = {}
-  ): Promise<Result<Response, EmailRequestError>> => {
-    const endpoint = `${url.replace(/\/$/, '')}${path}`
+    }: BrevoRequestOptions = {}
+  ): Promise<Result<JsonResponse, EmailRequestError>> => {
+    const result = await request(`${url.replace(/\/$/, '')}${path}`, {
+      method,
+      headers: { 'api-key': apiKey },
+      body,
+      timeout,
+      retries,
+      retryDelay: RETRY_DELAY,
+      tolerateStatuses,
+    })
 
-    for (let attempt = 0; ; attempt++) {
-      let response: Response
+    if (result.success) {
+      return result
+    }
 
-      try {
-        response = await fetch(endpoint, {
-          method,
-          headers: {
-            'api-key': apiKey,
-            'content-type': 'application/json',
-          },
-          body: body === undefined ? undefined : JSON.stringify(body),
-          // Each attempt gets a fresh timeout, like axios-retry shouldResetTimeout.
-          signal: AbortSignal.timeout(timeout),
-        })
-      } catch (error) {
-        if (attempt < retries && isRetryableError(error)) {
-          await wait(RETRY_DELAY)
-          continue
-        }
+    const { reason, status, body: responseBody, cause } = result.error
 
+    switch (reason) {
+      case 'unreachable':
         return failure(
-          new EmailRequestError(`Brevo request to ${path} failed`, {
-            cause: error,
+          new EmailRequestError(`Brevo request to ${path} failed`, { cause })
+        )
+      case 'error_status':
+        return failure(
+          new EmailRequestError(
+            `Brevo request to ${path} failed with status ${status}`,
+            { cause: { path, status, body: responseBody } }
+          )
+        )
+      case 'invalid_body':
+        return failure(
+          new EmailRequestError(`Brevo answered ${path} with invalid JSON`, {
+            cause,
           })
         )
-      }
-
-      if (response.ok || tolerateStatuses.includes(response.status)) {
-        return success(response)
-      }
-
-      const responseBody = await response.text()
-
-      if (attempt < retries && isRetryableStatus(response.status)) {
-        await wait(RETRY_DELAY)
-        continue
-      }
-
-      return failure(
-        new EmailRequestError(
-          `Brevo request to ${path} failed with status ${response.status}`,
-          { cause: { path, status: response.status, body: responseBody } }
+      default:
+        reason satisfies never
+        return failure(
+          new EmailRequestError(`Brevo request to ${path} failed`, {
+            cause: result.error,
+          })
         )
-      )
     }
   }
-
-const getRequest = createRequest('GET')
-
-export const createGet = (config: BrevoConfig) => {
-  const request = getRequest(config)
-
-  return (path: string, options?: RequestOptions) =>
-    request(path, undefined, options)
-}
-
-const createVoidRequest = (method: 'POST' | 'PUT') => {
-  const request = createRequest(method)
-
-  return (config: BrevoConfig) =>
-    async (
-      path: string,
-      body: unknown,
-      options?: RequestOptions
-    ): Promise<Result<void, EmailRequestError>> => {
-      const result = await request(config)(path, body, options)
-
-      if (!result.success) {
-        return result
-      }
-
-      // Nothing reads the body: draining it releases the connection.
-      await result.data.text()
-
-      return success()
-    }
-}
-
-export const createPost = createVoidRequest('POST')
-
-export const createPut = createVoidRequest('PUT')

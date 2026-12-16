@@ -259,7 +259,7 @@ test.describe('Personalized actions catalogue', () => {
 
       const mySpaceTabs = actionsCatalogue.mySpaceTabs()
       await expect(
-        mySpaceTabs.getByRole('tab', { name: "J'agis" })
+        mySpaceTabs.getByRole('tab', { name: "Plan d'action" })
       ).toHaveAttribute('aria-selected', 'true')
       for (const name of ['Tests collectifs', 'Paramètres']) {
         await expect(mySpaceTabs.getByRole('tab', { name })).toBeVisible()

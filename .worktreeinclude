@@ -2,3 +2,6 @@ apps/site/.env
 apps/server/.env
 packages/core/.env
 AGENTS.md
+.scratch
+GLOSSARY.md
+docs/agents

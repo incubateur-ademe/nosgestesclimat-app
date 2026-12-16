@@ -17,7 +17,8 @@ interface ActionsPageProps extends Omit<
   'title'
 > {
   title: React.ReactNode
-  description: React.ReactNode
+  description?: React.ReactNode
+  isHeaderHidden?: boolean
   otherActionsTitle?: React.ReactNode
   withOtherActionsDescription?: boolean
   cta?: React.ReactNode
@@ -36,6 +37,7 @@ interface ActionsPageProps extends Omit<
 export default function ActionsPage({
   title,
   description,
+  isHeaderHidden,
   otherActionsTitle,
   withOtherActionsDescription = true,
   topActions,
@@ -54,20 +56,23 @@ export default function ActionsPage({
     <>
       {plan && <ActionPlanLinks plan={plan} className="mb-8" />}
 
-      <div>
+      <div className={cn(isHeaderHidden && 'sr-only')}>
         <h1 className="mb-0 text-2xl/normal font-medium md:text-4xl/normal">
           {title}
         </h1>
-        <p className="w-190 max-w-full text-base/normal md:text-lg/normal">
-          {description}
-        </p>
+        {description && (
+          <p className="w-190 max-w-full text-base/normal md:text-lg/normal">
+            {description}
+          </p>
+        )}
       </div>
 
       <div className="relative flex items-start gap-10">
         <div
           {...props}
           className={cn(
-            'mt-8 w-full pb-24',
+            'w-full pb-24',
+            !isHeaderHidden && 'mt-8',
             plan && 'lg:w-[calc(100%-(320px+40px))]',
             className
           )}>
@@ -83,7 +88,7 @@ export default function ActionsPage({
             />
           )}
 
-          <h2 className="mb-0 text-xl/normal font-medium md:text-2xl/normal">
+          <h2 className="mb-0 text-lg leading-tight font-bold">
             {otherActionsTitle ?? (
               <Trans i18nKey="actions.components.themeSections.testWhiteBackground.title">
                 Voici d’autres actions qui vous aideront à réduire votre

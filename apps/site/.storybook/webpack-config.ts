@@ -39,6 +39,18 @@ export const webpackFinal: NonNullable<
       'next-root-params-stub.ts'
     ),
   }
+  // The production preset minifies with Terser (one worker per CPU) and emits
+  // source maps. On the review-app build container, minifying the preview
+  // bundle exceeds the memory limit and the build is killed (SIGKILL, exit
+  // 137). Storybook is a review tool here: the unminified output costs
+  // bandwidth, not memory.
+  if (
+    config.mode === 'production' &&
+    process.env.STORYBOOK_REVIEW_APP === 'true'
+  ) {
+    config.optimization = { ...config.optimization, minimize: false }
+    config.devtool = false
+  }
   config.plugins = config.plugins ?? []
   config.plugins.push({
     apply(compiler: any) {

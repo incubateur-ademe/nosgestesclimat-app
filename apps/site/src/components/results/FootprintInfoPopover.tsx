@@ -2,10 +2,12 @@
 
 import {
   Popover,
+  PopoverAnchor,
   PopoverArrow,
   PopoverContent,
   PopoverTrigger,
 } from '@/design-system/shadcn/popover'
+import { useIsMobileLayout } from '@/hooks/useIsMobileLayout'
 import { cn } from 'cn'
 import { Globe, Info } from 'lucide-react'
 import type { ComponentProps, ReactNode } from 'react'
@@ -38,8 +40,15 @@ export default function FootprintInfoPopover({
   alignOffset,
   withArrow = false,
 }: Props) {
+  const isMobile = useIsMobileLayout()
+
   return (
     <Popover>
+      {/* On mobile, the popover opens at the bottom of the screen */}
+      {isMobile && (
+        <PopoverAnchor className="pointer-events-none fixed inset-x-0 bottom-0" />
+      )}
+
       <PopoverTrigger asChild>
         <button
           id={triggerId}
@@ -54,9 +63,10 @@ export default function FootprintInfoPopover({
       </PopoverTrigger>
 
       <PopoverContent
-        side={side}
-        align={align}
-        alignOffset={alignOffset}
+        side={isMobile ? 'top' : side}
+        align={isMobile ? 'center' : align}
+        alignOffset={isMobile ? 0 : alignOffset}
+        sideOffset={isMobile ? 16 : undefined}
         collisionPadding={16}
         aria-label={label}
         className="border-primary-200 text-default w-88 max-w-[calc(100vw-2rem)] gap-0 rounded-2xl border bg-white p-0 shadow-xl ring-0">
@@ -73,7 +83,7 @@ export default function FootprintInfoPopover({
         </div>
 
         {/* Level with the button, inside the header: same colour */}
-        {withArrow && (
+        {withArrow && !isMobile && (
           <PopoverArrow width={16} height={8} className="fill-primary-50" />
         )}
       </PopoverContent>
