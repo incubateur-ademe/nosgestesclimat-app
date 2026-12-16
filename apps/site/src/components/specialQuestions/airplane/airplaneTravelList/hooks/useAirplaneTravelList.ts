@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useId, useMemo, useRef, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 
 import {
   DEFAULT_AIRPLANE_TRAVEL_COUNT,
@@ -31,13 +31,8 @@ export function useAirplaneTravelList({
   travels,
   onChange,
 }: UseAirplaneTravelListOptions) {
-  const listId = useId()
-  const nextTravelIndex = useRef(1)
-
-  const createTravelId = () => `${listId}-travel-${nextTravelIndex.current++}`
-
   const [fallbackTravel] = useState<AirplaneTravel>(() =>
-    createEmptyAirplaneTravel(`${listId}-travel-0`)
+    createEmptyAirplaneTravel('travel-0')
   )
 
   const displayTravels = useMemo(
@@ -89,13 +84,13 @@ export function useAirplaneTravelList({
   const addTravel = useCallback(() => {
     if (!canAddTravel) return
 
-    const newTravel = createEmptyAirplaneTravel(createTravelId())
+    const newTravel = createEmptyAirplaneTravel(
+      `travel-${displayTravels.length}`
+    )
     const nextTravels = [...displayTravels, newTravel]
 
     setModeOverrides({ [newTravel.id]: 'edit' })
     onChange(nextTravels)
-    // createTravelId relies on stable refs and listId
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [canAddTravel, displayTravels, onChange])
 
   const removeTravel = useCallback(
