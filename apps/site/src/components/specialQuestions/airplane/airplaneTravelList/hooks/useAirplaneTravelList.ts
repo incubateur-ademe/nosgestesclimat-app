@@ -31,44 +31,40 @@ export function useAirplaneTravelList({
   travels,
   onChange,
 }: UseAirplaneTravelListOptions) {
-  const [fallbackTravel] = useState<AirplaneTravel>(() =>
-    createEmptyAirplaneTravel('travel-0')
-  )
-
-  const displayTravels = useMemo(
-    () => (travels.length > 0 ? travels : [fallbackTravel]),
-    [fallbackTravel, travels]
+  const travelsDisplayed = useMemo(
+    () =>
+      travels.length > 0 ? travels : [createEmptyAirplaneTravel('travel-0')],
+    [travels]
   )
 
   const [modeOverrides, setModeOverrides] = useState<
     Record<string, AirplaneTravelMode>
   >({})
 
-  const isSingleTravel = displayTravels.length === 1
-
   const modes = useMemo(
     () =>
       Object.fromEntries(
-        displayTravels.map((travel) => [
+        travelsDisplayed.map((travel) => [
           travel.id,
-          isSingleTravel
+          // Force edit mode if only one item
+          travelsDisplayed.length === 1
             ? 'edit'
             : (modeOverrides[travel.id] ??
               getAirplaneTravelViewMode('minified', travel)),
         ])
       ),
-    [displayTravels, isSingleTravel, modeOverrides]
+    [travelsDisplayed, modeOverrides]
   )
 
   const changeTravel = useCallback(
     (nextTravel: AirplaneTravel) => {
       onChange(
-        displayTravels.map((travel) =>
+        travelsDisplayed.map((travel) =>
           travel.id === nextTravel.id ? nextTravel : travel
         )
       )
     },
-    [displayTravels, onChange]
+    [travelsDisplayed, onChange]
   )
 
   const changeMode = useCallback((id: string, mode: AirplaneTravelMode) => {
@@ -79,33 +75,34 @@ export function useAirplaneTravelList({
   }, [])
 
   const canAddTravel =
-    displayTravels.length > 0 && displayTravels.every(isAirplaneTravelComplete)
+    travelsDisplayed.length > 0 &&
+    travelsDisplayed.every(isAirplaneTravelComplete)
 
   const addTravel = useCallback(() => {
     if (!canAddTravel) return
 
     const newTravel = createEmptyAirplaneTravel(
-      `travel-${displayTravels.length}`
+      `travel-${travelsDisplayed.length}`
     )
-    const nextTravels = [...displayTravels, newTravel]
+    const nextTravels = [...travelsDisplayed, newTravel]
 
     setModeOverrides({ [newTravel.id]: 'edit' })
     onChange(nextTravels)
-  }, [canAddTravel, displayTravels, onChange])
+  }, [canAddTravel, travelsDisplayed, onChange])
 
   const removeTravel = useCallback(
     (id: string) => {
-      if (displayTravels.length <= 1) return
+      if (travelsDisplayed.length <= 1) return
 
-      const nextTravels = displayTravels.filter((travel) => travel.id !== id)
+      const nextTravels = travelsDisplayed.filter((travel) => travel.id !== id)
 
       onChange(nextTravels)
     },
-    [displayTravels, onChange]
+    [travelsDisplayed, onChange]
   )
 
   return {
-    travels: displayTravels,
+    travels: travelsDisplayed,
     modes,
     canAddTravel,
     addTravel,
