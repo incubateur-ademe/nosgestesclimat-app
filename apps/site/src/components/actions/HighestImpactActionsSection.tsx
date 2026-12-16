@@ -23,7 +23,7 @@ export default function HighestImpactActionsSection({
     <section
       {...props}
       aria-labelledby={headingId}
-      className={cn('flex flex-col gap-4', className)}>
+      className={cn('flex flex-col gap-7', className)}>
       <h2
         id={headingId}
         className="mb-0 text-lg leading-tight font-bold">
@@ -32,7 +32,7 @@ export default function HighestImpactActionsSection({
         </Trans>
       </h2>
 
-      <ol className="flex list-none flex-col gap-4 p-0 md:gap-8">
+      <ol className="flex list-none flex-col gap-8 p-0 md:gap-9">
         {actions.map((action, index) => (
           <li key={action.id}>
             <HighlightedActionCard

@@ -1505,3 +1505,7 @@ entries:
   Le saviez-vous ?: Le saviez-vous ?
   results.groupThankYou.title.friends: Où vous situez-vous dans le groupe <2></2><3>« {{groupName}} »</3> ?
   results.groupThankYou.title.organisation: Où vous situez-vous parmi les participants de <2></2><3>« {{groupName}} »</3> ?
+  actions.components.actionCard.highlighted.rank.first: 1re action
+  actions.components.actionCard.highlighted.rank.second: 2e action
+  actions.components.actionCard.highlighted.rank.third: 3e action
+  actions.components.actionCard.highlighted.shortLink: Voir
