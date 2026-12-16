@@ -1,5 +1,6 @@
 import Badge from '@/design-system/layout/Badge'
 import Emoji from '@/design-system/utils/Emoji'
+import { useIsClient } from '@/hooks/useIsClient'
 import { useRule } from '@/providers/simulator/SimulatorProvider'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import { formatValue } from 'publicodes'
@@ -11,7 +12,19 @@ interface PointsListItemProps {
   difference: number
 }
 
-export default function PointsListItem({
+export default function PointsListItem(props: PointsListItemProps) {
+  // Rule metadata comes from the client-only engine (see `useSimulator`):
+  // rendering it on the server would miss the title and icons.
+  const isClient = useIsClient()
+
+  if (!isClient) {
+    return null
+  }
+
+  return <PointsListItemContent {...props} />
+}
+
+function PointsListItemContent({
   name,
   value,
   difference,
