@@ -1,9 +1,10 @@
 model Action {
   id            String              @id @default(uuid()) @db.Uuid
   trackingId    String
-  ruleId        String              @db.Uuid
-  ruleIdV2      Int?
-  rule          Rule?               @relation(fields: [ruleIdV2], references: [id], onDelete: Restrict)
+  /// The action's rule: its default-metric Rule row, set by the Notion sync
+  /// from the rule name.
+  ruleId        Int
+  rule          Rule                @relation(fields: [ruleId], references: [id], onDelete: Restrict)
   themeId       String              @db.Uuid
   targeted      Boolean?
   translations  ActionTranslation[]
@@ -11,7 +12,6 @@ model Action {
   updatedAt     DateTime            @updatedAt
   publishedAt   DateTime?
   deletedAt     DateTime?
-  assessments   ActionAssessment[]
   actionChoices ActionChoice[]
 
   @@index([deletedAt, publishedAt])
@@ -39,21 +39,6 @@ model ActionTranslation {
   @@unique([actionId, locale])
   @@unique([locale, slug])
   @@index([slug])
-  @@schema("ngc")
-}
-
-model ActionAssessment {
-  id           String     @id @default(uuid()) @db.Uuid
-  simulation   Simulation @relation(fields: [simulationId], references: [id])
-  action       Action     @relation(fields: [actionId], references: [id])
-  impact       Float?
-  applicable   Boolean?
-  createdAt    DateTime   @default(now())
-  updatedAt    DateTime   @updatedAt
-  simulationId String     @db.Uuid
-  actionId     String     @db.Uuid
-
-  @@unique([simulationId, actionId])
   @@schema("ngc")
 }
 

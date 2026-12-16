@@ -1,3 +1,4 @@
+import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import type {
   FootprintSource,
   FootprintSourceEquivalenceItem,
@@ -20,8 +21,8 @@ export interface FootprintSourceImpactDefinition extends FootprintSourceImpact {
 }
 
 export interface FootprintSourceSolutionsDefinition extends FootprintSourceSolutions {
-  /** The `ruleId` of the actions about the source, shown when they apply to the participant */
-  linkedActionRuleIds: string[]
+  /** The rule names of the actions about the source, shown when they apply to the participant */
+  linkedActionRuleNames: DottedName[]
 }
 
 /**

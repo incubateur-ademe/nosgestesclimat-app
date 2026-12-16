@@ -5,15 +5,17 @@ import {
   societalServices,
   transport,
 } from '@nosgestesclimat/core/features/actions/data/themes/index'
-import { actionAssessmentFactory } from '@nosgestesclimat/core/features/actions/factories/action-assessment.factory'
 import { actionFactory } from '@nosgestesclimat/core/features/actions/factories/action.factory'
 import type { Action } from '@nosgestesclimat/core/features/actions/types/action'
 import type { ThemeRow } from '@nosgestesclimat/core/features/actions/types/theme'
+import { ruleFactory } from '@nosgestesclimat/core/features/models/factories/rule.factory'
+import type { Rule } from '@nosgestesclimat/core/features/models/types/rule'
+import { ruleEvaluationFactory } from '@nosgestesclimat/core/features/simulations/factories/rule-evaluation.factory'
 import { simulationFactory } from '@nosgestesclimat/core/features/simulations/factories/simulation.factory'
 
 interface CatalogueActionDefinition {
-  /** `meta.id` of the model rule assessing the action. */
-  ruleId: string
+  /** Name of the model rule assessing the action. */
+  ruleName: string
   slug: string
   title: string
   theme: ThemeRow
@@ -23,9 +25,9 @@ interface CatalogueActionDefinition {
  * The action catalogue seeded by `seedActionsCatalogue`, keyed by a short name
  * the specs refer to.
  *
- * Each action is linked to a real rule of the installed model (its `meta.id`),
- * so that the site worker assesses it for a simulation completed through the
- * UI. Titles are written for the tests: unique, and none contained in another,
+ * Each action is linked to the Rule row of a real rule of the installed model,
+ * so that the site worker stores its rule's evaluation for a simulation
+ * completed through the UI. Titles are written for the tests: unique, and none contained in another,
  * so that they can be matched as accessible names, and free of apostrophes
  * (the site renders typographic ones).
  *
@@ -34,85 +36,85 @@ interface CatalogueActionDefinition {
  */
 export const CATALOGUE_ACTIONS = {
   reduireViande: {
-    ruleId: '62ad3f76-e4d1-4fcc-acdf-0c69a89b03f3',
+    ruleName: 'actions . alimentation . réduire viande',
     slug: 'reduire-viande',
     title: 'Manger moins de viande',
     theme: food,
   },
   limiterAvion: {
-    ruleId: '3122683a-e542-4d91-9ea8-fc221ffe2783',
+    ruleName: 'actions . mobilités . limiter avion',
     slug: 'limiter-avion-toutes-distances',
     title: 'Limiter ses trajets en avion',
     theme: transport,
   },
   petitsTrajetsSansVoiture: {
-    ruleId: '9ec9c596-7675-470d-a306-1e63d5293aed',
+    ruleName: 'actions . mobilités . petits trajets sans voiture',
     slug: 'petits-trajets-sans-voiture',
     title: 'Laisser la voiture au garage pour les petits trajets',
     theme: transport,
   },
   ecoconduite: {
-    ruleId: '14f89d9a-36b4-4047-8b92-0f829a544512',
+    ruleName: 'actions . mobilités . écoconduite',
     slug: 'ecoconduite',
     title: 'Économiser du carburant en conduisant souplement',
     theme: transport,
   },
   vacancesEnTrain: {
-    ruleId: '0a161fc2-5c25-453e-93de-db38c8cbf3d9',
+    ruleName: 'actions . mobilités . vacances en train',
     slug: 'vacances-en-train',
     title: 'Partir en vacances en train',
     theme: transport,
   },
   locationVoiture: {
-    ruleId: '1fe0115d-d4fd-4bab-b04b-7bf36a47073d',
+    ruleName: 'actions . mobilités . location voiture',
     slug: 'location-voiture',
     title: 'Louer ou partager plutôt que posséder un véhicule',
     theme: transport,
   },
   reduireBoissonsSucrees: {
-    ruleId: '4425f8fb-a40c-41ed-9f38-294d71d598ab',
+    ruleName: 'actions . alimentation . réduire boissons sucrées',
     slug: 'reduire-boissons-sucrees',
     title: 'Réduire sa consommation de boissons sucrées',
     theme: food,
   },
   valoriserDechets: {
-    ruleId: 'd53531cc-b965-4129-b337-1122f0c0f7db',
+    ruleName: 'actions . alimentation . valoriser ses déchets',
     slug: 'valoriser-ses-dechets',
     title: 'Valoriser ses déchets alimentaires',
     theme: food,
   },
   reduireViandeRouge: {
-    ruleId: 'ef60db60-7d8d-46f0-96b9-9a0101120dac',
+    ruleName: 'actions . alimentation . réduire viande rouge',
     slug: 'reduire-viande-rouge',
     title: 'Limiter sa consommation de viande rouge',
     theme: food,
   },
   faireDurerSesObjets: {
-    ruleId: '6eb1d3fe-785c-4dfc-99b9-438d4aa24e99',
+    ruleName: 'actions . consommation . faire durer ses objets',
     slug: 'faire-durer-ses-objets',
     title: 'Entretenir et réparer ses objets',
     theme: misc,
   },
   achatReconditionne: {
-    ruleId: '7ec479b9-3905-4ea6-b06f-f78e6baaf70a',
+    ruleName: 'actions . consommation . achat reconditionné',
     slug: 'achat-reconditionne',
     title: 'Acheter du matériel reconditionné',
     theme: misc,
   },
   engagementAssociatif: {
-    ruleId: 'f521de66-58e2-4c6c-8db8-ae7b0ed2af8e',
+    ruleName: 'actions . vie quotidienne . engagement associatif',
     slug: 'engagement-associatif',
     title: 'Devenir bénévole dans une association',
     theme: societalServices,
   },
   eviterDeperditionsChaleur: {
-    ruleId: 'abaf07c3-59c8-408c-bbd6-755ec90ec10a',
+    ruleName: 'actions . logement . eviter deperditions chaleur',
     slug: 'eviter-deperditions-chaleur',
     title: 'Éviter les déperditions de chaleur en hiver',
     theme: housing,
   },
   consommationHeuresCreuses: {
-    ruleId: '15ce7f04-1898-4b38-b73e-e4411cc227d5',
+    ruleName: 'actions . logement . consommation heures creuses',
     slug: 'consommation-heures-creuses',
     title: 'Utiliser ses appareils électriques en heures creuses',
     theme: housing,
@@ -121,7 +123,11 @@ export const CATALOGUE_ACTIONS = {
 
 export type CatalogueActionKey = keyof typeof CATALOGUE_ACTIONS
 
-export type SeededActionsCatalogue = Record<CatalogueActionKey, Action>
+/** Each seeded action, with the Rule row it is linked to. */
+export type SeededActionsCatalogue = Record<
+  CatalogueActionKey,
+  { action: Action; rule: Rule }
+>
 
 /**
  * The public catalogue highlights curated slugs, in this order, whatever
@@ -134,8 +140,8 @@ export const PUBLIC_HIGHLIGHTED_ACTIONS = [
 ] as const satisfies readonly CatalogueActionKey[]
 
 /**
- * How the worker assesses the catalogue for a simulation answered with the
- * model's defaults only, i.e. every question skipped (`NGCTest.skipAll`).
+ * How the worker's rule evaluations assess the catalogue for a simulation
+ * answered with the model's defaults only, i.e. every question skipped (`NGCTest.skipAll`).
  * Once its computation is completed, the personalized catalogue
  * (/actions/mes-suggestions) lists the applicable actions only, sorted by
  * impact, and highlights the first three with a numeric impact.
@@ -170,10 +176,11 @@ export const ASSESSMENT_WITH_MODEL_DEFAULTS = {
 } as const satisfies Record<string, readonly CatalogueActionKey[]>
 
 /**
- * How `seedAssessedSimulation` assesses the catalogue, as the site worker would
- * have: applicable or not (undefined: unknown), with an impact in kg when it is
- * quantifiable. Independent from the installed model, unlike
- * ASSESSMENT_WITH_MODEL_DEFAULTS.
+ * How `seedAssessedSimulation` assesses the catalogue, through the evaluations
+ * of the actions' rules the site worker would have stored: applicable or not
+ * (undefined: unknown), with an impact in kg when it is quantifiable (an
+ * applicable rule evaluated to 0 otherwise). Independent from the installed
+ * model, unlike ASSESSMENT_WITH_MODEL_DEFAULTS.
  */
 export const SEEDED_ASSESSMENTS: Record<
   CatalogueActionKey,
@@ -197,12 +204,13 @@ export const SEEDED_ASSESSMENTS: Record<
 
 /**
  * Seeds a completed simulation for the user, whose computation is completed and
- * whose actions are assessed (SEEDED_ASSESSMENTS): the simulation is not run
- * through the UI, and the site worker has nothing left to compute.
+ * whose actions' rules are evaluated (SEEDED_ASSESSMENTS): the simulation is
+ * not run through the UI, and the site worker has nothing left to compute.
+ * The evaluations are stored against the rules of the seeded `catalogue`.
  */
 export async function seedAssessedSimulation(
-  catalogue: SeededActionsCatalogue,
-  userId: string
+  userId: string,
+  catalogue: SeededActionsCatalogue
 ) {
   const simulation = await simulationFactory
     .withStatus('full_result_seen')
@@ -213,17 +221,17 @@ export async function seedAssessedSimulation(
 
   await Promise.all(
     Object.entries(SEEDED_ASSESSMENTS).map(([key, { applicable, impact }]) => {
+      const evaluation = ruleEvaluationFactory.rule(
+        catalogue[key as CatalogueActionKey].rule
+      )
       const factory =
         applicable === true
-          ? actionAssessmentFactory.applicable({ impact })
+          ? evaluation.applicable(impact ?? 0)
           : applicable === false
-            ? actionAssessmentFactory.inapplicable()
-            : actionAssessmentFactory.unknownApplicability()
+            ? evaluation.notApplicable()
+            : evaluation.notDefined()
 
-      return factory.create({
-        simulationId: simulation.id,
-        actionId: catalogue[key as CatalogueActionKey].id,
-      })
+      return factory.create({ simulationId: simulation.id })
     })
   )
 }
@@ -239,9 +247,10 @@ export async function seedAssessedSimulation(
 export async function seedActionsCatalogue(): Promise<SeededActionsCatalogue> {
   const entries = await Promise.all(
     Object.entries(CATALOGUE_ACTIONS).map(
-      async ([key, { ruleId, slug, title, theme }]) => {
+      async ([key, { ruleName, slug, title, theme }]) => {
+        const rule = await ruleFactory.create({ name: ruleName })
         const action = await actionFactory.published().create({
-          ruleId,
+          ruleId: rule.id,
           slug,
           title,
           trackingId: `action_${slug}`,
@@ -261,7 +270,7 @@ export async function seedActionsCatalogue(): Promise<SeededActionsCatalogue> {
           },
           media: undefined,
         })
-        return [key, action] as const
+        return [key, { action, rule }] as const
       }
     )
   )

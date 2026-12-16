@@ -1,12 +1,25 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { prisma } from '../../../../prisma/client.ts'
 import { emptyDatabase } from '../../../../test-utils/empty-database.ts'
+import { ruleFactory } from '../../../models/factories/rule.factory.ts'
+import type { Rule } from '../../../models/types/rule.ts'
+import { ruleEvaluationFactory } from '../../../simulations/factories/rule-evaluation.factory.ts'
 import { simulationFactory } from '../../../simulations/factories/simulation.factory.ts'
 import { userFactory } from '../../../users/factories/user.factory.ts'
-import { actionAssessmentFactory } from '../../factories/action-assessment.factory.ts'
 import { actionFactory } from '../../factories/action.factory.ts'
 import { getPersonalizedActionDetails } from '../get-personalized-action-details.service.ts'
 import { getPersonalizedActionsCatalogue } from '../get-personalized-actions-catalogue.service.ts'
+
+/** An action linked to a rule of its own, published unless told otherwise. */
+const createActionWithRule = async (factory = actionFactory.published()) => {
+  const rule = await ruleFactory.create()
+  const action = await factory.create({ ruleId: rule.id })
+  return { action, rule }
+}
+
+/** The evaluation of `rule` for `simulation`, to be given its applicability. */
+const evaluationOf = (rule: Rule, simulation: { id: string }) =>
+  ruleEvaluationFactory.rule(rule).params({ simulationId: simulation.id })
 
 describe('getPersonalizedActionsCatalogue', () => {
   afterEach(async () => {
@@ -57,7 +70,7 @@ describe('getPersonalizedActionsCatalogue', () => {
     it('does not fall back to the assessments of an older computed simulation', async () => {
       // Regression: a completed computation from an older simulation used to
       // filter actions assessed for the latest one, emptying the catalogue.
-      const action = await actionFactory.published().create()
+      const { action, rule } = await createActionWithRule()
       const user = await userFactory.create()
       const older = await simulationFactory
         .withStatus('full_result_seen')
@@ -70,10 +83,7 @@ describe('getPersonalizedActionsCatalogue', () => {
         .params({ userId: user.id, createdAt: new Date('2024-06-01') })
         .withModelVersion({ publishedTag: '1.0.0' })
         .create()
-      await actionAssessmentFactory
-        .params({ simulationId: older.id, actionId: action.id })
-        .applicable({ impact: 1000 })
-        .create()
+      await evaluationOf(rule, older).applicable(1000).create()
 
       const result = await getPersonalizedActionsCatalogue(user.id, 'fr')
 
@@ -112,8 +122,8 @@ describe('getPersonalizedActionsCatalogue', () => {
 
     it('returns no assessments and the in-progress computation status of the latest completed simulation, ignoring an unfinished one', async () => {
       const [applicable, inapplicable] = await Promise.all([
-        actionFactory.published().create(),
-        actionFactory.published().create(),
+        createActionWithRule(),
+        createActionWithRule(),
       ])
 
       const user = await userFactory.create()
@@ -135,22 +145,22 @@ describe('getPersonalizedActionsCatalogue', () => {
       ])
 
       await Promise.all([
-        actionAssessmentFactory
-          .params({ simulationId: older.id, actionId: applicable.id })
-          .applicable({ impact: 1000 })
-          .create(),
-        actionAssessmentFactory
-          .params({ simulationId: older.id, actionId: inapplicable.id })
-          .inapplicable()
-          .create(),
+        evaluationOf(applicable.rule, older).applicable(1000).create(),
+        evaluationOf(inapplicable.rule, older).notApplicable().create(),
       ])
 
       const result = await getPersonalizedActionsCatalogue(user.id, 'fr')
       expect(result).toEqual({
         assessmentStatus: 'pending',
         actions: expect.arrayContaining([
-          expect.objectContaining({ id: applicable.id, assessment: null }),
-          expect.objectContaining({ id: inapplicable.id, assessment: null }),
+          expect.objectContaining({
+            id: applicable.action.id,
+            assessment: null,
+          }),
+          expect.objectContaining({
+            id: inapplicable.action.id,
+            assessment: null,
+          }),
         ]),
         topActions: [],
         plan: null,
@@ -174,18 +184,12 @@ describe('getPersonalizedActionsCatalogue', () => {
         .create()
 
       const [applicable, inapplicable] = await Promise.all([
-        actionFactory.published().create(),
-        actionFactory.published().create(),
+        createActionWithRule(),
+        createActionWithRule(),
       ])
       await Promise.all([
-        actionAssessmentFactory
-          .params({ simulationId: completed.id, actionId: applicable.id })
-          .applicable({ impact: 1000 })
-          .create(),
-        actionAssessmentFactory
-          .params({ simulationId: completed.id, actionId: inapplicable.id })
-          .inapplicable()
-          .create(),
+        evaluationOf(applicable.rule, completed).applicable(1000).create(),
+        evaluationOf(inapplicable.rule, completed).notApplicable().create(),
       ])
 
       const result = await getPersonalizedActionsCatalogue(user.id, 'fr')
@@ -194,14 +198,14 @@ describe('getPersonalizedActionsCatalogue', () => {
         assessmentStatus: 'completed',
         actions: [
           {
-            ...applicable,
+            ...applicable.action,
             assessment: { applicable: true, impact: 1000 },
             choice: null,
           },
         ],
         topActions: [
           {
-            ...applicable,
+            ...applicable.action,
             assessment: { applicable: true, impact: 1000 },
             choice: null,
           },
@@ -218,39 +222,25 @@ describe('getPersonalizedActionsCatalogue', () => {
         .withCompletedComputation()
         .create()
 
-      const [high, low, noImpact, inapplicable, unknownApplicability] =
+      const [high, low, zeroImpact, inapplicable, notDefined, notANumber] =
         await Promise.all([
-          actionFactory.published().create(),
-          actionFactory.published().create(),
-          actionFactory.published().create(),
-          actionFactory.published().create(),
-          actionFactory.published().create(),
+          createActionWithRule(),
+          createActionWithRule(),
+          createActionWithRule(),
+          createActionWithRule(),
+          createActionWithRule(),
+          createActionWithRule(),
+          // An action whose rule has no evaluation for the simulation
+          createActionWithRule(),
         ])
 
       await Promise.all([
-        actionAssessmentFactory
-          .params({ simulationId: simulation.id, actionId: high.id })
-          .applicable({ impact: 1000 })
-          .create(),
-        actionAssessmentFactory
-          .params({ simulationId: simulation.id, actionId: low.id })
-          .applicable({ impact: 200 })
-          .create(),
-        actionAssessmentFactory
-          .params({ simulationId: simulation.id, actionId: noImpact.id })
-          .applicable({ impact: undefined })
-          .create(),
-        actionAssessmentFactory
-          .params({ simulationId: simulation.id, actionId: inapplicable.id })
-          .inapplicable()
-          .create(),
-        actionAssessmentFactory
-          .params({
-            simulationId: simulation.id,
-            actionId: unknownApplicability.id,
-          })
-          .unknownApplicability()
-          .create(),
+        evaluationOf(high.rule, simulation).applicable(1000).create(),
+        evaluationOf(low.rule, simulation).applicable(200).create(),
+        evaluationOf(zeroImpact.rule, simulation).applicable(0).create(),
+        evaluationOf(inapplicable.rule, simulation).notApplicable().create(),
+        evaluationOf(notDefined.rule, simulation).notDefined().create(),
+        evaluationOf(notANumber.rule, simulation).applicable('oui').create(),
       ])
 
       const result = await getPersonalizedActionsCatalogue(user.id, 'fr')
@@ -259,29 +249,34 @@ describe('getPersonalizedActionsCatalogue', () => {
         assessmentStatus: 'completed',
         actions: [
           {
-            ...high,
+            ...high.action,
             assessment: { applicable: true, impact: 1000 },
             choice: null,
           },
           {
-            ...low,
+            ...low.action,
             assessment: { applicable: true, impact: 200 },
             choice: null,
           },
           {
-            ...noImpact,
+            ...zeroImpact.action,
+            assessment: { applicable: true, impact: undefined },
+            choice: null,
+          },
+          {
+            ...notANumber.action,
             assessment: { applicable: true, impact: undefined },
             choice: null,
           },
         ],
         topActions: [
           {
-            ...high,
+            ...high.action,
             assessment: { applicable: true, impact: 1000 },
             choice: null,
           },
           {
-            ...low,
+            ...low.action,
             assessment: { applicable: true, impact: 200 },
             choice: null,
           },
@@ -299,46 +294,34 @@ describe('getPersonalizedActionsCatalogue', () => {
         .create()
 
       const [first, second, third, fourth] = await Promise.all([
-        actionFactory.published().create(),
-        actionFactory.published().create(),
-        actionFactory.published().create(),
-        actionFactory.published().create(),
+        createActionWithRule(),
+        createActionWithRule(),
+        createActionWithRule(),
+        createActionWithRule(),
       ])
 
       await Promise.all([
-        actionAssessmentFactory
-          .params({ simulationId: simulation.id, actionId: first.id })
-          .applicable({ impact: 1000 })
-          .create(),
-        actionAssessmentFactory
-          .params({ simulationId: simulation.id, actionId: second.id })
-          .applicable({ impact: 800 })
-          .create(),
-        actionAssessmentFactory
-          .params({ simulationId: simulation.id, actionId: third.id })
-          .applicable({ impact: 600 })
-          .create(),
-        actionAssessmentFactory
-          .params({ simulationId: simulation.id, actionId: fourth.id })
-          .applicable({ impact: 400 })
-          .create(),
+        evaluationOf(first.rule, simulation).applicable(1000).create(),
+        evaluationOf(second.rule, simulation).applicable(800).create(),
+        evaluationOf(third.rule, simulation).applicable(600).create(),
+        evaluationOf(fourth.rule, simulation).applicable(400).create(),
       ])
 
       const result = await getPersonalizedActionsCatalogue(user.id, 'fr')
 
       expect(result.topActions).toEqual([
         {
-          ...first,
+          ...first.action,
           assessment: { applicable: true, impact: 1000 },
           choice: null,
         },
         {
-          ...second,
+          ...second.action,
           assessment: { applicable: true, impact: 800 },
           choice: null,
         },
         {
-          ...third,
+          ...third.action,
           assessment: { applicable: true, impact: 600 },
           choice: null,
         },
@@ -354,24 +337,15 @@ describe('getPersonalizedActionsCatalogue', () => {
         .create()
 
       const [draft, scheduled, deleted] = await Promise.all([
-        actionFactory.draft().create(),
-        actionFactory.published().scheduled().create(),
-        actionFactory.published().deleted().create(),
+        createActionWithRule(actionFactory.draft()),
+        createActionWithRule(actionFactory.published().scheduled()),
+        createActionWithRule(actionFactory.published().deleted()),
       ])
 
       await Promise.all([
-        actionAssessmentFactory
-          .params({ simulationId: simulation.id, actionId: draft.id })
-          .applicable({ impact: 300 })
-          .create(),
-        actionAssessmentFactory
-          .params({ simulationId: simulation.id, actionId: scheduled.id })
-          .applicable({ impact: 400 })
-          .create(),
-        actionAssessmentFactory
-          .params({ simulationId: simulation.id, actionId: deleted.id })
-          .applicable({ impact: 500 })
-          .create(),
+        evaluationOf(draft.rule, simulation).applicable(300).create(),
+        evaluationOf(scheduled.rule, simulation).applicable(400).create(),
+        evaluationOf(deleted.rule, simulation).applicable(500).create(),
       ])
 
       const result = await getPersonalizedActionsCatalogue(user.id, 'fr')
@@ -384,7 +358,7 @@ describe('getPersonalizedActionsCatalogue', () => {
     })
 
     it('returns a plan when a user has committed an action', async () => {
-      const action = await actionFactory.published().create()
+      const { action, rule } = await createActionWithRule()
 
       const user = await userFactory.create()
       const simulation = await simulationFactory
@@ -392,10 +366,7 @@ describe('getPersonalizedActionsCatalogue', () => {
         .params({ userId: user.id })
         .withCompletedComputation()
         .create()
-      await actionAssessmentFactory
-        .params({ simulationId: simulation.id, actionId: action.id })
-        .applicable({ impact: 1000 })
-        .create()
+      await evaluationOf(rule, simulation).applicable(1000).create()
       await actionFactory.chosen({
         actionId: action.id,
         userId: user.id,
@@ -416,9 +387,9 @@ describe('getPersonalizedActionsCatalogue', () => {
     })
 
     it('returns a plan with the summed impact of the chosen actions', async () => {
-      const [action1, action2] = await Promise.all([
-        actionFactory.published().create(),
-        actionFactory.published().create(),
+      const [first, second] = await Promise.all([
+        createActionWithRule(),
+        createActionWithRule(),
       ])
 
       const user = await userFactory.create()
@@ -428,22 +399,16 @@ describe('getPersonalizedActionsCatalogue', () => {
         .withCompletedComputation()
         .create()
       await Promise.all([
-        actionAssessmentFactory
-          .params({ simulationId: simulation.id, actionId: action1.id })
-          .applicable({ impact: 1000 })
-          .create(),
-        actionAssessmentFactory
-          .params({ simulationId: simulation.id, actionId: action2.id })
-          .applicable({ impact: 1000 })
-          .create(),
+        evaluationOf(first.rule, simulation).applicable(1000).create(),
+        evaluationOf(second.rule, simulation).applicable(1000).create(),
       ])
       await Promise.all([
         actionFactory.chosen({
-          actionId: action1.id,
+          actionId: first.action.id,
           userId: user.id,
         }),
         actionFactory.chosen({
-          actionId: action2.id,
+          actionId: second.action.id,
           userId: user.id,
         }),
       ])
@@ -451,8 +416,8 @@ describe('getPersonalizedActionsCatalogue', () => {
       const result = await getPersonalizedActionsCatalogue(user.id, 'fr')
 
       const [personalizedAction1, personalizedAction2] = await Promise.all([
-        getPersonalizedActionDetails(action1.slug, 'fr', user.id),
-        getPersonalizedActionDetails(action2.slug, 'fr', user.id),
+        getPersonalizedActionDetails(first.action.slug, 'fr', user.id),
+        getPersonalizedActionDetails(second.action.slug, 'fr', user.id),
       ])
 
       expect(result.plan).toEqual({
@@ -493,9 +458,8 @@ describe('getPersonalizedActionsCatalogue', () => {
         description: 'English SEO description',
         jsonLd: { '@context': 'https://schema.org', '@graph': [] },
       } as const
-      const action = await actionFactory
-        .published()
-        .withTranslations({
+      const { action, rule } = await createActionWithRule(
+        actionFactory.published().withTranslations({
           en: {
             title: 'English title',
             slug: 'english-slug',
@@ -507,17 +471,14 @@ describe('getPersonalizedActionsCatalogue', () => {
             metadata,
           },
         })
-        .create()
+      )
 
       const user = await userFactory.create()
       const simulation = await simulationFactory
         .withStatus('full_result_seen')
         .params({ userId: user.id })
         .create()
-      await actionAssessmentFactory
-        .params({ simulationId: simulation.id, actionId: action.id })
-        .applicable({ impact: 500 })
-        .create()
+      await evaluationOf(rule, simulation).applicable(500).create()
 
       const result = await getPersonalizedActionsCatalogue(user.id, 'en')
 

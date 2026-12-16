@@ -20,6 +20,7 @@ export interface PersonalizedActionDetails {
   otherThemeActions: PersonalizedAction[]
 }
 
+/** An action's details personalized for the user's latest finished simulation. */
 export const getPersonalizedActionDetails = async (
   slug: string,
   locale: ISOSupportedLanguage,

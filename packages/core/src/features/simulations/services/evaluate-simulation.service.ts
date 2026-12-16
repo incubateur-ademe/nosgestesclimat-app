@@ -1,6 +1,6 @@
 import type Engine from 'publicodes'
-import { failure, success, type Result } from '../../../lib/result.ts'
-import type { Transaction } from '../../../lib/transaction.ts'
+import { failure, type Result } from '../../../lib/result.ts'
+import { transaction, type Transaction } from '../../../lib/transaction.ts'
 import type { Logger } from '../../logger/index.ts'
 import { evaluateModelRules } from '../../models/helpers/evaluate-model-rules.ts'
 import { getModelRule } from '../../models/helpers/model-rules.ts'
@@ -15,8 +15,9 @@ interface EvaluateSimulationDeps {
 
 /**
  * Evaluates each given rule row under its own metric and persists the evaluations
- * through `session` — all-or-nothing: failed rules are logged, the returned error
- * only counts them. The engine's situation must already be the simulation's.
+ * in one transaction, joining the caller's when there is one — all-or-nothing:
+ * failed rules are logged, the returned error only counts them. The engine's
+ * situation must already be the simulation's.
  * Missing variables get a rule row and a weighted link, never an evaluation.
  */
 export function createEvaluateSimulation(deps: EvaluateSimulationDeps) {
@@ -24,7 +25,7 @@ export function createEvaluateSimulation(deps: EvaluateSimulationDeps) {
     engine: Engine,
     simulationId: string,
     publicRules: Rule[],
-    { session }: { session: Transaction }
+    { session }: { session?: Transaction } = {}
   ): Promise<Result<void, PublicRulesEvaluationError>> {
     const logger = deps.logger.child({
       scope: 'core.service.evaluateSimulation',
@@ -64,16 +65,16 @@ export function createEvaluateSimulation(deps: EvaluateSimulationDeps) {
       })
     }
 
-    const storedNewRules = await upsertRules(newRules, { session })
+    return transaction(async (tx) => {
+      const storedNewRules = await upsertRules(newRules, { session: tx })
 
-    if (evaluations.length > 0) {
-      await createRuleEvaluations(
-        evaluations,
-        [...publicRules, ...storedNewRules],
-        { session }
-      )
-    }
-
-    return success()
+      if (evaluations.length > 0) {
+        await createRuleEvaluations(
+          evaluations,
+          [...publicRules, ...storedNewRules],
+          { session: tx }
+        )
+      }
+    }, session)
   }
 }

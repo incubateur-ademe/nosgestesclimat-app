@@ -417,7 +417,7 @@ model Simulation {
   status                     SimulationStatus                     @default(not_started)
   model                      String                               @default("FR-fr-0.0.0")
   computedResults            Json
-  /// @deprecated replaced by the ActionAssessment relation
+  /// @deprecated replaced by the ActionChoice relation
   actionChoices              Json                                 @default("{}")
   situation                  Json
   foldedSteps                Json[]
@@ -428,7 +428,6 @@ model Simulation {
   user                       User?                                @relation(fields: [userId], references: [id], onDelete: SetNull)
   createdAt                  DateTime                             @default(now())
   updatedAt                  DateTime                             @updatedAt
-  actionAssessments          ActionAssessment[]
   computations               SimulationComputation[]
   ruleEvaluations            RuleEvaluation[]
 

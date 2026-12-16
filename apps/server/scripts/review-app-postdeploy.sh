@@ -46,17 +46,11 @@ fi
 
 # 3. Seed the demo data (accounts, organisations, campaigns and their
 # participants; the campaign statistics are queued for the worker).
-#
-# Only when the catalogue was synced: the simulations' action assessments are
-# built from it, and where a review app starts from an empty database there is
-# nothing else to build them from. The seed refuses to run without actions
-# rather than seed half-answered simulations, so this guard is what keeps a
-# missing Notion key from failing the whole deployment.
 if [[ "$actions_synced" == true ]]; then
   echo "── Seeding demo data ─────────────────────────────────────"
   node --experimental-strip-types ./src/jobs/seed.ts
 else
-  echo "Skipping demo data seed: no action catalogue to assess against."
+  echo "Skipping demo data seed"
 fi
 
 # 4. Push DATABASE_URL and REDIS_URL to the corresponding site review app
