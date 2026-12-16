@@ -10,8 +10,13 @@ import logger, { errorMeta } from '../src/logger.ts'
  * re-running the worker cannot do it, since model versions from before the
  * release don't mark action rules public.
  *
- * Runs a batch at a time, each batch its own transaction so the WAL stays
- * bounded and a checkpoint can recycle it between batches.
+ * Runs a batch of simulations at a time, each batch one statement, so its own
+ * transaction: the WAL stays bounded and a checkpoint can recycle it between
+ * batches. Batching by simulation keeps each batch's reads and writes on a few
+ * pages: a simulation's assessments sit together in the table and in the
+ * ("simulationId", "actionId") index, its evaluations together in the
+ * ("simulationId", "ruleId") key, and the foreign key check on "Simulation"
+ * hits one row per simulation.
  */
 
 /**
@@ -20,37 +25,45 @@ import logger, { errorMeta } from '../src/logger.ts'
  * Prisma types of the action assessment table, which is dropped after it runs.
  */
 export interface ActionAssessmentsBackfillClient {
-  $executeRawUnsafe(query: string): Promise<number>
   $queryRawUnsafe<T = unknown>(query: string): Promise<T>
 }
 
-/** Assessments copied per statement; each statement is its own transaction. */
-const DEFAULT_BATCH_SIZE = 2000
-
 /**
- * The assessments of a linked action whose simulation has no evaluation of
- * the action's rule yet: an evaluation the worker already stored wins.
+ * Simulations copied per statement; each statement is its own transaction.
+ * A simulation has about 50 assessments, so about 2000 rows a batch.
  */
-const PENDING_ASSESSMENTS_SQL = /* sql */ `
-  SELECT "assessment"."id"
-  FROM "ngc"."ActionAssessment" "assessment"
-  JOIN "ngc"."Action" "action" ON "action"."id" = "assessment"."actionId"
-  WHERE "action"."ruleIdV2" IS NOT NULL
-  AND NOT EXISTS (
-    SELECT 1 FROM "ngc"."RuleEvaluation" "evaluation"
-    WHERE "evaluation"."simulationId" = "assessment"."simulationId"
-    AND "evaluation"."ruleId" = "action"."ruleIdV2"
-  )`
-
-/** The assessments of an action not linked to its Rule row, never copied. */
-const UNLINKED_ASSESSMENTS_COUNT_SQL = /* sql */ `
-  SELECT count(*)::int AS count
-  FROM "ngc"."ActionAssessment" "assessment"
-  JOIN "ngc"."Action" "action" ON "action"."id" = "assessment"."actionId"
-  WHERE "action"."ruleIdV2" IS NULL`
+const DEFAULT_BATCH_SIZE = 40
 
 /**
- * Copies the given assessments:
+ * Counts all assessments, those of an action linked to its Rule row or not,
+ * in one scan of the table.
+ */
+const ASSESSMENT_COUNTS_SQL = /* sql */ `
+  SELECT
+    count(*) FILTER (WHERE "action"."ruleIdV2" IS NOT NULL)::int AS "linked",
+    count(*) FILTER (WHERE "action"."ruleIdV2" IS NULL)::int AS "unlinked"
+  FROM "ngc"."ActionAssessment" "assessment"
+  JOIN "ngc"."Action" "action" ON "action"."id" = "assessment"."actionId"`
+
+/**
+ * Counts the linked assessments whose simulation already has an evaluation of
+ * the action's rule. It starts from the evaluations of action rules, read
+ * through the ("ruleId", "createdAt") index: an anti join from the assessments
+ * would hash every evaluation of every rule instead.
+ */
+const EVALUATED_ASSESSMENTS_COUNT_SQL = /* sql */ `
+  SELECT count(*)::int AS "evaluated"
+  FROM "ngc"."Action" "action"
+  JOIN "ngc"."RuleEvaluation" "evaluation"
+    ON "evaluation"."ruleId" = "action"."ruleIdV2"
+  JOIN "ngc"."ActionAssessment" "assessment"
+    ON "assessment"."simulationId" = "evaluation"."simulationId"
+    AND "assessment"."actionId" = "action"."id"`
+
+/**
+ * Copies the assessments of the next simulations after the cursor, in
+ * "simulationId" order, and returns the last of them as the next cursor (none
+ * once every simulation is done) with the evaluations written:
  * - applicable with an impact → applicable, that number (0 included)
  * - applicable with an unknown impact → applicable, no value: the action can
  *   be taken but its impact can't be measured, which is not an impact of 0
@@ -58,21 +71,45 @@ const UNLINKED_ASSESSMENTS_COUNT_SQL = /* sql */ `
  * - not defined → not defined, no value
  *
  * The assessment's creation time, stored without a time zone in UTC, becomes
- * the evaluation's. No missing variable is written: assessments had none.
+ * the evaluation's. No missing variable is written: assessments had none. An
+ * evaluation already stored wins: ON CONFLICT skips it with one probe of the
+ * key, as an anti join would.
+ *
+ * The batch walks the ("simulationId", "actionId") index without touching the
+ * table, then each simulation's assessments are read through it.
  */
-const copyAssessmentsSql = (ids: string[]): string => /* sql */ `
-  INSERT INTO "ngc"."RuleEvaluation"
-    ("simulationId", "ruleId", "applicable", "valueNumber", "createdAt")
+const copyBatchSql = (
+  cursor: string | undefined,
+  limit: number
+): string => /* sql */ `
+  WITH "batch" AS (
+    SELECT DISTINCT "simulationId"
+    FROM "ngc"."ActionAssessment"
+    ${cursor ? `WHERE "simulationId" > '${cursor}'` : ''}
+    ORDER BY "simulationId"
+    LIMIT ${limit}
+  ), "inserted" AS (
+    INSERT INTO "ngc"."RuleEvaluation"
+      ("simulationId", "ruleId", "applicable", "valueNumber", "createdAt")
+    SELECT
+      "assessment"."simulationId",
+      "action"."ruleIdV2",
+      "assessment"."applicable",
+      CASE WHEN "assessment"."applicable" THEN "assessment"."impact" END,
+      "assessment"."createdAt" AT TIME ZONE 'UTC'
+    FROM "batch"
+    JOIN "ngc"."ActionAssessment" "assessment" USING ("simulationId")
+    JOIN "ngc"."Action" "action" ON "action"."id" = "assessment"."actionId"
+    WHERE "action"."ruleIdV2" IS NOT NULL
+    ON CONFLICT ("simulationId", "ruleId") DO NOTHING
+    RETURNING 1
+  )
   SELECT
-    "assessment"."simulationId",
-    "action"."ruleIdV2",
-    "assessment"."applicable",
-    CASE WHEN "assessment"."applicable" THEN "assessment"."impact" END,
-    "assessment"."createdAt" AT TIME ZONE 'UTC'
-  FROM "ngc"."ActionAssessment" "assessment"
-  JOIN "ngc"."Action" "action" ON "action"."id" = "assessment"."actionId"
-  WHERE "assessment"."id" IN (${ids.map((id) => `'${id}'`).join(', ')})
-  ON CONFLICT ("simulationId", "ruleId") DO NOTHING`
+    (
+      SELECT "simulationId" FROM "batch"
+      ORDER BY "simulationId" DESC LIMIT 1
+    ) AS "cursor",
+    (SELECT count(*) FROM "inserted")::int AS "inserted"`
 
 export interface ActionAssessmentsBackfillResult {
   dry: boolean
@@ -86,9 +123,8 @@ export interface ActionAssessmentsBackfillResult {
 }
 
 /**
- * Only assessments with no evaluation yet are copied, so a re-run resumes
- * where a previous one stopped, and the script can run while the worker is
- * live.
+ * Only assessments with no evaluation yet are copied, so a re-run is safe and
+ * the script can run while the worker is live.
  */
 export const backfillActionAssessments = async ({
   dry = true,
@@ -97,39 +133,37 @@ export const backfillActionAssessments = async ({
   onBatch,
 }: {
   dry?: boolean
+  /** Simulations per batch. */
   batchSize?: number
   client?: ActionAssessmentsBackfillClient
   onBatch?: (affected: number, total: number) => void
 } = {}): Promise<ActionAssessmentsBackfillResult> => {
   const limit = positiveBatchSize(batchSize)
 
-  const [unlinkedRow] = await client.$queryRawUnsafe<{ count: number }[]>(
-    UNLINKED_ASSESSMENTS_COUNT_SQL
-  )
-  const unlinked = unlinkedRow?.count ?? 0
+  const [counts] = await client.$queryRawUnsafe<
+    { linked: number; unlinked: number }[]
+  >(ASSESSMENT_COUNTS_SQL)
+  const unlinked = counts?.unlinked ?? 0
 
   if (dry) {
-    const rows = await client.$queryRawUnsafe<{ count: number }[]>(
-      `SELECT count(*)::int AS count FROM (${PENDING_ASSESSMENTS_SQL}) "pending"`
+    const [evaluated] = await client.$queryRawUnsafe<{ evaluated: number }[]>(
+      EVALUATED_ASSESSMENTS_COUNT_SQL
     )
-    return { dry, matched: rows[0]?.count ?? 0, unlinked }
+    const matched = (counts?.linked ?? 0) - (evaluated?.evaluated ?? 0)
+    return { dry, matched, unlinked }
   }
 
   let total = 0
   // Keyset cursor: each batch scans forward only, never the rows already done.
   let cursor: string | undefined
   for (;;) {
-    const after = cursor ? `AND "assessment"."id" > '${cursor}'` : ''
-    const batch = await client.$queryRawUnsafe<{ id: string }[]>(
-      `${PENDING_ASSESSMENTS_SQL} ${after} ORDER BY "assessment"."id" LIMIT ${limit}`
-    )
-    if (batch.length === 0) return { dry, matched: total, unlinked }
-    cursor = batch[batch.length - 1].id
-    const affected = await client.$executeRawUnsafe(
-      copyAssessmentsSql(batch.map(({ id }) => id))
-    )
-    total += affected
-    onBatch?.(affected, total)
+    const [batch] = await client.$queryRawUnsafe<
+      { cursor: string | null; inserted: number }[]
+    >(copyBatchSql(cursor, limit))
+    if (!batch?.cursor) return { dry, matched: total, unlinked }
+    cursor = batch.cursor
+    total += batch.inserted
+    onBatch?.(batch.inserted, total)
   }
 }
 
@@ -142,7 +176,7 @@ const positiveBatchSize = (batchSize: number): number => {
 
 /**
  * Reads the mode from the command line: --dry (or -d) is the default and
- * --no-dry applies the backfill; --batch-size sets the assessments per
+ * --no-dry applies the backfill; --batch-size sets the simulations per
  * statement.
  */
 export const readBackfillOptions = (

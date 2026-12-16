@@ -50,8 +50,6 @@ const runMigrations = async (
 const clientOf = (pg: PGlite): ActionAssessmentsBackfillClient => ({
   $queryRawUnsafe: async <T>(query: string): Promise<T> =>
     (await pg.query(query)).rows as T,
-  $executeRawUnsafe: async (query: string) =>
-    (await pg.exec(query))[0]?.affectedRows ?? 0,
 })
 
 const insertSimulation = async (pg: PGlite): Promise<string> => {
@@ -305,7 +303,7 @@ describe('backfillActionAssessments', () => {
       expect(await evaluations(pg)).toEqual([])
     })
 
-    it('copies the assessments a batch at a time', async () => {
+    it('copies the assessments a batch of simulations at a time', async () => {
       const batches: [number, number][] = []
       const result = await backfillActionAssessments({
         dry: false,
@@ -341,7 +339,7 @@ describe('backfillActionAssessments', () => {
 
 describe('readBackfillOptions', () => {
   it('defaults to a dry run with the default batch size', () => {
-    expect(readBackfillOptions([])).toEqual({ dry: true, batchSize: 2000 })
+    expect(readBackfillOptions([])).toEqual({ dry: true, batchSize: 40 })
   })
 
   it('applies with --no-dry and reads --batch-size', () => {
