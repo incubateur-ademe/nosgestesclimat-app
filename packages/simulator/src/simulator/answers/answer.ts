@@ -121,9 +121,13 @@ export function answerFromSituation(
           return [child, typeof v === 'boolean' ? v : undefined]
         })
       )
+      // A disabled child is absent from the situation and from the answer.
+      const answered = mosaicChildren.filter(
+        (child) => children[child] !== undefined
+      )
       const none =
-        mosaicChildren.length > 0 &&
-        mosaicChildren.every((child) => children[child] === false)
+        answered.length > 0 &&
+        answered.every((child) => children[child] === false)
       return { kind, none, children }
     }
     case 'numberMosaic': {
@@ -133,9 +137,11 @@ export function answerFromSituation(
           return [child, typeof v === 'number' ? v : undefined]
         })
       )
+      const answered = mosaicChildren.filter(
+        (child) => children[child] !== undefined
+      )
       const none =
-        mosaicChildren.length > 0 &&
-        mosaicChildren.every((child) => children[child] === 0)
+        answered.length > 0 && answered.every((child) => children[child] === 0)
       return { kind, none, children }
     }
   }
