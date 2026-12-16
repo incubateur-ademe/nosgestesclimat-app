@@ -110,7 +110,7 @@ export default function AirplaneTravelEditView({
                 size="sm"
                 className="size-11 shrink-0 rounded-full p-0"
                 aria-label={labels.decrementCount}
-                disabled={travel.count === 1}
+                disabled={travel.count === MIN_AIRPLANE_TRAVEL_COUNT}
                 onClick={onDecrementCount}>
                 <Minus aria-hidden="true" className="size-4" />
               </Button>
