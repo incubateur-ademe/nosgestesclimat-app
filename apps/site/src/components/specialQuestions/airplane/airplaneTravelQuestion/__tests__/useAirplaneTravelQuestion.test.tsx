@@ -29,8 +29,8 @@ const { simulationState, syncTravelsMock } = vi.hoisted(() => ({
   syncTravelsMock: vi.fn(),
 }))
 
-vi.mock('@/publicodes-state', () => ({
-  useOptionalSimulation: () => simulationState.current,
+vi.mock('@/providers/SimulationMetaProvider', () => ({
+  useOptionalSimulationMeta: () => simulationState.current,
 }))
 
 vi.mock('../useAirplaneTravelLengthSync', () => ({

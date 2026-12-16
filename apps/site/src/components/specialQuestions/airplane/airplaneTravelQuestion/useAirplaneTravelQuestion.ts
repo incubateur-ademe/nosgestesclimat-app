@@ -1,6 +1,6 @@
 'use client'
 
-import { useOptionalSimulation } from '@/publicodes-state'
+import { useOptionalSimulationMeta } from '@/providers/SimulationMetaProvider'
 import { useDebounce } from '@/utils/debounce'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import { useCallback, useEffect, useState } from 'react'
@@ -16,7 +16,7 @@ import { useAirplaneTravelLengthSync } from './useAirplaneTravelLengthSync'
 export const AIRPLANE_TRAVEL_SYNC_DEBOUNCE_MS = 1000
 
 export function useAirplaneTravelQuestion(question: DottedName) {
-  const simulation = useOptionalSimulation()
+  const simulation = useOptionalSimulationMeta()
   const simulationId = simulation?.id
   const storageKey = simulationId
     ? getAirplaneTravelStorageKey(simulationId, question)

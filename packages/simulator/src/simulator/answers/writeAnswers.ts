@@ -99,6 +99,20 @@ export function foldQuestions(
   return { foldedSteps: [...baseFoldedSteps, ...newQuestions] }
 }
 
+/** Remove questions from foldedSteps so they are asked again. */
+export function unfoldQuestions(
+  baseFoldedSteps: DottedName[],
+  questions: DottedName[]
+): SimulationUpdate {
+  const foldedSteps = baseFoldedSteps.filter(
+    (foldedStep) => !questions.includes(foldedStep)
+  )
+  if (foldedSteps.length === baseFoldedSteps.length) {
+    return { foldedSteps: baseFoldedSteps }
+  }
+  return { foldedSteps }
+}
+
 /** Silence a notification. It is not a question: nothing is folded. */
 export function dismissNotification(
   model: SimulatorModel,

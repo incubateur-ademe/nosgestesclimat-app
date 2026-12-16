@@ -41,49 +41,39 @@ const INCOMPLETE_TRAVEL = {
 }
 
 const {
-  addToEngineSituationMock,
-  setValueMock,
-  simulationState,
-  updateCurrentSimulationMock,
-  useRuleMock,
+  answerQuestionMock,
+  foldQuestionsMock,
+  simulatorState,
+  unfoldQuestionsMock,
 } = vi.hoisted(() => ({
-  addToEngineSituationMock: vi.fn(
-    (situationToAdd: Record<string, unknown>) => ({
-      ...situationToAdd,
-    })
-  ),
-  setValueMock: vi.fn(),
-  simulationState: {
-    current: undefined as
-      | {
-          foldedSteps?: DottedName[]
-          situation?: Record<string, unknown>
-        }
-      | undefined,
+  answerQuestionMock: vi.fn(),
+  foldQuestionsMock: vi.fn(),
+  simulatorState: {
+    current: {
+      foldedSteps: [] as DottedName[],
+      situation: {},
+    },
   },
-  updateCurrentSimulationMock: vi.fn(),
-  useRuleMock: vi.fn(),
+  unfoldQuestionsMock: vi.fn(),
 }))
 
-vi.mock('@/publicodes-state', () => ({
-  EMPTY_FOLDED_STEPS: [],
-  EMPTY_SITUATION: {},
-  useEngine: () => ({ addToEngineSituation: addToEngineSituationMock }),
-  useOptionalSimulation: () => simulationState.current,
-  useRule: (dottedName: DottedName) => {
-    useRuleMock(dottedName)
-    return { setValue: setValueMock, numericValue: 0 }
-  },
-  useUser: () => ({ updateCurrentSimulation: updateCurrentSimulationMock }),
+vi.mock('@/providers/simulator/SimulatorProvider', () => ({
+  useSimulator: () => ({
+    answerQuestion: answerQuestionMock,
+    foldQuestions: foldQuestionsMock,
+    foldedSteps: simulatorState.current.foldedSteps,
+    situation: simulatorState.current.situation,
+    unfoldQuestions: unfoldQuestionsMock,
+  }),
 }))
 
 describe('useAirplaneTravelLengthSync', () => {
   beforeEach(() => {
-    simulationState.current = { foldedSteps: [], situation: {} }
+    simulatorState.current = { foldedSteps: [], situation: {} }
     vi.clearAllMocks()
   })
 
-  it('writes both km rules with explicit zero when a category has no travel', () => {
+  it('writes both km rules with explicit zero and folds the question', () => {
     const { result } = renderHook(() => useAirplaneTravelLengthSync(QUESTION))
     const expected = computeAirplaneTravelsInKilometersByTravelLength([
       SHORT_TRAVEL,
@@ -91,15 +81,20 @@ describe('useAirplaneTravelLengthSync', () => {
 
     act(() => result.current.syncTravels([SHORT_TRAVEL]))
 
-    expect(useRuleMock).toHaveBeenCalledWith('transport . avion')
-    expect(setValueMock).toHaveBeenCalledWith(
-      {
-        'court courrier . km': expected.shortHaulKilometers,
-        'moyen et long courrier . km': 0,
-      },
-      { questionDottedName: QUESTION }
+    expect(answerQuestionMock).toHaveBeenNthCalledWith(
+      1,
+      SHORT_HAUL_KM_RULENAME,
+      { kind: 'number', value: expected.shortHaulKilometers },
+      { fold: false }
     )
-    expect(updateCurrentSimulationMock).not.toHaveBeenCalled()
+    expect(answerQuestionMock).toHaveBeenNthCalledWith(
+      2,
+      MEDIUM_LONG_HAUL_KM_RULENAME,
+      { kind: 'number', value: 0 },
+      { fold: false }
+    )
+    expect(foldQuestionsMock).toHaveBeenCalledWith([QUESTION])
+    expect(unfoldQuestionsMock).not.toHaveBeenCalled()
   })
 
   it('splits km between court and moyen et long courrier', () => {
@@ -111,12 +106,17 @@ describe('useAirplaneTravelLengthSync', () => {
 
     act(() => result.current.syncTravels([SHORT_TRAVEL, LONG_TRAVEL]))
 
-    expect(setValueMock).toHaveBeenCalledWith(
-      {
-        'court courrier . km': expected.shortHaulKilometers,
-        'moyen et long courrier . km': expected.mediumLongHaulKilometers,
-      },
-      { questionDottedName: QUESTION }
+    expect(answerQuestionMock).toHaveBeenNthCalledWith(
+      1,
+      SHORT_HAUL_KM_RULENAME,
+      { kind: 'number', value: expected.shortHaulKilometers },
+      { fold: false }
+    )
+    expect(answerQuestionMock).toHaveBeenNthCalledWith(
+      2,
+      MEDIUM_LONG_HAUL_KM_RULENAME,
+      { kind: 'number', value: expected.mediumLongHaulKilometers },
+      { fold: false }
     )
   })
 
@@ -128,18 +128,23 @@ describe('useAirplaneTravelLengthSync', () => {
 
     act(() => result.current.syncTravels([SHORT_TRAVEL, INCOMPLETE_TRAVEL]))
 
-    expect(setValueMock).toHaveBeenCalledWith(
-      {
-        'court courrier . km': expected.shortHaulKilometers,
-        'moyen et long courrier . km': 0,
-      },
-      { questionDottedName: QUESTION }
+    expect(answerQuestionMock).toHaveBeenNthCalledWith(
+      1,
+      SHORT_HAUL_KM_RULENAME,
+      { kind: 'number', value: expected.shortHaulKilometers },
+      { fold: false }
     )
-    expect(updateCurrentSimulationMock).not.toHaveBeenCalled()
+    expect(answerQuestionMock).toHaveBeenNthCalledWith(
+      2,
+      MEDIUM_LONG_HAUL_KM_RULENAME,
+      { kind: 'number', value: 0 },
+      { fold: false }
+    )
+    expect(foldQuestionsMock).toHaveBeenCalledWith([QUESTION])
   })
 
   it('clears both km rules and unfolds the question when no travel is complete', () => {
-    simulationState.current = {
+    simulatorState.current = {
       foldedSteps: [QUESTION, 'other . question' as DottedName],
       situation: {
         [SHORT_HAUL_KM_RULENAME]: 1000,
@@ -150,18 +155,20 @@ describe('useAirplaneTravelLengthSync', () => {
 
     act(() => result.current.syncTravels([INCOMPLETE_TRAVEL]))
 
-    expect(setValueMock).not.toHaveBeenCalled()
-    expect(addToEngineSituationMock).toHaveBeenCalledWith({
-      [SHORT_HAUL_KM_RULENAME]: undefined,
-      [MEDIUM_LONG_HAUL_KM_RULENAME]: undefined,
-    })
-    expect(updateCurrentSimulationMock).toHaveBeenCalledWith({
-      foldedSteps: ['other . question'],
-      situation: {
-        [SHORT_HAUL_KM_RULENAME]: undefined,
-        [MEDIUM_LONG_HAUL_KM_RULENAME]: undefined,
-      },
-    })
+    expect(answerQuestionMock).toHaveBeenNthCalledWith(
+      1,
+      SHORT_HAUL_KM_RULENAME,
+      { kind: 'number', value: undefined },
+      { fold: false }
+    )
+    expect(answerQuestionMock).toHaveBeenNthCalledWith(
+      2,
+      MEDIUM_LONG_HAUL_KM_RULENAME,
+      { kind: 'number', value: undefined },
+      { fold: false }
+    )
+    expect(unfoldQuestionsMock).toHaveBeenCalledWith([QUESTION])
+    expect(foldQuestionsMock).not.toHaveBeenCalled()
   })
 
   it('does nothing when no travel is complete and the question is already unfolded without values', () => {
@@ -169,8 +176,8 @@ describe('useAirplaneTravelLengthSync', () => {
 
     act(() => result.current.syncTravels([]))
 
-    expect(setValueMock).not.toHaveBeenCalled()
-    expect(addToEngineSituationMock).not.toHaveBeenCalled()
-    expect(updateCurrentSimulationMock).not.toHaveBeenCalled()
+    expect(answerQuestionMock).not.toHaveBeenCalled()
+    expect(unfoldQuestionsMock).not.toHaveBeenCalled()
+    expect(foldQuestionsMock).not.toHaveBeenCalled()
   })
 })

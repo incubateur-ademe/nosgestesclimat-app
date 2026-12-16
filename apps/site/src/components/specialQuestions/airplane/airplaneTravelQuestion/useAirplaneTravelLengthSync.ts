@@ -1,13 +1,6 @@
 'use client'
 
-import {
-  EMPTY_FOLDED_STEPS,
-  EMPTY_SITUATION,
-  useEngine,
-  useOptionalSimulation,
-  useRule,
-  useUser,
-} from '@/publicodes-state'
+import { useSimulator } from '@/providers/simulator/SimulatorProvider'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import { useCallback } from 'react'
 
@@ -15,57 +8,51 @@ import { isAirplaneTravelComplete } from '../airplaneTravel/helpers/airplaneTrav
 import { computeAirplaneTravelsInKilometersByTravelLength } from '../airplaneTravel/helpers/computeAirplaneTravelsInKilometersByTravelLength'
 import type { AirplaneTravels } from '../airplaneTravel/types'
 
-const AIRPLANE_RULE_NAME: DottedName = 'transport . avion'
-const SHORT_HAUL_KM_CHILD_RULE_NAME = 'court courrier . km'
-const MEDIUM_LONG_HAUL_KM_CHILD_RULE_NAME = 'moyen et long courrier . km'
 const SHORT_HAUL_KM_RULE_NAME: DottedName =
   'transport . avion . court courrier . km'
 const MEDIUM_LONG_HAUL_KM_RULE_NAME: DottedName =
   'transport . avion . moyen et long courrier . km'
 
 export function useAirplaneTravelLengthSync(questionDottedName: DottedName) {
-  const { setValue } = useRule(AIRPLANE_RULE_NAME)
-  const { addToEngineSituation } = useEngine()
-  const simulation = useOptionalSimulation()
-  const { updateCurrentSimulation } = useUser()
-  const foldedSteps = simulation?.foldedSteps ?? EMPTY_FOLDED_STEPS
-  const situation = simulation?.situation ?? EMPTY_SITUATION
+  const {
+    situation,
+    foldedSteps,
+    answerQuestion,
+    foldQuestions,
+    unfoldQuestions,
+  } = useSimulator()
 
-  const clearQuestion = useCallback(
-    (questionToUnfold: DottedName = questionDottedName) => {
-      const isFolded = foldedSteps.includes(questionToUnfold)
-      const hasValue =
-        SHORT_HAUL_KM_RULE_NAME in situation ||
-        MEDIUM_LONG_HAUL_KM_RULE_NAME in situation
+  const clearQuestion = useCallback(() => {
+    const isFolded = foldedSteps.includes(questionDottedName)
+    const hasValue =
+      SHORT_HAUL_KM_RULE_NAME in situation ||
+      MEDIUM_LONG_HAUL_KM_RULE_NAME in situation
 
-      if (!isFolded && !hasValue) return
+    if (!isFolded && !hasValue) return
 
-      updateCurrentSimulation({
-        ...(isFolded
-          ? {
-              foldedSteps: foldedSteps.filter(
-                (foldedStep) => foldedStep !== questionToUnfold
-              ),
-            }
-          : {}),
-        ...(hasValue
-          ? {
-              situation: addToEngineSituation({
-                [SHORT_HAUL_KM_RULE_NAME]: undefined,
-                [MEDIUM_LONG_HAUL_KM_RULE_NAME]: undefined,
-              }),
-            }
-          : {}),
-      })
-    },
-    [
-      addToEngineSituation,
-      foldedSteps,
-      questionDottedName,
-      situation,
-      updateCurrentSimulation,
-    ]
-  )
+    if (hasValue) {
+      answerQuestion(
+        SHORT_HAUL_KM_RULE_NAME,
+        { kind: 'number', value: undefined },
+        { fold: false }
+      )
+      answerQuestion(
+        MEDIUM_LONG_HAUL_KM_RULE_NAME,
+        { kind: 'number', value: undefined },
+        { fold: false }
+      )
+    }
+
+    if (isFolded) {
+      unfoldQuestions([questionDottedName])
+    }
+  }, [
+    answerQuestion,
+    foldedSteps,
+    questionDottedName,
+    situation,
+    unfoldQuestions,
+  ])
 
   const syncTravels = useCallback(
     (travels: AirplaneTravels) => {
@@ -79,15 +66,19 @@ export function useAirplaneTravelLengthSync(questionDottedName: DottedName) {
       const { shortHaulKilometers, mediumLongHaulKilometers } =
         computeAirplaneTravelsInKilometersByTravelLength(completeTravels)
 
-      setValue(
-        {
-          [SHORT_HAUL_KM_CHILD_RULE_NAME]: shortHaulKilometers,
-          [MEDIUM_LONG_HAUL_KM_CHILD_RULE_NAME]: mediumLongHaulKilometers,
-        },
-        { questionDottedName }
+      answerQuestion(
+        SHORT_HAUL_KM_RULE_NAME,
+        { kind: 'number', value: shortHaulKilometers },
+        { fold: false }
       )
+      answerQuestion(
+        MEDIUM_LONG_HAUL_KM_RULE_NAME,
+        { kind: 'number', value: mediumLongHaulKilometers },
+        { fold: false }
+      )
+      foldQuestions([questionDottedName])
     },
-    [clearQuestion, questionDottedName, setValue]
+    [answerQuestion, clearQuestion, foldQuestions, questionDottedName]
   )
 
   return { syncTravels }

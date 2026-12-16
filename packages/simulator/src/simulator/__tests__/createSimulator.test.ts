@@ -72,6 +72,20 @@ describe('createSimulator', () => {
     expect(simulator.situation).toEqual({})
   })
 
+  it('unfolds questions without touching the situation', () => {
+    const simulator = createTestSimulator()
+    simulator.answerQuestion(CAR_USER, {
+      kind: 'choices',
+      value: 'propriétaire',
+    })
+    simulator.answerQuestion(CAR_KM, { kind: 'number', value: 20_000 })
+
+    simulator.unfoldQuestions([CAR_KM])
+
+    expect(simulator.foldedSteps).toEqual([CAR_USER])
+    expect(simulator.situation[CAR_KM]).toBe(20_000)
+  })
+
   it('derives and synchronously updates lifecycle status without retrograding completed simulations', () => {
     let state: SimulationState = {
       situation: {},

@@ -1,3 +1,4 @@
+import type { AirplaneTravel } from '@nosgestesclimat/core/features/airplane-travel/types/airplane-travel.type'
 import { act, renderHook } from '@testing-library/react'
 import { useState } from 'react'
 import { describe, expect, it, vi } from 'vitest'
@@ -7,16 +8,16 @@ import {
   CDG,
   createAirplaneTravel as createTravel,
 } from '../../../airplaneTravel/fixtures'
-import type { AirplaneTravelData } from '../../../airplaneTravel/types'
+
 import { useAirplaneTravelList } from '../useAirplaneTravelList'
 
-const COMPLETE_TRAVEL: AirplaneTravelData = createTravel({
+const COMPLETE_TRAVEL: AirplaneTravel = createTravel({
   id: 'travel-complete',
   departure: CDG,
   destination: BCN,
 })
 
-const EMPTY_TRAVEL: AirplaneTravelData = createTravel({ id: 'travel-empty' })
+const EMPTY_TRAVEL: AirplaneTravel = createTravel({ id: 'travel-empty' })
 
 const SECOND_COMPLETE_TRAVEL = createTravel({
   id: 'travel-complete-2',
@@ -28,8 +29,8 @@ function useHarness({
   initialTravels = [],
   onChange = vi.fn(),
 }: {
-  initialTravels?: AirplaneTravelData[]
-  onChange?: (travels: AirplaneTravelData[]) => void
+  initialTravels?: AirplaneTravel[]
+  onChange?: (travels: AirplaneTravel[]) => void
 } = {}) {
   const [travels, setTravels] = useState(initialTravels)
 

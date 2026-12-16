@@ -1,22 +1,17 @@
-import type { Simulation } from '@/helpers/server/model/simulations'
-import { useRule } from '@/publicodes-state'
-import EngineProvider from '@/publicodes-state/providers/engineProvider/provider'
-import UserProvider from '@/publicodes-state/providers/userProvider/provider'
+import SimulatorProvider, {
+  useSimulator,
+} from '@/providers/simulator/SimulatorProvider'
 import type { DottedName, NGCRules } from '@incubateur-ademe/nosgestesclimat'
 import rules from '@incubateur-ademe/nosgestesclimat/public/co2-model.FR-lang.fr.json'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it, vi } from 'vitest'
+import { describe, expect, it } from 'vitest'
 
 import { BCN, CDG, createAirplaneTravel } from '../../airplaneTravel/fixtures'
 import { computeAirplaneTravelsInKilometersByTravelLength } from '../../airplaneTravel/helpers/computeAirplaneTravelsInKilometersByTravelLength'
 import type { AirplaneTravelData } from '../../airplaneTravel/types'
 import { AIRPLANE_TRAVEL_ANNUAL_QUESTION } from '../constants'
 import { useAirplaneTravelLengthSync } from '../useAirplaneTravelLengthSync'
-
-vi.mock('@/services/geolocation/get-geolocation', () => ({
-  getGeolocation: () => Promise.resolve({ code: 'FR', name: 'France' }),
-}))
 
 const AIRPLANE_RULE = 'transport . avion' as DottedName
 const SHORT_HAUL_KM_RULE =
@@ -31,20 +26,6 @@ const SHORT_TRAVEL: AirplaneTravelData = createAirplaneTravel({
   count: 1,
 })
 
-function createSimulation(usager: string): Simulation {
-  return {
-    id: 'simulation-id',
-    date: new Date(),
-    situation: {
-      ['transport . avion . usager' as DottedName]: `'${usager}'`,
-    },
-    foldedSteps: [],
-    computedResults: { carbone: {}, eau: {} },
-    status: 'not_started',
-    model: 'FR-fr-9.9.9',
-  } as unknown as Simulation
-}
-
 function Probe({
   question,
   travels,
@@ -53,14 +34,17 @@ function Probe({
   travels: AirplaneTravelData[]
 }) {
   const { syncTravels } = useAirplaneTravelLengthSync(question)
-  const { numericValue: airplaneValue } = useRule(AIRPLANE_RULE)
-  const { numericValue: shortHaulKm } = useRule(SHORT_HAUL_KM_RULE)
-  const { isFolded } = useRule(question)
+  const simulator = useSimulator()
+  const { isFolded } = simulator.getQuestion(question)
 
   return (
     <>
-      <span data-testid="airplane-value">{airplaneValue}</span>
-      <span data-testid="short-haul-km">{shortHaulKm}</span>
+      <span data-testid="airplane-value">
+        {simulator.getNumericValue(AIRPLANE_RULE)}
+      </span>
+      <span data-testid="short-haul-km">
+        {simulator.getNumericValue(SHORT_HAUL_KM_RULE)}
+      </span>
       <span data-testid="is-folded">{String(isFolded)}</span>
       <button onClick={() => syncTravels(travels)}>sync</button>
     </>
@@ -70,18 +54,20 @@ function Probe({
 function Tree({
   question,
   travels,
-  usager,
 }: {
   question: DottedName
   travels: AirplaneTravelData[]
-  usager: string
 }) {
   return (
-    <UserProvider userSession={null} simulation={createSimulation(usager)}>
-      <EngineProvider rules={rules as unknown as NGCRules}>
-        <Probe question={question} travels={travels} />
-      </EngineProvider>
-    </UserProvider>
+    <SimulatorProvider
+      rules={rules as unknown as NGCRules}
+      initialState={{
+        situation: {
+          ['transport . avion . usager' as DottedName]: "'fréquemment'",
+        },
+      }}>
+      <Probe question={question} travels={travels} />
+    </SimulatorProvider>
   )
 }
 
@@ -91,7 +77,6 @@ describe('useAirplaneTravelLengthSync with the real publicodes engine', () => {
       <Tree
         question={AIRPLANE_TRAVEL_ANNUAL_QUESTION}
         travels={[SHORT_TRAVEL]}
-        usager="fréquemment"
       />
     )
 

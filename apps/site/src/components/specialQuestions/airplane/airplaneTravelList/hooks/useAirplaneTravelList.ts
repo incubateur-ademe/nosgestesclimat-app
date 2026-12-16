@@ -3,18 +3,28 @@
 import { useCallback, useId, useMemo, useRef, useState } from 'react'
 
 import {
-  createEmptyAirplaneTravel,
+  DEFAULT_AIRPLANE_TRAVEL_COUNT,
+  DEFAULT_AIRPLANE_TRAVEL_TYPE,
+} from '@nosgestesclimat/core/features/airplane-travel/constants/airplane-travel'
+import type { AirplaneTravel } from '@nosgestesclimat/core/features/airplane-travel/types/airplane-travel.type'
+
+import {
   getAirplaneTravelViewMode,
   isAirplaneTravelComplete,
-} from '../../airplaneTravel/helpers/airplaneTravelHelpers'
-import type {
-  AirplaneTravelData,
-  AirplaneTravelMode,
-} from '../../airplaneTravel/types'
+} from '../../airplaneTravel/hooks/useAirplaneTravel'
+import type { AirplaneTravelMode } from '../../airplaneTravel/types'
+
+const createEmptyAirplaneTravel = (id: string): AirplaneTravel => ({
+  id,
+  departure: null,
+  destination: null,
+  type: DEFAULT_AIRPLANE_TRAVEL_TYPE,
+  count: DEFAULT_AIRPLANE_TRAVEL_COUNT,
+})
 
 interface UseAirplaneTravelListOptions {
-  travels: AirplaneTravelData[]
-  onChange: (travels: AirplaneTravelData[]) => void
+  travels: AirplaneTravel[]
+  onChange: (travels: AirplaneTravel[]) => void
 }
 
 export function useAirplaneTravelList({
@@ -26,7 +36,7 @@ export function useAirplaneTravelList({
 
   const createTravelId = () => `${listId}-travel-${nextTravelIndex.current++}`
 
-  const [fallbackTravel] = useState<AirplaneTravelData>(() =>
+  const [fallbackTravel] = useState<AirplaneTravel>(() =>
     createEmptyAirplaneTravel(`${listId}-travel-0`)
   )
 
@@ -56,7 +66,7 @@ export function useAirplaneTravelList({
   )
 
   const changeTravel = useCallback(
-    (nextTravel: AirplaneTravelData) => {
+    (nextTravel: AirplaneTravel) => {
       onChange(
         displayTravels.map((travel) =>
           travel.id === nextTravel.id ? nextTravel : travel
