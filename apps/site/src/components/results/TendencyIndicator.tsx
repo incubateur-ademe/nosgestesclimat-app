@@ -1,7 +1,6 @@
 import { MON_ESPACE_PATH } from '@/constants/urls/paths'
 import type { Tendency } from '@nosgestesclimat/core/features/simulations/services/get-simulation-result.service'
-import { cn } from 'cn'
-import DownArrow from '../icons/DownArrow'
+import { TrendingDown, TrendingUp } from 'lucide-react'
 import Link from '../Link'
 import Trans from '../translation/trans/TransServer'
 
@@ -10,37 +9,31 @@ export default function TendencyIndicator({
 }: {
   tendency: Tendency
 }) {
+  const Icon = tendency === 'increase' ? TrendingUp : TrendingDown
+
   return (
-    <div className="flex gap-1" data-testid="tendency-indicator">
-      <DownArrow
-        className={cn(
+    <Link
+      href={MON_ESPACE_PATH}
+      data-testid="tendency-indicator"
+      className="text-default inline-flex items-center gap-1.5 text-sm font-medium decoration-slate-300 underline-offset-4 hover:decoration-current">
+      <Icon
+        aria-hidden="true"
+        className={
           tendency === 'increase'
-            ? '-rotate-135 fill-red-700'
-            : '-rotate-45 fill-green-700'
-        )}
+            ? 'size-5 text-red-700'
+            : 'size-5 text-green-700'
+        }
       />
 
-      <div>
-        <div className="font-bold">
-          {tendency === 'increase' && (
-            <Trans i18nKey="carbonResults.tendency.increase">
-              <span className="block">En hausse depuis</span>
-              <span className="block">votre dernier résultat</span>
-            </Trans>
-          )}
-
-          {tendency === 'decrease' && (
-            <Trans i18nKey="carbonResults.tendency.decrease">
-              <span className="block">En baisse depuis</span>
-              <span className="block">votre dernier résultat</span>
-            </Trans>
-          )}
-        </div>
-
-        <Link className="text-primary-600 underline" href={MON_ESPACE_PATH}>
-          En savoir plus
-        </Link>
-      </div>
-    </div>
+      {tendency === 'increase' ? (
+        <Trans i18nKey="carbonResults.tendency.increase">
+          En hausse depuis votre dernier résultat
+        </Trans>
+      ) : (
+        <Trans i18nKey="carbonResults.tendency.decrease">
+          En baisse depuis votre dernier résultat
+        </Trans>
+      )}
+    </Link>
   )
 }

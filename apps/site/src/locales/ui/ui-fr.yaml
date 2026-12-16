@@ -1108,8 +1108,8 @@ entries:
   results.footprintSources.solutions.showActions_many: Voir {{count}} autre(s) action(s)
   results.footprintSources.solutions.showActions_other: Voir {{count}} autre(s) action(s)
   results.footprintSources.solutions.hideActions: Masquer
-  carbonResults.tendency.decrease: <0>En baisse depuis</0><1>votre dernier résultat</1>
-  carbonResults.tendency.increase: <0>En hausse depuis</0><1>votre dernier résultat</1>
+  carbonResults.tendency.decrease: En baisse depuis votre dernier résultat
+  carbonResults.tendency.increase: En hausse depuis votre dernier résultat
   mon-espace.resultsDetail.breadcrumb.waterFootprint: Empreinte eau
   results.saveResults.title: 'Retrouvez facilement vos résultats '
   pages.result.notfound: <0>Impossible de retrouver ces résultats</0><1>Cela signifie qu'ils n'existent pas, ou qu'ils ne sont pas reliés à votre e-mail.</1><2>Dans ce dernier cas, vous pouvez essayer de vous re-connecter avec d'autres identifiants.</2><3>Retour à mon espace</3>
