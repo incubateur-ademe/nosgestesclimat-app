@@ -1,6 +1,6 @@
 'use client'
 
-import { useId, useRef, useState } from 'react'
+import { useState } from 'react'
 
 import {
   DEFAULT_AIRPLANE_TRAVEL_COUNT,
@@ -32,16 +32,11 @@ export function useAirplaneTravelList({
   initialTravels,
   onChange,
 }: UseAirplaneTravelListOptions = {}) {
-  const listId = useId()
-  const nextTravelIndex = useRef(1)
-
-  const createTravelId = () => `${listId}-travel-${nextTravelIndex.current++}`
-
   const [state, setState] = useState<AirplaneTravelListState>(() => {
     const travels =
       initialTravels && initialTravels.length > 0
         ? initialTravels
-        : [createEmptyAirplaneTravel(`${listId}-travel-0`)]
+        : [createEmptyAirplaneTravel('travel-0')]
 
     return {
       travels,
@@ -83,7 +78,9 @@ export function useAirplaneTravelList({
   const addTravel = () => {
     if (!canAddTravel) return
 
-    const newTravel = createEmptyAirplaneTravel(createTravelId())
+    const newTravel = createEmptyAirplaneTravel(
+      `travel-${state.travels.length}`
+    )
     const nextTravels = [...state.travels, newTravel]
     const nextModes = {
       ...Object.fromEntries(
