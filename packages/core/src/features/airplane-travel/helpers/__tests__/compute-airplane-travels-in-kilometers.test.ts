@@ -1,14 +1,9 @@
-import type { Airport } from '@nosgestesclimat/core/features/airports/types/airport.type'
 import { describe, expect, it } from 'vitest'
+import type { Airport } from '../../../airports/types/airport.type.ts'
+import type { CompleteAirplaneTravel } from '../../types/airplane-travel.type.ts'
+import { computeAirplaneTravelsInKilometers } from '../compute-airplane-travels-in-kilometers.ts'
 
-import { BCN, CDG, createAirplaneTravel as createTravel } from '../../fixtures'
-import type { AirplaneTravels } from '../../types'
-import { computeAirplaneTravelsInKilometers } from '../computeAirplaneTravelsInKilometers'
-
-const createEquatorAirport = (
-  iata: string,
-  longitude: number
-): Airport => ({
+const createEquatorAirport = (iata: string, longitude: number): Airport => ({
   iata,
   airport: `Equator ${longitude}`,
   city: 'Equator',
@@ -17,6 +12,24 @@ const createEquatorAirport = (
   longitude,
 })
 
+const CDG: Airport = {
+  iata: 'CDG',
+  airport: 'Paris Charles de Gaulle Airport',
+  city: 'Paris',
+  country_code: 'FR',
+  latitude: 49.0032,
+  longitude: 2.567,
+}
+
+const BCN: Airport = {
+  iata: 'BCN',
+  airport: 'Barcelona El Prat Airport',
+  city: 'Barcelona',
+  country_code: 'ES',
+  latitude: 41.303,
+  longitude: 2.0759,
+}
+
 const EQUATOR_START = createEquatorAirport('E00', 0)
 const EQUATOR_13 = createEquatorAirport('E13', 13)
 const EQUATOR_14 = createEquatorAirport('E14', 14)
@@ -24,25 +37,19 @@ const EQUATOR_14 = createEquatorAirport('E14', 14)
 const CDG_BCN_KM = 857.0835123121794
 
 const createDefaultTravel = (
-  overrides: Parameters<typeof createTravel>[0] = {}
-) =>
-  createTravel({
-    departure: CDG,
-    destination: BCN,
-    type: 'oneWay',
-    count: 1,
-    ...overrides,
-  })
+  overrides: Partial<CompleteAirplaneTravel> = {}
+): CompleteAirplaneTravel => ({
+  id: 'travel-1',
+  departure: CDG,
+  destination: BCN,
+  type: 'oneWay',
+  count: 1,
+  ...overrides,
+})
 
 describe('computeAirplaneTravelsInKilometers', () => {
-  it('returns 0 when no travel is complete', () => {
+  it('returns 0 when there is no travel', () => {
     expect(computeAirplaneTravelsInKilometers([])).toBe(0)
-    expect(
-      computeAirplaneTravelsInKilometers([
-        createDefaultTravel({ departure: null }),
-        createDefaultTravel({ destination: null }),
-      ])
-    ).toBe(0)
   })
 
   it('computes the orthodromic distance of a one-way travel', () => {
@@ -63,19 +70,6 @@ describe('computeAirplaneTravelsInKilometers', () => {
     expect(
       computeAirplaneTravelsInKilometers([createDefaultTravel({ count: 3 })])
     ).toBeCloseTo(CDG_BCN_KM * 3, 10)
-  })
-
-  it('ignores incomplete travels and sums complete ones', () => {
-    const travels: AirplaneTravels = [
-      createDefaultTravel(),
-      createDefaultTravel({ departure: null, count: 4 }),
-      createDefaultTravel({ type: 'roundTrip', count: 2 }),
-    ]
-
-    expect(computeAirplaneTravelsInKilometers(travels)).toBeCloseTo(
-      CDG_BCN_KM * (1 + 2 * 2),
-      10
-    )
   })
 
   it('applies a 10% stopover factor to one-way distances above 1500 km', () => {
