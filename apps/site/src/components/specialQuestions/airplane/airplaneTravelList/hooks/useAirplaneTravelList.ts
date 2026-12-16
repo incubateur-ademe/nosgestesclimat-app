@@ -5,18 +5,17 @@ import { useId, useRef, useState } from 'react'
 import {
   DEFAULT_AIRPLANE_TRAVEL_COUNT,
   DEFAULT_AIRPLANE_TRAVEL_TYPE,
-} from '../../airplaneTravel/constants'
+} from '@nosgestesclimat/core/features/airplane-travel/constants/airplane-travel'
+import type { AirplaneTravel } from '@nosgestesclimat/core/features/airplane-travel/types/airplane-travel.type'
+
 import {
   getAirplaneTravelViewMode,
   isAirplaneTravelComplete,
 } from '../../airplaneTravel/hooks/useAirplaneTravel'
-import type {
-  AirplaneTravelData,
-  AirplaneTravelMode,
-} from '../../airplaneTravel/types'
+import type { AirplaneTravelMode } from '../../airplaneTravel/types'
 import type { AirplaneTravelListState } from '../types'
 
-const createEmptyAirplaneTravel = (id: string): AirplaneTravelData => ({
+const createEmptyAirplaneTravel = (id: string): AirplaneTravel => ({
   id,
   departure: null,
   destination: null,
@@ -25,8 +24,8 @@ const createEmptyAirplaneTravel = (id: string): AirplaneTravelData => ({
 })
 
 interface UseAirplaneTravelListOptions {
-  initialTravels?: AirplaneTravelData[]
-  onChange?: (travels: AirplaneTravelData[]) => void
+  initialTravels?: AirplaneTravel[]
+  onChange?: (travels: AirplaneTravel[]) => void
 }
 
 export function useAirplaneTravelList({
@@ -56,14 +55,14 @@ export function useAirplaneTravelList({
   })
 
   const commit = (
-    nextTravels: AirplaneTravelData[],
+    nextTravels: AirplaneTravel[],
     nextModes: Record<string, AirplaneTravelMode>
   ) => {
     setState({ travels: nextTravels, modes: nextModes })
     onChange?.(nextTravels)
   }
 
-  const changeTravel = (nextTravel: AirplaneTravelData) => {
+  const changeTravel = (nextTravel: AirplaneTravel) => {
     const nextTravels = state.travels.map((travel) =>
       travel.id === nextTravel.id ? nextTravel : travel
     )

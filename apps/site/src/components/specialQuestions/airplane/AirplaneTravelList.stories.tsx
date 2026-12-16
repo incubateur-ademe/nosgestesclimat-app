@@ -1,8 +1,8 @@
 // eslint-disable-next-line storybook/no-renderer-packages
+import type { AirplaneTravel } from '@nosgestesclimat/core/features/airplane-travel/types/airplane-travel.type'
 import type { Meta, StoryObj } from '@storybook/nextjs'
 
 import AirplaneTravelList from './AirplaneTravelList'
-import type { AirplaneTravelData } from './airplaneTravel/types'
 
 const PARIS_CDG = {
   iata: 'CDG',
@@ -25,9 +25,9 @@ const LONDON_LHR = {
   country_code: 'GB',
 }
 
-const EMPTY_TRAVELS: AirplaneTravelData[] = []
+const EMPTY_TRAVELS: AirplaneTravel[] = []
 
-const COMPLETE_TRAVELS: AirplaneTravelData[] = [
+const COMPLETE_TRAVELS: AirplaneTravel[] = [
   {
     id: 'story-travel-1',
     departure: PARIS_CDG,

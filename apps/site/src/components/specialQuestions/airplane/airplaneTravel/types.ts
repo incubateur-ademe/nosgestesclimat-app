@@ -1,50 +1,17 @@
-import type { Airport } from '@/design-system/inputs/AirportComboBox'
+import type { AirplaneTravel } from '@nosgestesclimat/core/features/airplane-travel/types/airplane-travel.type'
 
 export type AirplaneTravelMode = 'edit' | 'minified'
-
-export type AirplaneTravelType = 'roundTrip' | 'oneWay'
-
-export interface AirplaneTravelData {
-  id: string
-  departure: Airport | null
-  destination: Airport | null
-  type: AirplaneTravelType
-  count: number
-}
-
-export interface CompleteAirplaneTravel extends AirplaneTravelData {
-  departure: Airport
-  destination: Airport
-}
 
 export interface AirplaneTravelRoute {
   from: string
   to: string
 }
 
-export interface AirplaneTravelLabelOption {
-  value: AirplaneTravelType
-  label: string
-}
-
-export interface AirplaneTravelLabels {
-  departure: string
-  destination: string
-  tripType: string
-  count: string
-  incrementCount: string
-  decrementCount: string
-  edit: string
-  remove: string
-  direction: string
-  typeOptions: AirplaneTravelLabelOption[]
-}
-
 export interface AirplaneTravelProps {
-  travel: AirplaneTravelData
+  travel: AirplaneTravel
   mode: AirplaneTravelMode
   title: string
-  onChange: (travel: AirplaneTravelData) => void
+  onChange: (travel: AirplaneTravel) => void
   onModeChange: (mode: AirplaneTravelMode) => void
   onRemove?: (id: string) => void
   className?: string
