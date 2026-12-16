@@ -16,7 +16,7 @@ import {
   useAirplaneTravel,
 } from '../useAirplaneTravel'
 
-function useHarness({
+function useTravelStateHarness({
   initialTravel,
   initialMode = 'edit',
 }: {
@@ -41,7 +41,7 @@ function useHarness({
 describe('useAirplaneTravel', () => {
   it('stays in edit mode and hides the trip type until both airports are set', () => {
     const { result } = renderHook(() =>
-      useHarness({ initialTravel: createTravel() })
+      useTravelStateHarness({ initialTravel: createTravel() })
     )
 
     expect(result.current.viewMode).toBe('edit')
@@ -51,7 +51,7 @@ describe('useAirplaneTravel', () => {
 
   it('falls back to edit mode when minified is requested for an incomplete travel', () => {
     const { result } = renderHook(() =>
-      useHarness({
+      useTravelStateHarness({
         initialTravel: createTravel({ departure: CDG }),
         initialMode: 'minified',
       })
@@ -63,7 +63,7 @@ describe('useAirplaneTravel', () => {
 
   it('builds the minified view model for a complete travel', () => {
     const { result } = renderHook(() =>
-      useHarness({
+      useTravelStateHarness({
         initialTravel: createTravel({
           departure: CDG,
           destination: BCN,
@@ -83,7 +83,7 @@ describe('useAirplaneTravel', () => {
 
   it('switches back to edit mode on edit', () => {
     const { result } = renderHook(() =>
-      useHarness({
+      useTravelStateHarness({
         initialTravel: createTravel({ departure: CDG, destination: BCN }),
         initialMode: 'minified',
       })
@@ -97,7 +97,7 @@ describe('useAirplaneTravel', () => {
 
   it('requests the removal with the travel id', () => {
     const { result } = renderHook(() =>
-      useHarness({
+      useTravelStateHarness({
         initialTravel: createTravel({ departure: CDG, destination: BCN }),
         initialMode: 'minified',
       })
