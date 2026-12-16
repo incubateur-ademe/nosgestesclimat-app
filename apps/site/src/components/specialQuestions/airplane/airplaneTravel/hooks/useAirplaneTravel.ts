@@ -14,30 +14,7 @@ import type {
 
 export interface AirplaneTravelTypeOptionConfig {
   value: AirplaneTravelType
-  labelKey: string
-  fallbackLabel: string
-  summaryLabelKey: string
-  summaryFallbackLabel: string
-}
-
-export const AIRPLANE_TRAVEL_TYPE_OPTIONS: Record<
-  AirplaneTravelType,
-  AirplaneTravelTypeOptionConfig
-> = {
-  roundTrip: {
-    value: 'roundTrip',
-    labelKey: 'airplaneTravel.type.roundTrip',
-    fallbackLabel: 'Aller retour',
-    summaryLabelKey: 'airplaneTravel.type.roundTripSummary',
-    summaryFallbackLabel: 'Aller-retour',
-  },
-  oneWay: {
-    value: 'oneWay',
-    labelKey: 'airplaneTravel.type.oneWay',
-    fallbackLabel: 'Aller simple',
-    summaryLabelKey: 'airplaneTravel.type.oneWaySummary',
-    summaryFallbackLabel: 'Aller simple',
-  },
+  label: string
 }
 
 interface UseAirplaneTravelOptions {
@@ -61,6 +38,17 @@ export function useAirplaneTravel({
   const viewMode = getAirplaneTravelViewMode(mode, travel)
   const route = isComplete ? getAirplaneTravelRoute(travel) : null
 
+  const airplaneTravelOptions: AirplaneTravelTypeOptionConfig[] = [
+    {
+      value: 'roundTrip',
+      label: t('airplaneTravel.type.roundTrip', 'Aller-retour'),
+    },
+    {
+      value: 'oneWay',
+      label: t('airplaneTravel.type.oneWay', 'Aller simple'),
+    },
+  ]
+
   const labels: AirplaneTravelLabels = {
     departure: t('airplaneTravel.departure.label', 'Aéroport de départ'),
     destination: t(
@@ -80,21 +68,17 @@ export function useAirplaneTravel({
     edit: t('airplaneTravel.edit', 'Modifier'),
     remove: t('airplaneTravel.remove', 'Supprimer'),
     direction: t('airplaneTravel.route.direction', 'vers'),
-    typeOptions: Object.values(AIRPLANE_TRAVEL_TYPE_OPTIONS).map((option) => ({
-      value: option.value,
-      label: t(option.labelKey, option.fallbackLabel),
-    })),
+    typeOptions: airplaneTravelOptions,
   }
 
-  const tripTypeConfig = AIRPLANE_TRAVEL_TYPE_OPTIONS[travel.type]
+  const tripTypeConfig = airplaneTravelOptions.find(
+    ({ value }) => value === travel.type
+  )!
 
   const subtitle = isComplete
     ? t('airplaneTravel.summary', '{{tripType}} · {{count}} fois', {
         count: travel.count,
-        tripType: t(
-          tripTypeConfig.summaryLabelKey,
-          tripTypeConfig.summaryFallbackLabel
-        ),
+        tripType: tripTypeConfig.label,
       })
     : null
 
