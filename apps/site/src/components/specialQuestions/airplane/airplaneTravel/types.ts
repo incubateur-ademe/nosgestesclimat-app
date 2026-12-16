@@ -1,10 +1,16 @@
+import type { AirplaneTravel } from '@nosgestesclimat/core/features/airplane-travel/types/airplane-travel.type'
 import * as v from 'valibot'
+
+export type {
+  AirplaneTravelType,
+  CompleteAirplaneTravel,
+} from '@nosgestesclimat/core/features/airplane-travel/types/airplane-travel.type'
 
 export type AirplaneTravelMode = 'edit' | 'minified'
 
-export const AirplaneTravelTypeSchema = v.picklist(['roundTrip', 'oneWay'])
+export type AirplaneTravelData = AirplaneTravel
 
-export type AirplaneTravelType = v.InferOutput<typeof AirplaneTravelTypeSchema>
+export const AirplaneTravelTypeSchema = v.picklist(['roundTrip', 'oneWay'])
 
 export const AirportSchema = v.object({
   iata: v.string(),
@@ -24,13 +30,6 @@ export const AirplaneTravelDataSchema = v.object({
   count: v.pipe(v.number(), v.integer(), v.minValue(1)),
 })
 
-export type AirplaneTravelData = v.InferOutput<typeof AirplaneTravelDataSchema>
-
-export interface CompleteAirplaneTravel extends AirplaneTravelData {
-  departure: Exclude<AirplaneTravelData['departure'], null>
-  destination: Exclude<AirplaneTravelData['destination'], null>
-}
-
 export type AirplaneTravels = AirplaneTravelData[]
 
 export interface AirplaneTravelRoute {
@@ -38,29 +37,11 @@ export interface AirplaneTravelRoute {
   to: string
 }
 
-export interface AirplaneTravelLabelOption {
-  value: AirplaneTravelType
-  label: string
-}
-
-export interface AirplaneTravelLabels {
-  departure: string
-  destination: string
-  tripType: string
-  count: string
-  incrementCount: string
-  decrementCount: string
-  edit: string
-  remove: string
-  direction: string
-  typeOptions: AirplaneTravelLabelOption[]
-}
-
 export interface AirplaneTravelProps {
-  travel: AirplaneTravelData
+  travel: AirplaneTravel
   mode: AirplaneTravelMode
   title: string
-  onChange: (travel: AirplaneTravelData) => void
+  onChange: (travel: AirplaneTravel) => void
   onModeChange: (mode: AirplaneTravelMode) => void
   onRemove?: (id: string) => void
   className?: string
