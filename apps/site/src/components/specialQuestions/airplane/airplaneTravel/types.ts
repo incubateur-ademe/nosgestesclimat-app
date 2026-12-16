@@ -7,9 +7,7 @@ export type {
 
 export type AirplaneTravelMode = 'edit' | 'minified'
 
-export type AirplaneTravelData = AirplaneTravel
-
-export type AirplaneTravels = AirplaneTravelData[]
+export type AirplaneTravels = AirplaneTravel[]
 
 export interface AirplaneTravelRoute {
   from: string
