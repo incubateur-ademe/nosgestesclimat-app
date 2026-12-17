@@ -1,16 +1,27 @@
 import type * as AirportData from 'airport-data-js/lite'
+import { failure, success, type Result } from '../../../lib/result.ts'
 import { AirportDataLoadError } from '../errors/airport-data-load.error.ts'
+import { AirportSearchError } from '../errors/airport-search.error.ts'
 import type { Airport } from '../types/airport.type.ts'
 
 type AirportDataModule = typeof AirportData
 
-let datasetPromise: Promise<AirportDataModule> | null = null
+export type SearchAirportsError = AirportDataLoadError | AirportSearchError
 
-function loadAirportData(): Promise<AirportDataModule> {
-  datasetPromise ??= import('airport-data-js/lite').catch((error) => {
-    datasetPromise = null
-    throw new AirportDataLoadError(error)
-  })
+let datasetPromise: Promise<
+  Result<AirportDataModule, AirportDataLoadError>
+> | null = null
+
+function loadAirportData(): Promise<
+  Result<AirportDataModule, AirportDataLoadError>
+> {
+  datasetPromise ??= import('airport-data-js/lite').then(
+    (airportData) => success(airportData),
+    (cause) => {
+      datasetPromise = null
+      return failure(new AirportDataLoadError(cause))
+    }
+  )
   return datasetPromise
 }
 
@@ -22,9 +33,17 @@ const mapToAirport = (airport: AirportData.Airport): Airport => ({
 export async function searchAirports(
   query: string,
   { limit = 10 }: { limit?: number } = {}
-): Promise<Airport[]> {
+): Promise<Result<Airport[], SearchAirportsError>> {
   const airportData = await loadAirportData()
-  const airports = await airportData.search(query, { limit })
+  if (!airportData.success) {
+    return airportData
+  }
 
-  return airports.map(mapToAirport)
+  try {
+    const airports = await airportData.data.search(query, { limit })
+
+    return success(airports.map(mapToAirport))
+  } catch (cause) {
+    return failure(new AirportSearchError(cause))
+  }
 }
