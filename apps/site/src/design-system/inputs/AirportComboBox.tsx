@@ -2,7 +2,7 @@
 
 import type { ReactNode } from 'react'
 
-import type { Airport } from '@nosgestesclimat/core/features/airports/types/airport.type'
+import type { Airport } from '@nosgestesclimat/core/features/airplane-travel/types/airport.type'
 
 import {
   Combobox,

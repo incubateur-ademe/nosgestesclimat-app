@@ -1,47 +1,32 @@
 // eslint-disable-next-line storybook/no-renderer-packages
-import type { AirplaneTravel } from '@nosgestesclimat/core/features/airplane-travel/types/airplane-travel.type'
 import type { Meta, StoryObj } from '@storybook/nextjs'
 
 import AirplaneTravelList from './AirplaneTravelList'
+import {
+  BCN,
+  CDG,
+  LHR,
+  createAirplaneTravel,
+} from './airplaneTravel/fixtures'
+import type { PartialAirplaneTravel } from './airplaneTravel/types'
 
-const PARIS_CDG = {
-  iata: 'CDG',
-  airport: 'Paris Charles de Gaulle Airport',
-  city: 'Paris',
-  country_code: 'FR',
-}
+const EMPTY_TRAVELS: PartialAirplaneTravel[] = []
 
-const BARCELONA_BCN = {
-  iata: 'BCN',
-  airport: 'Barcelona El Prat Airport',
-  city: 'Barcelona',
-  country_code: 'ES',
-}
-
-const LONDON_LHR = {
-  iata: 'LHR',
-  airport: 'London Heathrow Airport',
-  city: 'London',
-  country_code: 'GB',
-}
-
-const EMPTY_TRAVELS: AirplaneTravel[] = []
-
-const COMPLETE_TRAVELS: AirplaneTravel[] = [
-  {
+const COMPLETE_TRAVELS: PartialAirplaneTravel[] = [
+  createAirplaneTravel({
     id: 'story-travel-1',
-    departure: PARIS_CDG,
-    destination: BARCELONA_BCN,
+    departure: CDG,
+    destination: BCN,
     type: 'roundTrip',
     count: 2,
-  },
-  {
+  }),
+  createAirplaneTravel({
     id: 'story-travel-2',
-    departure: PARIS_CDG,
-    destination: LONDON_LHR,
+    departure: CDG,
+    destination: LHR,
     type: 'oneWay',
     count: 1,
-  },
+  }),
 ]
 
 const meta: Meta<typeof AirplaneTravelList> = {

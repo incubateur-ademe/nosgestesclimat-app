@@ -6,16 +6,18 @@ import {
   DEFAULT_AIRPLANE_TRAVEL_COUNT,
   DEFAULT_AIRPLANE_TRAVEL_TYPE,
 } from '@nosgestesclimat/core/features/airplane-travel/constants/airplane-travel'
-import type { AirplaneTravel } from '@nosgestesclimat/core/features/airplane-travel/types/airplane-travel.type'
 
 import {
   getAirplaneTravelViewMode,
   isAirplaneTravelComplete,
 } from '../../airplaneTravel/hooks/useAirplaneTravel'
-import type { AirplaneTravelMode } from '../../airplaneTravel/types'
+import type {
+  AirplaneTravelMode,
+  PartialAirplaneTravel,
+} from '../../airplaneTravel/types'
 import type { AirplaneTravelListState } from '../types'
 
-const createEmptyAirplaneTravel = (id: string): AirplaneTravel => ({
+const createEmptyAirplaneTravel = (id: string): PartialAirplaneTravel => ({
   id,
   departure: null,
   destination: null,
@@ -23,7 +25,7 @@ const createEmptyAirplaneTravel = (id: string): AirplaneTravel => ({
   count: DEFAULT_AIRPLANE_TRAVEL_COUNT,
 })
 
-const createTravelId = (travels: AirplaneTravel[]) => {
+const createTravelId = (travels: PartialAirplaneTravel[]) => {
   const existingIds = new Set(travels.map((travel) => travel.id))
   let index = travels.length
 
@@ -35,8 +37,8 @@ const createTravelId = (travels: AirplaneTravel[]) => {
 }
 
 interface UseAirplaneTravelListOptions {
-  initialTravels?: AirplaneTravel[]
-  onChange?: (travels: AirplaneTravel[]) => void
+  initialTravels?: PartialAirplaneTravel[]
+  onChange?: (travels: PartialAirplaneTravel[]) => void
 }
 
 export function useAirplaneTravelList({
@@ -62,7 +64,7 @@ export function useAirplaneTravelList({
   })
 
   const commit = (
-    nextTravels: AirplaneTravel[],
+    nextTravels: PartialAirplaneTravel[],
     nextModes: Record<string, AirplaneTravelMode>,
     nextFocusTravelId?: string | null
   ) => {
@@ -77,7 +79,7 @@ export function useAirplaneTravelList({
     onChange?.(nextTravels)
   }
 
-  const changeTravel = (nextTravel: AirplaneTravel) => {
+  const changeTravel = (nextTravel: PartialAirplaneTravel) => {
     const nextTravels = state.travels.map((travel) =>
       travel.id === nextTravel.id ? nextTravel : travel
     )

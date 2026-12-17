@@ -1,13 +1,10 @@
-import type {
-  AirplaneTravel,
-  CompleteAirplaneTravel,
-} from '@nosgestesclimat/core/features/airplane-travel/types/airplane-travel.type'
+import type { AirplaneTravel } from '@nosgestesclimat/core/features/airplane-travel/types/airplane-travel.type'
 import { act, renderHook } from '@testing-library/react'
 import { useState } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 
 import { BCN, CDG, createAirplaneTravel as createTravel } from '../../fixtures'
-import type { AirplaneTravelMode } from '../../types'
+import type { AirplaneTravelMode, PartialAirplaneTravel } from '../../types'
 import {
   getAirplaneTravelRoute,
   getAirplaneTravelViewMode,
@@ -20,7 +17,7 @@ function useTravelStateHarness({
   initialTravel,
   initialMode = 'edit',
 }: {
-  initialTravel: AirplaneTravel
+  initialTravel: PartialAirplaneTravel
   initialMode?: AirplaneTravelMode
 }) {
   const [travel, setTravel] = useState(initialTravel)
@@ -173,7 +170,7 @@ describe('getAirplaneTravelViewMode', () => {
 
 describe('getAirplaneTravelRoute', () => {
   it('returns display names for both airports', () => {
-    const travel: CompleteAirplaneTravel = {
+    const travel: AirplaneTravel = {
       ...createTravel(),
       departure: CDG,
       destination: BCN,

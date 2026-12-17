@@ -28,6 +28,11 @@ function loadAirportData(): Promise<
 const mapToAirport = (airport: AirportData.Airport): Airport => ({
   iata: airport.iata,
   airport: airport.airport,
+  city: airport.city,
+  countryCode: airport.country_code,
+  cityCode: airport.city_code,
+  latitude: airport.latitude,
+  longitude: airport.longitude,
 })
 
 export async function searchAirports(

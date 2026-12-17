@@ -1,13 +1,13 @@
 'use client'
 
 import { useClientTranslation } from '@/hooks/useClientTranslation'
-import { AirportDataLoadError } from '@nosgestesclimat/core/features/airports/errors/airport-data-load.error'
-import { AirportSearchError } from '@nosgestesclimat/core/features/airports/errors/airport-search.error'
+import { AirportDataLoadError } from '@nosgestesclimat/core/features/airplane-travel/errors/airport-data-load.error'
+import { AirportSearchError } from '@nosgestesclimat/core/features/airplane-travel/errors/airport-search.error'
 import {
   searchAirports,
   type SearchAirportsError,
-} from '@nosgestesclimat/core/features/airports/services/search-airports.service'
-import type { Airport } from '@nosgestesclimat/core/features/airports/types/airport.type'
+} from '@nosgestesclimat/core/features/airplane-travel/services/search-airports.service'
+import type { Airport } from '@nosgestesclimat/core/features/airplane-travel/types/airport.type'
 import { failure, success, type Result } from '@nosgestesclimat/core/lib/result'
 import { useQuery } from '@tanstack/react-query'
 import { useCallback, useId, useState } from 'react'

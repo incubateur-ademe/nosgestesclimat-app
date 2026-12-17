@@ -13,6 +13,21 @@ const airportDataMock = vi.hoisted(() => ({
 const CDG = {
   iata: 'CDG',
   airport: 'Paris Charles de Gaulle Airport',
+  city: 'Paris',
+  country_code: 'FR',
+  city_code: 'PAR',
+  latitude: 49.0032,
+  longitude: 2.567,
+}
+
+const EXPECTED_CDG = {
+  iata: 'CDG',
+  airport: 'Paris Charles de Gaulle Airport',
+  city: 'Paris',
+  countryCode: 'FR',
+  cityCode: 'PAR',
+  latitude: 49.0032,
+  longitude: 2.567,
 }
 
 describe('searchAirports', () => {
@@ -53,20 +68,11 @@ describe('searchAirports', () => {
   })
 
   it('searches, maps the result and applies the default limit', async () => {
-    airportDataMock.search.mockResolvedValue([
-      {
-        ...CDG,
-        city: 'Paris',
-        country_code: 'FR',
-        city_code: 'PAR',
-      },
-    ])
-
     const result = await service.searchAirports('Paris')
 
     expect(airportDataMock.importCount).toBe(1)
     expect(airportDataMock.search).toHaveBeenCalledWith('Paris', { limit: 10 })
-    expect(result).toEqual(success([CDG]))
+    expect(result).toEqual(success([EXPECTED_CDG]))
   })
 
   it('passes the query unchanged and overrides the limit', async () => {
@@ -84,8 +90,8 @@ describe('searchAirports', () => {
     ])
 
     expect(airportDataMock.importCount).toBe(1)
-    expect(first).toEqual(success([CDG]))
-    expect(second).toEqual(success([CDG]))
+    expect(first).toEqual(success([EXPECTED_CDG]))
+    expect(second).toEqual(success([EXPECTED_CDG]))
     expect(airportDataMock.search).toHaveBeenCalledTimes(2)
   })
 
@@ -108,7 +114,7 @@ describe('searchAirports', () => {
 
     airportDataMock.failImport = false
     await expect(service.searchAirports('Paris')).resolves.toEqual(
-      success([CDG])
+      success([EXPECTED_CDG])
     )
     expect(airportDataMock.importCount).toBe(2)
   })
@@ -123,7 +129,9 @@ describe('searchAirports', () => {
     expect(result).toMatchObject({ error: { cause: searchFailure } })
 
     airportDataMock.search.mockResolvedValueOnce([CDG])
-    await expect(service.searchAirports('pa')).resolves.toEqual(success([CDG]))
+    await expect(service.searchAirports('pa')).resolves.toEqual(
+      success([EXPECTED_CDG])
+    )
     expect(airportDataMock.importCount).toBe(1)
   })
 })
