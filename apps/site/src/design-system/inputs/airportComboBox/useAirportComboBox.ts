@@ -200,12 +200,7 @@ function useAirportComboBoxMessages({
   if (!loadError) {
     if (isBusy) {
       emptyMessage = t('airportComboBox.searching', 'Recherche…')
-    } else if (!canSearch) {
-      emptyMessage = t(
-        'airportComboBox.hint',
-        'Saisir au moins 2 caractères pour rechercher un aéroport'
-      )
-    } else {
+    } else if (canSearch) {
       emptyMessage = t('airportComboBox.noResults', 'Aucun aéroport trouvé')
     }
   }

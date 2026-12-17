@@ -65,7 +65,7 @@ describe('AirportComboBox', () => {
     searchAirportsMock.mockResolvedValue(success([CDG]))
   })
 
-  it('shows the hint until 2 characters are typed', async () => {
+  it('does not show a hint until 2 characters are typed', async () => {
     const user = userEvent.setup()
     render(<AirportComboBox name="airport" label="Aéroport de départ" />)
 
@@ -74,12 +74,13 @@ describe('AirportComboBox', () => {
     })
     await waitForReady(input)
     await user.click(input)
+    await user.type(input, 'p')
 
     expect(
-      await screen.findByText(
+      screen.queryByText(
         'Saisir au moins 2 caractères pour rechercher un aéroport'
       )
-    ).toBeInTheDocument()
+    ).not.toBeInTheDocument()
     expect(searchAirportsMock).not.toHaveBeenCalled()
   })
 

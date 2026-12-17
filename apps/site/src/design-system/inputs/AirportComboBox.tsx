@@ -140,12 +140,17 @@ export default function AirportComboBox({
 
         <ComboboxContent
           sideOffset={4}
-          className="w-(--anchor-width) max-w-(--anchor-width) min-w-0 rounded-md border border-slate-300 bg-white p-0 shadow-none ring-0">
-          <ComboboxEmpty
-            aria-live="polite"
-            className="justify-start px-1 py-3 text-sm text-slate-700">
-            {emptyMessage}
-          </ComboboxEmpty>
+          className={cn(
+            'w-(--anchor-width) max-w-(--anchor-width) min-w-0 rounded-md border border-slate-300 bg-white p-0 shadow-none ring-0',
+            !emptyMessage && results.length === 0 ? 'hidden' : ''
+          )}>
+          {emptyMessage ? (
+            <ComboboxEmpty
+              aria-live="polite"
+              className="justify-start px-1 py-3 text-sm text-slate-700">
+              {emptyMessage}
+            </ComboboxEmpty>
+          ) : null}
 
           <ComboboxList className="p-2">
             {(airport: Airport) => (
