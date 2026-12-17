@@ -19,7 +19,8 @@ export const markAsEventTracked = (...keys: string[]): void => {
 
 export type ActionEventSource = 'cross-sell'
 
-export type ActionCommitFrom = 'modal' | 'action_page' | 'catalogue'
+export type ActionCommitFrom =
+  'action_details_modal' | 'action_details_page' | 'action_catalogue_page'
 
 export const captureUniqueSessionActionEvent = ({
   actionTrackingId,
