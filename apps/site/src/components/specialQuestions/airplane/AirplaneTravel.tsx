@@ -16,6 +16,8 @@ export default function AirplaneTravel({
   onChange,
   onModeChange,
   onRemove,
+  shouldFocus = false,
+  onFocusConsumed,
   className,
 }: AirplaneTravelProps) {
   const titleId = useId()
@@ -40,11 +42,11 @@ export default function AirplaneTravel({
     onRemove,
   })
 
-  // Focus the first field on the edit view when switching from minified
-  // to edit mode
+  // Focus the first field on the edit view when the travel list requests it
   useAutoFocusFirstField({
-    viewMode,
+    shouldFocus,
     sectionRef,
+    onFocusConsumed,
   })
 
   const isMinified = viewMode === 'minified'

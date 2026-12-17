@@ -14,5 +14,7 @@ export interface AirplaneTravelProps {
   onChange: (travel: AirplaneTravel) => void
   onModeChange: (mode: AirplaneTravelMode) => void
   onRemove?: (id: string) => void
+  shouldFocus?: boolean
+  onFocusConsumed?: () => void
   className?: string
 }
