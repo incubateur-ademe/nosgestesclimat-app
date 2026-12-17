@@ -1,5 +1,5 @@
 import type { StorybookConfig } from '@storybook/nextjs'
-import { webpackFinal } from './webpack-config'
+import { webpackFinal } from './webpack-config.ts'
 
 // Review apps serve the static build under `/storybook`. The manager's asset
 // paths are relative, so the `<base>` keeps them under that prefix.
@@ -12,6 +12,7 @@ const config: StorybookConfig = {
     '@chromatic-com/storybook',
     '@storybook/addon-vitest',
     '@storybook/addon-docs',
+    '@storybook/addon-a11y',
     'msw-storybook-addon',
   ],
   framework: {

@@ -2325,3 +2325,55 @@ entries:
   stats.impact_matrix.description: Please refer to our <2>impact matrix</2> to find out about <5>our usage and impact indicators</5>.
   stats.impact_matrix.description.lock: Consultez notre <2>matrice d'impact</2> afin de prendre connaissance de <5>nos indicateurs d’usage et d’impact</5>.
   Le saviez-vous ?: Did you know?
+  airportComboBox.hint: Enter at least 2 characters to search for an airport
+  airportComboBox.hint.lock: Saisir au moins 2 caractères pour rechercher un aéroport
+  airportComboBox.loadError: Unable to load the airport list
+  airportComboBox.loadError.lock: Impossible de charger la liste des aéroports
+  airportComboBox.noResults: No airports found
+  airportComboBox.noResults.lock: Aucun aéroport trouvé
+  airportComboBox.placeholder: Type a city or a code (e.g. Paris, CDG)
+  airportComboBox.placeholder.lock: Tapez une ville ou un code (ex. Paris, CDG)
+  airportComboBox.searching: Searching…
+  airportComboBox.searching.lock: Recherche…
+  airplaneTravel.count.announcement_many: '{{count}} times per year'
+  airplaneTravel.count.announcement_many.lock: '{{count}} fois sur l’année'
+  airplaneTravel.count.announcement_one: '{{count}} time per year'
+  airplaneTravel.count.announcement_one.lock: '{{count}} fois sur l’année'
+  airplaneTravel.count.announcement_other: '{{count}} times per year'
+  airplaneTravel.count.announcement_other.lock: '{{count}} fois sur l’année'
+  airplaneTravel.count.decrement: Decrease the number of times per year
+  airplaneTravel.count.decrement.lock: Diminuer le nombre de fois sur l’année
+  airplaneTravel.count.increment: Increase the number of times per year
+  airplaneTravel.count.increment.lock: Augmenter le nombre de fois sur l’année
+  airplaneTravel.count.label: Number of times per year
+  airplaneTravel.count.label.lock: Nombre de fois sur l’année
+  airplaneTravel.departure.label: Departure airport
+  airplaneTravel.departure.label.lock: Aéroport de départ
+  airplaneTravel.destination.label: Destination airport
+  airplaneTravel.destination.label.lock: Aéroport de destination
+  airplaneTravel.edit: Edit
+  airplaneTravel.edit.lock: Modifier
+  airplaneTravel.remove: Remove
+  airplaneTravel.remove.lock: Supprimer
+  airplaneTravel.route.direction: to
+  airplaneTravel.route.direction.lock: vers
+  airplaneTravel.summary_many: '{{tripType}} · {{count}} times'
+  airplaneTravel.summary_many.lock: '{{tripType}} · {{count}} fois'
+  airplaneTravel.summary_one: '{{tripType}} · {{count}} time'
+  airplaneTravel.summary_one.lock: '{{tripType}} · {{count}} fois'
+  airplaneTravel.summary_other: '{{tripType}} · {{count}} times'
+  airplaneTravel.summary_other.lock: '{{tripType}} · {{count}} fois'
+  airplaneTravel.type.label: Trip type
+  airplaneTravel.type.label.lock: Type de voyage
+  airplaneTravel.type.oneWay: One way
+  airplaneTravel.type.oneWay.lock: Aller simple
+  airplaneTravel.type.oneWaySummary: One way
+  airplaneTravel.type.oneWaySummary.lock: Aller simple
+  airplaneTravel.type.roundTrip: Round trip
+  airplaneTravel.type.roundTrip.lock: Aller retour
+  airplaneTravel.type.roundTripSummary: Round trip
+  airplaneTravel.type.roundTripSummary.lock: Aller-retour
+  airplaneTravelList.add: Add a trip
+  airplaneTravelList.add.lock: Ajouter un voyage
+  airplaneTravelList.title: Trip {{number}}
+  airplaneTravelList.title.lock: Voyage {{number}}
