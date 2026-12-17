@@ -123,8 +123,8 @@ export default async function ActionPage({ params, searchParams }: Props) {
         otherThemeActions={otherThemeActions}
         locale={locale}
         from={from}
+        afterHeader={<ActionCommitmentBanner action={action} />}
       />
-      <ActionCommitmentBanner action={action} />
     </div>
   )
 }
