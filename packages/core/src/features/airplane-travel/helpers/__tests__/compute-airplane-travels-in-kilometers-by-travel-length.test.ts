@@ -53,7 +53,7 @@ describe('computeAirplaneTravelsInKilometersByTravelLength', () => {
     })
   })
 
-  it('classifies a travel under 1500 km as court courrier', () => {
+  it('classifies a travel under 1500 km as short-haul', () => {
     const travel = createCompleteTravel()
 
     expect(computeAirplaneTravelsInKilometersByTravelLength([travel])).toEqual({
@@ -62,7 +62,7 @@ describe('computeAirplaneTravelsInKilometersByTravelLength', () => {
     })
   })
 
-  it('classifies a travel of 1500 km or more as moyen et long courrier', () => {
+  it('classifies a travel of 1500 km or more as medium/long-haul', () => {
     const shortNearThreshold = createCompleteTravel({
       departure: EQUATOR_START,
       destination: EQUATOR_13,

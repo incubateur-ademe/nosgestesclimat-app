@@ -97,7 +97,7 @@ describe('useAirplaneTravelLengthSync', () => {
     expect(unfoldQuestionsMock).not.toHaveBeenCalled()
   })
 
-  it('splits km between court and moyen et long courrier', () => {
+  it('splits km between short-haul and medium/long-haul', () => {
     const { result } = renderHook(() => useAirplaneTravelLengthSync(QUESTION))
     const expected = computeAirplaneTravelsInKilometersByTravelLength([
       SHORT_TRAVEL,

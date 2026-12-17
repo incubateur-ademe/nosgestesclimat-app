@@ -30,7 +30,7 @@ const COMPLETE_TRAVELS: AirplaneTravel[] = [
   }),
 ]
 
-function ControlledAirplaneTravelList({
+function AirplaneTravelListController({
   travels,
 }: {
   travels: AirplaneTravel[]
@@ -67,7 +67,7 @@ export const Empty: Story = {
     travels: EMPTY_TRAVELS,
     onChange: () => undefined,
   },
-  render: ({ travels }) => <ControlledAirplaneTravelList travels={travels} />,
+  render: ({ travels }) => <AirplaneTravelListController travels={travels} />,
 }
 
 export const WithCompletedTravels: Story = {
@@ -75,5 +75,5 @@ export const WithCompletedTravels: Story = {
     travels: COMPLETE_TRAVELS,
     onChange: () => undefined,
   },
-  render: ({ travels }) => <ControlledAirplaneTravelList travels={travels} />,
+  render: ({ travels }) => <AirplaneTravelListController travels={travels} />,
 }

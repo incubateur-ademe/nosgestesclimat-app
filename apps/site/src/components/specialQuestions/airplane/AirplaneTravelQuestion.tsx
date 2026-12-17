@@ -8,7 +8,6 @@ import type {
   FeatureFlagValue,
 } from '@/services/feature-flags/flags'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
-
 import AirplaneTravelList from './AirplaneTravelList'
 import { useAirplaneTravelQuestion } from './airplaneTravelQuestion/useAirplaneTravelQuestion'
 
@@ -38,18 +37,15 @@ function AirplaneTravelQuestionContent({ question }: Props) {
 
   const label = t(
     'airplaneTravelQuestion.annual.label',
-    'Vos vols en avion sur l’année'
-  )
-  const description = t(
-    'airplaneTravelQuestion.annual.description',
-    'Ajoutez vos voyages en avion effectués sur l’année. Les distances sont calculées à partir des aéroports de départ et d’arrivée.'
+    'Quels vols personnels avez-vous pris au cours des 12 derniers mois ?'
   )
 
   return (
     <Question
       question={question}
       labelOverride={label}
-      descriptionOverride={description}
+      // Hide default description for the question that's hacked here
+      descriptionOverride={''}
       inputOverride={
         <AirplaneTravelList travels={travels} onChange={onChange} />
       }
