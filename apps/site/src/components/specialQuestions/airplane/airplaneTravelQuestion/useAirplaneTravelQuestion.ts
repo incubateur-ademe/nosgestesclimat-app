@@ -16,8 +16,8 @@ import { useAirplaneTravelLengthSync } from './useAirplaneTravelLengthSync'
 export const AIRPLANE_TRAVEL_SYNC_DEBOUNCE_MS = 1000
 
 export function useAirplaneTravelQuestion(question: DottedName) {
-  const simulation = useOptionalSimulationMeta()
-  const simulationId = simulation?.id
+  const { id: simulationId } = useOptionalSimulationMeta() ?? {}
+
   const storageKey = simulationId
     ? getAirplaneTravelStorageKey(simulationId, question)
     : undefined
