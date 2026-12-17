@@ -13,6 +13,7 @@ export const DEFAULT_FLAGS = {
   'ab-test-slider-housing-surface': 'control',
   'abc-test-onglet-actions': 'control',
   'ab-test-nombre-postes': 'control',
+  'ab-test-action-drawer': 'control',
 } satisfies DefaultFlagValues
 
 export async function createPage(browser: Browser): Promise<Page> {
