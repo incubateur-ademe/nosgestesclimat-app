@@ -18,6 +18,16 @@ const CDG = {
   longitude: 2.567,
 }
 
+const EXPECTED_CDG = {
+  iata: 'CDG',
+  airport: 'Paris Charles de Gaulle Airport',
+  city: 'Paris',
+  countryCode: 'FR',
+  cityCode: 'PAR',
+  latitude: 49.0032,
+  longitude: 2.567,
+}
+
 describe('searchAirports', () => {
   let service: typeof AirportSearchService
   let AirportDataLoadError: typeof AirportDataLoadErrorModule.AirportDataLoadError
@@ -57,7 +67,7 @@ describe('searchAirports', () => {
 
     expect(airportDataMock.importCount).toBe(1)
     expect(airportDataMock.search).toHaveBeenCalledWith('Paris', { limit: 10 })
-    expect(result).toEqual([CDG])
+    expect(result).toEqual([EXPECTED_CDG])
   })
 
   it('passes the query unchanged and overrides the limit', async () => {
@@ -75,8 +85,8 @@ describe('searchAirports', () => {
     ])
 
     expect(airportDataMock.importCount).toBe(1)
-    expect(first).toEqual([CDG])
-    expect(second).toEqual([CDG])
+    expect(first).toEqual([EXPECTED_CDG])
+    expect(second).toEqual([EXPECTED_CDG])
     expect(airportDataMock.search).toHaveBeenCalledTimes(2)
   })
 
@@ -99,7 +109,9 @@ describe('searchAirports', () => {
     expect(airportDataMock.importCount).toBe(1)
 
     airportDataMock.failImport = false
-    await expect(service.searchAirports('Paris')).resolves.toEqual([CDG])
+    await expect(service.searchAirports('Paris')).resolves.toEqual([
+      EXPECTED_CDG,
+    ])
     expect(airportDataMock.importCount).toBe(2)
   })
 
@@ -110,7 +122,7 @@ describe('searchAirports', () => {
     await expect(service.searchAirports('pa')).rejects.toBe(searchFailure)
 
     airportDataMock.search.mockResolvedValueOnce([CDG])
-    await expect(service.searchAirports('pa')).resolves.toEqual([CDG])
+    await expect(service.searchAirports('pa')).resolves.toEqual([EXPECTED_CDG])
     expect(airportDataMock.importCount).toBe(1)
   })
 })

@@ -9,7 +9,7 @@ export const CDG: Airport = {
   iata: 'CDG',
   airport: 'Paris Charles de Gaulle Airport',
   city: 'Paris',
-  country_code: 'FR',
+  countryCode: 'FR',
   latitude: 49.0032,
   longitude: 2.567,
 }
@@ -18,7 +18,7 @@ export const BCN: Airport = {
   iata: 'BCN',
   airport: 'Barcelona El Prat Airport',
   city: 'Barcelona',
-  country_code: 'ES',
+  countryCode: 'ES',
   latitude: 41.303,
   longitude: 2.0759,
 }
@@ -27,7 +27,7 @@ export const LHR: Airport = {
   iata: 'LHR',
   airport: 'London Heathrow Airport',
   city: 'London',
-  country_code: 'GB',
+  countryCode: 'GB',
   latitude: 51.4696,
   longitude: -0.4536,
 }

@@ -18,8 +18,8 @@ const mapToAirport = (airport: AirportData.Airport): Airport => ({
   iata: airport.iata,
   airport: airport.airport,
   city: airport.city,
-  country_code: airport.country_code,
-  city_code: airport.city_code,
+  countryCode: airport.country_code,
+  cityCode: airport.city_code,
   latitude: airport.latitude,
   longitude: airport.longitude,
 })
