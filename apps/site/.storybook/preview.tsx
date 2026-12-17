@@ -1,6 +1,8 @@
 import type { Preview } from '@storybook/nextjs'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import i18next from 'i18next'
 import { initialize, mswLoader } from 'msw-storybook-addon'
+import { useState, type PropsWithChildren } from 'react'
 import '../src/design-system/marianne.css'
 import '../src/locales/initClient'
 import '../src/styles/globals.css'
@@ -38,11 +40,31 @@ const preview: Preview = {
       return Story()
     },
     (Story) => (
-      <div className="font-sans">
-        <Story />
-      </div>
+      <QueryClientProviderWrapper>
+        <div className="font-sans">
+          <Story />
+        </div>
+      </QueryClientProviderWrapper>
     ),
   ],
 }
 
 export default preview
+
+function QueryClientProviderWrapper({ children }: PropsWithChildren) {
+  const [queryClient] = useState(
+    () =>
+      new QueryClient({
+        defaultOptions: {
+          queries: {
+            refetchOnWindowFocus: false,
+            retry: 1,
+          },
+        },
+      })
+  )
+
+  return (
+    <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+  )
+}

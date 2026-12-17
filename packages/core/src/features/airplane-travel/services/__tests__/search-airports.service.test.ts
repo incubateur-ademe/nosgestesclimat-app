@@ -1,5 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { failure, success } from '../../../../lib/result.ts'
 import type * as AirportDataLoadErrorModule from '../../errors/airport-data-load.error.ts'
+import type * as AirportSearchErrorModule from '../../errors/airport-search.error.ts'
 import type * as AirportSearchService from '../search-airports.service.ts'
 
 const airportDataMock = vi.hoisted(() => ({
@@ -31,6 +33,7 @@ const EXPECTED_CDG = {
 describe('searchAirports', () => {
   let service: typeof AirportSearchService
   let AirportDataLoadError: typeof AirportDataLoadErrorModule.AirportDataLoadError
+  let AirportSearchError: typeof AirportSearchErrorModule.AirportSearchError
 
   beforeEach(async () => {
     vi.resetModules()
@@ -52,6 +55,8 @@ describe('searchAirports', () => {
     service = await import('../search-airports.service.ts')
     ;({ AirportDataLoadError } =
       await import('../../errors/airport-data-load.error.ts'))
+    ;({ AirportSearchError } =
+      await import('../../errors/airport-search.error.ts'))
   })
 
   afterEach(() => {
@@ -67,7 +72,7 @@ describe('searchAirports', () => {
 
     expect(airportDataMock.importCount).toBe(1)
     expect(airportDataMock.search).toHaveBeenCalledWith('Paris', { limit: 10 })
-    expect(result).toEqual([EXPECTED_CDG])
+    expect(result).toEqual(success([EXPECTED_CDG]))
   })
 
   it('passes the query unchanged and overrides the limit', async () => {
@@ -85,8 +90,8 @@ describe('searchAirports', () => {
     ])
 
     expect(airportDataMock.importCount).toBe(1)
-    expect(first).toEqual([EXPECTED_CDG])
-    expect(second).toEqual([EXPECTED_CDG])
+    expect(first).toEqual(success([EXPECTED_CDG]))
+    expect(second).toEqual(success([EXPECTED_CDG]))
     expect(airportDataMock.search).toHaveBeenCalledTimes(2)
   })
 
@@ -99,30 +104,34 @@ describe('searchAirports', () => {
 
   it('resets the cache after an import failure and retries on the next call', async () => {
     airportDataMock.failImport = true
-    const failure: unknown = await service
-      .searchAirports('Paris')
-      .catch((error: unknown): unknown => error)
+    const result = await service.searchAirports('Paris')
 
-    expect(failure).toBeInstanceOf(AirportDataLoadError)
-    const cause = failure instanceof Error ? failure.cause : null
-    expect(cause).toBeInstanceOf(Error)
+    expect(result.success).toBe(false)
+    if (result.success) throw new Error('Expected a failure')
+    expect(result.error).toBeInstanceOf(AirportDataLoadError)
+    expect(result.error.cause).toBeInstanceOf(Error)
     expect(airportDataMock.importCount).toBe(1)
 
     airportDataMock.failImport = false
-    await expect(service.searchAirports('Paris')).resolves.toEqual([
-      EXPECTED_CDG,
-    ])
+    await expect(service.searchAirports('Paris')).resolves.toEqual(
+      success([EXPECTED_CDG])
+    )
     expect(airportDataMock.importCount).toBe(2)
   })
 
-  it('does not invalidate the module cache when a search rejects', async () => {
+  it('does not invalidate the module cache when a search fails', async () => {
     const searchFailure = new Error('Search failed')
     airportDataMock.search.mockRejectedValueOnce(searchFailure)
 
-    await expect(service.searchAirports('pa')).rejects.toBe(searchFailure)
+    const result = await service.searchAirports('pa')
+
+    expect(result).toEqual(failure(expect.any(AirportSearchError)))
+    expect(result).toMatchObject({ error: { cause: searchFailure } })
 
     airportDataMock.search.mockResolvedValueOnce([CDG])
-    await expect(service.searchAirports('pa')).resolves.toEqual([EXPECTED_CDG])
+    await expect(service.searchAirports('pa')).resolves.toEqual(
+      success([EXPECTED_CDG])
+    )
     expect(airportDataMock.importCount).toBe(1)
   })
 })

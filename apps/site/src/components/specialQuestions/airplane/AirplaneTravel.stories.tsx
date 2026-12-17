@@ -12,15 +12,15 @@ import type {
   PartialAirplaneTravel,
 } from './airplaneTravel/types'
 
-interface ControlledAirplaneTravelProps {
+interface AirplaneTravelControllerProps {
   initialTravel: PartialAirplaneTravel
   initialMode?: AirplaneTravelMode
 }
 
-function ControlledAirplaneTravel({
+function AirplaneTravelController({
   initialTravel,
   initialMode = 'edit',
-}: ControlledAirplaneTravelProps) {
+}: AirplaneTravelControllerProps) {
   const [travel, setTravel] = useState(initialTravel)
   const [mode, setMode] = useState<AirplaneTravelMode>(initialMode)
 
@@ -36,9 +36,9 @@ function ControlledAirplaneTravel({
   )
 }
 
-const meta: Meta<typeof ControlledAirplaneTravel> = {
+const meta: Meta<typeof AirplaneTravelController> = {
   title: 'Special Questions/Airplane/AirplaneTravel',
-  component: ControlledAirplaneTravel,
+  component: AirplaneTravelController,
   parameters: {
     layout: 'centered',
   },
@@ -47,7 +47,7 @@ const meta: Meta<typeof ControlledAirplaneTravel> = {
 
 export default meta
 
-type Story = StoryObj<typeof ControlledAirplaneTravel>
+type Story = StoryObj<typeof AirplaneTravelController>
 
 export const EmptyEdit: Story = {
   args: {
