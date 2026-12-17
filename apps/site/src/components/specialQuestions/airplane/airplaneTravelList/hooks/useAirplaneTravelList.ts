@@ -46,7 +46,7 @@ export function useAirplaneTravelList({
     [travels]
   )
 
-  const [modeOverrides, setModeOverrides] = useState<
+  const [viewModes, setViewModes] = useState<
     Record<string, AirplaneTravelMode>
   >({})
 
@@ -58,11 +58,11 @@ export function useAirplaneTravelList({
           // Force edit mode if only one item
           travelsDisplayed.length === 1
             ? 'edit'
-            : (modeOverrides[travel.id] ??
+            : (viewModes[travel.id] ??
               getAirplaneTravelViewMode('minified', travel)),
         ])
       ),
-    [travelsDisplayed, modeOverrides]
+    [travelsDisplayed, viewModes]
   )
 
   const [focusTravelId, setFocusTravelId] = useState<string | null>(null)
@@ -85,8 +85,8 @@ export function useAirplaneTravelList({
         ? getAirplaneTravelViewMode(modes[travel.id] ?? 'edit', travel)
         : null
 
-      setModeOverrides((previousOverrides) => ({
-        ...previousOverrides,
+      setViewModes((previousViewModes) => ({
+        ...previousViewModes,
         [id]: mode,
       }))
 
@@ -119,7 +119,7 @@ export function useAirplaneTravelList({
     )
     const nextTravels = [...travelsDisplayed, newTravel]
 
-    setModeOverrides({ [newTravel.id]: 'edit' })
+    setViewModes({ [newTravel.id]: 'edit' })
     setFocusTravelId(newTravel.id)
     onChange(nextTravels)
   }, [canAddTravel, travelsDisplayed, onChange])
