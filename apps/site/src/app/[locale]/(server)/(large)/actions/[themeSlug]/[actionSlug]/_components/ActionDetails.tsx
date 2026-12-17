@@ -22,6 +22,8 @@ interface Props {
   otherThemeActions: MaybePersonalizedAction[]
   locale: Locale
   from?: ActionFrom
+  /** Rendered between the header and the sections, e.g. the commitment banner */
+  afterHeader?: React.ReactNode
 }
 
 /**
@@ -32,6 +34,7 @@ export function ActionDetails({
   otherThemeActions,
   locale,
   from,
+  afterHeader,
 }: Props) {
   const themeClasses = classNames[action.theme.key]
 
@@ -82,6 +85,8 @@ export function ActionDetails({
           </div>
         ) : null}
       </header>
+
+      {afterHeader}
 
       <div className="mb-10 grid gap-10 md:grid-cols-2 [&>*:last-child:nth-child(even)]:col-span-full">
         <Section
