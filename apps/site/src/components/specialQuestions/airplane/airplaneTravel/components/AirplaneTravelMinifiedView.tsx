@@ -34,7 +34,7 @@ export default function AirplaneTravelMinifiedView({
   const subtitleId = `airplane-travel-subtitle-${id}`
 
   return (
-    <div className="relative flex w-full flex-col gap-12 sm:flex-row sm:items-center sm:justify-between">
+    <div className="relative flex w-full flex-col gap-2 sm:flex-row sm:items-center sm:justify-between md:gap-12">
       <div className="flex min-w-0 items-center gap-4">
         <span className="bg-primary-200 flex size-12 shrink-0 items-center justify-center rounded-full">
           <Plane aria-hidden="true" className="text-primary-700 size-6" />

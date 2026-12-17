@@ -17,6 +17,7 @@ import { cn } from '@/utils/cn'
 import { defaultInputStyleClassNames } from './TextInput'
 import {
   getAirportLabel,
+  getAirportOptionLabel,
   useAirportComboBox,
 } from './airportComboBox/useAirportComboBox'
 
@@ -157,8 +158,11 @@ export default function AirportComboBox({
               <ComboboxItem
                 key={airport.iata}
                 value={airport}
+                title={getAirportOptionLabel(airport)}
                 className="data-highlighted:bg-primary-100 cursor-pointer rounded-md py-3 pr-4 pl-4 text-base">
-                <span className="truncate">{getAirportLabel(airport)}</span>
+                <span className="truncate">
+                  {getAirportOptionLabel(airport)}
+                </span>
               </ComboboxItem>
             )}
           </ComboboxList>

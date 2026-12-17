@@ -223,6 +223,9 @@ function useAirportComboBoxMessages({
 export const getAirportLabel = (airport: Airport) =>
   `${airport.airport.replace(/\s+Airport$/i, '')} (${airport.iata})`
 
+export const getAirportOptionLabel = (airport: Airport) =>
+  `${getAirportLabel(airport)} – ${airport.city}`
+
 const isSearchable = (query: string) => query.trim().length >= 2
 
 const getSearchQuery = (inputValue: string, selected: Airport | null) => {

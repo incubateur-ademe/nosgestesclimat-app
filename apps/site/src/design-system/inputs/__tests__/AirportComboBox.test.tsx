@@ -15,7 +15,10 @@ import * as axe from 'axe-core'
 import type { PropsWithChildren, ReactElement } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import AirportComboBox from '../AirportComboBox'
-import { getAirportLabel } from '../airportComboBox/useAirportComboBox'
+import {
+  getAirportLabel,
+  getAirportOptionLabel,
+} from '../airportComboBox/useAirportComboBox'
 import { CDG } from './fixtures'
 
 const { searchAirportsMock } = vi.hoisted(() => ({
@@ -40,6 +43,7 @@ vi.mock('@/hooks/useClientTranslation', () => ({
 }))
 
 const getLabel = getAirportLabel
+const getOptionLabel = getAirportOptionLabel
 
 const createWrapper = () => {
   const queryClient = new QueryClient({
@@ -102,9 +106,9 @@ describe('AirportComboBox', () => {
     await waitForReady(input)
     await user.type(input, 'paris')
 
-    expect(await screen.findByText(getLabel(CDG))).toBeInTheDocument()
+    expect(await screen.findByText(getOptionLabel(CDG))).toBeInTheDocument()
 
-    await user.click(screen.getByText(getLabel(CDG)))
+    await user.click(screen.getByText(getOptionLabel(CDG)))
 
     expect(onChange).toHaveBeenCalledWith(CDG)
     expect(input).toHaveValue(getLabel(CDG))
@@ -134,7 +138,7 @@ describe('AirportComboBox', () => {
     await waitForReady(input)
     await user.type(input, 'paris')
 
-    await screen.findByText(getLabel(CDG))
+    await screen.findByText(getOptionLabel(CDG))
 
     await user.keyboard('{ArrowDown}{Enter}')
 
@@ -173,7 +177,7 @@ describe('AirportComboBox', () => {
       await Promise.resolve()
     })
 
-    expect(await screen.findByText(getLabel(CDG))).toBeInTheDocument()
+    expect(await screen.findByText(getOptionLabel(CDG))).toBeInTheDocument()
   })
 
   it('keeps the selected value when the input is edited', async () => {
@@ -220,7 +224,7 @@ describe('AirportComboBox', () => {
 
     await user.click(input)
 
-    expect(await screen.findByText(getLabel(CDG))).toBeInTheDocument()
+    expect(await screen.findByText(getOptionLabel(CDG))).toBeInTheDocument()
     expect(searchAirportsMock).not.toHaveBeenCalled()
   })
 
@@ -233,7 +237,7 @@ describe('AirportComboBox', () => {
     })
     await waitForReady(input)
     await user.type(input, 'paris')
-    await screen.findByText(getLabel(CDG))
+    await screen.findByText(getOptionLabel(CDG))
 
     const results = await axe.run(document.body, {
       rules: {

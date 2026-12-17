@@ -54,7 +54,7 @@ export default function AirplaneTravel({
       ref={sectionRef}
       aria-labelledby={titleId}
       className={cn(
-        'relative w-full rounded-2xl border p-6 transition-colors duration-200 motion-reduce:transition-none',
+        'relative w-full rounded-2xl border p-4 transition-colors duration-200 motion-reduce:transition-none md:p-6',
         isMinified
           ? 'border-primary-100 bg-primary-50 has-[[data-airplane-travel-edit]:hover]:border-primary-500'
           : 'border-slate-200 bg-white',
