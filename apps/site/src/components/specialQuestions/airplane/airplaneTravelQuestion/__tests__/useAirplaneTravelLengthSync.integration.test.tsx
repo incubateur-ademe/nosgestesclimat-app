@@ -13,7 +13,7 @@ import {
   BCN,
   CDG,
   createCompleteAirplaneTravel,
-} from '../../airplaneTravel/fixtures'
+} from '@nosgestesclimat/core/features/airplane-travel/fixtures'
 import { AIRPLANE_TRAVEL_ANNUAL_QUESTION } from '../constants'
 import { useAirplaneTravelLengthSync } from '../useAirplaneTravelLengthSync'
 

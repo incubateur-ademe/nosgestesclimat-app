@@ -7,7 +7,11 @@ import { act, renderHook } from '@testing-library/react'
 import { useState } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 
-import { BCN, CDG, createAirplaneTravel as createTravel } from '../../fixtures'
+import {
+  BCN,
+  CDG,
+  createAirplaneTravel as createTravel,
+} from '@nosgestesclimat/core/features/airplane-travel/fixtures'
 import type { AirplaneTravelMode } from '../../types'
 import {
   getAirplaneTravelRoute,

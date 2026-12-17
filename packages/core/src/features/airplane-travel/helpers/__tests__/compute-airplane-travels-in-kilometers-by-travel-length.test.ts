@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
+import { BCN, CDG, createEquatorAirport } from '../../fixtures.ts'
 import type { AirplaneTravel } from '../../types/airplane-travel.type.ts'
 import { computeAirplaneTravelsInKilometersByTravelLength } from '../compute-airplane-travels-in-kilometers-by-travel-length.ts'
 import { computeAirplaneTravelsInKilometers } from '../compute-airplane-travels-in-kilometers.ts'
-import { BCN, CDG, createEquatorAirport } from './fixtures.ts'
 
 const EQUATOR_START = createEquatorAirport('E00', 0)
 const EQUATOR_13 = createEquatorAirport('E13', 13)

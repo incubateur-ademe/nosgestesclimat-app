@@ -1,5 +1,9 @@
 import { AirportDataLoadError } from '@nosgestesclimat/core/features/airplane-travel/errors/airport-data-load.error'
 import { AirportSearchError } from '@nosgestesclimat/core/features/airplane-travel/errors/airport-search.error'
+import {
+  CDG,
+  LHR,
+} from '@nosgestesclimat/core/features/airplane-travel/fixtures'
 import type * as AirportSearchService from '@nosgestesclimat/core/features/airplane-travel/services/search-airports.service'
 import type { Airport } from '@nosgestesclimat/core/features/airplane-travel/types/airport.type'
 import { failure, success, type Result } from '@nosgestesclimat/core/lib/result'
@@ -7,7 +11,6 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, renderHook, waitFor } from '@testing-library/react'
 import type { PropsWithChildren } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { CDG, LHR } from '../__tests__/fixtures'
 import { getAirportLabel, useAirportComboBox } from './useAirportComboBox'
 
 const { searchAirportsMock } = vi.hoisted(() => ({

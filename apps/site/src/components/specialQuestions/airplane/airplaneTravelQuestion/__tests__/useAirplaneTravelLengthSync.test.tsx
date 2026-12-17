@@ -2,13 +2,13 @@ import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import { act, renderHook } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { computeAirplaneTravelsInKilometersByTravelLength } from '@nosgestesclimat/core/features/airplane-travel/helpers/compute-airplane-travels-in-kilometers-by-travel-length'
 import {
   BCN,
   CDG,
   createCompleteAirplaneTravel,
   createEquatorAirport,
-} from '../../airplaneTravel/fixtures'
+} from '@nosgestesclimat/core/features/airplane-travel/fixtures'
+import { computeAirplaneTravelsInKilometersByTravelLength } from '@nosgestesclimat/core/features/airplane-travel/helpers/compute-airplane-travels-in-kilometers-by-travel-length'
 import { AIRPLANE_TRAVEL_ANNUAL_QUESTION } from '../constants'
 import { useAirplaneTravelLengthSync } from '../useAirplaneTravelLengthSync'
 

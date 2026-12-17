@@ -1,4 +1,5 @@
 import { AirportDataLoadError } from '@nosgestesclimat/core/features/airplane-travel/errors/airport-data-load.error'
+import { CDG } from '@nosgestesclimat/core/features/airplane-travel/fixtures'
 import type * as AirportSearchService from '@nosgestesclimat/core/features/airplane-travel/services/search-airports.service'
 import type { Airport } from '@nosgestesclimat/core/features/airplane-travel/types/airport.type'
 import { failure, success, type Result } from '@nosgestesclimat/core/lib/result'
@@ -19,7 +20,6 @@ import {
   getAirportLabel,
   getAirportOptionLabel,
 } from '../airportComboBox/useAirportComboBox'
-import { CDG } from './fixtures'
 
 const { searchAirportsMock } = vi.hoisted(() => ({
   searchAirportsMock: vi.fn(),

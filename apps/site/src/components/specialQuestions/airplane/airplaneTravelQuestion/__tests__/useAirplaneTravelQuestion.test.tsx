@@ -2,7 +2,11 @@ import { safeLocalStorage } from '@/utils/browser/safeLocalStorage'
 import { act, renderHook } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { BCN, CDG, createAirplaneTravel } from '../../airplaneTravel/fixtures'
+import {
+  BCN,
+  CDG,
+  createAirplaneTravel,
+} from '@nosgestesclimat/core/features/airplane-travel/fixtures'
 import { getAirplaneTravelStorageKey } from '../airplaneTravelStorage'
 import { AIRPLANE_TRAVEL_ANNUAL_QUESTION } from '../constants'
 import {

@@ -5,9 +5,13 @@ import type { PropsWithChildren, ReactElement } from 'react'
 import { useState } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 
-import AirplaneTravelList from '../AirplaneTravelList'
-import { BCN, CDG, createAirplaneTravel } from '../airplaneTravel/fixtures'
+import {
+  BCN,
+  CDG,
+  createAirplaneTravel,
+} from '@nosgestesclimat/core/features/airplane-travel/fixtures'
 import type { PartialAirplaneTravel } from '../airplaneTravel/types'
+import AirplaneTravelList from '../AirplaneTravelList'
 
 vi.mock('@/hooks/useClientTranslation', () => ({
   useClientTranslation: () => ({

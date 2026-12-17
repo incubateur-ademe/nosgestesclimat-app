@@ -6,7 +6,7 @@ import AirplaneTravel from './AirplaneTravel'
 import {
   COMPLETE_TRAVEL,
   EMPTY_TRAVEL,
-} from './airplaneTravel/fixtures'
+} from '@nosgestesclimat/core/features/airplane-travel/fixtures'
 import type { PartialAirplaneTravel } from '@nosgestesclimat/core/features/airplane-travel/types/airplane-travel.type'
 
 import type { AirplaneTravelMode } from './airplaneTravel/types'

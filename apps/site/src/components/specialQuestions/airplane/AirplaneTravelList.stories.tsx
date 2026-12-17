@@ -8,7 +8,7 @@ import {
   CDG,
   LHR,
   createAirplaneTravel,
-} from './airplaneTravel/fixtures'
+} from '@nosgestesclimat/core/features/airplane-travel/fixtures'
 import type { PartialAirplaneTravel } from '@nosgestesclimat/core/features/airplane-travel/types/airplane-travel.type'
 
 const EMPTY_TRAVELS: PartialAirplaneTravel[] = []

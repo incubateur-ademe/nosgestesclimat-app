@@ -7,7 +7,7 @@ import {
   BCN,
   CDG,
   createAirplaneTravel as createTravel,
-} from '../../../airplaneTravel/fixtures'
+} from '@nosgestesclimat/core/features/airplane-travel/fixtures'
 import { useAirplaneTravelList } from '../useAirplaneTravelList'
 
 const COMPLETE_TRAVEL: PartialAirplaneTravel = createTravel({

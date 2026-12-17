@@ -1,15 +1,13 @@
 import {
   DEFAULT_AIRPLANE_TRAVEL_COUNT,
   DEFAULT_AIRPLANE_TRAVEL_TYPE,
-} from '@nosgestesclimat/core/features/airplane-travel/constants/airplane-travel'
+} from './constants/airplane-travel.ts'
 import type {
   AirplaneTravel,
   PartialAirplaneTravel,
-} from '@nosgestesclimat/core/features/airplane-travel/types/airplane-travel.type'
-import type { Airport } from '@nosgestesclimat/core/features/airplane-travel/types/airport.type'
+} from './types/airplane-travel.type.ts'
+import type { Airport } from './types/airport.type.ts'
 
-// Keep in sync with packages/core/src/features/airplane-travel/helpers/__tests__/fixtures.ts
-// (core test fixtures are excluded from the package build)
 export const CDG: Airport = {
   iata: 'CDG',
   airport: 'Paris Charles de Gaulle Airport',
