@@ -1,16 +1,49 @@
 name: Quality Control
 
 on:
-  push:
-    branches: [main]
   pull_request:
 
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
 jobs:
+  changes:
+    name: Detect changes
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: read
+    outputs:
+      code: ${{ steps.filter.outputs.code == 'true' || steps.filter.outputs.ci == 'true' }}
+    steps:
+      - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
+        id: filter
+        with:
+          predicate-quantifier: every
+          filters: |
+            code:
+              - '**'
+              - '!**/*.md'
+              - '!LICENSE'
+              - '!.github/**'
+              - '!.vscode/**'
+              - '!.devcontainer/**'
+              - '!.worktreeinclude'
+              - '!infra/**'
+            ci:
+              - '.github/{actions/**,e2e-local.env,workflows/common:quality-control.yml}'
+
   quality-control:
     name: Quality Control job
+    needs: changes
+    # A skipped job counts as passed for required checks: if the change
+    # detection fails, the job runs.
+    if: >-
+      !cancelled() &&
+      (needs.changes.result != 'success' || needs.changes.outputs.code == 'true')
     runs-on: ubuntu-latest
     timeout-minutes: 15
 
