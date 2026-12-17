@@ -66,6 +66,11 @@ export class ActionsCatalogue {
       })
   }
 
+  /** « Voir "<title>" »: the link of a highlighted card to its detail page. */
+  highlightedActionLink(card: Locator, title: string) {
+    return card.getByRole('link', { name: `Voir "${title}"`, exact: true })
+  }
+
   /** « Voir l'action "<title>" »: the link of a card to its detail page. */
   actionLink(scope: Locator | Page, title: string) {
     return scope.getByRole('link', {
