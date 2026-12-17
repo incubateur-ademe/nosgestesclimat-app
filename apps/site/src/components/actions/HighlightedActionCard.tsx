@@ -93,7 +93,11 @@ export default async function HighlightedActionCard({
           </ButtonLinkServer>
 
           {action.assessment && (
-            <CommitToActionButton action={action} className="md:w-auto" />
+            <CommitToActionButton
+              action={action}
+              className="md:w-auto"
+              from="action_catalogue_page"
+            />
           )}
         </div>
       </div>

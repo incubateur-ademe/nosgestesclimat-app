@@ -38,7 +38,7 @@ export default async function ActionDrawerSlot({ searchParams, from }: Props) {
         action.assessment ? (
           <CommitToActionButton
             action={action}
-            from="modal"
+            from="action_details_modal"
             buttonVariant="filled"
             className="w-full sm:w-72"
           />

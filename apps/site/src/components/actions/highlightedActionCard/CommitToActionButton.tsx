@@ -20,14 +20,14 @@ interface Props {
   action: PersonalizedAction
   className?: string
   buttonVariant?: Extract<ButtonVariant, 'filled' | 'outlined'>
-  from?: ActionCommitFrom
+  from: ActionCommitFrom
 }
 
 export default function CommitToActionButton({
   action,
   className,
   buttonVariant = 'outlined',
-  from = 'catalogue',
+  from,
 }: Props) {
   const { t } = useClientTranslation()
 
