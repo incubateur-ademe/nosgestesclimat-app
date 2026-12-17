@@ -9,7 +9,11 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 
-import { BCN, CDG, createAirplaneTravel } from '../../airplaneTravel/fixtures'
+import {
+  BCN,
+  CDG,
+  createCompleteAirplaneTravel,
+} from '../../airplaneTravel/fixtures'
 import { AIRPLANE_TRAVEL_ANNUAL_QUESTION } from '../constants'
 import { useAirplaneTravelLengthSync } from '../useAirplaneTravelLengthSync'
 
@@ -18,7 +22,7 @@ const SHORT_HAUL_KM_RULE =
   'transport . avion . court courrier . km' as DottedName
 const SHORT_HAUL_EMISSION_PER_KM = 0.3
 
-const SHORT_TRAVEL: AirplaneTravel = createAirplaneTravel({
+const SHORT_TRAVEL: AirplaneTravel = createCompleteAirplaneTravel({
   id: 'travel-short',
   departure: CDG,
   destination: BCN,

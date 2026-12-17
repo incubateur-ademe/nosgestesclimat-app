@@ -1,7 +1,4 @@
-import type {
-  AirplaneTravel,
-  CompleteAirplaneTravel,
-} from '../types/airplane-travel.type.ts'
+import type { AirplaneTravel } from '../types/airplane-travel.type.ts'
 import {
   AIRPLANE_TRAVEL_LONG_FLIGHT_THRESHOLD_KM,
   computeAirplaneTravelInKilometers,
@@ -13,11 +10,6 @@ export interface AirplaneTravelsInKilometersByTravelLength {
   mediumLongHaulKilometers: number
 }
 
-const isAirplaneTravelComplete = (
-  travel: AirplaneTravel
-): travel is CompleteAirplaneTravel =>
-  travel.departure !== null && travel.destination !== null
-
 export const computeAirplaneTravelsInKilometersByTravelLength = (
   travels: AirplaneTravel[]
 ): AirplaneTravelsInKilometersByTravelLength => {
@@ -25,8 +17,6 @@ export const computeAirplaneTravelsInKilometersByTravelLength = (
   let mediumLongHaulKilometers = 0
 
   travels.forEach((travel) => {
-    if (!isAirplaneTravelComplete(travel)) return
-
     const oneWayDistance =
       computeAirplaneTravelOneWayDistanceInKilometers(travel)
     const travelKilometers = computeAirplaneTravelInKilometers(

@@ -6,7 +6,7 @@ import { computeAirplaneTravelsInKilometersByTravelLength } from '@nosgestesclim
 import {
   BCN,
   CDG,
-  createAirplaneTravel,
+  createCompleteAirplaneTravel,
   createEquatorAirport,
 } from '../../airplaneTravel/fixtures'
 import { AIRPLANE_TRAVEL_ANNUAL_QUESTION } from '../constants'
@@ -18,7 +18,7 @@ const SHORT_HAUL_KM_RULENAME =
 const MEDIUM_LONG_HAUL_KM_RULENAME =
   'transport . avion . moyen et long courrier . km' as DottedName
 
-const SHORT_TRAVEL = createAirplaneTravel({
+const SHORT_TRAVEL = createCompleteAirplaneTravel({
   id: 'travel-short',
   departure: CDG,
   destination: BCN,
@@ -26,7 +26,7 @@ const SHORT_TRAVEL = createAirplaneTravel({
   count: 2,
 })
 
-const LONG_TRAVEL = createAirplaneTravel({
+const LONG_TRAVEL = createCompleteAirplaneTravel({
   id: 'travel-long',
   departure: createEquatorAirport('E00', 0),
   destination: createEquatorAirport('E14', 14),

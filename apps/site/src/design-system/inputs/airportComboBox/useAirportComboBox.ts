@@ -1,18 +1,26 @@
 'use client'
 
 import { useClientTranslation } from '@/hooks/useClientTranslation'
-import { AirportDataLoadError } from '@nosgestesclimat/core/features/airports/errors/airport-data-load.error'
-import { searchAirports } from '@nosgestesclimat/core/features/airports/services/search-airports.service'
-import type { Airport } from '@nosgestesclimat/core/features/airports/types/airport.type'
-import { useCallback, useEffect, useId, useState } from 'react'
+import { AirportDataLoadError } from '@nosgestesclimat/core/features/airplane-travel/errors/airport-data-load.error'
+import { AirportSearchError } from '@nosgestesclimat/core/features/airplane-travel/errors/airport-search.error'
+import {
+  searchAirports,
+  type SearchAirportsError,
+} from '@nosgestesclimat/core/features/airplane-travel/services/search-airports.service'
+import type { Airport } from '@nosgestesclimat/core/features/airplane-travel/types/airport.type'
+import { failure, success, type Result } from '@nosgestesclimat/core/lib/result'
+import { useQuery } from '@tanstack/react-query'
+import { useCallback, useId, useState } from 'react'
 
 interface UseAirportComboBoxOptions {
   defaultValue?: Airport | null
-  onChange?: (airport: Airport) => void
+  onChange?: (airport: Airport | null) => void
   placeholder?: string
   helperText?: string
   error?: string
 }
+
+type AirportSearchState = 'IS_PENDING' | Result<Airport[], SearchAirportsError>
 
 export function useAirportComboBox({
   defaultValue = null,
@@ -21,14 +29,62 @@ export function useAirportComboBox({
   helperText,
   error,
 }: UseAirportComboBoxOptions = {}) {
-  const { t } = useClientTranslation()
-  const id = useId()
-  const inputId = `airport-combobox-${id}`
-  const labelId = `airport-combobox-label-${id}`
-  const helperTextId = `airport-combobox-helper-${id}`
-  const errorId = `airport-combobox-error-${id}`
-  const loadErrorId = `airport-combobox-load-error-${id}`
+  const state = useAirportComboBoxState({ defaultValue, onChange })
 
+  const searchResult = useAirportSearch({ query: state.searchQuery })
+  const isBusy = searchResult === 'IS_PENDING'
+  const airports =
+    searchResult === 'IS_PENDING' || !searchResult.success
+      ? []
+      : searchResult.data
+  const loadError =
+    searchResult !== 'IS_PENDING' &&
+    !searchResult.success &&
+    searchResult.error instanceof AirportDataLoadError
+
+  const a11y = useAirportComboBoxA11y({
+    helperText,
+    error,
+    loadError,
+  })
+
+  const messages = useAirportComboBoxMessages({
+    placeholder,
+    isBusy,
+    canSearch: state.canSearch,
+    loadError,
+  })
+
+  const results = getDisplayedAirports({
+    searchQuery: state.searchQuery,
+    searchResults: airports,
+    isOpen: state.isOpen,
+    selectedAirport: state.selectedAirport,
+    selectedLabel: state.selectedLabel,
+    inputValue: state.inputValue,
+  })
+
+  return {
+    ...a11y,
+    ...messages,
+    loadError,
+    isBusy,
+    canSearch: state.canSearch,
+    inputValue: state.inputValue,
+    results,
+    selectedAirport: state.selectedAirport,
+    isOpen: state.isOpen,
+    handleOpenChange: state.handleOpenChange,
+    handleInputValueChange: state.handleInputValueChange,
+    handleValueChange: state.handleValueChange,
+    handleInputBlur: state.handleInputBlur,
+  }
+}
+
+function useAirportComboBoxState({
+  defaultValue = null,
+  onChange,
+}: Pick<UseAirportComboBoxOptions, 'defaultValue' | 'onChange'> = {}) {
   const [selectedAirport, setSelectedAirport] = useState<Airport | null>(
     defaultValue
   )
@@ -36,34 +92,12 @@ export function useAirportComboBox({
     defaultValue ? getAirportLabel(defaultValue) : ''
   )
   const [isOpen, setIsOpen] = useState(false)
-  const [loadError, setLoadError] = useState(false)
 
-  const searchQuery = getSearchQuery(inputValue, selectedAirport)
   const selectedLabel = selectedAirport
     ? getAirportLabel(selectedAirport)
     : null
-  const {
-    results: searchResults,
-    isLoading: isSearching,
-    error: searchError,
-  } = useAirportSearch({ query: searchQuery })
-
-  useEffect(() => {
-    if (searchError instanceof AirportDataLoadError) {
-      // The request hooks expose failures as state; closing the popup and
-      // raising the alert is the error policy owned by this hook.
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setIsOpen(false)
-      setLoadError(true)
-    }
-  }, [searchError])
-
-  const results = getDisplayedAirports({
-    isOpen,
-    inputValue,
-    selectedAirport,
-    searchResults,
-  })
+  const searchQuery = getSearchQuery(inputValue, selectedAirport)
+  const canSearch = searchQuery !== ''
 
   const restoreSelectedLabel = useCallback(() => {
     setInputValue(selectedAirport ? getAirportLabel(selectedAirport) : '')
@@ -71,26 +105,16 @@ export function useAirportComboBox({
 
   const handleValueChange = useCallback(
     (airport: Airport | null) => {
-      if (!airport) return
-
       setSelectedAirport(airport)
-      setInputValue(getAirportLabel(airport))
-      setLoadError(false)
+      setInputValue(airport ? getAirportLabel(airport) : '')
       onChange?.(airport)
     },
     [onChange]
   )
 
-  const handleInputValueChange = useCallback(
-    (nextValue: string) => {
-      setInputValue(nextValue)
-
-      if (getSearchQuery(nextValue, selectedAirport)) {
-        setLoadError(false)
-      }
-    },
-    [selectedAirport]
-  )
+  const handleInputValueChange = useCallback((nextValue: string) => {
+    setInputValue(nextValue)
+  }, [])
 
   const handleOpenChange = useCallback(
     (nextIsOpen: boolean) => {
@@ -99,18 +123,55 @@ export function useAirportComboBox({
       if (!nextIsOpen) {
         // If no new option was selected
         restoreSelectedLabel()
-        return
-      }
-
-      if (selectedLabel !== null && inputValue === selectedLabel) {
-        setLoadError(false)
       }
     },
-    [inputValue, restoreSelectedLabel, selectedLabel]
+    [restoreSelectedLabel]
   )
 
-  const canSearch = searchQuery !== ''
-  const isBusy = isSearching && canSearch
+  return {
+    selectedAirport,
+    selectedLabel,
+    inputValue,
+    isOpen,
+    searchQuery,
+    canSearch,
+    handleValueChange,
+    handleInputValueChange,
+    handleOpenChange,
+    handleInputBlur: restoreSelectedLabel,
+  }
+}
+
+function useAirportSearch({ query }: { query: string }): AirportSearchState {
+  const search = useQuery({
+    queryKey: ['airports', 'search', query],
+    queryFn: () => searchAirports(query),
+    enabled: query !== '',
+    retry: false,
+    staleTime: (query) => (query.state.data?.success === false ? 0 : Infinity),
+  })
+
+  if (query === '') return success([])
+  if (search.isPending) return 'IS_PENDING'
+  if (search.isError) return failure(new AirportSearchError(search.error))
+
+  return search.data
+}
+
+function useAirportComboBoxA11y({
+  helperText,
+  error,
+  loadError,
+}: Pick<UseAirportComboBoxOptions, 'helperText' | 'error'> & {
+  loadError: boolean
+}) {
+  const id = useId()
+  const inputId = `airport-combobox-${id}`
+  const labelId = `airport-combobox-label-${id}`
+  const helperTextId = `airport-combobox-helper-${id}`
+  const errorId = `airport-combobox-error-${id}`
+  const loadErrorId = `airport-combobox-load-error-${id}`
+
   const describedBy =
     [
       helperText ? helperTextId : null,
@@ -119,114 +180,48 @@ export function useAirportComboBox({
     ]
       .filter(Boolean)
       .join(' ') || undefined
-  const emptyMessage = (() => {
-    if (loadError) return null
 
+  return { inputId, labelId, helperTextId, errorId, loadErrorId, describedBy }
+}
+
+function useAirportComboBoxMessages({
+  placeholder,
+  isBusy,
+  canSearch,
+  loadError,
+}: Pick<UseAirportComboBoxOptions, 'placeholder'> & {
+  isBusy: boolean
+  canSearch: boolean
+  loadError: boolean
+}) {
+  const { t } = useClientTranslation()
+
+  let emptyMessage: string | null = null
+  if (!loadError) {
     if (isBusy) {
-      return t('airportComboBox.searching', 'Recherche…')
-    }
-
-    if (!canSearch) {
-      return t(
+      emptyMessage = t('airportComboBox.searching', 'Recherche…')
+    } else if (!canSearch) {
+      emptyMessage = t(
         'airportComboBox.hint',
         'Saisir au moins 2 caractères pour rechercher un aéroport'
       )
+    } else {
+      emptyMessage = t('airportComboBox.noResults', 'Aucun aéroport trouvé')
     }
-
-    return t('airportComboBox.noResults', 'Aucun aéroport trouvé')
-  })()
-  const placeholderText =
-    placeholder ??
-    t(
-      'airportComboBox.placeholder',
-      'Tapez une ville ou un code (ex. Paris, CDG)'
-    )
-  const loadErrorMessage = t(
-    'airportComboBox.loadError',
-    'Impossible de charger la liste des aéroports'
-  )
+  }
 
   return {
-    loadError,
-    isBusy,
-    canSearch,
-    inputValue,
-    results,
-    selectedAirport,
-    isOpen,
-    handleOpenChange,
-    handleInputValueChange,
-    handleValueChange,
-    handleInputBlur: restoreSelectedLabel,
-    inputId,
-    labelId,
-    helperTextId,
-    errorId,
-    loadErrorId,
-    describedBy,
     emptyMessage,
-    placeholderText,
-    loadErrorMessage,
-  }
-}
-
-interface AirportSearchState {
-  query: string
-  results: Airport[]
-  error: unknown
-  status: 'success' | 'error'
-}
-
-/** Searches the dataset for the current query and exposes the result list. */
-function useAirportSearch({ query }: { query: string }) {
-  const [state, setState] = useState<AirportSearchState>({
-    query: '',
-    results: [],
-    error: null,
-    status: 'success',
-  })
-
-  useEffect(() => {
-    if (!query) {
-      // Clearing the previous request state avoids replaying a stale result
-      // or error when the same query is entered again later.
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setState((previous) =>
-        previous.query === '' && previous.status === 'success'
-          ? previous
-          : { query: '', results: [], error: null, status: 'success' }
-      )
-      return
-    }
-
-    let cancelled = false
-
-    searchAirports(query).then(
-      (results) => {
-        if (cancelled) return
-        setState({ query, results, error: null, status: 'success' })
-      },
-      (error: unknown) => {
-        if (cancelled) return
-        setState({ query, results: [], error, status: 'error' })
-      }
-    )
-
-    return () => {
-      cancelled = true
-    }
-  }, [query])
-
-  if (!query) {
-    return { results: [], isLoading: false, error: null }
-  }
-
-  const isSettled = state.query === query
-
-  return {
-    results: state.results,
-    isLoading: !isSettled,
-    error: isSettled && state.status === 'error' ? state.error : null,
+    placeholderText:
+      placeholder ??
+      t(
+        'airportComboBox.placeholder',
+        'Tapez une ville ou un code (ex. Paris, CDG)'
+      ),
+    loadErrorMessage: t(
+      'airportComboBox.loadError',
+      'Impossible de charger la liste des aéroports'
+    ),
   }
 }
 
@@ -243,19 +238,23 @@ const getSearchQuery = (inputValue: string, selected: Airport | null) => {
 }
 
 const getDisplayedAirports = ({
-  isOpen,
-  inputValue,
-  selectedAirport,
+  searchQuery,
   searchResults,
+  isOpen,
+  selectedAirport,
+  selectedLabel,
+  inputValue,
 }: {
-  isOpen: boolean
-  inputValue: string
-  selectedAirport: Airport | null
+  searchQuery: string
   searchResults: Airport[]
+  isOpen: boolean
+  selectedAirport: Airport | null
+  selectedLabel: string | null
+  inputValue: string
 }) => {
-  if (getSearchQuery(inputValue, selectedAirport)) return searchResults
+  if (searchQuery) return searchResults
   if (!isOpen || !selectedAirport) return []
-  if (inputValue !== getAirportLabel(selectedAirport)) return []
+  if (inputValue !== selectedLabel) return []
 
   return [selectedAirport]
 }

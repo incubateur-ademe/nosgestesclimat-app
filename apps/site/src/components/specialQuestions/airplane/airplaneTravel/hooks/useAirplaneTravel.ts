@@ -1,18 +1,19 @@
 'use client'
 
+import { isAirplaneTravelComplete } from '@nosgestesclimat/core/features/airplane-travel/helpers/is-airplane-travel-complete'
 import type {
   AirplaneTravel,
   AirplaneTravelType,
-  CompleteAirplaneTravel,
+  PartialAirplaneTravel,
 } from '@nosgestesclimat/core/features/airplane-travel/types/airplane-travel.type'
-import type { Airport } from '@nosgestesclimat/core/features/airports/types/airport.type'
+import type { Airport } from '@nosgestesclimat/core/features/airplane-travel/types/airport.type'
 
 import type { AirplaneTravelMode, AirplaneTravelRoute } from '../types'
 
 interface UseAirplaneTravelOptions {
-  travel: AirplaneTravel
+  travel: PartialAirplaneTravel
   mode: AirplaneTravelMode
-  onChange: (travel: AirplaneTravel) => void
+  onChange: (travel: PartialAirplaneTravel) => void
   onModeChange: (mode: AirplaneTravelMode) => void
   onRemove?: (id: string) => void
 }
@@ -28,11 +29,11 @@ export function useAirplaneTravel({
   const viewMode = getAirplaneTravelViewMode(mode, travel)
   const route = isComplete ? getAirplaneTravelRoute(travel) : null
 
-  const changeDeparture = (departure: Airport) => {
+  const changeDeparture = (departure: Airport | null) => {
     onChange({ ...travel, departure })
   }
 
-  const changeDestination = (destination: Airport) => {
+  const changeDestination = (destination: Airport | null) => {
     onChange({ ...travel, destination })
   }
 
@@ -71,19 +72,14 @@ export function useAirplaneTravel({
 export const getAirportDisplayName = (airport: Airport): string =>
   airport.airport.replace(/\s+Airport$/i, '')
 
-export const isAirplaneTravelComplete = (
-  travel: AirplaneTravel
-): travel is CompleteAirplaneTravel =>
-  travel.departure !== null && travel.destination !== null
-
 export const getAirplaneTravelViewMode = (
   mode: AirplaneTravelMode,
-  travel: AirplaneTravel
+  travel: PartialAirplaneTravel
 ): AirplaneTravelMode =>
   mode === 'minified' && isAirplaneTravelComplete(travel) ? 'minified' : 'edit'
 
 export const getAirplaneTravelRoute = (
-  travel: CompleteAirplaneTravel
+  travel: AirplaneTravel
 ): AirplaneTravelRoute => ({
   from: getAirportDisplayName(travel.departure),
   to: getAirportDisplayName(travel.destination),

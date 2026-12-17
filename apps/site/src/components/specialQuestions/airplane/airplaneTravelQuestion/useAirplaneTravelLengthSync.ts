@@ -4,9 +4,9 @@ import { useSimulator } from '@/providers/simulator/SimulatorProvider'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import type { AirplaneTravelsInKilometersByTravelLength } from '@nosgestesclimat/core/features/airplane-travel/helpers/compute-airplane-travels-in-kilometers-by-travel-length'
 import { computeAirplaneTravelsInKilometersByTravelLength } from '@nosgestesclimat/core/features/airplane-travel/helpers/compute-airplane-travels-in-kilometers-by-travel-length'
+import { isAirplaneTravelComplete } from '@nosgestesclimat/core/features/airplane-travel/helpers/is-airplane-travel-complete'
 import { useCallback } from 'react'
 
-import { isAirplaneTravelComplete } from '../airplaneTravel/hooks/useAirplaneTravel'
 import type { AirplaneTravels } from '../airplaneTravel/types'
 
 const SHORT_HAUL_KM_RULE_NAME: DottedName =

@@ -5,19 +5,19 @@ import AirportComboBox from '@/design-system/inputs/AirportComboBox'
 import { useClientTranslation } from '@/hooks/useClientTranslation'
 import { MIN_AIRPLANE_TRAVEL_COUNT } from '@nosgestesclimat/core/features/airplane-travel/constants/airplane-travel'
 import type {
-  AirplaneTravel,
   AirplaneTravelType,
+  PartialAirplaneTravel,
 } from '@nosgestesclimat/core/features/airplane-travel/types/airplane-travel.type'
-import type { Airport } from '@nosgestesclimat/core/features/airports/types/airport.type'
+import type { Airport } from '@nosgestesclimat/core/features/airplane-travel/types/airport.type'
 import { cn } from 'cn'
 import { Minus, Plus } from 'lucide-react'
 import { useId } from 'react'
 
 interface AirplaneTravelEditViewProps {
-  travel: AirplaneTravel
+  travel: PartialAirplaneTravel
   isDisplayingAllFields: boolean
-  onDepartureChange: (airport: Airport) => void
-  onDestinationChange: (airport: Airport) => void
+  onDepartureChange: (airport: Airport | null) => void
+  onDestinationChange: (airport: Airport | null) => void
   onTypeChange: (type: AirplaneTravelType) => void
   onDecrementCount: () => void
   onIncrementCount: () => void

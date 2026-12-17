@@ -6,15 +6,13 @@ import {
   DEFAULT_AIRPLANE_TRAVEL_COUNT,
   DEFAULT_AIRPLANE_TRAVEL_TYPE,
 } from '@nosgestesclimat/core/features/airplane-travel/constants/airplane-travel'
-import type { AirplaneTravel } from '@nosgestesclimat/core/features/airplane-travel/types/airplane-travel.type'
+import { isAirplaneTravelComplete } from '@nosgestesclimat/core/features/airplane-travel/helpers/is-airplane-travel-complete'
+import type { PartialAirplaneTravel } from '@nosgestesclimat/core/features/airplane-travel/types/airplane-travel.type'
 
-import {
-  getAirplaneTravelViewMode,
-  isAirplaneTravelComplete,
-} from '../../airplaneTravel/hooks/useAirplaneTravel'
+import { getAirplaneTravelViewMode } from '../../airplaneTravel/hooks/useAirplaneTravel'
 import type { AirplaneTravelMode } from '../../airplaneTravel/types'
 
-const createEmptyAirplaneTravel = (id: string): AirplaneTravel => ({
+const createEmptyAirplaneTravel = (id: string): PartialAirplaneTravel => ({
   id,
   departure: null,
   destination: null,
@@ -23,8 +21,8 @@ const createEmptyAirplaneTravel = (id: string): AirplaneTravel => ({
 })
 
 interface UseAirplaneTravelListOptions {
-  travels: AirplaneTravel[]
-  onChange: (travels: AirplaneTravel[]) => void
+  travels: PartialAirplaneTravel[]
+  onChange: (travels: PartialAirplaneTravel[]) => void
 }
 
 export function useAirplaneTravelList({
@@ -57,7 +55,7 @@ export function useAirplaneTravelList({
   )
 
   const changeTravel = useCallback(
-    (nextTravel: AirplaneTravel) => {
+    (nextTravel: PartialAirplaneTravel) => {
       onChange(
         travelsDisplayed.map((travel) =>
           travel.id === nextTravel.id ? nextTravel : travel

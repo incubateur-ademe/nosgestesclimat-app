@@ -1,6 +1,7 @@
+import { isAirplaneTravelComplete } from '@nosgestesclimat/core/features/airplane-travel/helpers/is-airplane-travel-complete'
 import type {
   AirplaneTravel,
-  CompleteAirplaneTravel,
+  PartialAirplaneTravel,
 } from '@nosgestesclimat/core/features/airplane-travel/types/airplane-travel.type'
 import { act, renderHook } from '@testing-library/react'
 import { useState } from 'react'
@@ -12,7 +13,6 @@ import {
   getAirplaneTravelRoute,
   getAirplaneTravelViewMode,
   getAirportDisplayName,
-  isAirplaneTravelComplete,
   useAirplaneTravel,
 } from '../useAirplaneTravel'
 
@@ -20,7 +20,7 @@ function useTravelStateHarness({
   initialTravel,
   initialMode = 'edit',
 }: {
-  initialTravel: AirplaneTravel
+  initialTravel: PartialAirplaneTravel
   initialMode?: AirplaneTravelMode
 }) {
   const [travel, setTravel] = useState(initialTravel)
@@ -173,7 +173,7 @@ describe('getAirplaneTravelViewMode', () => {
 
 describe('getAirplaneTravelRoute', () => {
   it('returns display names for both airports', () => {
-    const travel: CompleteAirplaneTravel = {
+    const travel: AirplaneTravel = {
       ...createTravel(),
       departure: CDG,
       destination: BCN,

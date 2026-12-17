@@ -1,13 +1,8 @@
-import type { AirplaneTravel } from '@nosgestesclimat/core/features/airplane-travel/types/airplane-travel.type'
-
-export type {
-  AirplaneTravelType,
-  CompleteAirplaneTravel,
-} from '@nosgestesclimat/core/features/airplane-travel/types/airplane-travel.type'
+import type { PartialAirplaneTravel } from '@nosgestesclimat/core/features/airplane-travel/types/airplane-travel.type'
 
 export type AirplaneTravelMode = 'edit' | 'minified'
 
-export type AirplaneTravels = AirplaneTravel[]
+export type AirplaneTravels = PartialAirplaneTravel[]
 
 export interface AirplaneTravelRoute {
   from: string
@@ -15,10 +10,10 @@ export interface AirplaneTravelRoute {
 }
 
 export interface AirplaneTravelProps {
-  travel: AirplaneTravel
+  travel: PartialAirplaneTravel
   mode: AirplaneTravelMode
   title: string
-  onChange: (travel: AirplaneTravel) => void
+  onChange: (travel: PartialAirplaneTravel) => void
   onModeChange: (mode: AirplaneTravelMode) => void
   onRemove?: (id: string) => void
   className?: string
