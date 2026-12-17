@@ -28,11 +28,11 @@ export function useAirplaneTravel({
   const viewMode = getAirplaneTravelViewMode(mode, travel)
   const route = isComplete ? getAirplaneTravelRoute(travel) : null
 
-  const changeDeparture = (departure: Airport) => {
+  const changeDeparture = (departure: Airport | null) => {
     onChange({ ...travel, departure })
   }
 
-  const changeDestination = (destination: Airport) => {
+  const changeDestination = (destination: Airport | null) => {
     onChange({ ...travel, destination })
   }
 
