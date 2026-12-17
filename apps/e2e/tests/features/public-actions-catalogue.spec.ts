@@ -88,17 +88,18 @@ test.describe('Public actions catalogue', () => {
         page.getByRole('main').getByRole('link', { name: 'faire le test' })
       ).toBeVisible()
 
-      // Highlighted actions: the curated ones, in order, each with its theme,
-      // its description and a link to its detail page.
+      // Highlighted actions: the curated ones, in order, each with its
+      // description and a link to its detail page.
       await expect(
         actionsCatalogue.highlightedCards().getByRole('heading', { level: 3 })
       ).toHaveText(titlesOf(PUBLIC_HIGHLIGHTED_ACTIONS))
       for (const key of PUBLIC_HIGHLIGHTED_ACTIONS) {
-        const { title, theme } = CATALOGUE_ACTIONS[key]
+        const { title } = CATALOGUE_ACTIONS[key]
         const card = actionsCatalogue.highlightedCard(title)
-        await expect(card).toContainText(theme.title)
         await expect(card.getByRole('paragraph')).not.toBeEmpty()
-        await expect(actionsCatalogue.actionLink(card, title)).toBeVisible()
+        await expect(
+          actionsCatalogue.highlightedActionLink(card, title)
+        ).toBeVisible()
       }
 
       // Theme sections: every action, applicable or not, under its theme.
@@ -150,7 +151,7 @@ test.describe('Public actions catalogue', () => {
 
     await test.step('I open the detail page of a highlighted action', async () => {
       await actionsCatalogue
-        .actionLink(
+        .highlightedActionLink(
           actionsCatalogue.highlightedCard(highlightedAction.title),
           highlightedAction.title
         )

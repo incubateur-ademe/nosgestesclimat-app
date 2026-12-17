@@ -1533,3 +1533,7 @@ entries:
   airplaneTravelList.title: Voyage {{number}}
   airplaneTravelQuestion.annual.description: Ajoutez vos voyages en avion effectués sur l’année. Les distances sont calculées à partir des aéroports de départ et d’arrivée.
   airplaneTravelQuestion.annual.label: Vos vols en avion sur l’année
+  actions.components.actionCard.highlighted.rank.first: 1re action
+  actions.components.actionCard.highlighted.rank.second: 2e action
+  actions.components.actionCard.highlighted.rank.third: 3e action
+  actions.components.actionCard.highlighted.shortLink: Voir
