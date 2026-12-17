@@ -6,6 +6,7 @@ import {
   DEFAULT_AIRPLANE_TRAVEL_COUNT,
   DEFAULT_AIRPLANE_TRAVEL_TYPE,
 } from '@nosgestesclimat/core/features/airplane-travel/constants/airplane-travel'
+
 import {
   getAirplaneTravelViewMode,
   isAirplaneTravelComplete,
@@ -23,6 +24,17 @@ const createEmptyAirplaneTravel = (id: string): PartialAirplaneTravel => ({
   type: DEFAULT_AIRPLANE_TRAVEL_TYPE,
   count: DEFAULT_AIRPLANE_TRAVEL_COUNT,
 })
+
+const createTravelId = (travels: PartialAirplaneTravel[]) => {
+  const existingIds = new Set(travels.map((travel) => travel.id))
+  let index = travels.length
+
+  while (existingIds.has(`travel-${index}`)) {
+    index += 1
+  }
+
+  return `travel-${index}`
+}
 
 interface UseAirplaneTravelListOptions {
   initialTravels?: PartialAirplaneTravel[]
@@ -47,14 +59,23 @@ export function useAirplaneTravelList({
           getAirplaneTravelViewMode('minified', travel),
         ])
       ),
+      focusTravelId: null,
     }
   })
 
   const commit = (
     nextTravels: PartialAirplaneTravel[],
-    nextModes: Record<string, AirplaneTravelMode>
+    nextModes: Record<string, AirplaneTravelMode>,
+    nextFocusTravelId?: string | null
   ) => {
-    setState({ travels: nextTravels, modes: nextModes })
+    setState((previousState) => ({
+      travels: nextTravels,
+      modes: nextModes,
+      focusTravelId:
+        nextFocusTravelId === undefined
+          ? previousState.focusTravelId
+          : nextFocusTravelId,
+    }))
     onChange?.(nextTravels)
   }
 
@@ -67,10 +88,33 @@ export function useAirplaneTravelList({
   }
 
   const changeMode = (id: string, mode: AirplaneTravelMode) => {
-    setState((previousState) => ({
-      ...previousState,
-      modes: { ...previousState.modes, [id]: mode },
-    }))
+    setState((previousState) => {
+      const travel = previousState.travels.find((travel) => travel.id === id)
+      const currentViewMode = travel
+        ? getAirplaneTravelViewMode(previousState.modes[id] ?? 'edit', travel)
+        : null
+
+      let focusTravelId = previousState.focusTravelId
+      if (mode === 'edit' && currentViewMode === 'minified') {
+        focusTravelId = id
+      } else if (mode === 'minified' && focusTravelId === id) {
+        focusTravelId = null
+      }
+
+      return {
+        ...previousState,
+        modes: { ...previousState.modes, [id]: mode },
+        focusTravelId,
+      }
+    })
+  }
+
+  const consumeFocus = (id: string) => {
+    setState((previousState) =>
+      previousState.focusTravelId === id
+        ? { ...previousState, focusTravelId: null }
+        : previousState
+    )
   }
 
   const canAddTravel =
@@ -79,9 +123,7 @@ export function useAirplaneTravelList({
   const addTravel = () => {
     if (!canAddTravel) return
 
-    const newTravel = createEmptyAirplaneTravel(
-      `travel-${state.travels.length}`
-    )
+    const newTravel = createEmptyAirplaneTravel(createTravelId(state.travels))
     const nextTravels = [...state.travels, newTravel]
     const nextModes = {
       ...Object.fromEntries(
@@ -90,7 +132,7 @@ export function useAirplaneTravelList({
       [newTravel.id]: 'edit' as const,
     }
 
-    commit(nextTravels, nextModes)
+    commit(nextTravels, nextModes, newTravel.id)
   }
 
   const removeTravel = (id: string) => {
@@ -101,16 +143,22 @@ export function useAirplaneTravelList({
 
     delete nextModes[id]
 
-    commit(nextTravels, nextModes)
+    commit(
+      nextTravels,
+      nextModes,
+      state.focusTravelId === id ? null : undefined
+    )
   }
 
   return {
     travels: state.travels,
     modes: state.modes,
+    focusTravelId: state.focusTravelId,
     canAddTravel,
     addTravel,
     changeTravel,
     changeMode,
+    consumeFocus,
     removeTravel,
   }
 }

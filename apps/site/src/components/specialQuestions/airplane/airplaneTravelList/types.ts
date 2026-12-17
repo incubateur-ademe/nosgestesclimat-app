@@ -6,6 +6,7 @@ import type {
 export interface AirplaneTravelListState {
   travels: PartialAirplaneTravel[]
   modes: Record<string, AirplaneTravelMode>
+  focusTravelId: string | null
 }
 
 export interface AirplaneTravelListProps {
