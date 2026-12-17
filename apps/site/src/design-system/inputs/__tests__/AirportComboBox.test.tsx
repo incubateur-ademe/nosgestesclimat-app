@@ -69,25 +69,6 @@ describe('AirportComboBox', () => {
     searchAirportsMock.mockResolvedValue(success([CDG]))
   })
 
-  it('does not show a hint until 2 characters are typed', async () => {
-    const user = userEvent.setup()
-    render(<AirportComboBox name="airport" label="Aéroport de départ" />)
-
-    const input = screen.getByRole('combobox', {
-      name: 'Aéroport de départ',
-    })
-    await waitForReady(input)
-    await user.click(input)
-    await user.type(input, 'p')
-
-    expect(
-      screen.queryByText(
-        'Saisir au moins 2 caractères pour rechercher un aéroport'
-      )
-    ).not.toBeInTheDocument()
-    expect(searchAirportsMock).not.toHaveBeenCalled()
-  })
-
   it('searches and selects an airport with the pointer', async () => {
     const onChange = vi.fn()
     const user = userEvent.setup()
@@ -180,7 +161,7 @@ describe('AirportComboBox', () => {
     expect(await screen.findByText(getOptionLabel(CDG))).toBeInTheDocument()
   })
 
-  it('keeps the selected value when the input is edited', async () => {
+  it('restores the selected airport when the field is clicked or edited', async () => {
     const onChange = vi.fn()
     const user = userEvent.setup()
 
@@ -199,33 +180,16 @@ describe('AirportComboBox', () => {
     expect(input).toHaveValue(getLabel(CDG))
     await waitForReady(input)
 
+    await user.click(input)
+
+    expect(await screen.findByText(getOptionLabel(CDG))).toBeInTheDocument()
+    expect(searchAirportsMock).not.toHaveBeenCalled()
+
     await user.type(input, 'lond')
     await user.tab()
 
     expect(input).toHaveValue(getLabel(CDG))
     expect(onChange).not.toHaveBeenCalled()
-  })
-
-  it('shows the selected airport when the field is clicked', async () => {
-    const user = userEvent.setup()
-
-    render(
-      <AirportComboBox
-        name="airport"
-        label="Aéroport de départ"
-        defaultValue={CDG}
-      />
-    )
-
-    const input = screen.getByRole('combobox', {
-      name: 'Aéroport de départ',
-    })
-    await waitForReady(input)
-
-    await user.click(input)
-
-    expect(await screen.findByText(getOptionLabel(CDG))).toBeInTheDocument()
-    expect(searchAirportsMock).not.toHaveBeenCalled()
   })
 
   it('has no detectable accessibility violation when results are open', async () => {

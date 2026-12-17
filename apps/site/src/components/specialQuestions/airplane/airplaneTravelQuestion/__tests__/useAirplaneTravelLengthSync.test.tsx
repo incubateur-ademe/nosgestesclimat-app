@@ -73,38 +73,16 @@ describe('useAirplaneTravelLengthSync', () => {
     vi.clearAllMocks()
   })
 
-  it('writes both km rules with explicit zero and folds the question', () => {
-    const { result } = renderHook(() => useAirplaneTravelLengthSync(QUESTION))
-    const expected = computeAirplaneTravelsInKilometersByTravelLength([
-      SHORT_TRAVEL,
-    ])
-
-    act(() => result.current.syncTravels([SHORT_TRAVEL]))
-
-    expect(answerQuestionMock).toHaveBeenNthCalledWith(
-      1,
-      SHORT_HAUL_KM_RULENAME,
-      { kind: 'number', value: expected.shortHaulKilometers },
-      { fold: false }
-    )
-    expect(answerQuestionMock).toHaveBeenNthCalledWith(
-      2,
-      MEDIUM_LONG_HAUL_KM_RULENAME,
-      { kind: 'number', value: 0 },
-      { fold: false }
-    )
-    expect(foldQuestionsMock).toHaveBeenCalledWith([QUESTION])
-    expect(unfoldQuestionsMock).not.toHaveBeenCalled()
-  })
-
-  it('splits km between short-haul and medium/long-haul', () => {
+  it('writes both km rules for complete travels and folds the question', () => {
     const { result } = renderHook(() => useAirplaneTravelLengthSync(QUESTION))
     const expected = computeAirplaneTravelsInKilometersByTravelLength([
       SHORT_TRAVEL,
       LONG_TRAVEL,
     ])
 
-    act(() => result.current.syncTravels([SHORT_TRAVEL, LONG_TRAVEL]))
+    act(() =>
+      result.current.syncTravels([SHORT_TRAVEL, LONG_TRAVEL, INCOMPLETE_TRAVEL])
+    )
 
     expect(answerQuestionMock).toHaveBeenNthCalledWith(
       1,
@@ -118,29 +96,8 @@ describe('useAirplaneTravelLengthSync', () => {
       { kind: 'number', value: expected.mediumLongHaulKilometers },
       { fold: false }
     )
-  })
-
-  it('aggregates complete travels and ignores incomplete ones', () => {
-    const { result } = renderHook(() => useAirplaneTravelLengthSync(QUESTION))
-    const expected = computeAirplaneTravelsInKilometersByTravelLength([
-      SHORT_TRAVEL,
-    ])
-
-    act(() => result.current.syncTravels([SHORT_TRAVEL, INCOMPLETE_TRAVEL]))
-
-    expect(answerQuestionMock).toHaveBeenNthCalledWith(
-      1,
-      SHORT_HAUL_KM_RULENAME,
-      { kind: 'number', value: expected.shortHaulKilometers },
-      { fold: false }
-    )
-    expect(answerQuestionMock).toHaveBeenNthCalledWith(
-      2,
-      MEDIUM_LONG_HAUL_KM_RULENAME,
-      { kind: 'number', value: 0 },
-      { fold: false }
-    )
     expect(foldQuestionsMock).toHaveBeenCalledWith([QUESTION])
+    expect(unfoldQuestionsMock).not.toHaveBeenCalled()
   })
 
   it('clears both km rules and unfolds the question when no travel is complete', () => {

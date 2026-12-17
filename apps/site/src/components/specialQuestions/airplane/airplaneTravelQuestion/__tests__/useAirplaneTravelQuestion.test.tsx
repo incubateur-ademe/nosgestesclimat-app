@@ -70,7 +70,7 @@ describe('useAirplaneTravelQuestion', () => {
     expect(result.current.travels).toEqual([COMPLETE_TRAVEL])
   })
 
-  it('falls back to an empty list when stored data is absent or malformed', () => {
+  it('falls back to an empty list for absent, malformed or invalid stored data', () => {
     const first = renderHook(() => useAirplaneTravelQuestion(QUESTION))
     expect(first.result.current.travels).toEqual([])
     first.unmount()
@@ -83,9 +83,8 @@ describe('useAirplaneTravelQuestion', () => {
     setStoredTravels({ travels: [] })
     const third = renderHook(() => useAirplaneTravelQuestion(QUESTION))
     expect(third.result.current.travels).toEqual([])
-  })
+    third.unmount()
 
-  it('filters out invalid stored travels and keeps valid ones', () => {
     setStoredTravels([
       COMPLETE_TRAVEL,
       { ...COMPLETE_TRAVEL, id: 'invalid-count', count: 0 },
@@ -97,14 +96,14 @@ describe('useAirplaneTravelQuestion', () => {
       { ...COMPLETE_TRAVEL, id: 'invalid-type', type: 'unknown' },
       null,
     ])
-
-    const { result } = renderHook(() => useAirplaneTravelQuestion(QUESTION))
-
-    expect(result.current.travels).toEqual([COMPLETE_TRAVEL])
+    const fourth = renderHook(() => useAirplaneTravelQuestion(QUESTION))
+    expect(fourth.result.current.travels).toEqual([COMPLETE_TRAVEL])
   })
 
-  it('updates state and persists changes to the scoped localStorage key', () => {
-    const { result } = renderHook(() => useAirplaneTravelQuestion(QUESTION))
+  it('persists changes to the scoped key only when a simulation id exists', () => {
+    const { result, unmount } = renderHook(() =>
+      useAirplaneTravelQuestion(QUESTION)
+    )
 
     act(() => result.current.onChange([COMPLETE_TRAVEL]))
 
@@ -112,34 +111,29 @@ describe('useAirplaneTravelQuestion', () => {
     expect(safeLocalStorage.getItem(STORAGE_KEY)).toBe(
       JSON.stringify([COMPLETE_TRAVEL])
     )
-  })
+    unmount()
 
-  it('does not read or write localStorage without a simulation id', () => {
     simulationState.current = undefined
     const setItemSpy = vi.spyOn(safeLocalStorage, 'setItem')
+    const withoutSimulation = renderHook(() =>
+      useAirplaneTravelQuestion(QUESTION)
+    )
 
-    const { result } = renderHook(() => useAirplaneTravelQuestion(QUESTION))
-
-    act(() => result.current.onChange([COMPLETE_TRAVEL]))
+    act(() => withoutSimulation.result.current.onChange([COMPLETE_TRAVEL]))
 
     expect(setItemSpy).not.toHaveBeenCalled()
     setItemSpy.mockRestore()
   })
 
-  it('does not sync to the model on mount', async () => {
+  it('does not sync on mount and debounces changes', async () => {
     setStoredTravels([COMPLETE_TRAVEL])
-
-    renderHook(() => useAirplaneTravelQuestion(QUESTION))
+    const { result } = renderHook(() => useAirplaneTravelQuestion(QUESTION))
 
     await act(async () => {
       await vi.advanceTimersByTimeAsync(AIRPLANE_TRAVEL_SYNC_DEBOUNCE_MS * 2)
     })
-
     expect(syncTravelsMock).not.toHaveBeenCalled()
-  })
 
-  it('syncs changes after the debounce delay and restarts the timer', async () => {
-    const { result } = renderHook(() => useAirplaneTravelQuestion(QUESTION))
     const updatedTravel = { ...COMPLETE_TRAVEL, count: 2 }
 
     act(() => result.current.onChange([COMPLETE_TRAVEL]))

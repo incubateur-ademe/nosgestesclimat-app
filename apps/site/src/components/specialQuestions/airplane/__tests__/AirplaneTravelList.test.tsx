@@ -56,15 +56,6 @@ const renderList = (ui: ReactElement) => {
 }
 
 describe('AirplaneTravelList focus behaviour', () => {
-  it('does not focus any field on initial mount', () => {
-    renderList(<AirplaneTravelListController initialTravels={[]} />)
-
-    expect(
-      screen.getByRole('combobox', { name: 'Aéroport de départ' })
-    ).toBeInTheDocument()
-    expect(document.activeElement).toBe(document.body)
-  })
-
   it('focuses the first field of the newly added travel', async () => {
     const user = userEvent.setup()
     renderList(

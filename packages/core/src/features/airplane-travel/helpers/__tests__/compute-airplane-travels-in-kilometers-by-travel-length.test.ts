@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest'
 import { BCN, CDG, createEquatorAirport } from '../../fixtures.ts'
 import type { AirplaneTravel } from '../../types/airplane-travel.type.ts'
 import { computeAirplaneTravelsInKilometersByTravelLength } from '../compute-airplane-travels-in-kilometers-by-travel-length.ts'
-import { computeAirplaneTravelsInKilometers } from '../compute-airplane-travels-in-kilometers.ts'
 
 const EQUATOR_START = createEquatorAirport('E00', 0)
 const EQUATOR_13 = createEquatorAirport('E13', 13)
@@ -20,41 +19,42 @@ const createTravel = (
 })
 
 describe('computeAirplaneTravelsInKilometersByTravelLength', () => {
-  it('returns zeros when there is no travel', () => {
+  it('returns zeros when there is no travel and classifies around the 1500 km threshold', () => {
     expect(computeAirplaneTravelsInKilometersByTravelLength([])).toEqual({
       shortHaulKilometers: 0,
       mediumLongHaulKilometers: 0,
     })
-  })
 
-  it('classifies a travel under 1500 km as short-haul', () => {
-    const travel = createTravel()
-
-    expect(computeAirplaneTravelsInKilometersByTravelLength([travel])).toEqual({
-      shortHaulKilometers: computeAirplaneTravelsInKilometers([travel]),
+    expect(
+      computeAirplaneTravelsInKilometersByTravelLength([createTravel()])
+    ).toEqual({
+      shortHaulKilometers: 857.0835123121794,
       mediumLongHaulKilometers: 0,
     })
-  })
 
-  it('classifies a travel of 1500 km or more as medium/long-haul', () => {
-    const shortNearThreshold = createTravel({
-      departure: EQUATOR_START,
-      destination: EQUATOR_13,
-    })
-    const longNearThreshold = createTravel({
-      id: 'travel-long',
-      departure: EQUATOR_START,
-      destination: EQUATOR_14,
+    expect(
+      computeAirplaneTravelsInKilometersByTravelLength([
+        createTravel({
+          departure: EQUATOR_START,
+          destination: EQUATOR_13,
+        }),
+      ])
+    ).toEqual({
+      shortHaulKilometers: 1445.5340463792636,
+      mediumLongHaulKilometers: 0,
     })
 
     expect(
-      computeAirplaneTravelsInKilometersByTravelLength([shortNearThreshold])
-        .shortHaulKilometers
-    ).toBeCloseTo(computeAirplaneTravelsInKilometers([shortNearThreshold]), 10)
-    expect(
-      computeAirplaneTravelsInKilometersByTravelLength([longNearThreshold])
-        .mediumLongHaulKilometers
-    ).toBeCloseTo(computeAirplaneTravelsInKilometers([longNearThreshold]), 10)
+      computeAirplaneTravelsInKilometersByTravelLength([
+        createTravel({
+          departure: EQUATOR_START,
+          destination: EQUATOR_14,
+        }),
+      ])
+    ).toEqual({
+      shortHaulKilometers: 0,
+      mediumLongHaulKilometers: 1556.7289730238222 * 1.1,
+    })
   })
 
   it('splits travels between the two categories and keeps round trip and count multipliers', () => {
@@ -77,10 +77,8 @@ describe('computeAirplaneTravelsInKilometersByTravelLength', () => {
         longTravel,
       ])
     ).toEqual({
-      shortHaulKilometers: computeAirplaneTravelsInKilometers([shortTravel]),
-      mediumLongHaulKilometers: computeAirplaneTravelsInKilometers([
-        longTravel,
-      ]),
+      shortHaulKilometers: 857.0835123121794 * 2 * 2,
+      mediumLongHaulKilometers: 1556.7289730238222 * 1.1 * 3,
     })
   })
 })
