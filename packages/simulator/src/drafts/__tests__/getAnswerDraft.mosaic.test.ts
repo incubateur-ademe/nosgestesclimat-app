@@ -160,17 +160,39 @@ describe('selectMosaic with non-applicable children', () => {
     answerEditor = createTestAnswerEditor(simulator)
   })
 
-  it('keeps none selected when some children are not applicable', () => {
-    expect(simulator.isNotApplicable(WOOD_BOILER)).toBe(true)
+  it('hides non-applicable children from the mosaic view', () => {
+    const mosaic = selectMosaic(WOOD_SYSTEM)
 
+    expect(mosaic.mosaicChildren).not.toContain(WOOD_BOILER)
+    expect(mosaic.children.map((child) => child.dottedName)).not.toContain(
+      WOOD_BOILER
+    )
+  })
+
+  it('keeps conditionally displayed children when their option applies', () => {
+    simulator = createTestSimulator({
+      situation: {
+        'logement . chauffage . mode': "'individuel'",
+        'logement . chauffage . principal': "'bois'",
+        'logement . chauffage . principal . ecs': "'électricité'",
+      },
+    })
+    answerEditor = createTestAnswerEditor(simulator)
+
+    const mosaic = selectMosaic(WOOD_SYSTEM)
+
+    expect(mosaic.mosaicChildren).toContain(WOOD_BOILER)
+    expect(mosaic.children.map((child) => child.dottedName)).toContain(
+      WOOD_BOILER
+    )
+  })
+
+  it('keeps none selected when a child is not applicable', () => {
     selectMosaic(WOOD_SYSTEM).onNoneChange(true)
 
     const after = selectMosaic(WOOD_SYSTEM)
     expect(after).toMatchObject({ isMissing: false, none: true })
-    expect(childValues(after.children)).toMatchObject({
-      [WOOD_STOVE]: false,
-      [WOOD_BOILER]: undefined,
-    })
+    expect(childValues(after.children)).toMatchObject({ [WOOD_STOVE]: false })
   })
 
   it('toggles none off when some children are not applicable', () => {

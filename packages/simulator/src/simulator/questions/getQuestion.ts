@@ -1,6 +1,7 @@
 import type { DottedName, NodeValue } from '@incubateur-ademe/nosgestesclimat'
 import { memoize } from '../../memoize.ts'
 import type { SimulatorModel } from '../../model/createModel.ts'
+import { getDisplayedMosaicChildren } from '../../model/mosaicChildren.ts'
 import { toNumericValue } from '../../model/safeEvaluate.ts'
 import { CARBONE, type Situation } from '../../types.ts'
 import { answerFromSituation } from '../answers/answer.ts'
@@ -34,7 +35,10 @@ function computeQuestion(
     rule: exists ? rule : undefined,
     evaluation,
   })
-  const mosaicChildren = rule.mosaic?.children ?? []
+  const mosaicChildren = getDisplayedMosaicChildren({
+    mosaicChildren: rule.mosaic?.children ?? [],
+    safeEvaluate: model.evaluate,
+  })
   const mosaicChildrenBounds: Partial<
     Record<DottedName, { floor: number; ceiling: number }>
   > =
