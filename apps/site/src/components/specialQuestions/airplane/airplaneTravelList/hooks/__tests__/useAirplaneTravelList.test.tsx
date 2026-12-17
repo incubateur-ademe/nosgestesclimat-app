@@ -1,4 +1,3 @@
-import type { AirplaneTravel } from '@nosgestesclimat/core/features/airplane-travel/types/airplane-travel.type'
 import { act, renderHook } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 
@@ -8,15 +7,18 @@ import {
   createAirplaneTravel as createTravel,
 } from '../../../airplaneTravel/fixtures'
 
+import type { PartialAirplaneTravel } from '../../../airplaneTravel/types'
 import { useAirplaneTravelList } from '../useAirplaneTravelList'
 
-const COMPLETE_TRAVEL: AirplaneTravel = createTravel({
+const COMPLETE_TRAVEL: PartialAirplaneTravel = createTravel({
   id: 'travel-complete',
   departure: CDG,
   destination: BCN,
 })
 
-const EMPTY_TRAVEL: AirplaneTravel = createTravel({ id: 'travel-empty' })
+const EMPTY_TRAVEL: PartialAirplaneTravel = createTravel({
+  id: 'travel-empty',
+})
 
 describe('useAirplaneTravelList', () => {
   it('starts with one empty edit travel and disables adding', () => {

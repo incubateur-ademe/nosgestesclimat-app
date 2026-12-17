@@ -1,9 +1,9 @@
 'use client'
 
 import { useClientTranslation } from '@/hooks/useClientTranslation'
-import { AirportDataLoadError } from '@nosgestesclimat/core/features/airports/errors/airport-data-load.error'
-import { searchAirports } from '@nosgestesclimat/core/features/airports/services/search-airports.service'
-import type { Airport } from '@nosgestesclimat/core/features/airports/types/airport.type'
+import { AirportDataLoadError } from '@nosgestesclimat/core/features/airplane-travel/errors/airport-data-load.error'
+import { searchAirports } from '@nosgestesclimat/core/features/airplane-travel/services/search-airports.service'
+import type { Airport } from '@nosgestesclimat/core/features/airplane-travel/types/airport.type'
 import { useCallback, useEffect, useId, useState } from 'react'
 
 interface UseAirportComboBoxOptions {

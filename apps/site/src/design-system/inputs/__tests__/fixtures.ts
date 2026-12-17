@@ -1,4 +1,4 @@
-import type { Airport } from '@nosgestesclimat/core/features/airports/types/airport.type'
+import type { Airport } from '@nosgestesclimat/core/features/airplane-travel/types/airport.type'
 
 export const CDG: Airport = {
   iata: 'CDG',

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import type { Airport } from '../../../airports/types/airport.type.ts'
-import type { CompleteAirplaneTravel } from '../../types/airplane-travel.type.ts'
+import type { AirplaneTravel } from '../../types/airplane-travel.type.ts'
+import type { Airport } from '../../types/airport.type.ts'
 import { computeAirplaneTravelsInKilometers } from '../compute-airplane-travels-in-kilometers.ts'
 
 const createEquatorAirport = (iata: string, longitude: number): Airport => ({
@@ -37,8 +37,8 @@ const EQUATOR_14 = createEquatorAirport('E14', 14)
 const CDG_BCN_KM = 857.0835123121794
 
 const createDefaultTravel = (
-  overrides: Partial<CompleteAirplaneTravel> = {}
-): CompleteAirplaneTravel => ({
+  overrides: Partial<AirplaneTravel> = {}
+): AirplaneTravel => ({
   id: 'travel-1',
   departure: CDG,
   destination: BCN,

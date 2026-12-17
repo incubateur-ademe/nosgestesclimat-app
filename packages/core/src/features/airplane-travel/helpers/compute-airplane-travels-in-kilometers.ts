@@ -1,21 +1,19 @@
-import type { Airport } from '../../airports/types/airport.type.ts'
-import type { CompleteAirplaneTravel } from '../types/airplane-travel.type.ts'
+import type { AirplaneTravel } from '../types/airplane-travel.type.ts'
+import type { Airport } from '../types/airport.type.ts'
 
 const EARTH_RADIUS_KM = 6371
 const LONG_FLIGHT_THRESHOLD_KM = 1500
 const LONG_FLIGHT_STOPOVER_FACTOR = 1.1
 
 export const computeAirplaneTravelsInKilometers = (
-  travels: CompleteAirplaneTravel[]
+  travels: AirplaneTravel[]
 ): number =>
   travels.reduce(
     (total, travel) => total + computeAirplaneTravelInKilometers(travel),
     0
   )
 
-const computeAirplaneTravelInKilometers = (
-  travel: CompleteAirplaneTravel
-): number => {
+const computeAirplaneTravelInKilometers = (travel: AirplaneTravel): number => {
   const oneWayDistance = applyStopoverFactor(
     computeOrthodromicDistanceInKilometers(travel.departure, travel.destination)
   )

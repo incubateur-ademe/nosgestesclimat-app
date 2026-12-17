@@ -1,6 +1,6 @@
-import { AirportDataLoadError } from '@nosgestesclimat/core/features/airports/errors/airport-data-load.error'
-import type * as AirportSearchService from '@nosgestesclimat/core/features/airports/services/search-airports.service'
-import type { Airport } from '@nosgestesclimat/core/features/airports/types/airport.type'
+import { AirportDataLoadError } from '@nosgestesclimat/core/features/airplane-travel/errors/airport-data-load.error'
+import type * as AirportSearchService from '@nosgestesclimat/core/features/airplane-travel/services/search-airports.service'
+import type { Airport } from '@nosgestesclimat/core/features/airplane-travel/types/airport.type'
 import { act, renderHook, waitFor } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { CDG, LHR } from '../__tests__/fixtures'
@@ -11,7 +11,7 @@ const { searchAirportsMock } = vi.hoisted(() => ({
 }))
 
 vi.mock(
-  '@nosgestesclimat/core/features/airports/services/search-airports.service',
+  '@nosgestesclimat/core/features/airplane-travel/services/search-airports.service',
   async (importOriginal) => {
     const actual = await importOriginal<typeof AirportSearchService>()
     return {

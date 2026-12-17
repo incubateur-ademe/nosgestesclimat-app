@@ -1,5 +1,4 @@
 // eslint-disable-next-line storybook/no-renderer-packages
-import type { AirplaneTravel } from '@nosgestesclimat/core/features/airplane-travel/types/airplane-travel.type'
 import type { Meta, StoryObj } from '@storybook/nextjs'
 
 import AirplaneTravelList from './AirplaneTravelList'
@@ -9,10 +8,11 @@ import {
   LHR,
   createAirplaneTravel,
 } from './airplaneTravel/fixtures'
+import type { PartialAirplaneTravel } from './airplaneTravel/types'
 
-const EMPTY_TRAVELS: AirplaneTravel[] = []
+const EMPTY_TRAVELS: PartialAirplaneTravel[] = []
 
-const COMPLETE_TRAVELS: AirplaneTravel[] = [
+const COMPLETE_TRAVELS: PartialAirplaneTravel[] = [
   createAirplaneTravel({
     id: 'story-travel-1',
     departure: CDG,
