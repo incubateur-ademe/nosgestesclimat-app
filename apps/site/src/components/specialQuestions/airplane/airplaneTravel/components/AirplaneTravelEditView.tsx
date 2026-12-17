@@ -16,8 +16,8 @@ import { useId } from 'react'
 interface AirplaneTravelEditViewProps {
   travel: AirplaneTravel
   isDisplayingAllFields: boolean
-  onDepartureChange: (airport: Airport) => void
-  onDestinationChange: (airport: Airport) => void
+  onDepartureChange: (airport: Airport | null) => void
+  onDestinationChange: (airport: Airport | null) => void
   onTypeChange: (type: AirplaneTravelType) => void
   onDecrementCount: () => void
   onIncrementCount: () => void
