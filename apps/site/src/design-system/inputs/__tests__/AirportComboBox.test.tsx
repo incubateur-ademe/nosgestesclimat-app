@@ -2,10 +2,17 @@ import { AirportDataLoadError } from '@nosgestesclimat/core/features/airports/er
 import type * as AirportSearchService from '@nosgestesclimat/core/features/airports/services/search-airports.service'
 import type { Airport } from '@nosgestesclimat/core/features/airports/types/airport.type'
 import { failure, success, type Result } from '@nosgestesclimat/core/lib/result'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import '@testing-library/jest-dom'
-import { act, render, screen, waitFor } from '@testing-library/react'
+import {
+  act,
+  render as baseRender,
+  screen,
+  waitFor,
+} from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import * as axe from 'axe-core'
+import type { PropsWithChildren, ReactElement } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import AirportComboBox from '../AirportComboBox'
 import { getAirportLabel } from '../airportComboBox/useAirportComboBox'
@@ -33,6 +40,21 @@ vi.mock('@/hooks/useClientTranslation', () => ({
 }))
 
 const getLabel = getAirportLabel
+
+const createWrapper = () => {
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false, gcTime: 0 } },
+  })
+
+  return function Wrapper({ children }: PropsWithChildren) {
+    return (
+      <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+    )
+  }
+}
+
+const render = (ui: ReactElement) =>
+  baseRender(ui, { wrapper: createWrapper() })
 
 const waitForReady = (input: HTMLElement) =>
   waitFor(() => expect(input).not.toHaveAttribute('aria-busy'))
