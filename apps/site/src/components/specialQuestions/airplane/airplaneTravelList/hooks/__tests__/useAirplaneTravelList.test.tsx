@@ -153,7 +153,78 @@ describe('useAirplaneTravelList', () => {
     expect(result.current.modes['travel-complete']).toBe('minified')
     expect(result.current.modes[result.current.travels[1].id]).toBe('edit')
     expect(result.current.canAddTravel).toBe(false)
+    expect(result.current.focusTravelId).toBe(result.current.travels[1].id)
     expect(onChange).toHaveBeenCalledWith(result.current.travels)
+  })
+
+  it('generates a unique id when adding after a non-terminal removal', () => {
+    const travelWithLengthId = createTravel({
+      id: 'travel-1',
+      departure: CDG,
+      destination: BCN,
+    })
+    const { result } = renderHook(() =>
+      useHarness({ initialTravels: [COMPLETE_TRAVEL, travelWithLengthId] })
+    )
+
+    act(() => result.current.removeTravel('travel-complete'))
+    act(() => result.current.addTravel())
+
+    expect(result.current.travels.map((travel) => travel.id)).toEqual([
+      'travel-1',
+      'travel-2',
+    ])
+  })
+
+  it('requests focus when a complete travel switches from minified to edit', () => {
+    const { result } = renderHook(() =>
+      useHarness({
+        initialTravels: [COMPLETE_TRAVEL, SECOND_COMPLETE_TRAVEL],
+      })
+    )
+
+    expect(result.current.focusTravelId).toBeNull()
+
+    act(() => result.current.changeMode('travel-complete', 'edit'))
+
+    expect(result.current.focusTravelId).toBe('travel-complete')
+  })
+
+  it('does not request focus when an already edit travel is set to edit', () => {
+    const { result } = renderHook(() =>
+      useHarness({ initialTravels: [EMPTY_TRAVEL] })
+    )
+
+    act(() => result.current.changeMode('travel-empty', 'edit'))
+    expect(result.current.focusTravelId).toBeNull()
+  })
+
+  it('clears a pending focus request when the travel returns to minified', () => {
+    const { result } = renderHook(() =>
+      useHarness({
+        initialTravels: [COMPLETE_TRAVEL, SECOND_COMPLETE_TRAVEL],
+      })
+    )
+
+    act(() => result.current.changeMode('travel-complete', 'edit'))
+    act(() => result.current.changeMode('travel-complete', 'minified'))
+
+    expect(result.current.focusTravelId).toBeNull()
+  })
+
+  it('consumes a focus request only for the matching travel', () => {
+    const { result } = renderHook(() =>
+      useHarness({
+        initialTravels: [COMPLETE_TRAVEL, SECOND_COMPLETE_TRAVEL],
+      })
+    )
+
+    act(() => result.current.changeMode('travel-complete', 'edit'))
+    act(() => result.current.consumeFocus('travel-complete-2'))
+    expect(result.current.focusTravelId).toBe('travel-complete')
+
+    act(() => result.current.consumeFocus('travel-complete'))
+    expect(result.current.focusTravelId).toBeNull()
   })
 
   it('ignores adding when a travel is incomplete', () => {

@@ -20,6 +20,17 @@ const createEmptyAirplaneTravel = (id: string): PartialAirplaneTravel => ({
   count: DEFAULT_AIRPLANE_TRAVEL_COUNT,
 })
 
+const createTravelId = (travels: PartialAirplaneTravel[]) => {
+  const existingIds = new Set(travels.map((travel) => travel.id))
+  let index = travels.length
+
+  while (existingIds.has(`travel-${index}`)) {
+    index += 1
+  }
+
+  return `travel-${index}`
+}
+
 interface UseAirplaneTravelListOptions {
   travels: PartialAirplaneTravel[]
   onChange: (travels: PartialAirplaneTravel[]) => void
@@ -54,6 +65,8 @@ export function useAirplaneTravelList({
     [travelsDisplayed, modeOverrides]
   )
 
+  const [focusTravelId, setFocusTravelId] = useState<string | null>(null)
+
   const changeTravel = useCallback(
     (nextTravel: PartialAirplaneTravel) => {
       onChange(
@@ -65,11 +78,33 @@ export function useAirplaneTravelList({
     [travelsDisplayed, onChange]
   )
 
-  const changeMode = useCallback((id: string, mode: AirplaneTravelMode) => {
-    setModeOverrides((previousOverrides) => ({
-      ...previousOverrides,
-      [id]: mode,
-    }))
+  const changeMode = useCallback(
+    (id: string, mode: AirplaneTravelMode) => {
+      const travel = travelsDisplayed.find((travel) => travel.id === id)
+      const currentViewMode = travel
+        ? getAirplaneTravelViewMode(modes[travel.id] ?? 'edit', travel)
+        : null
+
+      setModeOverrides((previousOverrides) => ({
+        ...previousOverrides,
+        [id]: mode,
+      }))
+
+      if (mode === 'edit' && currentViewMode === 'minified') {
+        setFocusTravelId(id)
+      } else if (mode === 'minified') {
+        setFocusTravelId((previousFocusTravelId) =>
+          previousFocusTravelId === id ? null : previousFocusTravelId
+        )
+      }
+    },
+    [travelsDisplayed, modes]
+  )
+
+  const consumeFocus = useCallback((id: string) => {
+    setFocusTravelId((previousFocusTravelId) =>
+      previousFocusTravelId === id ? null : previousFocusTravelId
+    )
   }, [])
 
   const canAddTravel =
@@ -80,11 +115,12 @@ export function useAirplaneTravelList({
     if (!canAddTravel) return
 
     const newTravel = createEmptyAirplaneTravel(
-      `travel-${travelsDisplayed.length}`
+      createTravelId(travelsDisplayed)
     )
     const nextTravels = [...travelsDisplayed, newTravel]
 
     setModeOverrides({ [newTravel.id]: 'edit' })
+    setFocusTravelId(newTravel.id)
     onChange(nextTravels)
   }, [canAddTravel, travelsDisplayed, onChange])
 
@@ -94,6 +130,9 @@ export function useAirplaneTravelList({
 
       const nextTravels = travelsDisplayed.filter((travel) => travel.id !== id)
 
+      setFocusTravelId((previousFocusTravelId) =>
+        previousFocusTravelId === id ? null : previousFocusTravelId
+      )
       onChange(nextTravels)
     },
     [travelsDisplayed, onChange]
@@ -102,10 +141,12 @@ export function useAirplaneTravelList({
   return {
     travels: travelsDisplayed,
     modes,
+    focusTravelId,
     canAddTravel,
     addTravel,
     changeTravel,
     changeMode,
+    consumeFocus,
     removeTravel,
   }
 }

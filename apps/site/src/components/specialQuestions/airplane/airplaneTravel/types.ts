@@ -1,5 +1,11 @@
 import type { PartialAirplaneTravel } from '@nosgestesclimat/core/features/airplane-travel/types/airplane-travel.type'
 
+export type {
+  AirplaneTravel,
+  AirplaneTravelType,
+  PartialAirplaneTravel,
+} from '@nosgestesclimat/core/features/airplane-travel/types/airplane-travel.type'
+
 export type AirplaneTravelMode = 'edit' | 'minified'
 
 export type AirplaneTravels = PartialAirplaneTravel[]
@@ -16,5 +22,7 @@ export interface AirplaneTravelProps {
   onChange: (travel: PartialAirplaneTravel) => void
   onModeChange: (mode: AirplaneTravelMode) => void
   onRemove?: (id: string) => void
+  shouldFocus?: boolean
+  onFocusConsumed?: () => void
   className?: string
 }

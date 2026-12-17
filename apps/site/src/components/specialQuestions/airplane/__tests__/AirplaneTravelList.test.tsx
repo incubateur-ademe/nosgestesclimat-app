@@ -1,0 +1,97 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { render, screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import type { PropsWithChildren, ReactElement } from 'react'
+import { useState } from 'react'
+import { describe, expect, it, vi } from 'vitest'
+
+import AirplaneTravelList from '../AirplaneTravelList'
+import { BCN, CDG, createAirplaneTravel } from '../airplaneTravel/fixtures'
+import type { PartialAirplaneTravel } from '../airplaneTravel/types'
+
+vi.mock('@/hooks/useClientTranslation', () => ({
+  useClientTranslation: () => ({
+    t: (_key: string, defaultValue?: string) => defaultValue ?? _key,
+  }),
+}))
+
+vi.mock('@/components/translation/trans/TransClient', () => ({
+  default: ({ children }: PropsWithChildren) => <>{children}</>,
+}))
+
+const COMPLETE_TRAVEL = createAirplaneTravel({
+  id: 'travel-complete',
+  departure: CDG,
+  destination: BCN,
+})
+
+const SECOND_COMPLETE_TRAVEL = createAirplaneTravel({
+  id: 'travel-complete-2',
+  departure: CDG,
+  destination: BCN,
+})
+
+function AirplaneTravelListController({
+  initialTravels,
+}: {
+  initialTravels: PartialAirplaneTravel[]
+}) {
+  const [travels, setTravels] = useState(initialTravels)
+
+  return <AirplaneTravelList travels={travels} onChange={setTravels} />
+}
+
+const renderList = (ui: ReactElement) => {
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false, gcTime: 0 } },
+  })
+
+  return render(
+    <QueryClientProvider client={queryClient}>{ui}</QueryClientProvider>
+  )
+}
+
+describe('AirplaneTravelList focus behaviour', () => {
+  it('does not focus any field on initial mount', () => {
+    renderList(<AirplaneTravelListController initialTravels={[]} />)
+
+    expect(
+      screen.getByRole('combobox', { name: 'Aéroport de départ' })
+    ).toBeInTheDocument()
+    expect(document.activeElement).toBe(document.body)
+  })
+
+  it('focuses the first field of the newly added travel', async () => {
+    const user = userEvent.setup()
+    renderList(
+      <AirplaneTravelListController initialTravels={[COMPLETE_TRAVEL]} />
+    )
+
+    expect(document.activeElement).toBe(document.body)
+
+    await user.click(screen.getByRole('button', { name: 'Ajouter un voyage' }))
+
+    const departureInput = await screen.findByRole('combobox', {
+      name: 'Aéroport de départ',
+    })
+    await waitFor(() => expect(departureInput).toHaveFocus())
+  })
+
+  it('focuses the first field when a completed travel switches to edit', async () => {
+    const user = userEvent.setup()
+    renderList(
+      <AirplaneTravelListController
+        initialTravels={[COMPLETE_TRAVEL, SECOND_COMPLETE_TRAVEL]}
+      />
+    )
+
+    expect(document.activeElement).toBe(document.body)
+
+    await user.click(screen.getAllByRole('button', { name: /Modifier/ })[0])
+
+    const departureInput = await screen.findByRole('combobox', {
+      name: 'Aéroport de départ',
+    })
+    await waitFor(() => expect(departureInput).toHaveFocus())
+  })
+})

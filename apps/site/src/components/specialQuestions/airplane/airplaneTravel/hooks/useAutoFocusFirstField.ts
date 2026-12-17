@@ -1,18 +1,21 @@
 import { useEffect, type RefObject } from 'react'
-import type { AirplaneTravelMode } from '../types'
 
 export function useAutoFocusFirstField({
-  viewMode,
+  shouldFocus,
   sectionRef,
+  onFocusConsumed,
 }: {
-  viewMode: AirplaneTravelMode
+  shouldFocus: boolean
   sectionRef: RefObject<HTMLElement | null>
+  onFocusConsumed?: () => void
 }) {
   useEffect(() => {
-    if (viewMode !== 'edit') return
+    if (!shouldFocus) return
 
     sectionRef.current
       ?.querySelector<HTMLInputElement>('input[role="combobox"]')
       ?.focus()
-  }, [viewMode, sectionRef])
+
+    onFocusConsumed?.()
+  }, [shouldFocus, sectionRef, onFocusConsumed])
 }
