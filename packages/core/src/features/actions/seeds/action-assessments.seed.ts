@@ -27,7 +27,8 @@ const readActionIdsByRuleId = async (): Promise<Map<string, string>> => {
   if (actions.length === 0) {
     throw new Error(
       'No action found to assess: the seeded simulation would carry no ' +
-        'action assessment. Run `pnpm -F server jobs:syncNotionActions` first.'
+        'action assessment. Run `pnpm -F server jobs:ensurePublicRules` then ' +
+        '`pnpm -F server jobs:syncNotionActions` first.'
     )
   }
 
