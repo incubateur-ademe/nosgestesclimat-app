@@ -36,6 +36,7 @@ function computeQuestion(
     evaluation,
   })
   const mosaicChildren = getDisplayedMosaicChildren({
+    mosaic: dottedName,
     mosaicChildren: rule.mosaic?.children ?? [],
     safeEvaluate: model.evaluate,
   })
