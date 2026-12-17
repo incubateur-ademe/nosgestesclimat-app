@@ -20,6 +20,19 @@ export const findRule = async (
   return row ? mapRule(row) : null
 }
 
+/** Finds the rules stored under the given names, for the default metric. */
+export const findRulesByName = async (
+  names: string[],
+  { session = prisma }: { session?: Transaction } = {}
+): Promise<Rule[]> => {
+  if (names.length === 0) return []
+  const rows = await session.rule.findMany({
+    where: { name: { in: [...new Set(names)] }, appliesToWaterMetric: false },
+    select: { id: true, name: true, public: true, appliesToWaterMetric: true },
+  })
+  return rows.map(mapRule)
+}
+
 /**
  * Upserts each rule by (name, appliesToWaterMetric) — a stored rule is never
  * renamed — refreshing wording and `public` on conflict.
