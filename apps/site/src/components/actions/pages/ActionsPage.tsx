@@ -1,4 +1,3 @@
-import type { DefaultPageProps } from '@/types'
 import type { Theme } from '@/types/themes'
 import type { AssessmentStatus } from '@nosgestesclimat/core/features/actions/services/get-personalized-actions-catalogue.service'
 import type {
@@ -37,7 +36,7 @@ interface ActionsPageProps extends Omit<
   totalFootprint?: number
   plan?: ActionPlan | null
   /** Reads the action to open in the drawer */
-  searchParams: DefaultPageProps['searchParams']
+  searchParams: URLSearchParams
 }
 
 export default function ActionsPage({
