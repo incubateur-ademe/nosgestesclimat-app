@@ -6,11 +6,9 @@ import { createTestLogger } from '../../../../test-utils/logger.ts'
 import { actionFactory } from '../../../actions/factories/action.factory.ts'
 import { commitToAction } from '../../../actions/services/commit-to-action.service.ts'
 import { ruleFactory } from '../../../models/factories/rule.factory.ts'
+import { ruleEvaluationFactory } from '../../../simulations/factories/rule-evaluation.factory.ts'
 import { simulationFactory } from '../../../simulations/factories/simulation.factory.ts'
-import {
-  createRuleEvaluations,
-  findPublicRuleEvaluationsBySimulation,
-} from '../../../simulations/repository/rule-evaluations.repository.ts'
+import { findPublicRuleEvaluationsBySimulation } from '../../../simulations/repository/rule-evaluations.repository.ts'
 import { findSimulationById } from '../../../simulations/repository/simulation.repository.ts'
 import { userFactory } from '../../factories/user.factory.ts'
 import { createReconcileSimulationsAfterLogin } from '../reconcile-simulations-after-login.service.ts'
@@ -112,20 +110,11 @@ describe('reconcileSimulationsAfterLogin', () => {
         .params({ userId: anonymousUser.id })
         .create()
       const rule = await ruleFactory.create()
-      await createRuleEvaluations(
-        [
-          {
-            simulationId: anonymousSimulation.id,
-            createdAt: new Date(),
-            name: rule.name,
-            metric: null,
-            applicable: true,
-            value: 42,
-            missingVariables: [],
-          },
-        ],
-        [rule]
-      )
+      await ruleEvaluationFactory
+        .rule(rule)
+        .applicable(42)
+        .params({ simulationId: anonymousSimulation.id })
+        .create()
 
       await createReconcileSimulationsAfterLogin({ logger })({
         userId: verifiedUser.id,

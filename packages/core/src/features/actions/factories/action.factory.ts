@@ -148,7 +148,7 @@ export const actionFactory = ActionFactory.define(
         title: theme.title,
         emoji: theme.emoji,
       },
-      ruleId: faker.number.int({ min: 1, max: 2_147_483_647 }),
+      ruleId: faker.number.int({ min: 1, max: 2 ** 31 - 1 }),
       targeted: faker.datatype.boolean(),
       media: faker.helpers.maybe(randomMedia),
       tips: faker.helpers.maybe(() => md(faker.lorem.sentence())),
