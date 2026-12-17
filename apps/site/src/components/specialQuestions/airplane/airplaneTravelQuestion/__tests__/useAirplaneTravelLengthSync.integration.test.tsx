@@ -86,10 +86,13 @@ describe('useAirplaneTravelLengthSync with the real publicodes engine', () => {
       SHORT_TRAVEL,
     ])
 
+    // The computed short-haul kilometers must be written into the publicodes km rule
     expect(Number(screen.getByTestId('short-haul-km').textContent)).toBeCloseTo(
       expected.shortHaulKilometers,
       5
     )
+    // The km rule must propagate to the airplane footprint (km * emission factor)
+    // and the parent question must be folded
     expect(
       Number(screen.getByTestId('airplane-value').textContent)
     ).toBeCloseTo(expected.shortHaulKilometers * SHORT_HAUL_EMISSION_PER_KM, 5)
