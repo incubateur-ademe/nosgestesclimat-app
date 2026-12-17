@@ -60,11 +60,11 @@ function getPersonaAnswer(
 
 function playPersona(situation: Persona['situation']) {
   const simulator = createTestSimulator()
-  const flow = createTestFlowController(simulator)
+  const flowController = createTestFlowController(simulator)
   const askedQuestions = new Set<DottedName>()
 
   while (true) {
-    const currentFlow = flow.flow
+    const currentFlow = flowController.flow
     const question = currentFlow.currentQuestion
     if (!question) break
     // The last folded question shows the end button instead of a Next button.
@@ -88,7 +88,7 @@ function playPersona(situation: Persona['situation']) {
   }
 
   // Clicking the end button runs goNext, which dismisses the last notification.
-  flow.flow.goNext()
+  flowController.flow.goNext()
   return { simulator, askedQuestions }
 }
 
