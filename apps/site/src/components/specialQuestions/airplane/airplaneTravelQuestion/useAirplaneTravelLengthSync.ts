@@ -2,6 +2,7 @@
 
 import { useSimulator } from '@/providers/simulator/SimulatorProvider'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
+import type { AirplaneTravelsInKilometersByTravelLength } from '@nosgestesclimat/core/features/airplane-travel/helpers/compute-airplane-travels-in-kilometers-by-travel-length'
 import { computeAirplaneTravelsInKilometersByTravelLength } from '@nosgestesclimat/core/features/airplane-travel/helpers/compute-airplane-travels-in-kilometers-by-travel-length'
 import { useCallback } from 'react'
 
@@ -22,6 +23,22 @@ export function useAirplaneTravelLengthSync(questionDottedName: DottedName) {
     unfoldQuestions,
   } = useSimulator()
 
+  const writeKilometerAnswers = useCallback(
+    (values: Partial<AirplaneTravelsInKilometersByTravelLength>) => {
+      answerQuestion(
+        SHORT_HAUL_KM_RULE_NAME,
+        { kind: 'number', value: values.shortHaulKilometers },
+        { fold: false }
+      )
+      answerQuestion(
+        MEDIUM_LONG_HAUL_KM_RULE_NAME,
+        { kind: 'number', value: values.mediumLongHaulKilometers },
+        { fold: false }
+      )
+    },
+    [answerQuestion]
+  )
+
   const clearQuestion = useCallback(() => {
     const isFolded = foldedSteps.includes(questionDottedName)
     const hasValue =
@@ -31,27 +48,18 @@ export function useAirplaneTravelLengthSync(questionDottedName: DottedName) {
     if (!isFolded && !hasValue) return
 
     if (hasValue) {
-      answerQuestion(
-        SHORT_HAUL_KM_RULE_NAME,
-        { kind: 'number', value: undefined },
-        { fold: false }
-      )
-      answerQuestion(
-        MEDIUM_LONG_HAUL_KM_RULE_NAME,
-        { kind: 'number', value: undefined },
-        { fold: false }
-      )
+      writeKilometerAnswers({})
     }
 
     if (isFolded) {
       unfoldQuestions([questionDottedName])
     }
   }, [
-    answerQuestion,
     foldedSteps,
     questionDottedName,
     situation,
     unfoldQuestions,
+    writeKilometerAnswers,
   ])
 
   const syncTravels = useCallback(
@@ -63,22 +71,13 @@ export function useAirplaneTravelLengthSync(questionDottedName: DottedName) {
         return
       }
 
-      const { shortHaulKilometers, mediumLongHaulKilometers } =
+      const kilometerValues =
         computeAirplaneTravelsInKilometersByTravelLength(completeTravels)
 
-      answerQuestion(
-        SHORT_HAUL_KM_RULE_NAME,
-        { kind: 'number', value: shortHaulKilometers },
-        { fold: false }
-      )
-      answerQuestion(
-        MEDIUM_LONG_HAUL_KM_RULE_NAME,
-        { kind: 'number', value: mediumLongHaulKilometers },
-        { fold: false }
-      )
+      writeKilometerAnswers(kilometerValues)
       foldQuestions([questionDottedName])
     },
-    [answerQuestion, clearQuestion, foldQuestions, questionDottedName]
+    [clearQuestion, foldQuestions, questionDottedName, writeKilometerAnswers]
   )
 
   return { syncTravels }

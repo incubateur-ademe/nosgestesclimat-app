@@ -3,13 +3,20 @@
 import Question from '@/components/form/Question'
 import { useClientTranslation } from '@/hooks/useClientTranslation'
 import { useFeatureFlag } from '@/hooks/useFeatureFlag'
+import type {
+  FeatureFlagName,
+  FeatureFlagValue,
+} from '@/services/feature-flags/flags'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 
 import AirplaneTravelList from './AirplaneTravelList'
 import { useAirplaneTravelQuestion } from './airplaneTravelQuestion/useAirplaneTravelQuestion'
 
-const AIRPLANE_TRAVEL_FLAG = 'ab-test-airplane-travel' as const
-const AIRPLANE_TRAVEL_VARIANT = 'new-airplane-question'
+const AIRPLANE_TRAVEL_FLAG = 'ab-test-airplane-travel' satisfies FeatureFlagName
+const AIRPLANE_TRAVEL_VARIANT =
+  'new-airplane-question' satisfies FeatureFlagValue<
+    typeof AIRPLANE_TRAVEL_FLAG
+  >
 
 interface Props {
   question: DottedName

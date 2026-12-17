@@ -5,6 +5,8 @@ import {
 import type { AirplaneTravel } from '@nosgestesclimat/core/features/airplane-travel/types/airplane-travel.type'
 import type { Airport } from '@nosgestesclimat/core/features/airports/types/airport.type'
 
+// Keep in sync with apps/site/src/components/specialQuestions/airplane/airplaneTravel/fixtures.ts
+// (core test fixtures are excluded from the package build)
 export const CDG: Airport = {
   iata: 'CDG',
   airport: 'Paris Charles de Gaulle Airport',

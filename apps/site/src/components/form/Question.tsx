@@ -152,7 +152,7 @@ export default function Question({
                   value={answerDraft.value}
                   onChange={answerDraft.onChange}
                   data-testid={question}
-                  label={displayedLabel || ''}
+                  label={displayedLabel ?? ''}
                   firstInputId={DEFAULT_FOCUS_ELEMENT_ID}
                   aria-describedby={describedBy}
                   aria-labelledby="question-label"
@@ -165,7 +165,7 @@ export default function Question({
                   question={question}
                   firstInputId={DEFAULT_FOCUS_ELEMENT_ID}
                   mosaic={answerDraft}
-                  label={displayedLabel || ''}
+                  label={displayedLabel ?? ''}
                 />
               )}
             </>
