@@ -58,7 +58,7 @@ test.describe('Public actions catalogue', () => {
 
     await test.step('I open an action: its detail page is personalized to my simulation', async () => {
       await actionsCatalogue
-        .actionLink(
+        .highlightedActionLink(
           actionsCatalogue.highlightedCard(viande.title),
           viande.title
         )

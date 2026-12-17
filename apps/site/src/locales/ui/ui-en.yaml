@@ -1767,6 +1767,14 @@ entries:
   actions.components.highestImpactActionsSection.testWhiteBackground.title.lock: Vos 3 actions clés
   actions.components.actionCard.highlighted.link: View the action
   actions.components.actionCard.highlighted.link.lock: Voir l'action
+  actions.components.actionCard.highlighted.shortLink: View
+  actions.components.actionCard.highlighted.shortLink.lock: Voir
+  actions.components.actionCard.highlighted.rank.first: 1st action
+  actions.components.actionCard.highlighted.rank.first.lock: 1re action
+  actions.components.actionCard.highlighted.rank.second: 2nd action
+  actions.components.actionCard.highlighted.rank.second.lock: 2e action
+  actions.components.actionCard.highlighted.rank.third: 3rd action
+  actions.components.actionCard.highlighted.rank.third.lock: 3e action
   actions.components.actionCard.highlighted.potentialImpact: Potential impact
   actions.components.actionCard.highlighted.potentialImpact.lock: Impact potentiel
   actions.components.actionCard.highlighted.footprintShare: that is {{percentage}} % of your total footprint
