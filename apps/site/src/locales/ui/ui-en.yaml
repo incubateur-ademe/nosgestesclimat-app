@@ -1786,6 +1786,8 @@ entries:
   components.carousel.lastSlideMessage: This is the last slide
   components.carousel.lastSlideMessage.lock: Ceci est la dernière diapo
   L'empreinte moyenne d'un Français est de <2>8,2 tonnes de CO2e par an</2> (source SDES).: The average footprint of a French person is <2>8.2 tonnes of CO2e per year</2> (source SDES).
+  iframe.ios.openInBrowser: Open Nos Gestes Climat in your browser
+  iframe.ios.openInBrowser.lock: Ouvrir Nos Gestes Climat dans le navigateur
   iframe.safari.askPermission: Authorise
   iframe.safari.askPermission.lock: Autoriser
   iframe.safari.title: Authorisation required to display the footprint calculator
