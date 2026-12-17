@@ -1,5 +1,6 @@
 'use client'
 
+import { useFeatureFlag } from '@/hooks/useFeatureFlag'
 import { usePathname, useRouter } from 'next/navigation'
 import { useEffect } from 'react'
 import {
@@ -14,8 +15,11 @@ import {
 export default function ActionDrawerLinkInterceptor() {
   const router = useRouter()
   const pathname = usePathname()
+  const isEnabled = useFeatureFlag('ab-test-action-drawer') === 'modale'
 
   useEffect(() => {
+    if (!isEnabled) return
+
     const handleClick = (event: MouseEvent) => {
       if (
         event.button !== 0 ||
@@ -44,7 +48,7 @@ export default function ActionDrawerLinkInterceptor() {
 
     document.addEventListener('click', handleClick, true)
     return () => document.removeEventListener('click', handleClick, true)
-  }, [router, pathname])
+  }, [isEnabled, router, pathname])
 
   return null
 }

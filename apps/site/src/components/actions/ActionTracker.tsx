@@ -15,6 +15,7 @@ import { useEffect } from 'react'
 const ACTION_EXPERIMENTS: FeatureFlagName[] = [
   'abc-test-layout-catalogue',
   'abc-test-action-card',
+  'ab-test-action-drawer',
 ]
 
 export default function ActionTracker({
