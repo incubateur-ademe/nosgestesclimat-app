@@ -1,22 +1,21 @@
-import { ActionDetails } from '@/app/[locale]/(server)/(large)/actions/[themeSlug]/[actionSlug]/_components/ActionDetails'
+import { ActionDetails } from '@/components/actions/pages/actionDetails/ActionDetails'
 import { getLocale } from '@/helpers/getLocale'
 import i18nConfig from '@/i18nConfig'
 import { getPersonalizedActionDetails } from '@/services/actions/get-personalized-action-details'
-import type { DefaultPageProps } from '@/types'
 import CommitToActionButton from '../highlightedActionCard/CommitToActionButton'
 import type { ActionFrom } from '../types/actions'
 import ActionDrawer from './ActionDrawer'
 import { ACTION_DRAWER_SEARCH_PARAM } from './constants'
 
 interface Props {
-  searchParams: DefaultPageProps['searchParams']
+  searchParams: URLSearchParams
   from?: ActionFrom
 }
 
 export default async function ActionDrawerSlot({ searchParams, from }: Props) {
-  const slug = (await searchParams)?.[ACTION_DRAWER_SEARCH_PARAM]
+  const slug = searchParams.get(ACTION_DRAWER_SEARCH_PARAM)
 
-  if (typeof slug !== 'string') return null
+  if (!slug) return null
 
   const locale = await getLocale()
 

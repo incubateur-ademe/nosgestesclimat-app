@@ -1,3 +1,4 @@
+import { ActionDetails } from '@/components/actions/pages/actionDetails/ActionDetails'
 import type { ActionFrom } from '@/components/actions/types/actions'
 import { noIndexObject } from '@/constants/metadata'
 import {
@@ -20,7 +21,6 @@ import type { Metadata } from 'next'
 import { notFound, redirect } from 'next/navigation'
 import { ActionCommitmentBanner } from './_components/ActionCommitmentBanner'
 import ActionDetailJSONLD from './_components/ActionDetailJSONLD'
-import { ActionDetails } from './_components/ActionDetails'
 
 const FROM_PATH_MAP: Record<ActionFrom, string> = {
   'mes-suggestions': ACTIONS_SUGGESTED_PATH,
