@@ -1529,6 +1529,8 @@ entries:
   airplaneTravel.type.oneWaySummary: Aller simple
   airplaneTravel.type.roundTrip: Aller retour
   airplaneTravel.type.roundTripSummary: Aller-retour
+  airplaneTravelList.add: Ajouter un voyage
+  airplaneTravelList.title: Voyage {{number}}
   actions.components.actionCard.highlighted.rank.first: 1re action
   actions.components.actionCard.highlighted.rank.second: 2e action
   actions.components.actionCard.highlighted.rank.third: 3e action

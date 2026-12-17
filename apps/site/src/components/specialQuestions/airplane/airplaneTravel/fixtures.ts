@@ -15,6 +15,11 @@ export const BCN: Airport = {
   airport: 'Barcelona El Prat Airport',
 }
 
+export const LHR: Airport = {
+  iata: 'LHR',
+  airport: 'London Heathrow Airport',
+}
+
 export const createAirplaneTravel = (
   overrides: Partial<AirplaneTravel> = {}
 ): AirplaneTravel => ({

@@ -13,6 +13,6 @@ export interface AirplaneTravelProps {
   title: string
   onChange: (travel: AirplaneTravel) => void
   onModeChange: (mode: AirplaneTravelMode) => void
-  onRemove: (id: string) => void
+  onRemove?: (id: string) => void
   className?: string
 }

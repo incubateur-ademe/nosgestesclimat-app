@@ -14,7 +14,7 @@ interface UseAirplaneTravelOptions {
   mode: AirplaneTravelMode
   onChange: (travel: AirplaneTravel) => void
   onModeChange: (mode: AirplaneTravelMode) => void
-  onRemove: (id: string) => void
+  onRemove?: (id: string) => void
 }
 
 export function useAirplaneTravel({
@@ -52,9 +52,7 @@ export function useAirplaneTravel({
     onModeChange('edit')
   }
 
-  const remove = () => {
-    onRemove(travel.id)
-  }
+  const remove = onRemove ? () => onRemove(travel.id) : undefined
 
   return {
     viewMode,

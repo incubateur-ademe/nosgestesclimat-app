@@ -2373,3 +2373,7 @@ entries:
   airplaneTravel.type.roundTrip.lock: Aller retour
   airplaneTravel.type.roundTripSummary: Round trip
   airplaneTravel.type.roundTripSummary.lock: Aller-retour
+  airplaneTravelList.add: Add a trip
+  airplaneTravelList.add.lock: Ajouter un voyage
+  airplaneTravelList.title: Trip {{number}}
+  airplaneTravelList.title.lock: Voyage {{number}}

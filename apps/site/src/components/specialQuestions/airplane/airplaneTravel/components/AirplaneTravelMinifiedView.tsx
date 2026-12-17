@@ -14,7 +14,7 @@ interface AirplaneTravelMinifiedViewProps {
   route: AirplaneTravelRoute
   travel: AirplaneTravel
   onEdit: () => void
-  onRemove: () => void
+  onRemove?: () => void
 }
 
 export default function AirplaneTravelMinifiedView({
@@ -73,11 +73,13 @@ export default function AirplaneTravelMinifiedView({
         </span>
       </button>
 
-      <div className="relative z-20 flex shrink-0 items-center self-end sm:self-center">
-        <Button type="button" variant="link" onClick={onRemove}>
-          <Trans i18nKey="airplaneTravel.remove">Supprimer</Trans>
-        </Button>
-      </div>
+      {onRemove ? (
+        <div className="relative z-20 flex shrink-0 items-center self-end sm:self-center">
+          <Button type="button" variant="link" onClick={onRemove}>
+            <Trans i18nKey="airplaneTravel.remove">Supprimer</Trans>
+          </Button>
+        </div>
+      ) : null}
     </div>
   )
 }
