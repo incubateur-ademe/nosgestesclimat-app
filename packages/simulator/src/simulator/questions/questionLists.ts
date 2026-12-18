@@ -8,36 +8,33 @@ import {
   type QuestionSelection,
 } from './questionSelection.ts'
 
-// Selected questions not read by `bilan` that still need to be asked.
-const UNREFERENCED_QUESTIONS = new Set<DottedName>([
-  'logement . lieu de vie',
-  'profil . âge',
-])
-
 export function getMissingVariables({
-  root,
+  roots,
   safeEvaluate,
   everyQuestions,
   everyMosaicChildrenWithParent,
   questionSelection,
 }: {
-  root: DottedName
+  roots: readonly DottedName[]
   safeEvaluate: SafeEvaluate
   everyQuestions: DottedName[]
   everyMosaicChildrenWithParent: Record<DottedName, DottedName[]>
   questionSelection: QuestionSelection
 }): MissingVariables {
-  const tempMissingVariables = Object.fromEntries(
-    (
-      Object.entries(
-        safeEvaluate(root)?.missingVariables || {}
-      ) as Entries<MissingVariables>
-    ).filter(
-      ([missingVariable]) =>
+  const tempMissingVariables = {} as MissingVariables
+  for (const root of roots) {
+    for (const [missingVariable, score] of Object.entries(
+      safeEvaluate(root)?.missingVariables ?? {}
+    ) as Entries<MissingVariables>) {
+      if (
         everyQuestions.includes(missingVariable) &&
         isSelectedQuestion(missingVariable, questionSelection)
-    )
-  ) as MissingVariables
+      ) {
+        tempMissingVariables[missingVariable] =
+          (tempMissingVariables[missingVariable] ?? 0) + score
+      }
+    }
+  }
 
   // We take every mosaic parent to add it to the missing variables with the max score of its children
   ;(
@@ -74,18 +71,6 @@ export function getMissingVariables({
       mosaicChildren.forEach((mosaicChild) => {
         delete tempMissingVariables[mosaicChild]
       })
-    }
-  })
-
-  questionSelection.forEach((question) => {
-    if (
-      UNREFERENCED_QUESTIONS.has(question) &&
-      everyQuestions.includes(question) &&
-      !(question in everyMosaicChildrenWithParent) &&
-      !(question in tempMissingVariables) &&
-      safeEvaluate({ 'est non applicable': question })?.nodeValue !== true
-    ) {
-      tempMissingVariables[question] = 1
     }
   })
 

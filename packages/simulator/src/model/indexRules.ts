@@ -9,10 +9,10 @@ import type {
 
 interface Props {
   engine?: Engine
-  root: DottedName
+  roots: readonly DottedName[]
 }
 
-export function indexRules({ engine, root }: Props) {
+export function indexRules({ engine, roots }: Props) {
   const parsedRules = engine?.getParsedRules()
 
   const parsedRulesEntries = Object.entries(
@@ -53,8 +53,16 @@ export function indexRules({ engine, root }: Props) {
     {} as Record<DottedName, DottedName[]>
   )
 
+  const rawMissingMap = {} as MissingVariables
+  for (const root of roots) {
+    for (const [key, score] of Object.entries(
+      engine?.evaluate(root)?.missingVariables ?? {}
+    ) as Entries<MissingVariables>) {
+      rawMissingMap[key] = (rawMissingMap[key] ?? 0) + score
+    }
+  }
   const MissingVariablesEntries = Object.entries(
-    engine?.evaluate(root)?.missingVariables || {}
+    rawMissingMap
   ) as Entries<MissingVariables>
 
   // We only keep missing variables that are questions and have no condition

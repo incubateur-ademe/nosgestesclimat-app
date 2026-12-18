@@ -8,12 +8,12 @@ import {
   createModel,
   createSimulator,
   MAJOR_QUESTION_NAMESPACES,
+  MAJOR_QUESTION_ROOTS,
   type QuestionSelection,
   type SimulationState,
   type Simulator,
   type SimulatorModel,
 } from '@nosgestesclimat/simulator'
-import { notFound } from 'next/navigation'
 import {
   createContext,
   type PropsWithChildren,
@@ -55,14 +55,14 @@ export function useOptionalSimulator(): Simulator | undefined {
 
 interface Props {
   rules: Partial<NGCRules>
-  root?: DottedName
+  roots?: readonly DottedName[]
   initialState?: Partial<SimulationState>
   questionSelection?: QuestionSelection
 }
 
 export default function SimulatorProvider({
   rules,
-  root = 'bilan',
+  roots = MAJOR_QUESTION_ROOTS,
   initialState,
   questionSelection = MAJOR_QUESTION_NAMESPACES,
   children,
@@ -72,8 +72,8 @@ export default function SimulatorProvider({
     foldedSteps: initialState?.foldedSteps ?? [],
   }))
   const model = useMemo(
-    () => (isServerSide() ? undefined : createModel({ rules, root, logger })),
-    [rules, root]
+    () => (isServerSide() ? undefined : createModel({ rules, roots, logger })),
+    [rules, roots]
   )
 
   const simulator = useMemo<Simulator | undefined>(
@@ -87,10 +87,6 @@ export default function SimulatorProvider({
       }),
     [model, state, questionSelection]
   )
-
-  if (simulator && !simulator.hasRule(root)) {
-    notFound()
-  }
 
   return (
     <ModelContext.Provider value={model}>

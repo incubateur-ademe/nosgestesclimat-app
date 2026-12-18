@@ -30,7 +30,7 @@ const computeQuestions = memoize(
   ) => {
     const categories = orderedTestCategoriesWithProfile
     const missingVariables = getMissingVariables({
-      root: model.root,
+      roots: model.roots,
       safeEvaluate: model.evaluate,
       everyQuestions: model.everyQuestions,
       everyMosaicChildrenWithParent: model.everyMosaicChildrenWithParent,
