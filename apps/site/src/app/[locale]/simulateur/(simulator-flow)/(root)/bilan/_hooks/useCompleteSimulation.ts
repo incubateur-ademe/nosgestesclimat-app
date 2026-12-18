@@ -1,3 +1,4 @@
+import { useFormFlow } from '@/providers/form/FormFlowProvider'
 import { useSimulationMeta } from '@/providers/SimulationMetaProvider'
 import { useSimulator } from '@/providers/simulator/SimulatorProvider'
 import { completeSimulation as completeSimulationAction } from '@/services/simulations/complete-simulation'
@@ -9,6 +10,7 @@ export function useCompleteSimulation() {
   const { id, model } = useSimulationMeta()
   const [isPending, startTransition] = useTransition()
   const simulator = useSimulator()
+  const flow = useFormFlow()
 
   return {
     isPending,
@@ -18,7 +20,7 @@ export function useCompleteSimulation() {
         await completeSimulationAction({
           id,
           model,
-          status: simulator.status,
+          status: flow.status,
           situation:
             simulator.situation as CompleteSimulationPayload['situation'],
           foldedSteps: simulator.foldedSteps,

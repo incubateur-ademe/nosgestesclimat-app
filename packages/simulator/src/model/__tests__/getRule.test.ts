@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import {
   CAR_PASSENGERS,
   HOUSING_TYPE,
+  LIVING_PLACE,
   PUBLIC_TRANSPORT,
   SURFACE,
 } from '../../__tests__/questions.ts'
@@ -32,6 +33,7 @@ describe('model.getRule', () => {
     })
 
     expect(testModel.getRule(HOUSING_TYPE).hasChoices).toBe(true)
+    expect(testModel.getRule(LIVING_PLACE).category).toBe('profil')
     expect(testModel.getRule(PUBLIC_TRANSPORT).mosaic).toMatchObject({
       type: 'selection',
     })

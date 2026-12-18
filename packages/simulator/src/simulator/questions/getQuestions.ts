@@ -11,11 +11,13 @@ import {
   getRemainingQuestions,
   getRemainingQuestionsByCategories,
 } from './questionLists.ts'
+import type { QuestionSelection } from './questionSelection.ts'
 
 interface Props {
   model: SimulatorModel
   situation: Situation
   foldedSteps: DottedName[]
+  questionSelection: QuestionSelection
 }
 
 const computeQuestions = memoize(
@@ -23,7 +25,8 @@ const computeQuestions = memoize(
     model: SimulatorModel,
     // Part of the memo key: evaluations read the engine's current situation.
     _situation: Situation,
-    foldedSteps: DottedName[]
+    foldedSteps: DottedName[],
+    questionSelection: QuestionSelection
   ) => {
     const categories = orderedTestCategoriesWithProfile
     const missingVariables = getMissingVariables({
@@ -31,25 +34,25 @@ const computeQuestions = memoize(
       safeEvaluate: model.evaluate,
       everyQuestions: model.everyQuestions,
       everyMosaicChildrenWithParent: model.everyMosaicChildrenWithParent,
+      questionSelection,
     })
     const remainingQuestions = getRemainingQuestions({
       everyQuestions: model.everyQuestions,
       everyMosaicChildrenWithParent: model.everyMosaicChildrenWithParent,
       foldedSteps,
       missingVariables,
-      categories,
-      subcategories: model.subcategories,
+      questionSelection,
     })
     const foldedQuestions = getFoldedQuestions({
       foldedSteps,
       everyQuestions: model.everyQuestions,
+      questionSelection,
     })
     const relevantQuestions = getRelevantQuestions({
       foldedQuestions,
       remainingQuestions,
-      categories,
-      subcategories: model.subcategories,
       missingVariables,
+      questionSelection,
     })
     const questionsByCategories = getQuestionsByCategories({
       categories,
@@ -77,6 +80,7 @@ export function getQuestions({
   model,
   situation,
   foldedSteps,
+  questionSelection,
 }: Props): QuestionModel {
-  return computeQuestions(model, situation, foldedSteps)
+  return computeQuestions(model, situation, foldedSteps, questionSelection)
 }

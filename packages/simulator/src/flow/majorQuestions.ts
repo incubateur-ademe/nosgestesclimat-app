@@ -1,0 +1,30 @@
+import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
+
+/** Ordered roots of the essential's question selection, the two profile questions last. */
+export const MAJOR_QUESTION_ROOTS: readonly DottedName[] = [
+  'logement . type',
+  'logement . surface',
+  'logement . habitants',
+  'logement . âge',
+  'logement . chauffage . mode',
+  'logement . chauffage . principal',
+  'logement . chauffage . collectif',
+  'logement . chauffage . appoint',
+  'logement . chauffage . bois . système',
+  'logement . chauffage . saisie précision consommation',
+  'logement . chauffage',
+  'logement . électricité',
+  'logement . climatisation',
+  'alimentation . déjeuner et dîner',
+  'alimentation . petit déjeuner',
+  'transport . voiture',
+  'transport . voiture . thermique . consommation aux 100',
+  'transport . avion',
+  'transport . deux roues',
+  'divers . numérique . appareils',
+  'divers . ameublement . préservation',
+  'divers . textile . volume',
+  'divers . textile . qualité',
+  'logement . lieu de vie',
+  'profil . âge',
+]

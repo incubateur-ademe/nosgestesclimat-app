@@ -19,7 +19,7 @@ export default function Progress() {
   // hydrating a question URL opened directly.
   const isClient = useIsClient()
 
-  if (!isClient) {
+  if (!isClient || currentCategory === 'profil') {
     return null
   }
 
