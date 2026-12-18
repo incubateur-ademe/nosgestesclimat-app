@@ -22,10 +22,8 @@ export async function getSimulationLayoutData(locale: Locale) {
 
   const current = await getCurrentSimulationWithComputation({ userId: user.id })
   if (!current) {
-    // Warn, without an `Error`: no stack is needed, the `scope` below names
-    // the view this happened in.
     logger.warn('No current simulation, redirecting to the start page', {
-      scope: 'site.view.simulationLayout',
+      scope: 'site.action.getSimulationLayoutData',
     })
     redirect(START_SIMULATION_PATH)
   }
