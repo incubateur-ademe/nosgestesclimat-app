@@ -434,8 +434,6 @@ model Simulation {
 
   @@index([userId])
   @@index([createdAt])
-  // Created partial on the completed status by the migration: Prisma cannot
-  // express the predicate, so a schema edit would rebuild it whole.
   @@index([createdAt, id])
   // Read by the PostHog warehouse sync and ordered by the retention sweep.
   @@index([updatedAt])

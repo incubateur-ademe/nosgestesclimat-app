@@ -137,7 +137,7 @@ describe('completeSimulation', () => {
       userSession: session,
       simulationId: payload.id,
       model: payload.model,
-      status: 'full_result_seen',
+      status: 'major_questions_result_seen',
       situation: payload.situation,
       foldedSteps: payload.foldedSteps,
       computedResults: payload.computedResults,
@@ -251,7 +251,7 @@ const aPayload = (
 ): CompleteSimulationPayload => {
   const simulation = toSimulationDto(
     simulationFactory
-      .withStatus('full_result_seen')
+      .withStatus('major_questions_result_seen')
       .params({ foldedSteps: ['transport . voiture . km'] })
       .build()
   )

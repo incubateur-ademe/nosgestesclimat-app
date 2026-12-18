@@ -11,7 +11,15 @@ const simulations: { id: string; status: SimulationStatus }[] = [
     id: '00000000-0000-0000-0000-000000000002',
     status: 'answering_major_questions',
   },
-  { id: '00000000-0000-0000-0000-000000000003', status: 'full_result_seen' },
+  {
+    id: '00000000-0000-0000-0000-000000000003',
+    status: 'major_questions_result_seen',
+  },
+  {
+    id: '00000000-0000-0000-0000-000000000004',
+    status: 'answering_minor_questions',
+  },
+  { id: '00000000-0000-0000-0000-000000000005', status: 'full_result_seen' },
 ]
 
 const db = await createTestDatabase()
@@ -59,7 +67,17 @@ describe('simulation progression', () => {
         progression: 0.5,
         status: 'answering_major_questions',
       },
-      { id: simulations[2].id, progression: 1, status: 'full_result_seen' },
+      {
+        id: simulations[2].id,
+        progression: 1,
+        status: 'major_questions_result_seen',
+      },
+      {
+        id: simulations[3].id,
+        progression: 1,
+        status: 'answering_minor_questions',
+      },
+      { id: simulations[4].id, progression: 1, status: 'full_result_seen' },
     ])
   })
 
@@ -77,11 +95,21 @@ describe('simulation progression', () => {
         progression: 0.5,
         status: 'answering_major_questions',
       },
-      { id: simulations[2].id, progression: 1, status: 'full_result_seen' },
+      {
+        id: simulations[2].id,
+        progression: 1,
+        status: 'major_questions_result_seen',
+      },
+      {
+        id: simulations[3].id,
+        progression: 1,
+        status: 'answering_minor_questions',
+      },
+      { id: simulations[4].id, progression: 1, status: 'full_result_seen' },
     ])
   })
 
-  it('counts only full-result simulations in the event computation', async () => {
+  it('counts every completed status in the event computation', async () => {
     await db.prisma.event.create({
       data: {
         id: 'event-1',
@@ -95,7 +123,7 @@ describe('simulation progression', () => {
     await db.prisma.simulation.createMany({
       data: [
         {
-          id: '00000000-0000-0000-0000-000000000004',
+          id: '00000000-0000-0000-0000-000000000006',
           date: new Date('2024-06-01T00:00:00Z'),
           createdAt: new Date('2024-06-01T00:00:00Z'),
           status: 'full_result_seen',
@@ -104,16 +132,34 @@ describe('simulation progression', () => {
           foldedSteps: [],
         },
         {
-          id: '00000000-0000-0000-0000-000000000005',
+          id: '00000000-0000-0000-0000-000000000007',
           date: new Date('2024-06-02T00:00:00Z'),
           createdAt: new Date('2024-06-02T00:00:00Z'),
+          status: 'major_questions_result_seen',
+          computedResults: {},
+          situation: {},
+          foldedSteps: [],
+        },
+        {
+          id: '00000000-0000-0000-0000-000000000008',
+          date: new Date('2024-06-03T00:00:00Z'),
+          createdAt: new Date('2024-06-03T00:00:00Z'),
+          status: 'answering_minor_questions',
+          computedResults: {},
+          situation: {},
+          foldedSteps: [],
+        },
+        {
+          id: '00000000-0000-0000-0000-000000000009',
+          date: new Date('2024-06-04T00:00:00Z'),
+          createdAt: new Date('2024-06-04T00:00:00Z'),
           status: 'answering_major_questions',
           computedResults: {},
           situation: {},
           foldedSteps: [],
         },
         {
-          id: '00000000-0000-0000-0000-000000000006',
+          id: '00000000-0000-0000-0000-000000000010',
           date: new Date('2025-06-01T00:00:00Z'),
           createdAt: new Date('2025-06-01T00:00:00Z'),
           status: 'full_result_seen',
@@ -133,6 +179,6 @@ describe('simulation progression', () => {
     >(`SELECT "simulationsCount" FROM "ngc"."event_computation"
        WHERE "eventId" = 'event-1' AND "organisationId" IS NULL`)
 
-    expect(rows).toEqual([{ simulationsCount: 1 }])
+    expect(rows).toEqual([{ simulationsCount: 3 }])
   })
 })
