@@ -10,7 +10,6 @@ import {
 import {
   createTestFlowController,
   createTestSimulator,
-  testModel,
 } from './testSimulator.ts'
 
 const unquote = (choice: string) =>
@@ -82,12 +81,6 @@ function playPersona(situation: Persona['situation']) {
     askedQuestions.add(question)
     for (const child of questionProjection.mosaicChildren) {
       askedQuestions.add(child)
-    }
-    // Hidden conditional mosaic options set to "non" in a persona are already off.
-    for (const child of testModel.getRule(question).mosaic?.children ?? []) {
-      if (situation[child] === 'non') {
-        askedQuestions.add(child)
-      }
     }
 
     const answer = getPersonaAnswer(simulator, question, situation)
