@@ -6,7 +6,7 @@ import {
 } from '../../__tests__/testSimulator.ts'
 import {
   createSimulator,
-  MAJOR_QUESTION_ROOTS,
+  MAJOR_QUESTION_NAMESPACES,
   type SimulationState,
 } from '../../index.ts'
 
@@ -24,7 +24,7 @@ describe('createSimulator', () => {
       model: testModel,
       state,
       setState,
-      questionSelection: MAJOR_QUESTION_ROOTS,
+      questionSelection: MAJOR_QUESTION_NAMESPACES,
     })
     sim1.answerQuestion(CAR_USER, { kind: 'choices', value: 'propriétaire' })
     sim1.answerQuestion(CAR_KM, { kind: 'number', value: 20_000 })
@@ -39,7 +39,7 @@ describe('createSimulator', () => {
       model: testModel,
       state,
       setState,
-      questionSelection: MAJOR_QUESTION_ROOTS,
+      questionSelection: MAJOR_QUESTION_NAMESPACES,
     })
     const footprintWithCar = sim2.getNumericValue('bilan')
 
@@ -48,7 +48,7 @@ describe('createSimulator', () => {
       model: testModel,
       state,
       setState,
-      questionSelection: MAJOR_QUESTION_ROOTS,
+      questionSelection: MAJOR_QUESTION_NAMESPACES,
     })
     expect(sim3.getQuestion(CAR_KM).answer).toEqual({
       kind: 'number',

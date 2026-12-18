@@ -14,16 +14,20 @@ import {
   TRAIN,
 } from '../../__tests__/questions.ts'
 import { createTestSimulator } from '../../__tests__/testSimulator.ts'
-import { isSelectedQuestion, MAJOR_QUESTION_ROOTS } from '../../index.ts'
+import { isSelectedQuestion, MAJOR_QUESTION_NAMESPACES } from '../../index.ts'
 
 const TEXTILE_VOLUME = 'divers . textile . volume' satisfies DottedName
 const TEXTILE_QUALITY = 'divers . textile . qualité' satisfies DottedName
 
 describe('getQuestions', () => {
-  it('matches exact roots and `root . ` descendants without matching partial prefixes', () => {
-    expect(isSelectedQuestion(HOUSING_TYPE, MAJOR_QUESTION_ROOTS)).toBe(true)
-    expect(isSelectedQuestion(CAR_KM, MAJOR_QUESTION_ROOTS)).toBe(true)
-    expect(isSelectedQuestion(HOT_DRINKS, MAJOR_QUESTION_ROOTS)).toBe(false)
+  it('matches exact namespaces and `namespace . ` descendants without matching partial prefixes', () => {
+    expect(isSelectedQuestion(HOUSING_TYPE, MAJOR_QUESTION_NAMESPACES)).toBe(
+      true
+    )
+    expect(isSelectedQuestion(CAR_KM, MAJOR_QUESTION_NAMESPACES)).toBe(true)
+    expect(isSelectedQuestion(HOT_DRINKS, MAJOR_QUESTION_NAMESPACES)).toBe(
+      false
+    )
     expect(
       isSelectedQuestion('alimentation . petit déjeuner . par jour', [
         'alimentation . petit' as DottedName,
@@ -51,7 +55,7 @@ describe('getQuestions', () => {
 
     expect(
       remainingQuestions.every((question) =>
-        isSelectedQuestion(question, MAJOR_QUESTION_ROOTS)
+        isSelectedQuestion(question, MAJOR_QUESTION_NAMESPACES)
       )
     ).toBe(true)
     expect(remainingQuestions.at(-1)).toBe(AGE)
@@ -65,7 +69,7 @@ describe('getQuestions', () => {
     expect(simulator.everyQuestions).not.toContain(CAR_NOTIF)
   })
 
-  it('excludes conditional questions until unlocked and drops non-applicable selected roots', () => {
+  it('excludes conditional questions until unlocked and drops non-applicable selected namespaces', () => {
     const simulator = createTestSimulator()
     expect(simulator.getQuestions().missingVariables).not.toHaveProperty([
       CAR_KM,
@@ -86,7 +90,7 @@ describe('getQuestions', () => {
     )
   })
 
-  it('orders remaining questions by selection root order and groups them under questionsByCategories', () => {
+  it('orders remaining questions by selection namespace order and groups them under questionsByCategories', () => {
     const simulator = createTestSimulator()
     const { remainingQuestions, questionsByCategories } =
       simulator.getQuestions()

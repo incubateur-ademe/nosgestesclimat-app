@@ -7,7 +7,7 @@ import { invariant } from '@nosgestesclimat/core/lib/invariant'
 import {
   createModel,
   createSimulator,
-  MAJOR_QUESTION_ROOTS,
+  MAJOR_QUESTION_NAMESPACES,
   type QuestionSelection,
   type SimulationState,
   type Simulator,
@@ -64,7 +64,7 @@ export default function SimulatorProvider({
   rules,
   root = 'bilan',
   initialState,
-  questionSelection = MAJOR_QUESTION_ROOTS,
+  questionSelection = MAJOR_QUESTION_NAMESPACES,
   children,
 }: PropsWithChildren<Props>) {
   const [state, setState] = useState<SimulationState>(() => ({

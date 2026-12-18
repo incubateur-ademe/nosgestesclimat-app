@@ -3,7 +3,7 @@ import personas from '@incubateur-ademe/nosgestesclimat/public/personas-fr.json'
 import { describe, expect, it } from 'vitest'
 import {
   isSelectedQuestion,
-  MAJOR_QUESTION_ROOTS,
+  MAJOR_QUESTION_NAMESPACES,
   type Answer,
   type Simulator,
 } from '../index.ts'
@@ -103,8 +103,10 @@ describe('personas', () => {
       const { simulator, askedQuestions } = playPersona(persona.situation)
       const uncovered = Object.keys(persona.situation).filter(
         (dottedName) =>
-          isSelectedQuestion(dottedName as DottedName, MAJOR_QUESTION_ROOTS) &&
-          !askedQuestions.has(dottedName as DottedName)
+          isSelectedQuestion(
+            dottedName as DottedName,
+            MAJOR_QUESTION_NAMESPACES
+          ) && !askedQuestions.has(dottedName as DottedName)
       )
       expect(uncovered).toEqual([])
 
