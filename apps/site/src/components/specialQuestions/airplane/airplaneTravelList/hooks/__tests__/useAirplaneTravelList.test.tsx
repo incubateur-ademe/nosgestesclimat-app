@@ -8,6 +8,10 @@ import {
   CDG,
   createAirplaneTravel as createTravel,
 } from '@nosgestesclimat/core/features/airplane-travel/fixtures'
+import {
+  AirplaneTravelFocusProvider,
+  useAirplaneTravelListFocusContext,
+} from '../../contexts/AirplaneTravelFocusContext'
 import { useAirplaneTravelList } from '../useAirplaneTravelList'
 
 const COMPLETE_TRAVEL: PartialAirplaneTravel = createTravel({
@@ -34,19 +38,28 @@ function useTravelStateHarness({
   onChange?: (travels: PartialAirplaneTravel[]) => void
 } = {}) {
   const [travels, setTravels] = useState(initialTravels)
+  const { focusRequest } = useAirplaneTravelListFocusContext()
 
-  return useAirplaneTravelList({
-    travels,
-    onChange: (nextTravels) => {
-      onChange(nextTravels)
-      setTravels(nextTravels)
-    },
-  })
+  return {
+    ...useAirplaneTravelList({
+      travels,
+      onChange: (nextTravels) => {
+        onChange(nextTravels)
+        setTravels(nextTravels)
+      },
+    }),
+    focusRequest,
+  }
 }
+
+const renderHookWithFocusProvider = <Result,>(hook: () => Result) =>
+  renderHook(hook, { wrapper: AirplaneTravelFocusProvider })
 
 describe('useAirplaneTravelList', () => {
   it('starts with one empty edit travel and disables adding', () => {
-    const { result } = renderHook(() => useTravelStateHarness())
+    const { result } = renderHookWithFocusProvider(() =>
+      useTravelStateHarness()
+    )
 
     expect(result.current.travels).toHaveLength(1)
     expect(result.current.travels[0]).toMatchObject({
@@ -60,14 +73,14 @@ describe('useAirplaneTravelList', () => {
   })
 
   it('derives the initial mode of provided travels from their completeness and count', () => {
-    const singleComplete = renderHook(() =>
+    const singleComplete = renderHookWithFocusProvider(() =>
       useTravelStateHarness({ initialTravels: [COMPLETE_TRAVEL] })
     )
     expect(singleComplete.result.current.modes['travel-complete']).toBe('edit')
     expect(singleComplete.result.current.canAddTravel).toBe(true)
     singleComplete.unmount()
 
-    const severalComplete = renderHook(() =>
+    const severalComplete = renderHookWithFocusProvider(() =>
       useTravelStateHarness({
         initialTravels: [COMPLETE_TRAVEL, SECOND_COMPLETE_TRAVEL],
       })
@@ -81,7 +94,7 @@ describe('useAirplaneTravelList', () => {
     expect(severalComplete.result.current.canAddTravel).toBe(true)
     severalComplete.unmount()
 
-    const incomplete = renderHook(() =>
+    const incomplete = renderHookWithFocusProvider(() =>
       useTravelStateHarness({ initialTravels: [EMPTY_TRAVEL] })
     )
     expect(incomplete.result.current.modes['travel-empty']).toBe('edit')
@@ -89,7 +102,7 @@ describe('useAirplaneTravelList', () => {
   })
 
   it('keeps an incomplete travel in edit mode once completed after mount', () => {
-    const { result } = renderHook(() =>
+    const { result } = renderHookWithFocusProvider(() =>
       useTravelStateHarness({
         initialTravels: [COMPLETE_TRAVEL, EMPTY_TRAVEL],
       })
@@ -110,7 +123,7 @@ describe('useAirplaneTravelList', () => {
 
   it('updates a travel, keeps it in edit mode and notifies', () => {
     const onChange = vi.fn()
-    const { result } = renderHook(() =>
+    const { result } = renderHookWithFocusProvider(() =>
       useTravelStateHarness({ initialTravels: [COMPLETE_TRAVEL], onChange })
     )
 
@@ -125,7 +138,7 @@ describe('useAirplaneTravelList', () => {
 
   it('changes the mode of a travel and requests focus when leaving minified mode', () => {
     const onChange = vi.fn()
-    const { result } = renderHook(() =>
+    const { result } = renderHookWithFocusProvider(() =>
       useTravelStateHarness({
         initialTravels: [COMPLETE_TRAVEL, SECOND_COMPLETE_TRAVEL],
         onChange,
@@ -142,7 +155,7 @@ describe('useAirplaneTravelList', () => {
     })
     expect(onChange).not.toHaveBeenCalled()
 
-    const alreadyEdit = renderHook(() =>
+    const alreadyEdit = renderHookWithFocusProvider(() =>
       useTravelStateHarness({ initialTravels: [EMPTY_TRAVEL] })
     )
     act(() => alreadyEdit.result.current.changeMode('travel-empty', 'edit'))
@@ -151,7 +164,7 @@ describe('useAirplaneTravelList', () => {
 
   it('adds an empty edit travel and minifies the existing ones', () => {
     const onChange = vi.fn()
-    const { result } = renderHook(() =>
+    const { result } = renderHookWithFocusProvider(() =>
       useTravelStateHarness({ initialTravels: [COMPLETE_TRAVEL], onChange })
     )
 
@@ -181,7 +194,7 @@ describe('useAirplaneTravelList', () => {
       departure: CDG,
       destination: BCN,
     })
-    const { result } = renderHook(() =>
+    const { result } = renderHookWithFocusProvider(() =>
       useTravelStateHarness({
         initialTravels: [COMPLETE_TRAVEL, travelWithLengthId],
       })
@@ -198,7 +211,7 @@ describe('useAirplaneTravelList', () => {
 
   it('ignores adding when a travel is incomplete', () => {
     const onChange = vi.fn()
-    const { result } = renderHook(() =>
+    const { result } = renderHookWithFocusProvider(() =>
       useTravelStateHarness({
         initialTravels: [COMPLETE_TRAVEL, EMPTY_TRAVEL],
         onChange,
@@ -218,7 +231,7 @@ describe('useAirplaneTravelList', () => {
       departure: CDG,
       destination: BCN,
     })
-    const { result } = renderHook(() =>
+    const { result } = renderHookWithFocusProvider(() =>
       useTravelStateHarness({
         initialTravels: [COMPLETE_TRAVEL, secondTravel],
         onChange,
@@ -251,7 +264,7 @@ describe('useAirplaneTravelList', () => {
       departure: CDG,
       destination: BCN,
     })
-    const { result } = renderHook(() =>
+    const { result } = renderHookWithFocusProvider(() =>
       useTravelStateHarness({
         initialTravels: [COMPLETE_TRAVEL, SECOND_COMPLETE_TRAVEL, thirdTravel],
       })
@@ -271,7 +284,7 @@ describe('useAirplaneTravelList', () => {
       departure: CDG,
       destination: BCN,
     })
-    const { result } = renderHook(() =>
+    const { result } = renderHookWithFocusProvider(() =>
       useTravelStateHarness({
         initialTravels: [COMPLETE_TRAVEL, SECOND_COMPLETE_TRAVEL, thirdTravel],
       })
@@ -291,7 +304,7 @@ describe('useAirplaneTravelList', () => {
       departure: CDG,
       destination: BCN,
     })
-    const { result } = renderHook(() =>
+    const { result } = renderHookWithFocusProvider(() =>
       useTravelStateHarness({
         initialTravels: [COMPLETE_TRAVEL, SECOND_COMPLETE_TRAVEL, thirdTravel],
       })

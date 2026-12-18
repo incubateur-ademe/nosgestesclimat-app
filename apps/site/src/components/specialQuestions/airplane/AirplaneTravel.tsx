@@ -6,8 +6,8 @@ import { useId } from 'react'
 import AirplaneTravelEditView from './airplaneTravel/components/AirplaneTravelEditView'
 import AirplaneTravelMinifiedView from './airplaneTravel/components/AirplaneTravelMinifiedView'
 import { useAirplaneTravel } from './airplaneTravel/hooks/useAirplaneTravel'
-import { useAirplaneTravelFocus } from './airplaneTravel/hooks/useAirplaneTravelFocus'
 import type { AirplaneTravelProps } from './airplaneTravel/types'
+import { useAirplaneTravelFocus } from './airplaneTravelList/contexts/AirplaneTravelFocusContext'
 
 export default function AirplaneTravel({
   travel,
@@ -16,13 +16,10 @@ export default function AirplaneTravel({
   onChange,
   onModeChange,
   onRemove,
-  focusRequest,
   className,
 }: AirplaneTravelProps) {
   const titleId = useId()
-  const { firstFieldRef, editButtonRef } = useAirplaneTravelFocus({
-    focusRequest,
-  })
+  const { firstFieldRef, editButtonRef } = useAirplaneTravelFocus(travel.id)
 
   const {
     viewMode,

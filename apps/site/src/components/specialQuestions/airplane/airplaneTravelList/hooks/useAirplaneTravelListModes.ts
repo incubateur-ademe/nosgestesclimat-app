@@ -4,25 +4,22 @@ import { useCallback, useMemo, useState } from 'react'
 
 import type { PartialAirplaneTravel } from '@nosgestesclimat/core/features/airplane-travel/types/airplane-travel.type'
 
-import type {
-  AirplaneTravelFocusTarget,
-  AirplaneTravelMode,
-} from '../../airplaneTravel/types'
+import type { AirplaneTravelMode } from '../../airplaneTravel/types'
 import {
   getInitialViewModes,
   getTravelMode,
   getTravelModes,
 } from '../../helpers'
+import { useAirplaneTravelListFocusContext } from '../contexts/AirplaneTravelFocusContext'
 
 interface UseAirplaneTravelListModesOptions {
   travels: PartialAirplaneTravel[]
-  requestFocus: (travelId: string, target: AirplaneTravelFocusTarget) => void
 }
 
 export function useAirplaneTravelListModes({
   travels,
-  requestFocus,
 }: UseAirplaneTravelListModesOptions) {
+  const { requestFocus } = useAirplaneTravelListFocusContext()
   const [viewModes, setViewModes] = useState<
     Record<string, AirplaneTravelMode>
   >(() => getInitialViewModes(travels))

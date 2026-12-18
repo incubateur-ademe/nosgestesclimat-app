@@ -11,7 +11,7 @@ import type {
   AirplaneTravelFocusTarget,
   AirplaneTravelMode,
 } from '../../airplaneTravel/types'
-import { useAirplaneTravelListFocus } from './useAirplaneTravelListFocus'
+import { useAirplaneTravelListFocusContext } from '../contexts/AirplaneTravelFocusContext'
 import { useAirplaneTravelListModes } from './useAirplaneTravelListModes'
 
 interface UseAirplaneTravelListOptions {
@@ -28,12 +28,9 @@ export function useAirplaneTravelList({
     [travels]
   )
 
-  const { focusRequest, requestFocus } = useAirplaneTravelListFocus()
+  const { requestFocus } = useAirplaneTravelListFocusContext()
   const { modes, changeMode, getModeForTravel, setNewTravelMode } =
-    useAirplaneTravelListModes({
-      travels: travelsDisplayed,
-      requestFocus,
-    })
+    useAirplaneTravelListModes({ travels: travelsDisplayed })
 
   const changeTravel = useCallback(
     (nextTravel: PartialAirplaneTravel) => {
@@ -80,7 +77,6 @@ export function useAirplaneTravelList({
   return {
     travels: travelsDisplayed,
     modes,
-    focusRequest,
     canAddTravel,
     addTravel,
     changeTravel,

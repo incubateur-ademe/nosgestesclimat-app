@@ -10,10 +10,6 @@ export type AirplaneTravelMode = 'edit' | 'minified'
 
 export type AirplaneTravelFocusTarget = 'firstField' | 'editButton'
 
-export interface AirplaneTravelFocusRequest {
-  target: AirplaneTravelFocusTarget
-}
-
 export type AirplaneTravels = PartialAirplaneTravel[]
 
 export interface AirplaneTravelRoute {
@@ -28,6 +24,5 @@ export interface AirplaneTravelProps {
   onChange: (travel: PartialAirplaneTravel) => void
   onModeChange: (mode: AirplaneTravelMode) => void
   onRemove?: (id: string) => void
-  focusRequest?: AirplaneTravelFocusRequest
   className?: string
 }

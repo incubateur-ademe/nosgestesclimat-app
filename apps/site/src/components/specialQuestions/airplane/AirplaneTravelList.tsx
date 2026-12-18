@@ -7,12 +7,21 @@ import { Plus } from 'lucide-react'
 import { toast } from 'sonner'
 
 import AirplaneTravel from './AirplaneTravel'
+import { AirplaneTravelFocusProvider } from './airplaneTravelList/contexts/AirplaneTravelFocusContext'
 import { useAirplaneTravelList } from './airplaneTravelList/hooks/useAirplaneTravelList'
 import type { AirplaneTravelListProps } from './airplaneTravelList/types'
 
 const TOAST_DISPLAY_DURATION = 5_000
 
-export default function AirplaneTravelList({
+export default function AirplaneTravelList(props: AirplaneTravelListProps) {
+  return (
+    <AirplaneTravelFocusProvider>
+      <AirplaneTravelListContent {...props} />
+    </AirplaneTravelFocusProvider>
+  )
+}
+
+function AirplaneTravelListContent({
   travels: controlledTravels,
   onChange,
   className,
@@ -21,7 +30,6 @@ export default function AirplaneTravelList({
   const {
     travels,
     modes,
-    focusRequest,
     canAddTravel,
     addTravel,
     changeTravel,
@@ -50,9 +58,6 @@ export default function AirplaneTravelList({
               onChange={changeTravel}
               onModeChange={(mode) => changeMode(travel.id, mode)}
               onRemove={travels.length > 1 ? handleRemove : undefined}
-              focusRequest={
-                focusRequest?.travelId === travel.id ? focusRequest : undefined
-              }
             />
           </li>
         ))}

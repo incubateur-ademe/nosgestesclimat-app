@@ -4,15 +4,7 @@ import userEvent from '@testing-library/user-event'
 import type { PropsWithChildren, ReactElement } from 'react'
 import { useState } from 'react'
 import { toast } from 'sonner'
-import {
-  afterAll,
-  beforeAll,
-  beforeEach,
-  describe,
-  expect,
-  it,
-  vi,
-} from 'vitest'
+import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import {
   BCN,
@@ -81,17 +73,6 @@ const renderList = (ui: ReactElement) => {
 }
 
 describe('AirplaneTravelList focus behaviour', () => {
-  beforeAll(() => {
-    vi.stubGlobal(
-      'ResizeObserver',
-      class {
-        observe = vi.fn()
-        unobserve = vi.fn()
-        disconnect = vi.fn()
-      }
-    )
-  })
-
   afterAll(() => {
     vi.unstubAllGlobals()
   })
