@@ -15,13 +15,7 @@ const MEDIUM_LONG_HAUL_KM_RULE_NAME: DottedName =
   'transport . avion . moyen et long courrier . km'
 
 export function useAirplaneTravelLengthSync(questionDottedName: DottedName) {
-  const {
-    situation,
-    foldedSteps,
-    answerQuestion,
-    foldQuestions,
-    unfoldQuestions,
-  } = useSimulator()
+  const { answerQuestion, foldQuestions, unfoldQuestions } = useSimulator()
 
   const writeKilometerAnswers = useCallback(
     (values: Partial<AirplaneTravelsInKilometersByTravelLength>) => {

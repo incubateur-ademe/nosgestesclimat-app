@@ -11,7 +11,7 @@ export const getInitialViewModes = (
     travels
       .filter((travel) => !isAirplaneTravelComplete(travel))
       .map((travel) => [travel.id, 'edit'])
-  ) as Record<string, AirplaneTravelMode>
+  )
 
 export const getTravelModes = (
   travels: PartialAirplaneTravel[],
@@ -22,7 +22,7 @@ export const getTravelModes = (
       travel.id,
       getTravelMode(travel, travels.length, viewModes),
     ])
-  ) as Record<string, AirplaneTravelMode>
+  )
 
 export const getTravelMode = (
   travel: PartialAirplaneTravel,
