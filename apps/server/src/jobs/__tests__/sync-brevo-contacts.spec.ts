@@ -133,6 +133,50 @@ describe('runSync', () => {
     })
   })
 
+  describe('When simulations are completed on the major questions', () => {
+    test('Then every completed status is counted', async () => {
+      const userId = faker.string.uuid()
+      const email = faker.internet.email()
+      const { id: organisationId } = await createOrganisation({
+        agent,
+        userId,
+        email,
+      })
+
+      const poll = await createOrganisationPoll({
+        agent,
+        userId,
+        email,
+        organisationId,
+      })
+
+      for (const status of [
+        'major_questions_result_seen',
+        'answering_minor_questions',
+        'full_result_seen',
+        'answering_major_questions',
+      ] as const) {
+        await createOrganisationPollSimulation({
+          pollId: poll.id,
+          simulation: { status },
+        })
+      }
+
+      const contactBodies: unknown[] = []
+      mswServer.use(brevoUpdateContact({ storeBodies: contactBodies }))
+
+      await runSync({ session: prisma })
+
+      expect(contactBodies[0]).toEqual({
+        email: expect.any(String),
+        attributes: expect.objectContaining({
+          NUMBER_ORGANISATION_COMPLETED_SIMULATIONS: 3,
+        }),
+        updateEnabled: true,
+      })
+    })
+  })
+
   describe('When multiple organisations exist', () => {
     test('Then it syncs all organisations independently', async () => {
       const admin1 = {

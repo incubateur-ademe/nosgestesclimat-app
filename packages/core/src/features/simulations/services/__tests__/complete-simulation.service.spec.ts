@@ -93,6 +93,30 @@ describe('completeSimulation', () => {
     expect(await findSimulationComputation(simulation.id)).not.toBeNull()
   })
 
+  it.each([
+    'major_questions_result_seen',
+    'answering_minor_questions',
+  ] as const)('accepts the completed status %s', async (status) => {
+    const { completeSimulation } = setup()
+    const user = await userFactory.verified().create()
+    const simulation = await startedSimulation(user.id)
+
+    const result = await completeSimulation({
+      userSession: authenticated(user),
+      simulationId: simulation.id,
+      ...payload,
+      status,
+    })
+
+    expect(result).toEqual(expect.objectContaining({ success: true }))
+    expect(
+      await prisma.simulation.findUnique({
+        where: { id: simulation.id },
+        select: { status: true },
+      })
+    ).toEqual({ status })
+  })
+
   it('returns empty groups and polls for a simulation shared with nobody', async () => {
     const { completeSimulation } = setup()
     const user = await userFactory.verified().create()

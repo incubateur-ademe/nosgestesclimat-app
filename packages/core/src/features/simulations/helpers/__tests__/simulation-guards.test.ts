@@ -6,12 +6,13 @@ const completion = (status: SimulationStatus) =>
   isSimulationCompleted({ status })
 
 describe('isSimulationCompleted', () => {
-  it.each([['full_result_seen']] as const)(
-    'is completed once the full result is seen (%s)',
-    (status) => {
-      expect(completion(status)).toBe(true)
-    }
-  )
+  it.each([
+    ['major_questions_result_seen'],
+    ['answering_minor_questions'],
+    ['full_result_seen'],
+  ] as const)('is completed once a footprint exists (%s)', (status) => {
+    expect(completion(status)).toBe(true)
+  })
 
   it.each([['not_started'], ['answering_major_questions']] as const)(
     'is not completed while the test is being answered (%s)',
