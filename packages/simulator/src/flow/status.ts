@@ -1,4 +1,4 @@
-import type { QuestionModel } from './questions/getQuestions.ts'
+import type { QuestionModel } from '../simulator/questions/getQuestions.ts'
 
 export const SIMULATION_STATUSES = [
   'not_started',

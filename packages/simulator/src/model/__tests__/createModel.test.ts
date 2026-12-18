@@ -13,8 +13,9 @@ describe('createModel', () => {
     })
     const simulator = createSimulator({
       model,
-      state: { situation: {}, foldedSteps: [], status: 'not_started' },
+      state: { situation: {}, foldedSteps: [] },
       setState: () => {},
+      questionSelection: ['transport', 'alimentation'],
     })
 
     const { remainingQuestions } = simulator.getQuestions()

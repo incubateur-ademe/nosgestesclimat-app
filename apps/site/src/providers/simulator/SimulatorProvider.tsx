@@ -7,6 +7,8 @@ import { invariant } from '@nosgestesclimat/core/lib/invariant'
 import {
   createModel,
   createSimulator,
+  MAJOR_QUESTION_ROOTS,
+  type QuestionSelection,
   type SimulationState,
   type Simulator,
   type SimulatorModel,
@@ -55,18 +57,19 @@ interface Props {
   rules: Partial<NGCRules>
   root?: DottedName
   initialState?: Partial<SimulationState>
+  questionSelection?: QuestionSelection
 }
 
 export default function SimulatorProvider({
   rules,
   root = 'bilan',
   initialState,
+  questionSelection = MAJOR_QUESTION_ROOTS,
   children,
 }: PropsWithChildren<Props>) {
   const [state, setState] = useState<SimulationState>(() => ({
     situation: initialState?.situation ?? {},
     foldedSteps: initialState?.foldedSteps ?? [],
-    status: initialState?.status ?? 'not_started',
   }))
   const model = useMemo(
     () => (isServerSide() ? undefined : createModel({ rules, root, logger })),
@@ -80,8 +83,9 @@ export default function SimulatorProvider({
         model,
         state,
         setState,
+        questionSelection,
       }),
-    [model, state]
+    [model, state, questionSelection]
   )
 
   if (simulator && !simulator.hasRule(root)) {
