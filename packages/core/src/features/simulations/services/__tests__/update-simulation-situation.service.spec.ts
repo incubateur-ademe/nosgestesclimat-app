@@ -10,9 +10,7 @@ import { userFactory } from '../../../users/factories/user.factory.ts'
 import {
   SimulationCompletedError,
   SimulationNotFoundError,
-  ZeroFootprintError,
 } from '../../errors/simulations.error.ts'
-import { computedResultsFactory } from '../../factories/computed-results.factory.ts'
 import { simulationFactory } from '../../factories/simulation.factory.ts'
 import { findSimulationById } from '../../repository/simulation.repository.ts'
 import { updateSimulationSituation } from '../update-simulation-situation.service.ts'
@@ -72,7 +70,7 @@ describe('updateSimulationSituation', () => {
       expect.objectContaining({
         situation,
         foldedSteps,
-        computedResults,
+        computedResults: simulation.computedResults,
         date: new Date('2024-01-01'),
       })
     )
@@ -251,41 +249,7 @@ describe('updateSimulationSituation', () => {
     })
     expect(updated).toEqual(expect.objectContaining({ situation: {} }))
   })
-
-  it('fails with zero_footprint when the carbon footprint is zero', async () => {
-    const user = await userFactory.create()
-    const simulation = await simulationFactory
-      .withModelRegion('FR')
-      .withStatus('answering_major_questions')
-      .params({ userId: user.id })
-      .create()
-
-    const result = await updateSimulationSituation({
-      userId: user.id,
-      simulationId: simulation.id,
-      ...payload,
-      computedResults: zeroedComputedResults,
-    })
-
-    expect(result).toEqual({
-      success: false,
-      error: new ZeroFootprintError(),
-    })
-
-    const updated = await findSimulationById({
-      id: simulation.id,
-      userId: user.id,
-    })
-    expect(updated).toEqual(expect.objectContaining({ situation: {} }))
-  })
 })
-
-const computedResults = computedResultsFactory.valid().build()
-
-const zeroedComputedResults = computedResultsFactory
-  .valid()
-  .withCarboneBilan(0)
-  .build()
 
 const situation = {
   'transport . voiture . km': 12000,
@@ -296,7 +260,6 @@ const payload = {
   situation,
   foldedSteps,
   status: 'answering_major_questions',
-  computedResults,
 } satisfies Omit<
   Parameters<typeof updateSimulationSituation>[0],
   'simulationId' | 'userId'
