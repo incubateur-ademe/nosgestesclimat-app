@@ -49,6 +49,10 @@ test.describe('/demo-iframe-datashare.html', () => {
       })
     }
 
+    const preResultNextButton = iframe.getByTestId('pre-result-next-button')
+    await expect(preResultNextButton).toHaveAttribute('aria-disabled', 'false')
+    await preResultNextButton.click()
+
     await expect(
       iframe.locator('[data-testid="iframe-datashare-modal"]')
     ).toBeVisible()
