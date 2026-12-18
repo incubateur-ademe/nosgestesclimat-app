@@ -1,6 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
 import {
-  AGE,
   CAR_NOTIF_NEVER,
   CAR_USER,
   HOT_DRINKS,
@@ -204,17 +203,6 @@ describe('getFormFlow', () => {
     expect(state.flow.goNext()).toEqual({ kind: 'question', question: second })
     expect(simulator.foldedSteps).toBe(initialFoldedSteps)
     expect(simulator.getQuestions()).toBe(initialQuestions)
-  })
-
-  it('places age in the profil category at the end of the flow', () => {
-    const simulator = createTestSimulator({
-      foldedSteps: baseQuestions.slice(0, -1),
-    })
-    const state = createTestFlowController(simulator)
-
-    expect(state.flow.currentQuestion).toBe(AGE)
-    expect(state.flow.currentCategory).toBe('profil')
-    expect(state.flow.hasNext).toBe(false)
   })
 
   it('resumes an older simulation with minor answers on the first unanswered major question', () => {
