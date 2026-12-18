@@ -3,9 +3,9 @@ import { v4 as randomUUID } from 'uuid'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import {
-  EMAIL_PAGE_PATH,
   END_PAGE_PATH,
   GROUP_RESULTS_ROUTE_PATTERN,
+  PRE_RESULT_PATH,
 } from '@/constants/urls/paths'
 import { getUserSession } from '@/services/auth/get-user-session'
 import { completeSimulation } from '../complete-simulation'
@@ -81,7 +81,7 @@ describe('completeSimulation', () => {
     vi.clearAllMocks()
     serviceMock.completeSimulation.mockResolvedValue({
       success: true,
-      data: {},
+      data: { groups: [], polls: [] },
     })
   })
 
@@ -130,7 +130,7 @@ describe('completeSimulation', () => {
     const payload = aPayload()
 
     await expect(completeSimulation(payload)).rejects.toThrow(
-      `REDIRECT:${END_PAGE_PATH}`
+      `REDIRECT:${PRE_RESULT_PATH}`
     )
 
     expect(serviceMock.completeSimulation).toHaveBeenCalledWith({
@@ -171,7 +171,7 @@ describe('completeSimulation', () => {
     })
 
     await expect(completeSimulation(aPayload())).rejects.toThrow(
-      `REDIRECT:${END_PAGE_PATH}`
+      `REDIRECT:${PRE_RESULT_PATH}`
     )
 
     expect(nextMock.revalidatePath).toHaveBeenCalledWith(
@@ -188,7 +188,7 @@ describe('completeSimulation', () => {
     })
 
     await expect(completeSimulation(aPayload())).rejects.toThrow(
-      `REDIRECT:${END_PAGE_PATH}`
+      `REDIRECT:${PRE_RESULT_PATH}`
     )
 
     expect(nextMock.revalidatePath).not.toHaveBeenCalledWith(
@@ -197,7 +197,7 @@ describe('completeSimulation', () => {
     )
   })
 
-  it('asks an anonymous user for their email when the simulation is in a poll', async () => {
+  it('redirects an unverified user in a poll to the pre-result page first', async () => {
     vi.mocked(getUserSession).mockResolvedValue(aSession({ isAuth: false }))
     serviceMock.completeSimulation.mockResolvedValue({
       success: true,
@@ -205,11 +205,11 @@ describe('completeSimulation', () => {
     })
 
     await expect(completeSimulation(aPayload())).rejects.toThrow(
-      `REDIRECT:${EMAIL_PAGE_PATH}`
+      `REDIRECT:${PRE_RESULT_PATH}`
     )
   })
 
-  it('asks an anonymous user for their email when the simulation is in a group', async () => {
+  it('redirects an unverified user in a group to the pre-result page first', async () => {
     vi.mocked(getUserSession).mockResolvedValue(aSession({ isAuth: false }))
     serviceMock.completeSimulation.mockResolvedValue({
       success: true,
@@ -217,11 +217,11 @@ describe('completeSimulation', () => {
     })
 
     await expect(completeSimulation(aPayload())).rejects.toThrow(
-      `REDIRECT:${EMAIL_PAGE_PATH}`
+      `REDIRECT:${PRE_RESULT_PATH}`
     )
   })
 
-  it('sends an anonymous user to the end page when the simulation is not shared', async () => {
+  it('redirects an unverified solo user to the pre-result page', async () => {
     vi.mocked(getUserSession).mockResolvedValue(aSession({ isAuth: false }))
     serviceMock.completeSimulation.mockResolvedValue({
       success: true,
@@ -229,11 +229,11 @@ describe('completeSimulation', () => {
     })
 
     await expect(completeSimulation(aPayload())).rejects.toThrow(
-      `REDIRECT:${END_PAGE_PATH}`
+      `REDIRECT:${PRE_RESULT_PATH}`
     )
   })
 
-  it('sends a verified user to the end page even when the simulation is shared', async () => {
+  it('redirects a verified user to the pre-result page even when the simulation is shared', async () => {
     vi.mocked(getUserSession).mockResolvedValue(aSession())
     serviceMock.completeSimulation.mockResolvedValue({
       success: true,
@@ -241,7 +241,7 @@ describe('completeSimulation', () => {
     })
 
     await expect(completeSimulation(aPayload())).rejects.toThrow(
-      `REDIRECT:${END_PAGE_PATH}`
+      `REDIRECT:${PRE_RESULT_PATH}`
     )
   })
 })
