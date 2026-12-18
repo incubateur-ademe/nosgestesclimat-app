@@ -44,7 +44,7 @@ describe('getQuestions', () => {
     }
   })
 
-  it('asks only selected questions, keeps profile questions last, and excludes hidden questions and notifications', () => {
+  it('asks only selected questions, keeps age last in profil, and excludes hidden questions and notifications', () => {
     const simulator = createTestSimulator()
     const { missingVariables, remainingQuestions, questionsByCategories } =
       simulator.getQuestions()
@@ -54,9 +54,9 @@ describe('getQuestions', () => {
         isSelectedQuestion(question, MAJOR_QUESTION_ROOTS)
       )
     ).toBe(true)
-    expect(remainingQuestions.slice(-2)).toEqual([LIVING_PLACE, AGE])
-    expect(questionsByCategories.profil).toEqual([LIVING_PLACE, AGE])
-    expect(questionsByCategories.logement).not.toContain(LIVING_PLACE)
+    expect(remainingQuestions.at(-1)).toBe(AGE)
+    expect(questionsByCategories.profil).toEqual([AGE])
+    expect(questionsByCategories.logement).toContain(LIVING_PLACE)
     expect(missingVariables).toHaveProperty([LIVING_PLACE])
     expect(missingVariables).toHaveProperty([AGE])
     expect(remainingQuestions).not.toContain(HOT_DRINKS)
@@ -91,8 +91,8 @@ describe('getQuestions', () => {
     const { remainingQuestions, questionsByCategories } =
       simulator.getQuestions()
 
-    const lastHousing = remainingQuestions.findLastIndex(
-      (q) => q.startsWith('logement . ') && q !== LIVING_PLACE
+    const lastHousing = remainingQuestions.findLastIndex((q) =>
+      q.startsWith('logement . ')
     )
     const firstFood = remainingQuestions.findIndex((q) =>
       q.startsWith('alimentation . ')
@@ -106,7 +106,7 @@ describe('getQuestions', () => {
     expect(lastHousing).toBeLessThan(firstFood)
     expect(lastFood).toBeLessThan(firstTransport)
     expect(questionsByCategories.transport).toContain(CAR_USER)
-    expect(questionsByCategories.profil).toEqual([LIVING_PLACE, AGE])
+    expect(questionsByCategories.profil).toEqual([AGE])
   })
 
   it('removes folded and answered questions from remainingQuestions', () => {

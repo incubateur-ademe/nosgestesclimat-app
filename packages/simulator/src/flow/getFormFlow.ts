@@ -1,5 +1,6 @@
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
-import { getQuestionCategory } from '../model/categories.ts'
+import { toTestCategory } from '../model/categories.ts'
+import { getNamespace } from '../model/getNamespace.ts'
 import type { Simulator } from '../simulator/createSimulator.ts'
 import { applyForgottenQuestions } from './forgottenQuestions.ts'
 import { deriveSimulationStatus, type SimulationStatus } from './status.ts'
@@ -34,7 +35,7 @@ export function getFormFlow({
   const baseQuestions = simulator.getQuestions()
   const step = resolveStep(baseQuestions, requestedQuestion, { isDebug })
   const currentQuestion = step.kind === 'question' ? step.question : null
-  const currentCategory = getQuestionCategory(currentQuestion)
+  const currentCategory = toTestCategory(getNamespace(currentQuestion))
   const questions = applyForgottenQuestions(
     baseQuestions,
     currentQuestion,

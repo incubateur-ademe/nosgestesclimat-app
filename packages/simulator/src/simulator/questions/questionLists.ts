@@ -1,14 +1,18 @@
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
-import {
-  getQuestionCategory,
-  type TestCategory,
-} from '../../model/categories.ts'
+import { toTestCategory, type TestCategory } from '../../model/categories.ts'
+import { getNamespace } from '../../model/getNamespace.ts'
 import type { Entries, MissingVariables, SafeEvaluate } from '../../types.ts'
 import {
   getQuestionRootRank,
   isSelectedQuestion,
   type QuestionSelection,
 } from './questionSelection.ts'
+
+// Selected questions not read by `bilan` that still need to be asked.
+const UNREFERENCED_QUESTIONS = new Set<DottedName>([
+  'logement . lieu de vie',
+  'profil . âge',
+])
 
 export function getMissingVariables({
   root,
@@ -73,10 +77,9 @@ export function getMissingVariables({
     }
   })
 
-  // Profile questions are not read by `bilan`, so include them when selected.
   questionSelection.forEach((question) => {
     if (
-      getQuestionCategory(question) === 'profil' &&
+      UNREFERENCED_QUESTIONS.has(question) &&
       everyQuestions.includes(question) &&
       !(question in everyMosaicChildrenWithParent) &&
       !(question in tempMissingVariables) &&
@@ -176,7 +179,7 @@ export function getQuestionsByCategories({
     (accumulator, currentValue) => ({
       ...accumulator,
       [currentValue]: sortedRelevantQuestions.filter(
-        (question) => getQuestionCategory(question) === currentValue
+        (question) => toTestCategory(getNamespace(question)) === currentValue
       ),
     }),
     {} as Record<TestCategory, DottedName[]>
