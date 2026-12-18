@@ -12,8 +12,8 @@ import type { Locale } from '@/i18nConfig'
 import _logger from '@/logger/logger.server'
 import { getUserSession } from '@/services/auth/get-user-session'
 import { getLatestSimulationResult } from '@/services/simulations/get-latest-simulation-result'
+import { getSimulationComputationStatus } from '@/services/simulations/get-simulation-computation-status'
 import type { DefaultPageProps } from '@/types'
-import { getLatestSimulationComputation } from '@nosgestesclimat/core/features/simulation-computation/services/get-simulation-computation-status.service'
 import { isSimulationComputationInProgress } from '@nosgestesclimat/core/features/simulation-computation/types/computation'
 import { redirect } from 'next/navigation'
 
@@ -59,17 +59,19 @@ export default async function FinPage({
     redirect('/')
   }
 
-  const latestComputation = await getLatestSimulationComputation({
-    userId: user.id,
-  })
-  if (isSimulationComputationInProgress(latestComputation?.computationStatus)) {
-    redirect(PRE_RESULT_PATH)
-  }
-
   const result = await getLatestSimulationResult({
     withTendency: user.isAuth,
     locale: locale as Locale,
   })
+
+  if (!result.footprintSources) {
+    const computationStatus = await getSimulationComputationStatus(
+      result.simulation.id
+    )
+    if (isSimulationComputationInProgress(computationStatus)) {
+      redirect(PRE_RESULT_PATH)
+    }
+  }
 
   return (
     <>
