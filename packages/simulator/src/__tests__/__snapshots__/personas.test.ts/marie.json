@@ -2,6 +2,7 @@
   "situation": {},
   "foldedSteps": [
     "logement . type",
+    "logement . lieu de vie",
     "logement . surface",
     "logement . habitants",
     "logement . âge",
@@ -15,7 +16,6 @@
     "divers . numérique . appareils . renouvellement téléphone",
     "divers . ameublement . préservation",
     "divers . textile . volume",
-    "logement . lieu de vie",
     "profil . âge"
   ]
 }
