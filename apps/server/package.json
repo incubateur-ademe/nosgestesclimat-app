@@ -35,7 +35,7 @@
     "@aws-sdk/s3-request-presigner": "^3.1185.0",
     "@incubateur-ademe/nosgestesclimat": "5.4.3",
     "@nosgestesclimat/core": "workspace:*",
-    "@notionhq/client": "^2.3.0",
+    "@notionhq/client": "^5.35.0",
     "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",
     "@publicodes/tools": "1.8.0",
