@@ -49,7 +49,7 @@ export default function AirplaneTravel({
     <section
       aria-labelledby={titleId}
       className={cn(
-        'relative w-full rounded-2xl border p-4 transition-colors duration-200 motion-reduce:transition-none md:p-6',
+        'relative w-full rounded-2xl border p-4 transition-colors md:p-6',
         isMinified
           ? 'border-primary-100 bg-primary-50 has-[[data-airplane-travel-edit]:hover]:border-primary-500'
           : 'border-slate-200 bg-white',
