@@ -1,7 +1,10 @@
 import IframeDataShareModal from '@/components/iframe/IframeDataShareModal'
 import CarbonFootprintResults from '@/components/results/carbonFootprint/CarbonFootprintResults'
 import { noIndexObject } from '@/constants/metadata'
-import { MON_ESPACE_RESULTS_DETAIL_PATH } from '@/constants/urls/paths'
+import {
+  MON_ESPACE_RESULTS_DETAIL_PATH,
+  PRE_RESULT_PATH,
+} from '@/constants/urls/paths'
 import { getServerTranslation } from '@/helpers/getServerTranslation'
 import { getMetadataObject } from '@/helpers/metadata/getMetadataObject'
 import { getGroupDisplayInfo } from '@/helpers/server/model/utils/getGroupDisplayInfo'
@@ -10,6 +13,8 @@ import _logger from '@/logger/logger.server'
 import { getUserSession } from '@/services/auth/get-user-session'
 import { getLatestSimulationResult } from '@/services/simulations/get-latest-simulation-result'
 import type { DefaultPageProps } from '@/types'
+import { getLatestSimulationComputation } from '@nosgestesclimat/core/features/simulation-computation/services/get-simulation-computation-status.service'
+import { isSimulationComputationInProgress } from '@nosgestesclimat/core/features/simulation-computation/types/computation'
 import { redirect } from 'next/navigation'
 
 export async function generateMetadata({ params }: DefaultPageProps) {
@@ -52,6 +57,13 @@ export default async function FinPage({
   if (!user) {
     logger.warn('No session found in cookies, redirecting to the home page')
     redirect('/')
+  }
+
+  const latestComputation = await getLatestSimulationComputation({
+    userId: user.id,
+  })
+  if (isSimulationComputationInProgress(latestComputation?.computationStatus)) {
+    redirect(PRE_RESULT_PATH)
   }
 
   const result = await getLatestSimulationResult({
