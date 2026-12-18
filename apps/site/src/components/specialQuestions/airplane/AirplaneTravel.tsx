@@ -58,7 +58,7 @@ export default function AirplaneTravel({
       <h3
         id={titleId}
         className={
-          isMinified ? 'sr-only' : 'mb-6 text-lg font-bold text-slate-900'
+          isMinified ? 'sr-only' : 'mb-4 text-lg font-bold text-slate-900'
         }>
         {title}
       </h3>
