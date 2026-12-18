@@ -17,7 +17,6 @@ import type { TabItem } from '@/design-system/layout/Tabs'
 import Tabs from '@/design-system/layout/Tabs'
 import { useShouldHideIfIframe } from '@/hooks/iframe/useShouldHideIfIframe'
 import { useClientTranslation } from '@/hooks/useClientTranslation'
-import { useFeatureFlag } from '@/hooks/useFeatureFlag'
 import { cn } from 'cn'
 
 export type UserSpaceTabId = 'results' | 'actions' | 'groups' | 'settings'
@@ -35,16 +34,6 @@ export default function UserSpaceTabs({ isAuth, activeTabId }: Props) {
   })
 
   const shouldHideGroupTab = !isAuth && shouldHideGroupTabInIframe
-
-  const actionsTabVariant =
-    useFeatureFlag('abc-test-onglet-actions') ?? 'control'
-  const actionsTabLabel = {
-    control: <Trans i18nKey="mon-espace.tabs.actionPlan">Plan d'action</Trans>,
-    'j-agis': <Trans i18nKey="mon-espace.tabs.actions">J'agis</Trans>,
-    'mes-actions': (
-      <Trans i18nKey="mon-espace.tabs.myActions">Mes actions</Trans>
-    ),
-  }[actionsTabVariant]
 
   const tabsItems: TabItem[] = [
     {
@@ -81,9 +70,11 @@ export default function UserSpaceTabs({ isAuth, activeTabId }: Props) {
               activeTabId === 'actions' ? 'fill-primary-600' : 'fill-default'
             )}
           />
-          <span className="hidden md:block">{actionsTabLabel}</span>
+          <span className="hidden md:block">
+            <Trans i18nKey="mon-espace.tabs.myActions">Mes actions</Trans>
+          </span>
           <span className="block text-center text-sm whitespace-nowrap md:hidden">
-            {actionsTabLabel}
+            <Trans i18nKey="mon-espace.tabs.myActions">Mes actions</Trans>
           </span>
         </span>
       ),

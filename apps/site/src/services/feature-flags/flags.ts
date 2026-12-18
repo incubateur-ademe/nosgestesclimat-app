@@ -14,10 +14,6 @@ export const FLAGS = {
     kind: 'variant',
     variants: ['control', 'slider'],
   },
-  'abc-test-onglet-actions': {
-    kind: 'variant',
-    variants: ['control', 'j-agis', 'mes-actions'],
-  },
   'ab-test-nombre-postes': {
     kind: 'variant',
     variants: ['control', '5-postes'],
