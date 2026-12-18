@@ -8,7 +8,6 @@ import { getCommonMetadata } from '@/helpers/metadata/getCommonMetadata'
 import { getPublicActionsCatalogue } from '@/services/actions/get-public-actions-catalogue'
 import { getThemes } from '@/services/actions/get-themes'
 import type { DefaultPageProps } from '@/types'
-import { toSearchParams } from '@/utils/nextjs/toSearchParams'
 import { cn } from 'cn'
 
 export const generateMetadata = getCommonMetadata({
@@ -24,7 +23,6 @@ export default async function PublicActionsCatalogue({
   searchParams,
 }: DefaultPageProps) {
   const { locale } = await params
-  const urlSearchParams = toSearchParams(await searchParams)
   const [actionsCatalogue, themes] = await Promise.all([
     getPublicActionsCatalogue(locale),
     getThemes(locale),
@@ -51,7 +49,7 @@ export default async function PublicActionsCatalogue({
         actions={actionsCatalogue.actions}
         themes={themes}
         from="index"
-        searchParams={urlSearchParams}
+        searchParams={searchParams}
       />
       <CallToAction className="-mt-10 mb-20 border-slate-200 md:border-t md:border-b md:py-10" />
     </>
