@@ -8,7 +8,7 @@ import {
   createModel,
   createSimulator,
   MAJOR_QUESTION_NAMESPACES,
-  MAJOR_QUESTION_ROOTS,
+  NGC_TARGET_RULES,
   type QuestionSelection,
   type SimulationState,
   type Simulator,
@@ -55,14 +55,14 @@ export function useOptionalSimulator(): Simulator | undefined {
 
 interface Props {
   rules: Partial<NGCRules>
-  roots?: readonly DottedName[]
+  targets?: readonly DottedName[]
   initialState?: Partial<SimulationState>
   questionSelection?: QuestionSelection
 }
 
 export default function SimulatorProvider({
   rules,
-  roots = MAJOR_QUESTION_ROOTS,
+  targets = NGC_TARGET_RULES,
   initialState,
   questionSelection = MAJOR_QUESTION_NAMESPACES,
   children,
@@ -72,8 +72,9 @@ export default function SimulatorProvider({
     foldedSteps: initialState?.foldedSteps ?? [],
   }))
   const model = useMemo(
-    () => (isServerSide() ? undefined : createModel({ rules, roots, logger })),
-    [rules, roots]
+    () =>
+      isServerSide() ? undefined : createModel({ rules, targets, logger }),
+    [rules, targets]
   )
 
   const simulator = useMemo<Simulator | undefined>(

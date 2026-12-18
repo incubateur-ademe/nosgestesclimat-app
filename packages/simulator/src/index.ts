@@ -25,8 +25,8 @@ export {
 } from './flow/getFormNavigation.ts'
 export {
   MAJOR_QUESTION_NAMESPACES,
-  MAJOR_QUESTION_ROOTS,
-} from './flow/majorQuestions.ts'
+  NGC_TARGET_RULES,
+} from './flow/questions.ts'
 export {
   COMPLETED_SIMULATION_STATUSES,
   SIMULATION_STATUSES,
