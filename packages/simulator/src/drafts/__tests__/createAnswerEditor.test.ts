@@ -9,6 +9,7 @@ import {
 import {
   createAnswerEditor,
   createSimulator,
+  MAJOR_QUESTION_NAMESPACES,
   type AnswerDraft,
   type SimulationState,
 } from '../../index.ts'
@@ -18,7 +19,6 @@ describe('createAnswerEditor', () => {
     let state: SimulationState = {
       situation: {},
       foldedSteps: [],
-      status: 'not_started',
     }
     let draft: AnswerDraft | undefined
     const setState = (next: SimulationState) => {
@@ -28,7 +28,12 @@ describe('createAnswerEditor', () => {
       draft = next
     }
 
-    const sim1 = createSimulator({ model: testModel, state, setState })
+    const sim1 = createSimulator({
+      model: testModel,
+      state,
+      setState,
+      questionSelection: MAJOR_QUESTION_NAMESPACES,
+    })
     const editor1 = createAnswerEditor({
       simulator: sim1,
       draft,

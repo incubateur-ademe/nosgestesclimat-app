@@ -28,9 +28,9 @@ const TEST_COMPLETED = 'test_completed'
 export function useTrackSimulator() {
   const { id: simulationId } = useSimulationMeta()
 
-  const { foldedQuestions, remainingQuestions } = useFormFlow()
+  const { foldedQuestions, remainingQuestions, status } = useFormFlow()
 
-  const { status, foldedSteps, situation, getNumericValue } = useSimulator()
+  const { foldedSteps, situation, getNumericValue } = useSimulator()
 
   const { cookieState } = useCookieManagement()
 

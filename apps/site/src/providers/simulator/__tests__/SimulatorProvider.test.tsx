@@ -1,11 +1,11 @@
+import useAnswerDraft from '@/hooks/simulation/useAnswerDraft'
+import useQuestion from '@/hooks/simulation/useQuestion'
+import FormFlowProvider from '@/providers/form/FormFlowProvider'
 import type { DottedName, NGCRules } from '@incubateur-ademe/nosgestesclimat'
 import rules from '@incubateur-ademe/nosgestesclimat/public/co2-model.FR-lang.fr.json'
 import { act, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import useAnswerDraft from '@/hooks/simulation/useAnswerDraft'
-import useQuestion from '@/hooks/simulation/useQuestion'
-import FormFlowProvider from '@/providers/form/FormFlowProvider'
 import SimulatorProvider, { useRule, useSimulator } from '../SimulatorProvider'
 
 const CAR_USER_QUESTION =
@@ -17,7 +17,7 @@ const CAR_CONSUMPTION_QUESTION =
 const SURFACE_QUESTION = 'logement . surface' satisfies DottedName
 
 function Probe() {
-  const { answerQuestion, getNumericValue, situation, foldedSteps, status } =
+  const { answerQuestion, getNumericValue, situation, foldedSteps } =
     useSimulator()
   const numericValue = getNumericValue('bilan')
   const answerCarUser = () =>
@@ -35,7 +35,6 @@ function Probe() {
       <span data-testid="car-consumption">{String(carConsumption)}</span>
       <span data-testid="situation">{JSON.stringify(situation)}</span>
       <span data-testid="folded-steps">{JSON.stringify(foldedSteps)}</span>
-      <span data-testid="status">{status}</span>
       <button
         onClick={() => {
           // Both writes come from the same render, as when an answer lands
@@ -125,9 +124,6 @@ describe('SimulatorProvider', { timeout: 30_000 }, () => {
       [CAR_KM_QUESTION]: 60_000,
     })
     expect(savedFoldedSteps()).toEqual([CAR_USER_QUESTION, CAR_KM_QUESTION])
-    expect(screen.getByTestId('status').textContent).toBe(
-      'answering_major_questions'
-    )
   })
 
   it('should flush a pending numeric draft when the question unmounts', () => {

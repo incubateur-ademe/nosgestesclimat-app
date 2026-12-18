@@ -1,5 +1,6 @@
 'use client'
 
+import { useFormFlow } from '@/providers/form/FormFlowProvider'
 import { useSimulationMeta } from '@/providers/SimulationMetaProvider'
 import { useSimulator } from '@/providers/simulator/SimulatorProvider'
 import { updateSimulationSituation } from '@/services/simulations/update-simulation-situation'
@@ -15,7 +16,8 @@ import { useEffect } from 'react'
  */
 export function useAutoSaveSimulation() {
   const { id, model } = useSimulationMeta()
-  const { situation, foldedSteps, status, engine } = useSimulator()
+  const { situation, foldedSteps, engine } = useSimulator()
+  const { status } = useFormFlow()
 
   const debouncedSave = useDebounce(
     async (payload: UpdateSimulationSituationPayload) => {

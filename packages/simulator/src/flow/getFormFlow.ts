@@ -3,6 +3,7 @@ import { toTestCategory } from '../model/categories.ts'
 import { getNamespace } from '../model/getNamespace.ts'
 import type { Simulator } from '../simulator/createSimulator.ts'
 import { applyForgottenQuestions } from './forgottenQuestions.ts'
+import { deriveSimulationStatus, type SimulationStatus } from './status.ts'
 import {
   getNextStep,
   getPrevStep,
@@ -13,6 +14,7 @@ import {
 
 export interface FormFlowOptions {
   simulator: Simulator
+  status?: SimulationStatus
   requestedQuestion: DottedName | null
   setRequestedQuestion: (question: DottedName) => void
   forgottenQuestions: readonly DottedName[]
@@ -23,6 +25,7 @@ export interface FormFlowOptions {
 /** Resolve the current form step, question lists, and navigation actions for a controlled flow. */
 export function getFormFlow({
   simulator,
+  status: persistedStatus = 'not_started',
   requestedQuestion,
   setRequestedQuestion,
   forgottenQuestions,
@@ -121,6 +124,10 @@ export function getFormFlow({
 
   return {
     step,
+    /** Lifecycle status derived from the flow's live questions; a completed status never downgrades. */
+    get status(): SimulationStatus {
+      return deriveSimulationStatus(persistedStatus, simulator.getQuestions())
+    },
     currentQuestion,
     currentCategory,
     progression,

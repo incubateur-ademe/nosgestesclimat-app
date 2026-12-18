@@ -14,20 +14,15 @@ import {
 } from './answers/writeAnswers.ts'
 import { getQuestion } from './questions/getQuestion.ts'
 import { getQuestions } from './questions/getQuestions.ts'
-import {
-  deriveSimulationStatus,
-  isCompletedSimulationStatus,
-  type SimulationStatus,
-} from './status.ts'
+import type { QuestionSelection } from './questions/questionSelection.ts'
 
-export interface SimulationState extends SimulationBase {
-  status: SimulationStatus
-}
+export type SimulationState = SimulationBase
 
 export interface SimulatorOptions {
   model: SimulatorModel
   state: SimulationState
   setState: (state: SimulationState) => void
+  questionSelection: QuestionSelection
 }
 
 /**
@@ -36,9 +31,10 @@ export interface SimulatorOptions {
  * @param options.model - Compiled model owned by this simulator; commits mutate its situation.
  * @param options.state - Simulation state read and updated by the simulator.
  * @param options.setState - Receives the next state after each effective commit.
+ * @param options.questionSelection - Ordered namespaces defining which questions the simulator asks.
  */
 export function createSimulator(options: SimulatorOptions) {
-  const { model, state: initialState, setState } = options
+  const { model, state: initialState, setState, questionSelection } = options
   let state = initialState
   model.setSituation(state.situation)
 
@@ -49,13 +45,7 @@ export function createSimulator(options: SimulatorOptions) {
       return
     }
     model.setSituation(situation)
-    const status = isCompletedSimulationStatus(state.status)
-      ? state.status
-      : deriveSimulationStatus(
-          state.status,
-          getQuestions({ model, situation, foldedSteps })
-        )
-    state = { situation, foldedSteps, status }
+    state = { situation, foldedSteps }
     setState(state)
   }
 
@@ -68,10 +58,6 @@ export function createSimulator(options: SimulatorOptions) {
     get foldedSteps(): DottedName[] {
       return state.foldedSteps
     },
-    /** Lifecycle status derived at commit time; a completed simulation never downgrades. */
-    get status(): SimulationStatus {
-      return state.status
-    },
     /** Committed state and metadata for one question. */
     getQuestion: (name: DottedName) =>
       getQuestion({
@@ -80,12 +66,13 @@ export function createSimulator(options: SimulatorOptions) {
         situation: state.situation,
         foldedSteps: state.foldedSteps,
       }),
-    /** Question lists for the current state. */
+    /** Question lists for the current state, scoped to the simulator's question selection. */
     getQuestions: () =>
       getQuestions({
         model,
         situation: state.situation,
         foldedSteps: state.foldedSteps,
+        questionSelection,
       }),
     /** Numeric value for `name` under `metric` (carbone by default), 0 when non-numeric. */
     getNumericValue: (name: DottedName, metric?: Metric): number =>

@@ -5,16 +5,17 @@ import { silentLogger } from '../../__tests__/testSimulator.ts'
 import { createModel, createSimulator } from '../../index.ts'
 
 describe('createModel', () => {
-  it('scopes getQuestions to a custom root', () => {
+  it('scopes getQuestions to custom targets', () => {
     const model = createModel({
       rules: rules as never,
-      root: 'transport',
+      targets: ['transport'],
       logger: silentLogger,
     })
     const simulator = createSimulator({
       model,
-      state: { situation: {}, foldedSteps: [], status: 'not_started' },
+      state: { situation: {}, foldedSteps: [] },
       setState: () => {},
+      questionSelection: ['transport', 'alimentation'],
     })
 
     const { remainingQuestions } = simulator.getQuestions()
