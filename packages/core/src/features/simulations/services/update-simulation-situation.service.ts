@@ -6,12 +6,10 @@ import type { ModelString } from '../../models/helpers/model-versions.ts'
 import {
   SimulationCompletedError,
   SimulationNotFoundError,
-  ZeroFootprintError,
 } from '../errors/simulations.error.ts'
 import { isSimulationCompleted } from '../helpers/simulation-guards.ts'
 import { findSimulationProgressById } from '../repository/simulation-progress.repository.ts'
 import { updateSimulation } from '../repository/simulation.repository.ts'
-import type { ComputedResults } from '../validators/computed-results.schema.ts'
 import type { SimulationStatus } from '../validators/simulation.schema.ts'
 
 /**
@@ -25,7 +23,6 @@ export const updateSimulationSituation = async ({
   situation,
   foldedSteps,
   status,
-  computedResults,
   model,
 }: {
   userId: string
@@ -33,22 +30,11 @@ export const updateSimulationSituation = async ({
   situation: Situation<DottedName>
   foldedSteps: DottedName[]
   status: SimulationStatus
-  computedResults: ComputedResults
   /** Written only when supplied in order to repair a broken model string */
   model?: ModelString
 }): Promise<
-  Result<
-    void,
-    SimulationNotFoundError | SimulationCompletedError | ZeroFootprintError
-  >
+  Result<void, SimulationNotFoundError | SimulationCompletedError>
 > => {
-  /** Zero carbon footprint = broken computation or pristine simulation, never
-   * a real answer set. Refuse to persist so bad values don't overwrite stored
-   * answers. */
-  if (computedResults.carbone.bilan === 0) {
-    return failure(new ZeroFootprintError())
-  }
-
   const existing = await findSimulationProgressById({
     id: simulationId,
     userId,
@@ -68,7 +54,6 @@ export const updateSimulationSituation = async ({
     situation,
     foldedSteps,
     status,
-    computedResults,
     model,
   })
 }

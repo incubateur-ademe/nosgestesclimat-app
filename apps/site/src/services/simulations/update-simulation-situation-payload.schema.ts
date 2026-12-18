@@ -1,5 +1,4 @@
 import { ModelStringSchema } from '@nosgestesclimat/core/features/models/types/model'
-import { ComputedResultsSchema } from '@nosgestesclimat/core/features/simulations/validators/computed-results.schema'
 import { SimulationStatusSchema } from '@nosgestesclimat/core/features/simulations/validators/simulation.schema'
 import {
   FoldedStepsSchema,
@@ -13,7 +12,6 @@ export const UpdateSimulationSituationPayloadSchema = v.strictObject({
   situation: SituationSchema,
   foldedSteps: FoldedStepsSchema,
   status: SimulationStatusSchema,
-  computedResults: ComputedResultsSchema,
 })
 
 /**
