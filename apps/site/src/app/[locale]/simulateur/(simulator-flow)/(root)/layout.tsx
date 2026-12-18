@@ -1,49 +1,20 @@
 import { ClientLayout } from '@/components/layout/ClientLayout'
-import LocalisationBanner from '@/components/translation/LocalisationBanner'
-import { END_PAGE_PATH, START_SIMULATION_PATH } from '@/constants/urls/paths'
-import { getCachedRules } from '@/helpers/modelFetching/getCachedRules'
-import { getUserSession } from '@/services/auth/get-user-session'
-
 import CurrentSimulationTracker from '@/components/tracking/CurrentSimulationTracker'
-import { parseModel } from '@/helpers/server/model/models'
+import LocalisationBanner from '@/components/translation/LocalisationBanner'
 import type { Locale } from '@/i18nConfig'
-import logger from '@/logger/logger.server'
 import FormFlowProvider from '@/providers/form/FormFlowProvider'
 import { SimulationMetaProvider } from '@/providers/SimulationMetaProvider'
 import SimulatorProvider from '@/providers/simulator/SimulatorProvider'
-import { getCurrentSimulation } from '@/services/simulations/get-current-simulation'
-import { isSimulationCompleted } from '@nosgestesclimat/core/features/simulations/helpers/simulation-guards'
-import { redirect } from 'next/navigation'
+import { getSimulationLayoutData } from './_actions/get-simulation-layout-data'
 
 export default async function SimulationLayout({
   children,
   params,
 }: LayoutProps<'/[locale]/simulateur'>) {
   const { locale } = await params
+  const { user, currentSimulation, rules, model } =
+    await getSimulationLayoutData(locale as Locale)
 
-  const user = await getUserSession()
-  if (!user) {
-    redirect(START_SIMULATION_PATH)
-  }
-
-  const currentSimulation = await getCurrentSimulation()
-  if (!currentSimulation) {
-    // Warn, without an `Error`: no stack is needed, the `scope` below names
-    // the view this happened in.
-    logger.warn('No current simulation, redirecting to the start page', {
-      scope: 'site.view.simulationLayout',
-    })
-    redirect(START_SIMULATION_PATH)
-  }
-  if (isSimulationCompleted(currentSimulation)) {
-    redirect(END_PAGE_PATH)
-  }
-
-  const rules = await getCachedRules({
-    modelStr: currentSimulation.model,
-    locale: locale as Locale,
-  })
-  const model = parseModel(currentSimulation.model)
   return (
     <ClientLayout
       skipLinksDisplayed={new Set(['main', 'footer'])}

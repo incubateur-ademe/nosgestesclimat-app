@@ -83,7 +83,6 @@ describe('getSimulationResult', () => {
       group: null,
       tendency: null,
       footprintSources: null,
-      computationStatus: null,
     }
     serviceMock.getSimulationResultService.mockResolvedValue(coreResult)
 
@@ -121,7 +120,6 @@ describe('getSimulationResult', () => {
       },
       tendency: null,
       footprintSources: null,
-      computationStatus: null,
     }
     serviceMock.getSimulationResultService.mockResolvedValue(coreResult)
 
@@ -165,7 +163,6 @@ describe('getSimulationResult', () => {
       },
       tendency: null,
       footprintSources: null,
-      computationStatus: null,
     }
     serviceMock.getSimulationResultService.mockResolvedValue(coreResult)
 
