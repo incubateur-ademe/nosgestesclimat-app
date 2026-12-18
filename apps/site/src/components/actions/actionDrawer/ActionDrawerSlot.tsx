@@ -1,6 +1,5 @@
 import { ActionDetails } from '@/components/actions/pages/actionDetails/ActionDetails'
 import { getLocale } from '@/helpers/getLocale'
-import i18nConfig from '@/i18nConfig'
 import { getPersonalizedActionDetails } from '@/services/actions/get-personalized-action-details'
 import type { DefaultPageProps } from '@/types'
 import { toSearchParams } from '@/utils/nextjs/toSearchParams'
@@ -26,9 +25,7 @@ export default async function ActionDrawerSlot({ searchParams, from }: Props) {
   const locale = await getLocale()
 
   // Catalogues can list actions that are not translated in the page locale
-  const actionDetails =
-    (await getPersonalizedActionDetails(slug, locale)) ??
-    (await getPersonalizedActionDetails(slug, i18nConfig.defaultLocale))
+  const actionDetails = await getPersonalizedActionDetails(slug, locale)
 
   if (!actionDetails) return null
 
