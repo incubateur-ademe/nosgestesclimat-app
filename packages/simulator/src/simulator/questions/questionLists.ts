@@ -1,5 +1,6 @@
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import { toTestCategory, type TestCategory } from '../../model/categories.ts'
+import { collectMissingVariables } from '../../model/collectMissingVariables.ts'
 import { getNamespace } from '../../model/getNamespace.ts'
 import type { Entries, MissingVariables, SafeEvaluate } from '../../types.ts'
 import {
@@ -9,32 +10,29 @@ import {
 } from './questionSelection.ts'
 
 export function getMissingVariables({
-  roots,
+  targets,
   safeEvaluate,
   everyQuestions,
   everyMosaicChildrenWithParent,
   questionSelection,
 }: {
-  roots: readonly DottedName[]
+  targets: readonly DottedName[]
   safeEvaluate: SafeEvaluate
   everyQuestions: DottedName[]
   everyMosaicChildrenWithParent: Record<DottedName, DottedName[]>
   questionSelection: QuestionSelection
 }): MissingVariables {
-  const tempMissingVariables = {} as MissingVariables
-  for (const root of roots) {
-    for (const [missingVariable, score] of Object.entries(
-      safeEvaluate(root)?.missingVariables ?? {}
-    ) as Entries<MissingVariables>) {
-      if (
+  const tempMissingVariables = Object.fromEntries(
+    (
+      Object.entries(
+        collectMissingVariables(targets, safeEvaluate)
+      ) as Entries<MissingVariables>
+    ).filter(
+      ([missingVariable]) =>
         everyQuestions.includes(missingVariable) &&
         isSelectedQuestion(missingVariable, questionSelection)
-      ) {
-        tempMissingVariables[missingVariable] =
-          (tempMissingVariables[missingVariable] ?? 0) + score
-      }
-    }
-  }
+    )
+  ) as MissingVariables
 
   // We take every mosaic parent to add it to the missing variables with the max score of its children
   ;(

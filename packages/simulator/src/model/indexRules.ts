@@ -5,14 +5,17 @@ import type {
   Entries,
   MissingVariables,
   ParsedRules,
+  SafeEvaluate,
 } from '../types.ts'
+import { collectMissingVariables } from './collectMissingVariables.ts'
 
 interface Props {
-  engine?: Engine
-  roots: readonly DottedName[]
+  engine: Engine
+  targets: readonly DottedName[]
+  evaluate: SafeEvaluate
 }
 
-export function indexRules({ engine, roots }: Props) {
+export function indexRules({ engine, targets, evaluate }: Props) {
   const parsedRules = engine?.getParsedRules()
 
   const parsedRulesEntries = Object.entries(
@@ -53,16 +56,8 @@ export function indexRules({ engine, roots }: Props) {
     {} as Record<DottedName, DottedName[]>
   )
 
-  const rawMissingMap = {} as MissingVariables
-  for (const root of roots) {
-    for (const [key, score] of Object.entries(
-      engine?.evaluate(root)?.missingVariables ?? {}
-    ) as Entries<MissingVariables>) {
-      rawMissingMap[key] = (rawMissingMap[key] ?? 0) + score
-    }
-  }
   const MissingVariablesEntries = Object.entries(
-    rawMissingMap
+    collectMissingVariables(targets, evaluate)
   ) as Entries<MissingVariables>
 
   // We only keep missing variables that are questions and have no condition

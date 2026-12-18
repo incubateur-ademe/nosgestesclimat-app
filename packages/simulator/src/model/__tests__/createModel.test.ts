@@ -5,10 +5,10 @@ import { silentLogger } from '../../__tests__/testSimulator.ts'
 import { createModel, createSimulator } from '../../index.ts'
 
 describe('createModel', () => {
-  it('scopes getQuestions to custom roots', () => {
+  it('scopes getQuestions to custom targets', () => {
     const model = createModel({
       rules: rules as never,
-      roots: ['transport'],
+      targets: ['transport'],
       logger: silentLogger,
     })
     const simulator = createSimulator({
