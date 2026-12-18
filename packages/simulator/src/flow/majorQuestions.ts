@@ -1,5 +1,12 @@
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 
+/** Evaluation roots for the essential flow: the footprint plus the two profile questions. */
+export const MAJOR_QUESTION_ROOTS: readonly DottedName[] = [
+  'bilan',
+  'logement . lieu de vie',
+  'profil . âge',
+]
+
 /** Ordered namespaces of the essential's question selection, profile last. */
 export const MAJOR_QUESTION_NAMESPACES: readonly DottedName[] = [
   'logement . type',
