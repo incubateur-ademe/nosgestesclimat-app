@@ -18,7 +18,7 @@ export const generateMetadata = getCommonMetadata({
 })
 
 export default async function PreResultPage() {
-  const { simulationId, nextHref } = await getPreResultPageData()
+  const { simulationId, isComputing, nextHref } = await getPreResultPageData()
 
   return (
     <div className="mt-6 md:mt-10">
@@ -27,18 +27,30 @@ export default async function PreResultPage() {
           Calcul de votre empreinte en cours
         </Trans>
       </h1>
-      <Suspense
-        fallback={
-          <ButtonLink
-            href={nextHref}
-            loading
-            prefetch={false}
-            data-testid="pre-result-next-button">
-            <Trans i18nKey="simulator.preResult.nextButton">Suivant</Trans>
-          </ButtonLink>
-        }>
-        <PreResultNextButton simulationId={simulationId} nextHref={nextHref} />
-      </Suspense>
+      {isComputing ? (
+        <Suspense
+          fallback={
+            <ButtonLink
+              href={nextHref}
+              loading
+              prefetch={false}
+              data-testid="pre-result-next-button">
+              <Trans i18nKey="simulator.preResult.nextButton">Suivant</Trans>
+            </ButtonLink>
+          }>
+          <PreResultNextButton
+            simulationId={simulationId}
+            nextHref={nextHref}
+          />
+        </Suspense>
+      ) : (
+        <ButtonLink
+          href={nextHref}
+          showLoadingOnClick
+          data-testid="pre-result-next-button">
+          <Trans i18nKey="simulator.preResult.nextButton">Suivant</Trans>
+        </ButtonLink>
+      )}
     </div>
   )
 }
