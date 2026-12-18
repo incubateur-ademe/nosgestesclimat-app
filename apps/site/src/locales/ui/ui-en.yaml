@@ -2355,6 +2355,8 @@ entries:
   airplaneTravel.edit.lock: Modifier
   airplaneTravel.remove: Remove
   airplaneTravel.remove.lock: Supprimer
+  airplaneTravel.removeSuccess: Trip removed
+  airplaneTravel.removeSuccess.lock: Voyage supprimé
   airplaneTravel.route.direction: to
   airplaneTravel.route.direction.lock: vers
   airplaneTravel.summary: '{{tripType}} · {{count}} times'

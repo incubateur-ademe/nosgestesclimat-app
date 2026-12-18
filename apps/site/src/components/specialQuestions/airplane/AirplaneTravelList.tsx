@@ -4,10 +4,13 @@ import Button from '@/design-system/buttons/Button'
 import { useClientTranslation } from '@/hooks/useClientTranslation'
 import { cn } from 'cn'
 import { Plus } from 'lucide-react'
+import { toast } from 'sonner'
 
 import AirplaneTravel from './AirplaneTravel'
 import { useAirplaneTravelList } from './airplaneTravelList/hooks/useAirplaneTravelList'
 import type { AirplaneTravelListProps } from './airplaneTravelList/types'
+
+const TOAST_DISPLAY_DURATION = 5_000
 
 export default function AirplaneTravelList({
   travels: controlledTravels,
@@ -27,6 +30,13 @@ export default function AirplaneTravelList({
     removeTravel,
   } = useAirplaneTravelList({ travels: controlledTravels, onChange })
 
+  const handleRemove = (id: string) => {
+    removeTravel(id)
+    toast.success(t('airplaneTravel.removeSuccess', 'Voyage supprimé'), {
+      duration: TOAST_DISPLAY_DURATION,
+    })
+  }
+
   return (
     <div className={cn('flex w-full flex-col gap-8', className)}>
       <ul className="flex w-full list-none flex-col gap-6 p-0">
@@ -40,7 +50,7 @@ export default function AirplaneTravelList({
               })}
               onChange={changeTravel}
               onModeChange={(mode) => changeMode(travel.id, mode)}
-              onRemove={travels.length > 1 ? removeTravel : undefined}
+              onRemove={travels.length > 1 ? handleRemove : undefined}
               shouldFocus={focusTravelId === travel.id}
               onFocusConsumed={() => consumeFocus(travel.id)}
             />

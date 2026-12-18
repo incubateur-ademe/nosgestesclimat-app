@@ -1520,6 +1520,7 @@ entries:
   airplaneTravel.destination.label: Aéroport de destination
   airplaneTravel.edit: Modifier
   airplaneTravel.remove: Supprimer
+  airplaneTravel.removeSuccess: Voyage supprimé
   airplaneTravel.route.direction: vers
   airplaneTravel.summary_many: '{{tripType}} · {{count}} fois'
   airplaneTravel.summary_one: '{{tripType}} · {{count}} fois'
