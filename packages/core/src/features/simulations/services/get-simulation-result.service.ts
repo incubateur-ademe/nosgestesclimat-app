@@ -3,8 +3,6 @@ import { findManyGroupsBySimulationId } from '../../groups/repositories/group.re
 import type { Group } from '../../groups/types/group.ts'
 import { findManyPollSummariesBySimulationId } from '../../polls/repositories/poll.repository.ts'
 import type { PollSummary } from '../../polls/types/poll.ts'
-import { findSimulationComputation } from '../../simulation-computation/repositories/simulation-computations.repository.ts'
-import type { SimulationComputationStatus } from '../../simulation-computation/types/computation.ts'
 import { migrateSimulationIfNeeded } from '../helpers/migrate-simulation.ts'
 import { findSimulationById } from '../repository/simulation.repository.ts'
 import type { FootprintSources } from '../types/footprint-source.ts'
@@ -25,8 +23,6 @@ export interface SimulationResult {
   tendency: Tendency | null
   /** The simulation's footprint details, `null` when it has no evaluations */
   footprintSources: FootprintSources | null
-  /** Status of the server-side computation job, `null` when no job exists */
-  computationStatus: SimulationComputationStatus | null
 }
 
 export type GetSimulationResultDeps = GetSimulationFootprintDetailsDeps
@@ -50,14 +46,13 @@ export function createGetSimulationResult(deps: GetSimulationResultDeps) {
     if (!simulation) return null
 
     const migratedSimulation = migrateSimulationIfNeeded(simulation)
-    const [group, footprintSources, computation] = await Promise.all([
+    const [group, footprintSources] = await Promise.all([
       findSimulationResultGroup(migratedSimulation),
       getSimulationFootprintDetails({
         simulationId: migratedSimulation.id,
         userId,
         locale,
       }),
-      findSimulationComputation(migratedSimulation.id),
     ])
 
     return {
@@ -65,7 +60,6 @@ export function createGetSimulationResult(deps: GetSimulationResultDeps) {
       group,
       tendency: null,
       footprintSources,
-      computationStatus: computation?.status ?? null,
     }
   }
 }

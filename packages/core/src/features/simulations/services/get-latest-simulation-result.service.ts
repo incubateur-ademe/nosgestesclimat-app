@@ -1,5 +1,4 @@
 import type { ISOSupportedLanguage } from '../../geo/types/language.ts'
-import { findSimulationComputation } from '../../simulation-computation/repositories/simulation-computations.repository.ts'
 import { migrateSimulationIfNeeded } from '../helpers/migrate-simulation.ts'
 import { findCompletedSimulations } from '../repository/simulation.repository.ts'
 import {
@@ -57,14 +56,13 @@ export function createGetLatestSimulationResult(
       })
     )
 
-    const [group, footprintSources, computation] = await Promise.all([
+    const [group, footprintSources] = await Promise.all([
       findSimulationResultGroup(simulation),
       getSimulationFootprintDetails({
         simulationId: simulation.id,
         userId,
         locale,
       }),
-      findSimulationComputation(simulation.id),
     ])
 
     const tendency =
@@ -80,7 +78,6 @@ export function createGetLatestSimulationResult(
       group,
       tendency,
       footprintSources,
-      computationStatus: computation?.status ?? null,
     }
   }
 }

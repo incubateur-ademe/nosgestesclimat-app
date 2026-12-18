@@ -3,7 +3,6 @@ import type { SimulationResult } from '@nosgestesclimat/core/features/simulation
 import { v4 as randomUUID } from 'uuid'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { PRE_RESULT_PATH } from '@/constants/urls/paths'
 import { serverLoggerMock } from '@/helpers/tests/mockLogger'
 import { getUserSession } from '@/services/auth/get-user-session'
 import { getLatestSimulationResult } from '../get-latest-simulation-result'
@@ -13,7 +12,6 @@ const serviceMock = vi.hoisted(() => ({
 }))
 
 const notFoundMock = vi.hoisted(() => vi.fn())
-const redirectMock = vi.hoisted(() => vi.fn())
 
 vi.mock('@/logger/logger.server', () => ({ default: serverLoggerMock }))
 
@@ -33,7 +31,6 @@ vi.mock('next/navigation', () => ({
   // No-op, like `redirect`: the test decides who throws.
   unstable_rethrow: vi.fn(),
   notFound: notFoundMock,
-  redirect: redirectMock,
 }))
 
 describe('getLatestSimulationResult', () => {
@@ -41,9 +38,6 @@ describe('getLatestSimulationResult', () => {
     vi.clearAllMocks()
     notFoundMock.mockImplementation(() => {
       throw new Error('NEXT_NOT_FOUND')
-    })
-    redirectMock.mockImplementation((path: string) => {
-      throw new Error(`REDIRECT:${path}`)
     })
   })
 
@@ -89,7 +83,6 @@ describe('getLatestSimulationResult', () => {
       group: null,
       tendency: null,
       footprintSources: null,
-      computationStatus: 'completed',
     }
     serviceMock.getLatestSimulationResultService.mockResolvedValue(coreResult)
 
@@ -125,7 +118,6 @@ describe('getLatestSimulationResult', () => {
       group: null,
       tendency: 'decrease',
       footprintSources: null,
-      computationStatus: 'completed',
     }
     serviceMock.getLatestSimulationResultService.mockResolvedValue(coreResult)
 
@@ -169,7 +161,6 @@ describe('getLatestSimulationResult', () => {
       },
       tendency: null,
       footprintSources: null,
-      computationStatus: null,
     }
     serviceMock.getLatestSimulationResultService.mockResolvedValue(coreResult)
 
@@ -191,56 +182,4 @@ describe('getLatestSimulationResult', () => {
       },
     })
   })
-
-  it.each(['pending', 'processing'] as const)(
-    'redirects to the pre-result page when computation status is %s',
-    async (computationStatus) => {
-      const userId = randomUUID()
-      vi.mocked(getUserSession).mockResolvedValue({
-        id: userId,
-        email: 'alice@example.com',
-        isAuth: true,
-      })
-
-      const entity = simulationFactory.withModelRegion('FR').build()
-      serviceMock.getLatestSimulationResultService.mockResolvedValue({
-        simulation: entity,
-        group: null,
-        tendency: null,
-        footprintSources: null,
-        computationStatus,
-      })
-
-      await expect(
-        getLatestSimulationResult({ withTendency: false, locale: 'fr' })
-      ).rejects.toThrow(`REDIRECT:${PRE_RESULT_PATH}`)
-    }
-  )
-
-  it.each(['completed', 'failed', null] as const)(
-    'returns the result when computation status is %s',
-    async (computationStatus) => {
-      const userId = randomUUID()
-      vi.mocked(getUserSession).mockResolvedValue({
-        id: userId,
-        email: 'alice@example.com',
-        isAuth: true,
-      })
-
-      const entity = simulationFactory.withModelRegion('FR').build()
-      serviceMock.getLatestSimulationResultService.mockResolvedValue({
-        simulation: entity,
-        group: null,
-        tendency: null,
-        footprintSources: null,
-        computationStatus,
-      })
-
-      const result = await getLatestSimulationResult({
-        withTendency: false,
-        locale: 'fr',
-      })
-      expect(result.computationStatus).toBe(computationStatus)
-    }
-  )
 })
