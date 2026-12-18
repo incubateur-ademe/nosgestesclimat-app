@@ -1,8 +1,10 @@
 import Trans from '@/components/translation/trans/TransServer'
 import { noIndexObject } from '@/constants/metadata'
 import { PRE_RESULT_PATH } from '@/constants/urls/paths'
+import ButtonLink from '@/design-system/buttons/ButtonLink'
 import { t } from '@/helpers/metadata/fakeMetadataT'
 import { getCommonMetadata } from '@/helpers/metadata/getCommonMetadata'
+import { Suspense } from 'react'
 import { getPreResultPageData } from './_actions/get-pre-result-page-data'
 import PreResultNextButton from './_components/PreResultNextButton'
 
@@ -16,8 +18,7 @@ export const generateMetadata = getCommonMetadata({
 })
 
 export default async function PreResultPage() {
-  const { simulationId, computationStatus, nextHref } =
-    await getPreResultPageData()
+  const { simulationId, nextHref } = await getPreResultPageData()
 
   return (
     <div className="mt-6 md:mt-10">
@@ -26,11 +27,18 @@ export default async function PreResultPage() {
           Calcul de votre empreinte en cours
         </Trans>
       </h1>
-      <PreResultNextButton
-        simulationId={simulationId}
-        initialStatus={computationStatus}
-        nextHref={nextHref}
-      />
+      <Suspense
+        fallback={
+          <ButtonLink
+            href={nextHref}
+            loading
+            prefetch={false}
+            data-testid="pre-result-next-button">
+            <Trans i18nKey="simulator.preResult.nextButton">Suivant</Trans>
+          </ButtonLink>
+        }>
+        <PreResultNextButton simulationId={simulationId} nextHref={nextHref} />
+      </Suspense>
     </div>
   )
 }

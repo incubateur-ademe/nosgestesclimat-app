@@ -1,3 +1,4 @@
+import type { SimulationComputationStatus } from '@nosgestesclimat/core/features/simulation-computation/types/computation'
 import type {
   SimulationResultGroupInfo,
   Tendency,
@@ -12,4 +13,6 @@ export interface SimulationResult {
   tendency: Tendency | null
   /** The simulation's footprint details, `null` when it has no evaluations */
   footprintSources: FootprintSources | null
+  /** Status of the server-side computation job, `null` when no job exists */
+  computationStatus: SimulationComputationStatus | null
 }

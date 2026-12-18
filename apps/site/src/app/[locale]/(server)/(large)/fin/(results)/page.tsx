@@ -1,10 +1,7 @@
 import IframeDataShareModal from '@/components/iframe/IframeDataShareModal'
 import CarbonFootprintResults from '@/components/results/carbonFootprint/CarbonFootprintResults'
 import { noIndexObject } from '@/constants/metadata'
-import {
-  MON_ESPACE_RESULTS_DETAIL_PATH,
-  PRE_RESULT_PATH,
-} from '@/constants/urls/paths'
+import { MON_ESPACE_RESULTS_DETAIL_PATH } from '@/constants/urls/paths'
 import { getServerTranslation } from '@/helpers/getServerTranslation'
 import { getMetadataObject } from '@/helpers/metadata/getMetadataObject'
 import { getGroupDisplayInfo } from '@/helpers/server/model/utils/getGroupDisplayInfo'
@@ -12,9 +9,7 @@ import type { Locale } from '@/i18nConfig'
 import _logger from '@/logger/logger.server'
 import { getUserSession } from '@/services/auth/get-user-session'
 import { getLatestSimulationResult } from '@/services/simulations/get-latest-simulation-result'
-import { getSimulationComputationStatus } from '@/services/simulations/get-simulation-computation-status'
 import type { DefaultPageProps } from '@/types'
-import { isSimulationComputationInProgress } from '@nosgestesclimat/core/features/simulation-computation/types/computation'
 import { redirect } from 'next/navigation'
 
 export async function generateMetadata({ params }: DefaultPageProps) {
@@ -63,15 +58,6 @@ export default async function FinPage({
     withTendency: user.isAuth,
     locale: locale as Locale,
   })
-
-  if (!result.footprintSources) {
-    const computationStatus = await getSimulationComputationStatus(
-      result.simulation.id
-    )
-    if (isSimulationComputationInProgress(computationStatus)) {
-      redirect(PRE_RESULT_PATH)
-    }
-  }
 
   return (
     <>

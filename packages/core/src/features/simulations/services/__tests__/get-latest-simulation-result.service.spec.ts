@@ -596,4 +596,36 @@ describe('getLatestSimulationResult', () => {
       expect.objectContaining({ id: simulation.id, userId: user.id })
     )
   })
+
+  it('includes the computation status when a computation row exists, and null otherwise', async () => {
+    const user = await userFactory.create()
+    await simulationFactory
+      .withModelRegion('FR')
+      .withStatus('full_result_seen')
+      .withValidComputedResults()
+      .params({ userId: user.id, date: new Date('2024-01-01') })
+      .create()
+
+    const withoutJob = await getLatestSimulationResult({
+      userId: user.id,
+      withTendency: false,
+      locale: 'fr',
+    })
+    expect(withoutJob?.computationStatus).toBeNull()
+
+    await simulationFactory
+      .withModelRegion('FR')
+      .withStatus('full_result_seen')
+      .withPendingComputation()
+      .withValidComputedResults()
+      .params({ userId: user.id, date: new Date('2024-02-01') })
+      .create()
+
+    const withJob = await getLatestSimulationResult({
+      userId: user.id,
+      withTendency: false,
+      locale: 'fr',
+    })
+    expect(withJob?.computationStatus).toBe('pending')
+  })
 })
