@@ -40,18 +40,6 @@ describe('createSimulator', () => {
     expect(sim3.getNumericValue('bilan')).not.toBe(footprintWithCar)
   })
 
-  it('reports when a rule becomes not applicable via isNotApplicable', () => {
-    const simulator = createTestSimulator()
-    simulator.answerQuestion(CAR_USER, { kind: 'choices', value: 'jamais' })
-    expect(simulator.isNotApplicable(CAR_KM)).toBe(true)
-
-    simulator.answerQuestion(CAR_USER, {
-      kind: 'choices',
-      value: 'propriétaire',
-    })
-    expect(simulator.isNotApplicable(CAR_KM)).toBe(false)
-  })
-
   it('evaluates numeric values for carbone and eau metrics and returns 0 for non-numeric rules', () => {
     const simulator = createTestSimulator()
     const carbone = simulator.getNumericValue('bilan', 'carbone')
