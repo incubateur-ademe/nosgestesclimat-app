@@ -1,16 +1,15 @@
 'use client'
 
+import { isAirplaneTravelComplete } from '@nosgestesclimat/core/features/airplane-travel/helpers/is-airplane-travel-complete'
 import type {
   AirplaneTravel,
   AirplaneTravelType,
+  PartialAirplaneTravel,
 } from '@nosgestesclimat/core/features/airplane-travel/types/airplane-travel.type'
 import type { Airport } from '@nosgestesclimat/core/features/airplane-travel/types/airport.type'
 
-import type {
-  AirplaneTravelMode,
-  AirplaneTravelRoute,
-  PartialAirplaneTravel,
-} from '../types'
+import { getAirplaneTravelViewMode } from '../../helpers'
+import type { AirplaneTravelMode, AirplaneTravelRoute } from '../types'
 
 interface UseAirplaneTravelOptions {
   travel: PartialAirplaneTravel
@@ -73,17 +72,6 @@ export function useAirplaneTravel({
 
 export const getAirportDisplayName = (airport: Airport): string =>
   airport.airport.replace(/\s+Airport$/i, '')
-
-export const isAirplaneTravelComplete = (
-  travel: PartialAirplaneTravel
-): travel is AirplaneTravel =>
-  travel.departure !== null && travel.destination !== null
-
-export const getAirplaneTravelViewMode = (
-  mode: AirplaneTravelMode,
-  travel: PartialAirplaneTravel
-): AirplaneTravelMode =>
-  mode === 'minified' && isAirplaneTravelComplete(travel) ? 'minified' : 'edit'
 
 export const getAirplaneTravelRoute = (
   travel: AirplaneTravel

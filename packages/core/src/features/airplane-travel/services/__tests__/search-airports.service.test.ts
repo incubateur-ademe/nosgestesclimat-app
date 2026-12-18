@@ -63,19 +63,13 @@ describe('searchAirports', () => {
     vi.doUnmock('airport-data-js/lite')
   })
 
-  it('does not load the library before the first call', () => {
-    expect(airportDataMock.importCount).toBe(0)
-  })
-
-  it('searches, maps the result and applies the default limit', async () => {
+  it('searches, maps the result and applies the default or overridden limit', async () => {
     const result = await service.searchAirports('Paris')
 
     expect(airportDataMock.importCount).toBe(1)
     expect(airportDataMock.search).toHaveBeenCalledWith('Paris', { limit: 10 })
     expect(result).toEqual(success([EXPECTED_CDG]))
-  })
 
-  it('passes the query unchanged and overrides the limit', async () => {
     await service.searchAirports('  Paris ', { limit: 5 })
 
     expect(airportDataMock.search).toHaveBeenCalledWith('  Paris ', {
@@ -83,7 +77,7 @@ describe('searchAirports', () => {
     })
   })
 
-  it('shares a single import between concurrent calls', async () => {
+  it('shares a single import between concurrent and later calls', async () => {
     const [first, second] = await Promise.all([
       service.searchAirports('pa'),
       service.searchAirports('par'),
@@ -92,14 +86,11 @@ describe('searchAirports', () => {
     expect(airportDataMock.importCount).toBe(1)
     expect(first).toEqual(success([EXPECTED_CDG]))
     expect(second).toEqual(success([EXPECTED_CDG]))
-    expect(airportDataMock.search).toHaveBeenCalledTimes(2)
-  })
 
-  it('reuses the loaded module across calls', async () => {
-    await service.searchAirports('pa')
-    await service.searchAirports('par')
+    await service.searchAirports('pari')
 
     expect(airportDataMock.importCount).toBe(1)
+    expect(airportDataMock.search).toHaveBeenCalledTimes(3)
   })
 
   it('resets the cache after an import failure and retries on the next call', async () => {

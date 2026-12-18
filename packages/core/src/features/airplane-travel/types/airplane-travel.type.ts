@@ -9,3 +9,11 @@ export interface AirplaneTravel {
   type: AirplaneTravelType
   count: number
 }
+
+export type PartialAirplaneTravel = Omit<
+  AirplaneTravel,
+  'departure' | 'destination'
+> & {
+  departure: Airport | null
+  destination: Airport | null
+}

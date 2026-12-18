@@ -1,6 +1,6 @@
 'use client'
 
-import type { ReactNode } from 'react'
+import type { ReactNode, Ref } from 'react'
 
 import type { Airport } from '@nosgestesclimat/core/features/airplane-travel/types/airport.type'
 
@@ -17,6 +17,7 @@ import { cn } from '@/utils/cn'
 import { defaultInputStyleClassNames } from './TextInput'
 import {
   getAirportLabel,
+  getAirportOptionLabel,
   useAirportComboBox,
 } from './airportComboBox/useAirportComboBox'
 
@@ -30,6 +31,7 @@ interface BaseProps {
   disabled?: boolean
   required?: boolean
   className?: string
+  inputRef?: Ref<HTMLInputElement>
 }
 
 type AccessibleNameProps =
@@ -50,6 +52,7 @@ export default function AirportComboBox({
   disabled = false,
   required = false,
   className,
+  inputRef,
 }: AirportComboBoxProps) {
   const {
     loadError,
@@ -116,6 +119,7 @@ export default function AirportComboBox({
         disabled={disabled}
         required={required}>
         <ComboboxInput
+          inputRef={inputRef}
           id={inputId}
           placeholder={placeholderText}
           disabled={disabled}
@@ -140,20 +144,28 @@ export default function AirportComboBox({
 
         <ComboboxContent
           sideOffset={4}
-          className="w-(--anchor-width) max-w-(--anchor-width) min-w-0 rounded-md border border-slate-300 bg-white p-0 shadow-none ring-0">
-          <ComboboxEmpty
-            aria-live="polite"
-            className="justify-start px-1 py-3 text-sm text-slate-700">
-            {emptyMessage}
-          </ComboboxEmpty>
+          className={cn(
+            'w-(--anchor-width) max-w-(--anchor-width) min-w-0 rounded-md border border-slate-300 bg-white p-0 shadow-none ring-0',
+            !emptyMessage && results.length === 0 ? 'hidden' : ''
+          )}>
+          {emptyMessage ? (
+            <ComboboxEmpty
+              aria-live="polite"
+              className="justify-start px-1 py-3 text-sm text-slate-700">
+              {emptyMessage}
+            </ComboboxEmpty>
+          ) : null}
 
           <ComboboxList className="p-2">
             {(airport: Airport) => (
               <ComboboxItem
                 key={airport.iata}
                 value={airport}
+                title={getAirportOptionLabel(airport)}
                 className="data-highlighted:bg-primary-100 cursor-pointer rounded-md py-3 pr-4 pl-4 text-base">
-                <span className="truncate">{getAirportLabel(airport)}</span>
+                <span className="truncate">
+                  {getAirportOptionLabel(airport)}
+                </span>
               </ComboboxItem>
             )}
           </ComboboxList>

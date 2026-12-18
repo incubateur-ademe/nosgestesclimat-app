@@ -1,15 +1,7 @@
 // eslint-disable-next-line storybook/no-renderer-packages
 import type { Meta, StoryObj } from '@storybook/nextjs'
+import { CDG } from '@nosgestesclimat/core/features/airplane-travel/fixtures'
 import AirportComboBox from './AirportComboBox'
-
-const CDG = {
-  iata: 'CDG',
-  airport: 'Paris Charles de Gaulle Airport',
-  city: 'Paris',
-  countryCode: 'FR',
-  latitude: 49.0032,
-  longitude: 2.567,
-}
 
 const meta: Meta<typeof AirportComboBox> = {
   title: 'Design System/Inputs/AirportComboBox',

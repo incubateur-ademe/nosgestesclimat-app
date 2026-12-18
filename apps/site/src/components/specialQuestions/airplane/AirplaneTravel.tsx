@@ -1,13 +1,13 @@
 'use client'
 
 import { cn } from 'cn'
-import { useId, useRef } from 'react'
+import { useId } from 'react'
 
 import AirplaneTravelEditView from './airplaneTravel/components/AirplaneTravelEditView'
 import AirplaneTravelMinifiedView from './airplaneTravel/components/AirplaneTravelMinifiedView'
 import { useAirplaneTravel } from './airplaneTravel/hooks/useAirplaneTravel'
-import { useAutoFocusFirstField } from './airplaneTravel/hooks/useAutoFocusFirstField'
 import type { AirplaneTravelProps } from './airplaneTravel/types'
+import { useAirplaneTravelFocus } from './airplaneTravelList/contexts/AirplaneTravelFocusContext'
 
 export default function AirplaneTravel({
   travel,
@@ -16,12 +16,10 @@ export default function AirplaneTravel({
   onChange,
   onModeChange,
   onRemove,
-  shouldFocus = false,
-  onFocusConsumed,
   className,
 }: AirplaneTravelProps) {
   const titleId = useId()
-  const sectionRef = useRef<HTMLElement>(null)
+  const { firstFieldRef, editButtonRef } = useAirplaneTravelFocus(travel.id)
 
   const {
     viewMode,
@@ -42,21 +40,13 @@ export default function AirplaneTravel({
     onRemove,
   })
 
-  // Focus the first field on the edit view when the travel list requests it
-  useAutoFocusFirstField({
-    shouldFocus,
-    sectionRef,
-    onFocusConsumed,
-  })
-
   const isMinified = viewMode === 'minified'
 
   return (
     <section
-      ref={sectionRef}
       aria-labelledby={titleId}
       className={cn(
-        'relative w-full rounded-2xl border p-6 transition-colors duration-200 motion-reduce:transition-none',
+        'relative w-full rounded-2xl border p-4 transition-colors md:p-6',
         isMinified
           ? 'border-primary-100 bg-primary-50 has-[[data-airplane-travel-edit]:hover]:border-primary-500'
           : 'border-slate-200 bg-white',
@@ -65,7 +55,7 @@ export default function AirplaneTravel({
       <h3
         id={titleId}
         className={
-          isMinified ? 'sr-only' : 'mb-6 text-lg font-bold text-slate-900'
+          isMinified ? 'sr-only' : 'mb-4 text-lg font-bold text-slate-900'
         }>
         {title}
       </h3>
@@ -74,6 +64,7 @@ export default function AirplaneTravel({
         <AirplaneTravelMinifiedView
           route={route!}
           travel={travel}
+          editButtonRef={editButtonRef}
           onEdit={edit}
           onRemove={remove}
         />
@@ -81,6 +72,7 @@ export default function AirplaneTravel({
         <AirplaneTravelEditView
           travel={travel}
           isDisplayingAllFields={isDisplayingAllFields}
+          departureInputRef={firstFieldRef}
           onDepartureChange={changeDeparture}
           onDestinationChange={changeDestination}
           onTypeChange={changeType}

@@ -1,9 +1,12 @@
 import {
   DEFAULT_AIRPLANE_TRAVEL_COUNT,
   DEFAULT_AIRPLANE_TRAVEL_TYPE,
-} from '@nosgestesclimat/core/features/airplane-travel/constants/airplane-travel'
-import type { Airport } from '@nosgestesclimat/core/features/airplane-travel/types/airport.type'
-import type { PartialAirplaneTravel } from './types'
+} from './constants/airplane-travel.ts'
+import type {
+  AirplaneTravel,
+  PartialAirplaneTravel,
+} from './types/airplane-travel.type.ts'
+import type { Airport } from './types/airport.type.ts'
 
 export const CDG: Airport = {
   iata: 'CDG',
@@ -22,6 +25,18 @@ export const BCN: Airport = {
   latitude: 41.303,
   longitude: 2.0759,
 }
+
+export const createEquatorAirport = (
+  iata: string,
+  longitude: number
+): Airport => ({
+  iata,
+  airport: `Equator ${longitude}`,
+  city: 'Equator',
+  countryCode: 'XX',
+  latitude: 0,
+  longitude,
+})
 
 export const LHR: Airport = {
   iata: 'LHR',
@@ -48,4 +63,15 @@ export const EMPTY_TRAVEL: PartialAirplaneTravel = createAirplaneTravel()
 export const COMPLETE_TRAVEL: PartialAirplaneTravel = createAirplaneTravel({
   departure: CDG,
   destination: BCN,
+})
+
+export const createCompleteAirplaneTravel = (
+  overrides: Partial<AirplaneTravel> = {}
+): AirplaneTravel => ({
+  id: 'travel-1',
+  departure: CDG,
+  destination: BCN,
+  type: DEFAULT_AIRPLANE_TRAVEL_TYPE,
+  count: DEFAULT_AIRPLANE_TRAVEL_COUNT,
+  ...overrides,
 })

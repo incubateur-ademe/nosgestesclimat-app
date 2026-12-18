@@ -2355,8 +2355,12 @@ entries:
   airplaneTravel.edit.lock: Modifier
   airplaneTravel.remove: Remove
   airplaneTravel.remove.lock: Supprimer
+  airplaneTravel.removeSuccess: Trip removed
+  airplaneTravel.removeSuccess.lock: Voyage supprimé
   airplaneTravel.route.direction: to
   airplaneTravel.route.direction.lock: vers
+  airplaneTravel.summary: '{{tripType}} · {{count}} times'
+  airplaneTravel.summary.lock: '{{tripType}} · {{count}} fois'
   airplaneTravel.summary_many: '{{tripType}} · {{count}} times'
   airplaneTravel.summary_many.lock: '{{tripType}} · {{count}} fois'
   airplaneTravel.summary_one: '{{tripType}} · {{count}} time'
@@ -2370,10 +2374,14 @@ entries:
   airplaneTravel.type.oneWaySummary: One way
   airplaneTravel.type.oneWaySummary.lock: Aller simple
   airplaneTravel.type.roundTrip: Round trip
-  airplaneTravel.type.roundTrip.lock: Aller retour
+  airplaneTravel.type.roundTrip.lock: Aller-retour
   airplaneTravel.type.roundTripSummary: Round trip
   airplaneTravel.type.roundTripSummary.lock: Aller-retour
   airplaneTravelList.add: Add a trip
   airplaneTravelList.add.lock: Ajouter un voyage
   airplaneTravelList.title: Trip {{number}}
   airplaneTravelList.title.lock: Voyage {{number}}
+  airplaneTravelQuestion.annual.description: Add your flights taken over the year. Distances are calculated from the departure and arrival airports.
+  airplaneTravelQuestion.annual.description.lock: Ajoutez vos voyages en avion effectués sur l’année. Les distances sont calculées à partir des aéroports de départ et d’arrivée.
+  airplaneTravelQuestion.annual.label: Which personal flights have you taken in the last 12 months?
+  airplaneTravelQuestion.annual.label.lock: Quels vols personnels avez-vous pris au cours des 12 derniers mois ?
