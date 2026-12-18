@@ -2,10 +2,11 @@
 
 import { getIsFrenchRegion } from '@/helpers/regions/getIsFrenchRegion'
 import { getIsIframe } from '@/utils/getIsIframe'
-import { createContext, useEffect } from 'react'
+import { Suspense, createContext, useEffect } from 'react'
 import { useBypassConsentDataShare } from './_hooks/useBypassConsentDataShare'
 import { useIframeStorageParams } from './_hooks/useIframeStorageParams'
 import { useStoragePermissions } from './_hooks/useStoragePermissions'
+import IOSRedirectBanner from './iframeOptionsContext/IOSRedirectBanner'
 import StorageAccessOverlay from './iframeOptionsContext/StorageAccessOverlay'
 
 export const BODY_ID = 'ngc-body'
@@ -70,7 +71,12 @@ export const IframeOptionsProvider = ({
           hasError={hasError}
         />
       ) : (
-        children
+        <>
+          <Suspense fallback={null}>
+            <IOSRedirectBanner isIframe={isIframe} />
+          </Suspense>
+          {children}
+        </>
       )}
     </IframeOptionsContext.Provider>
   )
