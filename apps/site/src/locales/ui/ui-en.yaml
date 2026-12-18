@@ -2325,3 +2325,24 @@ entries:
   stats.impact_matrix.description: Please refer to our <2>impact matrix</2> to find out about <5>our usage and impact indicators</5>.
   stats.impact_matrix.description.lock: Consultez notre <2>matrice d'impact</2> afin de prendre connaissance de <5>nos indicateurs d’usage et d’impact</5>.
   Le saviez-vous ?: Did you know?
+  Calcul de votre empreinte - Nos Gestes Climat: Calculating your footprint - Nos Gestes Climat
+  simulator.essential.title: Thank you for your answers!
+  simulator.essential.title.lock: Merci pour vos réponses !
+  simulator.essential.subtitle: We were able to calculate what weighs the most in your carbon footprint.
+  simulator.essential.subtitle.lock: Nous avons pu calculer ce qui pèse le plus lourd dans votre empreinte carbone.
+  simulator.essential.calculatedShare: <0>{{percentage}}%</0> of your footprint is calculated from your answers
+  simulator.essential.calculatedShare.lock: <0>{{percentage}} %</0> de votre empreinte est calculée à partir de vos réponses
+  simulator.essential.legend.answers: Your answers <1>{{percentage}}%</1>
+  simulator.essential.legend.answers.lock: Vos réponses <1>{{percentage}}%</1>
+  simulator.essential.legend.estimated: Estimated for you <1>{{percentage}}%</1>
+  simulator.essential.legend.estimated.lock: Estimé pour vous <1>{{percentage}}%</1>
+  simulator.essential.legend.unaddressed: Topics not covered
+  simulator.essential.legend.unaddressed.lock: Sujets non abordés
+  simulator.essential.estimated.title: What we estimated for you
+  simulator.essential.estimated.title.lock: Ce qu’on a estimé pour vous
+  simulator.essential.estimated.description: Holidays, drinks, waste... These topics <2>weigh less</2>, so we used an <5>average value</5>. You will be able to specify them after your results.
+  simulator.essential.estimated.description.lock: Vacances, boissons, déchets... Ces sujets <2>pèsent moins lourd</2>, on a donc utilisé une <5>valeur moyenne</5>. Vous pourrez les préciser après vos résultats.
+  simulator.essential.unaddressed.title: What we did not ask you
+  simulator.essential.unaddressed.title.lock: Ce qu’on ne vous a pas demandé
+  simulator.essential.unaddressed.description: 'We asked you the <2>essential questions</2> to calculate your footprint. Vegetable garden, streaming, vaping... many other topics <4>weigh very little</4> or are already counted elsewhere: that is why we did not cover them.'
+  simulator.essential.unaddressed.description.lock: 'Nous vous avons posé les <2>questions essentielles</2> pour calculer votre empreinte. Potager, streaming, vapotage... beaucoup d’autres sujets <4>pèsent très peu</4> ou sont déjà comptés ailleurs : c’est pour cela que nous ne les avons pas abordés.'
