@@ -1,32 +1,38 @@
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
-import { utils } from 'publicodes'
-import type { TestCategory } from '../../model/categories.ts'
+import {
+  getQuestionCategory,
+  type TestCategory,
+} from '../../model/categories.ts'
 import type { Entries, MissingVariables, SafeEvaluate } from '../../types.ts'
 import {
-  MUST_ASK_QUESTIONS,
-  MUST_NOT_ASK_QUESTIONS,
-  NON_PRIORITY_QUESTIONS,
-  PRIORITY_QUESTIONS,
-} from './constants.ts'
-import { getSortedQuestionsList } from './getSortedQuestionsList.ts'
+  getQuestionRootRank,
+  isSelectedQuestion,
+  type QuestionSelection,
+} from './questionSelection.ts'
 
 export function getMissingVariables({
   root,
   safeEvaluate,
   everyQuestions,
   everyMosaicChildrenWithParent,
+  questionSelection,
 }: {
   root: DottedName
   safeEvaluate: SafeEvaluate
   everyQuestions: DottedName[]
   everyMosaicChildrenWithParent: Record<DottedName, DottedName[]>
+  questionSelection: QuestionSelection
 }): MissingVariables {
   const tempMissingVariables = Object.fromEntries(
     (
       Object.entries(
         safeEvaluate(root)?.missingVariables || {}
       ) as Entries<MissingVariables>
-    ).filter((missingVariable) => everyQuestions.includes(missingVariable[0]))
+    ).filter(
+      ([missingVariable]) =>
+        everyQuestions.includes(missingVariable) &&
+        isSelectedQuestion(missingVariable, questionSelection)
+    )
   ) as MissingVariables
 
   // We take every mosaic parent to add it to the missing variables with the max score of its children
@@ -67,22 +73,16 @@ export function getMissingVariables({
     }
   })
 
-  // We artificially add some questions in the missing variables.
-  MUST_ASK_QUESTIONS.forEach((dottedName) => {
-    tempMissingVariables[dottedName] = 1
-  })
-
-  // We artificially set the missing variables of the whiteList to a high value
-  PRIORITY_QUESTIONS.forEach((dottedName) => {
-    if (dottedName in tempMissingVariables) {
-      tempMissingVariables[dottedName] += 100000
-    }
-  })
-
-  // We artificially set the missing variables of the blackList to a negative value
-  NON_PRIORITY_QUESTIONS.forEach((dottedName) => {
-    if (dottedName in tempMissingVariables) {
-      tempMissingVariables[dottedName] -= 1000
+  // Profile questions are not read by `bilan`, so include them when selected.
+  questionSelection.forEach((question) => {
+    if (
+      getQuestionCategory(question) === 'profil' &&
+      everyQuestions.includes(question) &&
+      !(question in everyMosaicChildrenWithParent) &&
+      !(question in tempMissingVariables) &&
+      safeEvaluate({ 'est non applicable': question })?.nodeValue !== true
+    ) {
+      tempMissingVariables[question] = 1
     }
   })
 
@@ -94,73 +94,74 @@ export function getRemainingQuestions({
   everyMosaicChildrenWithParent,
   foldedSteps,
   missingVariables,
-  categories,
-  subcategories,
+  questionSelection,
 }: {
   everyQuestions: DottedName[]
   everyMosaicChildrenWithParent: Record<DottedName, DottedName[]>
   foldedSteps: DottedName[]
   missingVariables: MissingVariables
-  categories: DottedName[]
-  subcategories: DottedName[]
+  questionSelection: QuestionSelection
 }): DottedName[] {
-  // We take every questions
+  const mosaicChildren = new Set(
+    Object.values(everyMosaicChildrenWithParent).flat()
+  )
+
   const questionsToSort = everyQuestions
-    // We remove all that are in mosaics,
-    .filter(
-      (question) =>
-        !Object.values(everyMosaicChildrenWithParent)
-          .flat()
-          .find((mosaic) => mosaic === question)
-    )
-    // all that are in folded steps
+    .filter((question) => !mosaicChildren.has(question))
     .filter((question) => !foldedSteps.includes(question))
-    // and all that are not missing
-    .filter((question) =>
-      Object.keys(missingVariables).find((missingVariable) =>
-        missingVariable.includes(question)
-      )
-    )
-    .filter((question) => !MUST_NOT_ASK_QUESTIONS.has(question))
-  // then we sort them by category, subcategory and missing variables
-  return getSortedQuestionsList({
-    questions: questionsToSort,
-    categories,
-    subcategories,
-    missingVariables,
+    .filter((question) => question in missingVariables)
+    .filter((question) => isSelectedQuestion(question, questionSelection))
+
+  return questionsToSort.sort((a, b) => {
+    const rankDiff =
+      getQuestionRootRank(a, questionSelection) -
+      getQuestionRootRank(b, questionSelection)
+    if (rankDiff !== 0) return rankDiff
+    return (missingVariables[b] ?? 0) - (missingVariables[a] ?? 0)
   })
 }
 
 export function getFoldedQuestions({
   foldedSteps,
   everyQuestions,
+  questionSelection,
 }: {
   foldedSteps: DottedName[]
   everyQuestions: DottedName[]
+  questionSelection: QuestionSelection
 }): DottedName[] {
-  return foldedSteps.filter((foldedStep) => everyQuestions.includes(foldedStep))
+  return foldedSteps.filter(
+    (foldedStep) =>
+      everyQuestions.includes(foldedStep) &&
+      isSelectedQuestion(foldedStep, questionSelection)
+  )
 }
 
 export function getRelevantQuestions({
   foldedQuestions,
   remainingQuestions,
-  categories,
-  subcategories,
   missingVariables,
+  questionSelection,
 }: {
   foldedQuestions: DottedName[]
   remainingQuestions: DottedName[]
-  categories: TestCategory[]
-  subcategories: DottedName[]
   missingVariables: MissingVariables
+  questionSelection: QuestionSelection
 }): DottedName[] {
-  return getSortedQuestionsList({
-    questions: [...foldedQuestions, ...remainingQuestions].filter(
-      (question) => !MUST_NOT_ASK_QUESTIONS.has(question)
-    ),
-    categories,
-    subcategories,
-    missingVariables,
+  const remaining = new Set(remainingQuestions)
+
+  return [...foldedQuestions, ...remainingQuestions].sort((a, b) => {
+    const rankDiff =
+      getQuestionRootRank(a, questionSelection) -
+      getQuestionRootRank(b, questionSelection)
+    if (rankDiff !== 0) return rankDiff
+    const aIsRemaining = remaining.has(a)
+    const bIsRemaining = remaining.has(b)
+    if (aIsRemaining !== bIsRemaining) return aIsRemaining ? 1 : -1
+    if (aIsRemaining) {
+      return (missingVariables[b] ?? 0) - (missingVariables[a] ?? 0)
+    }
+    return 0
   })
 }
 
@@ -174,8 +175,8 @@ export function getQuestionsByCategories({
   return categories.reduce(
     (accumulator, currentValue) => ({
       ...accumulator,
-      [currentValue]: sortedRelevantQuestions.filter((question) =>
-        utils.ruleParent(question).includes(currentValue)
+      [currentValue]: sortedRelevantQuestions.filter(
+        (question) => getQuestionCategory(question) === currentValue
       ),
     }),
     {} as Record<TestCategory, DottedName[]>

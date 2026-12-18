@@ -23,6 +23,15 @@ export {
   getFormNavigation,
   type FormNavigation,
 } from './flow/getFormNavigation.ts'
+export { MAJOR_QUESTION_ROOTS } from './flow/majorQuestions.ts'
+export {
+  COMPLETED_SIMULATION_STATUSES,
+  SIMULATION_STATUSES,
+  isCompletedSimulationStatus,
+  isSimulationCompleted,
+  type CompletedSimulationStatus,
+  type SimulationStatus,
+} from './flow/status.ts'
 export type { Step } from './flow/step.ts'
 export type { Logger } from './logger.ts'
 export {
@@ -47,13 +56,9 @@ export {
 } from './simulator/createSimulator.ts'
 export type { QuestionKind } from './simulator/questions/getQuestionKind.ts'
 export {
-  COMPLETED_SIMULATION_STATUSES,
-  SIMULATION_STATUSES,
-  isCompletedSimulationStatus,
-  isSimulationCompleted,
-  type CompletedSimulationStatus,
-  type SimulationStatus,
-} from './simulator/status.ts'
+  isSelectedQuestion,
+  type QuestionSelection,
+} from './simulator/questions/questionSelection.ts'
 export type {
   Metric,
   MissingVariables,

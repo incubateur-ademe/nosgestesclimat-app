@@ -4,12 +4,12 @@ import { END_PAGE_PATH, START_SIMULATION_PATH } from '@/constants/urls/paths'
 import { getCachedRules } from '@/helpers/modelFetching/getCachedRules'
 import { getUserSession } from '@/services/auth/get-user-session'
 
-import { SimulationMetaProvider } from '@/providers/SimulationMetaProvider'
 import CurrentSimulationTracker from '@/components/tracking/CurrentSimulationTracker'
 import { parseModel } from '@/helpers/server/model/models'
 import type { Locale } from '@/i18nConfig'
 import logger from '@/logger/logger.server'
 import FormFlowProvider from '@/providers/form/FormFlowProvider'
+import { SimulationMetaProvider } from '@/providers/SimulationMetaProvider'
 import SimulatorProvider from '@/providers/simulator/SimulatorProvider'
 import { getCurrentSimulation } from '@/services/simulations/get-current-simulation'
 import { isSimulationCompleted } from '@nosgestesclimat/core/features/simulations/helpers/simulation-guards'
@@ -59,7 +59,9 @@ export default async function SimulationLayout({
           rules={rules}
           initialState={currentSimulation}>
           {model && <LocalisationBanner model={model} />}
-          <FormFlowProvider>{children}</FormFlowProvider>
+          <FormFlowProvider initialStatus={currentSimulation.status}>
+            {children}
+          </FormFlowProvider>
         </SimulatorProvider>
       </SimulationMetaProvider>
     </ClientLayout>

@@ -5,7 +5,11 @@ import type {
   Suggestions,
 } from '@incubateur-ademe/nosgestesclimat'
 import { utils } from 'publicodes'
-import { toTestCategory, type TestCategory } from './categories.ts'
+import {
+  getQuestionCategory,
+  toTestCategory,
+  type TestCategory,
+} from './categories.ts'
 import { getNamespace } from './getNamespace.ts'
 
 const DEFAULT_FLOOR = 0
@@ -34,7 +38,7 @@ export function getRule(
     if (namespace === 'ui') {
       return toTestCategory(dottedName.split(' . ')[3])
     }
-    return toTestCategory(namespace)
+    return getQuestionCategory(dottedName)
   })()
 
   const parent = utils.ruleParent(dottedName) as DottedName
