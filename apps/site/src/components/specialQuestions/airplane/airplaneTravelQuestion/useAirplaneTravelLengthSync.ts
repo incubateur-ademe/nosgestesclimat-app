@@ -40,27 +40,11 @@ export function useAirplaneTravelLengthSync(questionDottedName: DottedName) {
   )
 
   const clearQuestion = useCallback(() => {
-    const isFolded = foldedSteps.includes(questionDottedName)
-    const hasValue =
-      SHORT_HAUL_KM_RULE_NAME in situation ||
-      MEDIUM_LONG_HAUL_KM_RULE_NAME in situation
-
-    if (!isFolded && !hasValue) return
-
-    if (hasValue) {
-      writeKilometerAnswers({})
-    }
-
-    if (isFolded) {
-      unfoldQuestions([questionDottedName])
-    }
-  }, [
-    foldedSteps,
-    questionDottedName,
-    situation,
-    unfoldQuestions,
-    writeKilometerAnswers,
-  ])
+    writeKilometerAnswers({})
+    // @TODO: shouldn't have to withdraw question from the foldedSteps like this
+    // should implement an error system with a disabling mechanism on the go next button
+    unfoldQuestions([questionDottedName])
+  }, [questionDottedName, unfoldQuestions, writeKilometerAnswers])
 
   const syncTravels = useCallback(
     (travels: AirplaneTravels) => {

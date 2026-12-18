@@ -1,6 +1,8 @@
+import logger from '@/logger/logger.browser'
 import { safeLocalStorage } from '@/utils/browser/safeLocalStorage'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import { AirplaneTravelSchema } from '@nosgestesclimat/core/features/airplane-travel/types/airplane-travel.schema'
+import { toError } from '@nosgestesclimat/core/lib/to-error'
 import * as v from 'valibot'
 
 import type { AirplaneTravels } from '../airplaneTravel/types'
@@ -18,7 +20,10 @@ const parseStoredTravels = (stored: string | null): AirplaneTravels => {
     return Array.isArray(parsed)
       ? parsed.filter((travel) => v.is(AirplaneTravelSchema, travel))
       : []
-  } catch {
+  } catch (error) {
+    logger.warn(toError(error), {
+      scope: 'site.interaction.airplaneTravelStorage',
+    })
     return []
   }
 }
