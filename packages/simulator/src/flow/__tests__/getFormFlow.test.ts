@@ -232,11 +232,11 @@ describe('getFormFlow', () => {
       requestedQuestion: last,
     }).flow
     expect(endFlow.goNext()).toEqual({ kind: 'end' })
-    expect(endFlow.status).toBe('full_result_seen')
+    expect(endFlow.status).toBe('major_questions_result_seen')
 
     const reopened = createTestFlowController(createTestSimulator(), {
-      status: 'full_result_seen',
+      status: 'major_questions_result_seen',
     })
-    expect(reopened.flow.status).toBe('full_result_seen')
+    expect(reopened.flow.status).toBe('major_questions_result_seen')
   })
 })

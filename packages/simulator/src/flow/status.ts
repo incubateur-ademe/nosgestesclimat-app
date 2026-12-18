@@ -11,10 +11,12 @@ export const SIMULATION_STATUSES = [
 export type SimulationStatus = (typeof SIMULATION_STATUSES)[number]
 
 /**
- * A simulation is completed once its full result has been shown to the user.
- * The intermediate `answering_major_questions` state stays editable.
+ * A simulation is completed once it has produced a footprint, from the major
+ * questions or from the full set.
  */
 export const COMPLETED_SIMULATION_STATUSES = [
+  'major_questions_result_seen',
+  'answering_minor_questions',
   'full_result_seen',
 ] as const satisfies readonly SimulationStatus[]
 
@@ -54,7 +56,7 @@ export function deriveSimulationStatus(
     return 'not_started'
   }
   if (questions.remainingQuestions.length === 0) {
-    return 'full_result_seen'
+    return 'major_questions_result_seen'
   }
   return 'answering_major_questions'
 }

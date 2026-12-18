@@ -93,6 +93,27 @@ describe('completeSimulation', () => {
     expect(await findSimulationComputation(simulation.id)).not.toBeNull()
   })
 
+  it('accepts major_questions_result_seen', async () => {
+    const { completeSimulation } = setup()
+    const user = await userFactory.verified().create()
+    const simulation = await startedSimulation(user.id)
+
+    const result = await completeSimulation({
+      userSession: authenticated(user),
+      simulationId: simulation.id,
+      ...payload,
+      status: 'major_questions_result_seen',
+    })
+
+    expect(result).toEqual(expect.objectContaining({ success: true }))
+    expect(
+      await prisma.simulation.findUnique({
+        where: { id: simulation.id },
+        select: { status: true },
+      })
+    ).toEqual({ status: 'major_questions_result_seen' })
+  })
+
   it('returns empty groups and polls for a simulation shared with nobody', async () => {
     const { completeSimulation } = setup()
     const user = await userFactory.verified().create()
@@ -245,36 +266,43 @@ describe('completeSimulation', () => {
     )
   })
 
-  it('fails with simulation_incomplete when the status is not completed', async () => {
-    const { completeSimulation, backgroundTaskRunner } = setup()
-    const user = await userFactory.verified().create()
-    const simulation = await startedSimulation(user.id)
+  it.each([
+    'not_started',
+    'answering_major_questions',
+    'answering_minor_questions',
+  ] as const)(
+    'fails with simulation_incomplete when the status cannot complete it (%s)',
+    async (status) => {
+      const { completeSimulation, backgroundTaskRunner } = setup()
+      const user = await userFactory.verified().create()
+      const simulation = await startedSimulation(user.id)
 
-    const result = await completeSimulation({
-      userSession: authenticated(user),
-      simulationId: simulation.id,
-      ...payload,
-      status: 'answering_major_questions',
-    })
-
-    expect(result).toEqual({
-      success: false,
-      error: new SimulationIncompleteError(),
-    })
-    expect(backgroundTaskRunner).not.toHaveBeenCalled()
-
-    const updated = await findSimulationById({
-      id: simulation.id,
-      userId: user.id,
-    })
-    expect(updated).toEqual(
-      expect.objectContaining({
-        status: 'answering_major_questions',
-        situation: {},
+      const result = await completeSimulation({
+        userSession: authenticated(user),
+        simulationId: simulation.id,
+        ...payload,
+        status,
       })
-    )
-    expect(await findSimulationComputation(simulation.id)).toBeNull()
-  })
+
+      expect(result).toEqual({
+        success: false,
+        error: new SimulationIncompleteError(),
+      })
+      expect(backgroundTaskRunner).not.toHaveBeenCalled()
+
+      const updated = await findSimulationById({
+        id: simulation.id,
+        userId: user.id,
+      })
+      expect(updated).toEqual(
+        expect.objectContaining({
+          status: 'answering_major_questions',
+          situation: {},
+        })
+      )
+      expect(await findSimulationComputation(simulation.id)).toBeNull()
+    }
+  )
 
   it('fails with zero_footprint when the carbon footprint is zero as it is a sign of a bigger issue', async () => {
     const { completeSimulation, backgroundTaskRunner } = setup()
