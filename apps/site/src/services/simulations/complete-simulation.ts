@@ -2,9 +2,9 @@
 
 import { addOrUpdateContact, sendEmail } from '@/adapters/brevoClient'
 import {
-  EMAIL_PAGE_PATH,
   END_PAGE_PATH,
   GROUP_RESULTS_ROUTE_PATTERN,
+  PRE_RESULT_PATH,
 } from '@/constants/urls/paths'
 import { env } from '@/env/server'
 import { getLocaleFromHeaders } from '@/helpers/server/getLocaleForNotFoundOrUnautorizedPage'
@@ -89,13 +89,10 @@ export const completeSimulation = logger.withSpan(
 
     revalidatePath(END_PAGE_PATH, 'layout')
 
-    const { groups, polls } = result.data
+    const { groups } = result.data
 
-    if (groups?.length) revalidatePath(GROUP_RESULTS_ROUTE_PATTERN, 'page')
+    if (groups.length) revalidatePath(GROUP_RESULTS_ROUTE_PATTERN, 'page')
 
-    if (!session.isAuth && (polls?.length || groups?.length))
-      redirect(EMAIL_PAGE_PATH)
-
-    redirect(END_PAGE_PATH)
+    redirect(PRE_RESULT_PATH)
   }
 )

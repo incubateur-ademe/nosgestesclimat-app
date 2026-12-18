@@ -2325,3 +2325,9 @@ entries:
   stats.impact_matrix.description: Please refer to our <2>impact matrix</2> to find out about <5>our usage and impact indicators</5>.
   stats.impact_matrix.description.lock: Consultez notre <2>matrice d'impact</2> afin de prendre connaissance de <5>nos indicateurs d’usage et d’impact</5>.
   Le saviez-vous ?: Did you know?
+  simulator.preResult.meta.title: Calculating your footprint - Nos Gestes Climat
+  simulator.preResult.meta.title.lock: Calcul de votre empreinte - Nos Gestes Climat
+  simulator.preResult.nextButton: Next
+  simulator.preResult.nextButton.lock: Suivant
+  simulator.preResult.title: Calculating your footprint
+  simulator.preResult.title.lock: Calcul de votre empreinte en cours

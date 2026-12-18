@@ -1,6 +1,7 @@
 export const SIMULATOR_PATH = '/simulateur/bilan'
 export const TUTORIAL_PATH = '/simulateur/tutoriel'
 export const START_SIMULATION_PATH = '/simulateur/commencer'
+export const PRE_RESULT_PATH = '/simulateur/pre-resultat'
 export const EMAIL_SIMULATOR_PATH = '/simulateur/email'
 
 export const MON_ESPACE_PATH = '/mon-espace'

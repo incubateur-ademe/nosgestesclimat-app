@@ -1,6 +1,6 @@
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import type { Situation } from '@nosgestesclimat/core/features/simulations/validators/situation.schema'
-import type { Page } from '@playwright/test'
+import { expect, type Page } from '@playwright/test'
 
 import { TutorialPage } from './tutorial'
 
@@ -307,9 +307,15 @@ export class NGCTest {
       await this.waitForQuestionChange(label)
       label = await this.getCurrentQuestionLabel()
     }
+    await this.finishTest()
+  }
+
+  private async finishTest() {
     await this.endButton().click({ noWaitAfter: true })
-    // End of test: the app either shows the result page or asks for the email
-    // first. Wait for either before returning.
+    await this.page.waitForURL(/\/simulateur\/pre-resultat/)
+    const nextButton = this.page.getByTestId('pre-result-next-button')
+    await expect(nextButton).toHaveAttribute('aria-disabled', 'false')
+    await nextButton.click()
     await this.page.waitForURL(/\/(fin|simulateur\/email)/)
   }
 
@@ -349,7 +355,6 @@ export class NGCTest {
       // Wait for the next question to render before reading its inputs.
       await this.waitForQuestionChange(label)
     }
-    await this.endButton().click({ noWaitAfter: true })
-    await this.page.waitForURL(/\/(fin|simulateur\/email)/)
+    await this.finishTest()
   }
 }
