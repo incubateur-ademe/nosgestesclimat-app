@@ -4,7 +4,7 @@ import Trans from '@/components/translation/trans/TransClient'
 import Button from '@/design-system/buttons/Button'
 import { useClientTranslation } from '@/hooks/useClientTranslation'
 import { Plane } from 'lucide-react'
-import { useId } from 'react'
+import { useId, type Ref } from 'react'
 
 import type { PartialAirplaneTravel } from '@nosgestesclimat/core/features/airplane-travel/types/airplane-travel.type'
 
@@ -13,6 +13,7 @@ import type { AirplaneTravelRoute } from '../types'
 interface AirplaneTravelMinifiedViewProps {
   route: AirplaneTravelRoute
   travel: PartialAirplaneTravel
+  editButtonRef?: Ref<HTMLButtonElement>
   onEdit: () => void
   onRemove?: () => void
 }
@@ -20,6 +21,7 @@ interface AirplaneTravelMinifiedViewProps {
 export default function AirplaneTravelMinifiedView({
   route,
   travel,
+  editButtonRef,
   onEdit,
   onRemove,
 }: AirplaneTravelMinifiedViewProps) {
@@ -63,6 +65,7 @@ export default function AirplaneTravelMinifiedView({
       </div>
 
       <button
+        ref={editButtonRef}
         type="button"
         data-airplane-travel-edit="true"
         aria-labelledby={`${actionId} ${routeId} ${subtitleId}`}

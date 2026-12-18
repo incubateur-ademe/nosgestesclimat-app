@@ -2,6 +2,7 @@
 
 import { Combobox as ComboboxPrimitive } from '@base-ui/react'
 import { cn } from 'cn'
+import type { Ref } from 'react'
 
 import { InputGroup, InputGroupInput } from '@/design-system/shadcn/input-group'
 
@@ -10,11 +11,13 @@ const Combobox = ComboboxPrimitive.Root
 function ComboboxInput({
   className,
   disabled = false,
+  inputRef,
   ...props
-}: ComboboxPrimitive.Input.Props) {
+}: ComboboxPrimitive.Input.Props & { inputRef?: Ref<HTMLInputElement> }) {
   return (
     <InputGroup className={cn('w-auto', className)}>
       <ComboboxPrimitive.Input
+        ref={inputRef}
         render={<InputGroupInput disabled={disabled} />}
         {...props}
       />

@@ -11,11 +11,12 @@ import type {
 import type { Airport } from '@nosgestesclimat/core/features/airplane-travel/types/airport.type'
 import { cn } from 'cn'
 import { Minus, Plus } from 'lucide-react'
-import { useId } from 'react'
+import { useId, type Ref } from 'react'
 
 interface AirplaneTravelEditViewProps {
   travel: PartialAirplaneTravel
   isDisplayingAllFields: boolean
+  departureInputRef?: Ref<HTMLInputElement>
   onDepartureChange: (airport: Airport | null) => void
   onDestinationChange: (airport: Airport | null) => void
   onTypeChange: (type: AirplaneTravelType) => void
@@ -26,6 +27,7 @@ interface AirplaneTravelEditViewProps {
 export default function AirplaneTravelEditView({
   travel,
   isDisplayingAllFields,
+  departureInputRef,
   onDepartureChange,
   onDestinationChange,
   onTypeChange,
@@ -52,6 +54,7 @@ export default function AirplaneTravelEditView({
       <div className="grid gap-6 sm:grid-cols-2">
         <AirportComboBox
           key={`${travel.id}-departure`}
+          inputRef={departureInputRef}
           name={`${travel.id}-departure`}
           label={t('airplaneTravel.departure.label', 'Aéroport de départ')}
           defaultValue={travel.departure}

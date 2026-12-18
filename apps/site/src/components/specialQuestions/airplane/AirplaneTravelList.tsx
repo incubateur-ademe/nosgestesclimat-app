@@ -21,12 +21,11 @@ export default function AirplaneTravelList({
   const {
     travels,
     modes,
-    focusTravelId,
+    focusRequest,
     canAddTravel,
     addTravel,
     changeTravel,
     changeMode,
-    consumeFocus,
     removeTravel,
   } = useAirplaneTravelList({ travels: controlledTravels, onChange })
 
@@ -51,8 +50,9 @@ export default function AirplaneTravelList({
               onChange={changeTravel}
               onModeChange={(mode) => changeMode(travel.id, mode)}
               onRemove={travels.length > 1 ? handleRemove : undefined}
-              shouldFocus={focusTravelId === travel.id}
-              onFocusConsumed={() => consumeFocus(travel.id)}
+              focusRequest={
+                focusRequest?.travelId === travel.id ? focusRequest : undefined
+              }
             />
           </li>
         ))}

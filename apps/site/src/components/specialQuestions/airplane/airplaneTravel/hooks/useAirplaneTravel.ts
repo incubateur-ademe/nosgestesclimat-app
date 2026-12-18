@@ -8,6 +8,7 @@ import type {
 } from '@nosgestesclimat/core/features/airplane-travel/types/airplane-travel.type'
 import type { Airport } from '@nosgestesclimat/core/features/airplane-travel/types/airport.type'
 
+import { getAirplaneTravelViewMode } from '../../helpers'
 import type { AirplaneTravelMode, AirplaneTravelRoute } from '../types'
 
 interface UseAirplaneTravelOptions {
@@ -71,12 +72,6 @@ export function useAirplaneTravel({
 
 export const getAirportDisplayName = (airport: Airport): string =>
   airport.airport.replace(/\s+Airport$/i, '')
-
-export const getAirplaneTravelViewMode = (
-  mode: AirplaneTravelMode,
-  travel: PartialAirplaneTravel
-): AirplaneTravelMode =>
-  mode === 'minified' && isAirplaneTravelComplete(travel) ? 'minified' : 'edit'
 
 export const getAirplaneTravelRoute = (
   travel: AirplaneTravel

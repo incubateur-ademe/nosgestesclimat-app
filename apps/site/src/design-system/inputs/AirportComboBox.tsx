@@ -1,6 +1,6 @@
 'use client'
 
-import type { ReactNode } from 'react'
+import type { ReactNode, Ref } from 'react'
 
 import type { Airport } from '@nosgestesclimat/core/features/airplane-travel/types/airport.type'
 
@@ -31,6 +31,7 @@ interface BaseProps {
   disabled?: boolean
   required?: boolean
   className?: string
+  inputRef?: Ref<HTMLInputElement>
 }
 
 type AccessibleNameProps =
@@ -51,6 +52,7 @@ export default function AirportComboBox({
   disabled = false,
   required = false,
   className,
+  inputRef,
 }: AirportComboBoxProps) {
   const {
     loadError,
@@ -117,6 +119,7 @@ export default function AirportComboBox({
         disabled={disabled}
         required={required}>
         <ComboboxInput
+          inputRef={inputRef}
           id={inputId}
           placeholder={placeholderText}
           disabled={disabled}

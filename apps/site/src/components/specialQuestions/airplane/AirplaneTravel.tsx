@@ -1,12 +1,12 @@
 'use client'
 
 import { cn } from 'cn'
-import { useId, useRef } from 'react'
+import { useId } from 'react'
 
 import AirplaneTravelEditView from './airplaneTravel/components/AirplaneTravelEditView'
 import AirplaneTravelMinifiedView from './airplaneTravel/components/AirplaneTravelMinifiedView'
 import { useAirplaneTravel } from './airplaneTravel/hooks/useAirplaneTravel'
-import { useAutoFocusFirstField } from './airplaneTravel/hooks/useAutoFocusFirstField'
+import { useAirplaneTravelFocus } from './airplaneTravel/hooks/useAirplaneTravelFocus'
 import type { AirplaneTravelProps } from './airplaneTravel/types'
 
 export default function AirplaneTravel({
@@ -16,12 +16,13 @@ export default function AirplaneTravel({
   onChange,
   onModeChange,
   onRemove,
-  shouldFocus = false,
-  onFocusConsumed,
+  focusRequest,
   className,
 }: AirplaneTravelProps) {
   const titleId = useId()
-  const sectionRef = useRef<HTMLElement>(null)
+  const { firstFieldRef, editButtonRef } = useAirplaneTravelFocus({
+    focusRequest,
+  })
 
   const {
     viewMode,
@@ -42,18 +43,10 @@ export default function AirplaneTravel({
     onRemove,
   })
 
-  // Focus the first field on the edit view when the travel list requests it
-  useAutoFocusFirstField({
-    shouldFocus,
-    sectionRef,
-    onFocusConsumed,
-  })
-
   const isMinified = viewMode === 'minified'
 
   return (
     <section
-      ref={sectionRef}
       aria-labelledby={titleId}
       className={cn(
         'relative w-full rounded-2xl border p-4 transition-colors duration-200 motion-reduce:transition-none md:p-6',
@@ -74,6 +67,7 @@ export default function AirplaneTravel({
         <AirplaneTravelMinifiedView
           route={route!}
           travel={travel}
+          editButtonRef={editButtonRef}
           onEdit={edit}
           onRemove={remove}
         />
@@ -81,6 +75,7 @@ export default function AirplaneTravel({
         <AirplaneTravelEditView
           travel={travel}
           isDisplayingAllFields={isDisplayingAllFields}
+          departureInputRef={firstFieldRef}
           onDepartureChange={changeDeparture}
           onDestinationChange={changeDestination}
           onTypeChange={changeType}

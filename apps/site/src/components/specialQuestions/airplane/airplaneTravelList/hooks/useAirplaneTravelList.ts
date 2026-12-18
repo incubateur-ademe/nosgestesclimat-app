@@ -1,18 +1,97 @@
 'use client'
 
-import { useCallback, useMemo, useState } from 'react'
-
 import {
   DEFAULT_AIRPLANE_TRAVEL_COUNT,
   DEFAULT_AIRPLANE_TRAVEL_TYPE,
 } from '@nosgestesclimat/core/features/airplane-travel/constants/airplane-travel'
 import { isAirplaneTravelComplete } from '@nosgestesclimat/core/features/airplane-travel/helpers/is-airplane-travel-complete'
 import type { PartialAirplaneTravel } from '@nosgestesclimat/core/features/airplane-travel/types/airplane-travel.type'
+import { useCallback, useMemo } from 'react'
+import type {
+  AirplaneTravelFocusTarget,
+  AirplaneTravelMode,
+} from '../../airplaneTravel/types'
+import { useAirplaneTravelListFocus } from './useAirplaneTravelListFocus'
+import { useAirplaneTravelListModes } from './useAirplaneTravelListModes'
 
-import { getAirplaneTravelViewMode } from '../../airplaneTravel/hooks/useAirplaneTravel'
-import type { AirplaneTravelMode } from '../../airplaneTravel/types'
+interface UseAirplaneTravelListOptions {
+  travels: PartialAirplaneTravel[]
+  onChange: (travels: PartialAirplaneTravel[]) => void
+}
 
-const createEmptyAirplaneTravel = (id: string): PartialAirplaneTravel => ({
+export function useAirplaneTravelList({
+  travels,
+  onChange,
+}: UseAirplaneTravelListOptions) {
+  const travelsDisplayed = useMemo(
+    () => getDisplayedTravels(travels),
+    [travels]
+  )
+
+  const { focusRequest, requestFocus } = useAirplaneTravelListFocus()
+  const { modes, changeMode, getModeForTravel, setNewTravelMode } =
+    useAirplaneTravelListModes({
+      travels: travelsDisplayed,
+      requestFocus,
+    })
+
+  const changeTravel = useCallback(
+    (nextTravel: PartialAirplaneTravel) => {
+      onChange(replaceTravel(travelsDisplayed, nextTravel))
+    },
+    [travelsDisplayed, onChange]
+  )
+
+  const canAddTravel = useMemo(
+    () => canAddAirplaneTravel(travelsDisplayed),
+    [travelsDisplayed]
+  )
+
+  const addTravel = useCallback(() => {
+    if (!canAddTravel) return
+
+    const newTravel = createTravel(travelsDisplayed)
+
+    setNewTravelMode(newTravel.id)
+    requestFocus(newTravel.id, 'firstField')
+    onChange([...travelsDisplayed, newTravel])
+  }, [canAddTravel, travelsDisplayed, setNewTravelMode, requestFocus, onChange])
+
+  const removeTravel = useCallback(
+    (id: string) => {
+      if (travelsDisplayed.length <= 1) return
+
+      const removedIndex = travelsDisplayed.findIndex(
+        (travel) => travel.id === id
+      )
+
+      if (removedIndex === -1) return
+
+      const nextTravels = travelsDisplayed.filter((travel) => travel.id !== id)
+      const neighbor = getNeighborTravel(nextTravels, removedIndex)
+      const neighborMode = getModeForTravel(neighbor, nextTravels.length)
+
+      requestFocus(neighbor.id, getFocusTarget(neighborMode))
+      onChange(nextTravels)
+    },
+    [travelsDisplayed, getModeForTravel, requestFocus, onChange]
+  )
+
+  return {
+    travels: travelsDisplayed,
+    modes,
+    focusRequest,
+    canAddTravel,
+    addTravel,
+    changeTravel,
+    changeMode,
+    removeTravel,
+  }
+}
+
+export const createEmptyAirplaneTravel = (
+  id: string
+): PartialAirplaneTravel => ({
   id,
   departure: null,
   destination: null,
@@ -31,122 +110,27 @@ const createTravelId = (travels: PartialAirplaneTravel[]) => {
   return `travel-${index}`
 }
 
-interface UseAirplaneTravelListOptions {
-  travels: PartialAirplaneTravel[]
-  onChange: (travels: PartialAirplaneTravel[]) => void
-}
+export const createTravel = (travels: PartialAirplaneTravel[]) =>
+  createEmptyAirplaneTravel(createTravelId(travels))
 
-export function useAirplaneTravelList({
-  travels,
-  onChange,
-}: UseAirplaneTravelListOptions) {
-  const travelsDisplayed = useMemo(
-    () =>
-      travels.length > 0 ? travels : [createEmptyAirplaneTravel('travel-0')],
-    [travels]
-  )
+export const getDisplayedTravels = (travels: PartialAirplaneTravel[]) =>
+  travels.length > 0 ? travels : [createEmptyAirplaneTravel('travel-0')]
 
-  const [viewModes, setViewModes] = useState<
-    Record<string, AirplaneTravelMode>
-  >({})
+export const getNeighborTravel = (
+  travels: PartialAirplaneTravel[],
+  removedIndex: number
+) => travels[removedIndex] ?? travels[removedIndex - 1]
 
-  const modes = useMemo(
-    () =>
-      Object.fromEntries(
-        travelsDisplayed.map((travel) => [
-          travel.id,
-          // Force edit mode if only one item
-          travelsDisplayed.length === 1
-            ? 'edit'
-            : (viewModes[travel.id] ??
-              getAirplaneTravelViewMode('minified', travel)),
-        ])
-      ),
-    [travelsDisplayed, viewModes]
-  )
+export const getFocusTarget = (
+  mode: AirplaneTravelMode
+): AirplaneTravelFocusTarget =>
+  mode === 'minified' ? 'editButton' : 'firstField'
 
-  const [focusTravelId, setFocusTravelId] = useState<string | null>(null)
+export const canAddAirplaneTravel = (travels: PartialAirplaneTravel[]) =>
+  travels.length > 0 && travels.every(isAirplaneTravelComplete)
 
-  const changeTravel = useCallback(
-    (nextTravel: PartialAirplaneTravel) => {
-      onChange(
-        travelsDisplayed.map((travel) =>
-          travel.id === nextTravel.id ? nextTravel : travel
-        )
-      )
-    },
-    [travelsDisplayed, onChange]
-  )
-
-  const changeMode = useCallback(
-    (id: string, mode: AirplaneTravelMode) => {
-      const travel = travelsDisplayed.find((travel) => travel.id === id)
-      const currentViewMode = travel
-        ? getAirplaneTravelViewMode(modes[travel.id] ?? 'edit', travel)
-        : null
-
-      setViewModes((previousViewModes) => ({
-        ...previousViewModes,
-        [id]: mode,
-      }))
-
-      if (mode === 'edit' && currentViewMode === 'minified') {
-        setFocusTravelId(id)
-      } else if (mode === 'minified') {
-        setFocusTravelId((previousFocusTravelId) =>
-          previousFocusTravelId === id ? null : previousFocusTravelId
-        )
-      }
-    },
-    [travelsDisplayed, modes]
-  )
-
-  const consumeFocus = useCallback((id: string) => {
-    setFocusTravelId((previousFocusTravelId) =>
-      previousFocusTravelId === id ? null : previousFocusTravelId
-    )
-  }, [])
-
-  const canAddTravel =
-    travelsDisplayed.length > 0 &&
-    travelsDisplayed.every(isAirplaneTravelComplete)
-
-  const addTravel = useCallback(() => {
-    if (!canAddTravel) return
-
-    const newTravel = createEmptyAirplaneTravel(
-      createTravelId(travelsDisplayed)
-    )
-    const nextTravels = [...travelsDisplayed, newTravel]
-
-    setViewModes({ [newTravel.id]: 'edit' })
-    setFocusTravelId(newTravel.id)
-    onChange(nextTravels)
-  }, [canAddTravel, travelsDisplayed, onChange])
-
-  const removeTravel = useCallback(
-    (id: string) => {
-      if (travelsDisplayed.length <= 1) return
-
-      const nextTravels = travelsDisplayed.filter((travel) => travel.id !== id)
-
-      setFocusTravelId((previousFocusTravelId) =>
-        previousFocusTravelId === id ? null : previousFocusTravelId
-      )
-      onChange(nextTravels)
-    },
-    [travelsDisplayed, onChange]
-  )
-
-  return {
-    travels: travelsDisplayed,
-    modes,
-    focusTravelId,
-    canAddTravel,
-    addTravel,
-    changeTravel,
-    changeMode,
-    consumeFocus,
-    removeTravel,
-  }
-}
+export const replaceTravel = (
+  travels: PartialAirplaneTravel[],
+  nextTravel: PartialAirplaneTravel
+) =>
+  travels.map((travel) => (travel.id === nextTravel.id ? nextTravel : travel))
