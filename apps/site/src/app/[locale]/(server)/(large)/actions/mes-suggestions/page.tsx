@@ -21,6 +21,7 @@ export const generateMetadata = getCommonMetadata({
 
 export default async function SuggestedActionsPage({
   params,
+  searchParams,
 }: DefaultPageProps) {
   const { locale } = await params
   const user = await getUserSession()
@@ -66,6 +67,7 @@ export default async function SuggestedActionsPage({
           }
           themes={themes}
           from="mes-suggestions"
+          searchParams={searchParams}
           totalFootprint={currentSimulation?.computedResults.carbone.bilan}
         />
       )}

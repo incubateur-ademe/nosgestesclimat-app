@@ -20,6 +20,7 @@ export const generateMetadata = getCommonMetadata({
 
 export default async function PublicActionsCatalogue({
   params,
+  searchParams,
 }: DefaultPageProps) {
   const { locale } = await params
   const [actionsCatalogue, themes] = await Promise.all([
@@ -48,6 +49,7 @@ export default async function PublicActionsCatalogue({
         actions={actionsCatalogue.actions}
         themes={themes}
         from="index"
+        searchParams={searchParams}
       />
       <CallToAction className="-mt-10 mb-20 border-slate-200 md:border-t md:border-b md:py-10" />
     </>

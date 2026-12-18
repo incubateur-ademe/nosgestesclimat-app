@@ -1,3 +1,4 @@
+import type { DefaultPageProps } from '@/types'
 import type { Theme } from '@/types/themes'
 import type { AssessmentStatus } from '@nosgestesclimat/core/features/actions/services/get-personalized-actions-catalogue.service'
 import type {
@@ -5,7 +6,10 @@ import type {
   MaybePersonalizedAction,
 } from '@nosgestesclimat/core/features/actions/types/action'
 import { cn } from 'cn'
+import { Suspense } from 'react'
 import Trans from '../../translation/trans/TransServer'
+import ActionDrawerLinkInterceptor from '../actionDrawer/ActionDrawerLinkInterceptor'
+import ActionDrawerSlot from '../actionDrawer/ActionDrawerSlot'
 import ActionPlanLinks from '../ActionPlanLinks'
 import ActionsBasket from '../ActionsBasket'
 import HighestImpactActionsSection from '../HighestImpactActionsSection'
@@ -32,6 +36,8 @@ interface ActionsPageProps extends Omit<
    */
   totalFootprint?: number
   plan?: ActionPlan | null
+  /** Reads the action to open in the drawer */
+  searchParams: DefaultPageProps['searchParams']
 }
 
 export default function ActionsPage({
@@ -48,6 +54,7 @@ export default function ActionsPage({
   from,
   totalFootprint,
   plan,
+  searchParams,
   ...props
 }: ActionsPageProps) {
   const actionsByTheme = Object.groupBy(actions, (action) => action.theme.key)
@@ -130,6 +137,11 @@ export default function ActionsPage({
           />
         )}
       </div>
+
+      <ActionDrawerLinkInterceptor />
+      <Suspense fallback={null}>
+        <ActionDrawerSlot searchParams={searchParams} from={from} />
+      </Suspense>
     </>
   )
 }

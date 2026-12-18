@@ -1,7 +1,10 @@
 import Trans from '@/components/translation/trans/TransClient'
 import { abandonActionCommitment } from '@/services/actions/abandon-action-commitment'
 import { commitToAction } from '@/services/actions/commit-to-action'
-import { captureUniqueSessionActionEvent } from '@/utils/analytics/trackUniqueEvent'
+import {
+  type ActionCommitFrom,
+  captureUniqueSessionActionEvent,
+} from '@/utils/analytics/trackUniqueEvent'
 import type { PersonalizedAction } from '@nosgestesclimat/core/features/actions/types/action'
 import { useTransition } from 'react'
 import { toast } from 'sonner'
@@ -10,7 +13,10 @@ import { useTriggerShineAnimation } from './useTriggerShineAnimation'
 const TOAST_DISPLAY_DURATION = 5_000
 const TOAST_CLASSNAME = '-translate-y-18 lg:translate-none'
 
-export function useActionCommitment(action: PersonalizedAction) {
+export function useActionCommitment(
+  action: PersonalizedAction,
+  from?: ActionCommitFrom
+) {
   const [isPending, startTransition] = useTransition()
   const commitAndNotify = () => {
     try {
@@ -21,6 +27,7 @@ export function useActionCommitment(action: PersonalizedAction) {
         actionTrackingId: action.trackingId,
         co2PotentialInKg: action.assessment?.impact,
         eventName: 'action committed',
+        from,
       })
 
       toast.success(

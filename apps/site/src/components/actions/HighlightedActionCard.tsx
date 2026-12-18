@@ -54,6 +54,7 @@ export default async function HighlightedActionCard({
           <h3 className="mb-0 text-base/snug font-bold">
             <Link
               href={href}
+              data-action-slug={action.slug}
               prefetch={true}
               className="text-inherit no-underline hover:underline">
               {action.title}
@@ -78,6 +79,7 @@ export default async function HighlightedActionCard({
         <div className="flex flex-row flex-wrap items-stretch gap-3 pt-1">
           <ButtonLinkServer
             href={href}
+            data-action-slug={action.slug}
             prefetch={true}
             size="sm"
             className="h-12 gap-2 px-6">
@@ -91,7 +93,11 @@ export default async function HighlightedActionCard({
           </ButtonLinkServer>
 
           {action.assessment && (
-            <CommitToActionButton action={action} className="md:w-auto" />
+            <CommitToActionButton
+              action={action}
+              className="md:w-auto"
+              from="action_catalogue_page"
+            />
           )}
         </div>
       </div>
