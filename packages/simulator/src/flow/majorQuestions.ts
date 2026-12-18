@@ -1,8 +1,9 @@
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 
-/** Ordered roots of the essential's question selection, the two profile questions last. */
+/** Ordered roots of the essential's question selection, profile last. */
 export const MAJOR_QUESTION_ROOTS: readonly DottedName[] = [
   'logement . type',
+  'logement . lieu de vie',
   'logement . surface',
   'logement . habitants',
   'logement . âge',
@@ -25,6 +26,5 @@ export const MAJOR_QUESTION_ROOTS: readonly DottedName[] = [
   'divers . ameublement . préservation',
   'divers . textile . volume',
   'divers . textile . qualité',
-  'logement . lieu de vie',
   'profil . âge',
 ]

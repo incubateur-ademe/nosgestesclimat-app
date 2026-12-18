@@ -51,6 +51,7 @@
   },
   "foldedSteps": [
     "logement . type",
+    "logement . lieu de vie",
     "logement . surface",
     "logement . habitants",
     "logement . âge",
@@ -75,7 +76,6 @@
     "divers . ameublement . préservation",
     "divers . textile . volume",
     "divers . textile . qualité",
-    "logement . lieu de vie",
     "profil . âge"
   ]
 }

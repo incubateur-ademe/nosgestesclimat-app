@@ -4,7 +4,6 @@ import {
   CAR_NOTIF_NEVER,
   CAR_USER,
   HOT_DRINKS,
-  LIVING_PLACE,
 } from '../../__tests__/questions.ts'
 import {
   baseQuestions,
@@ -207,15 +206,12 @@ describe('getFormFlow', () => {
     expect(simulator.getQuestions()).toBe(initialQuestions)
   })
 
-  it('places living place and age in the profil category at the end of the flow', () => {
+  it('places age in the profil category at the end of the flow', () => {
     const simulator = createTestSimulator({
-      foldedSteps: baseQuestions.slice(0, -2),
+      foldedSteps: baseQuestions.slice(0, -1),
     })
     const state = createTestFlowController(simulator)
 
-    expect(state.flow.currentQuestion).toBe(LIVING_PLACE)
-    expect(state.flow.currentCategory).toBe('profil')
-    expect(state.flow.goNext()).toEqual({ kind: 'question', question: AGE })
     expect(state.flow.currentQuestion).toBe(AGE)
     expect(state.flow.currentCategory).toBe('profil')
     expect(state.flow.hasNext).toBe(false)
