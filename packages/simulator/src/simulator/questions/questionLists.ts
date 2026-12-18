@@ -3,7 +3,7 @@ import { toTestCategory, type TestCategory } from '../../model/categories.ts'
 import { getNamespace } from '../../model/getNamespace.ts'
 import type { Entries, MissingVariables, SafeEvaluate } from '../../types.ts'
 import {
-  getQuestionRootRank,
+  getQuestionNamespaceRank,
   isSelectedQuestion,
   type QuestionSelection,
 } from './questionSelection.ts'
@@ -117,8 +117,8 @@ export function getRemainingQuestions({
 
   return questionsToSort.sort((a, b) => {
     const rankDiff =
-      getQuestionRootRank(a, questionSelection) -
-      getQuestionRootRank(b, questionSelection)
+      getQuestionNamespaceRank(a, questionSelection) -
+      getQuestionNamespaceRank(b, questionSelection)
     if (rankDiff !== 0) return rankDiff
     return (missingVariables[b] ?? 0) - (missingVariables[a] ?? 0)
   })
@@ -155,8 +155,8 @@ export function getRelevantQuestions({
 
   return [...foldedQuestions, ...remainingQuestions].sort((a, b) => {
     const rankDiff =
-      getQuestionRootRank(a, questionSelection) -
-      getQuestionRootRank(b, questionSelection)
+      getQuestionNamespaceRank(a, questionSelection) -
+      getQuestionNamespaceRank(b, questionSelection)
     if (rankDiff !== 0) return rankDiff
     const aIsRemaining = remaining.has(a)
     const bIsRemaining = remaining.has(b)

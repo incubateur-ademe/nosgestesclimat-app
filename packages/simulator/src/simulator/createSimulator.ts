@@ -31,7 +31,7 @@ export interface SimulatorOptions {
  * @param options.model - Compiled model owned by this simulator; commits mutate its situation.
  * @param options.state - Simulation state read and updated by the simulator.
  * @param options.setState - Receives the next state after each effective commit.
- * @param options.questionSelection - Ordered roots defining which questions the simulator asks.
+ * @param options.questionSelection - Ordered namespaces defining which questions the simulator asks.
  */
 export function createSimulator(options: SimulatorOptions) {
   const { model, state: initialState, setState, questionSelection } = options

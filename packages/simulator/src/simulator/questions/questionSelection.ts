@@ -2,30 +2,30 @@ import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 
 export type QuestionSelection = readonly DottedName[]
 
-/** Rank of the most specific root matching the question, or -1 when none does. */
-export function getQuestionRootRank(
+/** Rank of the most specific namespace matching the question, or -1 when none does. */
+export function getQuestionNamespaceRank(
   question: DottedName,
   selection: QuestionSelection
 ): number {
   let bestRank = -1
   let bestLength = -1
   for (let index = 0; index < selection.length; index++) {
-    const root = selection[index]
+    const namespace = selection[index]
     if (
-      (question === root || question.startsWith(`${root} . `)) &&
-      root.length > bestLength
+      (question === namespace || question.startsWith(`${namespace} . `)) &&
+      namespace.length > bestLength
     ) {
       bestRank = index
-      bestLength = root.length
+      bestLength = namespace.length
     }
   }
   return bestRank
 }
 
-/** Whether the question equals a root of the selection or starts with `root . `. */
+/** Whether the question equals a namespace in the selection or starts with `namespace . `. */
 export function isSelectedQuestion(
   question: DottedName,
   selection: QuestionSelection
 ): boolean {
-  return getQuestionRootRank(question, selection) !== -1
+  return getQuestionNamespaceRank(question, selection) !== -1
 }

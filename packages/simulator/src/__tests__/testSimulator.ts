@@ -7,7 +7,7 @@ import {
   createSimulator,
   getAnswerDraftView,
   getFormFlow,
-  MAJOR_QUESTION_ROOTS,
+  MAJOR_QUESTION_NAMESPACES,
   type AnswerDraft,
   type AnswerDraftView,
   type AnswerEditor,
@@ -40,7 +40,7 @@ export function createTestSimulator(
       foldedSteps: [...(initial?.foldedSteps ?? [])],
     },
     setState: () => {},
-    questionSelection: initial?.questionSelection ?? MAJOR_QUESTION_ROOTS,
+    questionSelection: initial?.questionSelection ?? MAJOR_QUESTION_NAMESPACES,
   })
 }
 

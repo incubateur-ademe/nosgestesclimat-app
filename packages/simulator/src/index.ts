@@ -23,7 +23,7 @@ export {
   getFormNavigation,
   type FormNavigation,
 } from './flow/getFormNavigation.ts'
-export { MAJOR_QUESTION_ROOTS } from './flow/majorQuestions.ts'
+export { MAJOR_QUESTION_NAMESPACES } from './flow/majorQuestions.ts'
 export {
   COMPLETED_SIMULATION_STATUSES,
   SIMULATION_STATUSES,
