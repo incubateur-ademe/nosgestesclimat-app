@@ -6,7 +6,6 @@ import {
 } from '@/constants/urls/paths'
 import { getUserSession } from '@/services/auth/get-user-session'
 import { getCurrentSimulation } from '@/services/simulations/get-current-simulation'
-import { getSimulationComputationStatus } from '@/services/simulations/get-simulation-computation-status'
 import { toSimulationDto } from '@/services/simulations/simulation.dto'
 import { simulationFactory } from '@nosgestesclimat/core/features/simulations/factories/simulation.factory'
 import { findSimulationResultGroup } from '@nosgestesclimat/core/features/simulations/services/get-simulation-result.service'
@@ -20,10 +19,6 @@ vi.mock('@/services/auth/get-user-session', () => ({
 
 vi.mock('@/services/simulations/get-current-simulation', () => ({
   getCurrentSimulation: vi.fn(),
-}))
-
-vi.mock('@/services/simulations/get-simulation-computation-status', () => ({
-  getSimulationComputationStatus: vi.fn(),
 }))
 
 vi.mock(
@@ -42,7 +37,6 @@ vi.mock('next/navigation', () => ({
 describe('getPreResultPageData', () => {
   beforeEach(() => {
     vi.clearAllMocks()
-    vi.mocked(getSimulationComputationStatus).mockResolvedValue('completed')
     vi.mocked(findSimulationResultGroup).mockResolvedValue(null)
   })
 
@@ -82,7 +76,6 @@ describe('getPreResultPageData', () => {
     )
     vi.mocked(getUserSession).mockResolvedValue(aSession({ isAuth: false }))
     vi.mocked(getCurrentSimulation).mockResolvedValue(simulation)
-    vi.mocked(getSimulationComputationStatus).mockResolvedValue('pending')
     vi.mocked(findSimulationResultGroup).mockResolvedValue({
       type: 'poll',
       value: {} as never,
@@ -90,7 +83,6 @@ describe('getPreResultPageData', () => {
 
     expect(await getPreResultPageData()).toEqual({
       simulationId: simulation.id,
-      computationStatus: 'pending',
       nextHref: EMAIL_PAGE_PATH,
     })
   })
@@ -104,7 +96,6 @@ describe('getPreResultPageData', () => {
 
     expect(await getPreResultPageData()).toEqual({
       simulationId: simulation.id,
-      computationStatus: 'completed',
       nextHref: END_PAGE_PATH,
     })
     expect(findSimulationResultGroup).not.toHaveBeenCalled()
