@@ -18,6 +18,10 @@ import type { ActionPlan, PersonalizedAction } from '../types/action.ts'
  */
 export type AssessmentStatus = SimulationComputationStatus | 'never-assessed'
 
+/**
+ * The actions catalogue personalized for the user's latest finished
+ * simulation.
+ */
 export const getPersonalizedActionsCatalogue = async (
   userId: string | undefined,
   locale: ISOSupportedLanguage

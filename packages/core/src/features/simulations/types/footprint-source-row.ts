@@ -54,5 +54,5 @@ export interface FootprintSourceSolutionsRow {
     everyone: Translated
     none: Translated
   }
-  linkedActionRuleIds: string[]
+  linkedActionRuleNames: DottedName[]
 }
