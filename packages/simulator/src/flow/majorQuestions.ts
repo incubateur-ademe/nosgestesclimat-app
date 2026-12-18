@@ -1,7 +1,7 @@
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 
-/** Ordered roots of the essential's question selection, profile last. */
-export const MAJOR_QUESTION_ROOTS: readonly DottedName[] = [
+/** Ordered namespaces of the essential's question selection, profile last. */
+export const MAJOR_QUESTION_NAMESPACES: readonly DottedName[] = [
   'logement . type',
   'logement . lieu de vie',
   'logement . surface',

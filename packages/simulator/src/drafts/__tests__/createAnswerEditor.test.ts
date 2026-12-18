@@ -9,7 +9,7 @@ import {
 import {
   createAnswerEditor,
   createSimulator,
-  MAJOR_QUESTION_ROOTS,
+  MAJOR_QUESTION_NAMESPACES,
   type AnswerDraft,
   type SimulationState,
 } from '../../index.ts'
@@ -32,7 +32,7 @@ describe('createAnswerEditor', () => {
       model: testModel,
       state,
       setState,
-      questionSelection: MAJOR_QUESTION_ROOTS,
+      questionSelection: MAJOR_QUESTION_NAMESPACES,
     })
     const editor1 = createAnswerEditor({
       simulator: sim1,
