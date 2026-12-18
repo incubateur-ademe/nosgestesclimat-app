@@ -1,7 +1,7 @@
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 
-/** Evaluation roots for the essential flow: the footprint plus the two profile questions. */
-export const MAJOR_QUESTION_ROOTS: readonly DottedName[] = [
+/** Target rules evaluated by the NGC simulator: the footprint plus the two profile questions. */
+export const NGC_TARGET_RULES: readonly DottedName[] = [
   'bilan',
   'logement . lieu de vie',
   'profil . âge',

@@ -8,7 +8,7 @@ import {
   getAnswerDraftView,
   getFormFlow,
   MAJOR_QUESTION_NAMESPACES,
-  MAJOR_QUESTION_ROOTS,
+  NGC_TARGET_RULES,
   type AnswerDraft,
   type AnswerDraftView,
   type AnswerEditor,
@@ -25,7 +25,7 @@ export const silentLogger: Logger = { debug() {}, warn() {}, error() {} }
 /** Shared compiled real model; each test gets its own isolated simulation state. */
 export const testModel = createModel({
   rules: rules as never,
-  roots: MAJOR_QUESTION_ROOTS,
+  targets: NGC_TARGET_RULES,
   logger: silentLogger,
 })
 
