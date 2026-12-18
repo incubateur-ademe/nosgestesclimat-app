@@ -16,7 +16,7 @@ import FormFlowProvider from '@/providers/form/FormFlowProvider'
 import { SimulationMetaProvider } from '@/providers/SimulationMetaProvider'
 import SimulatorProvider from '@/providers/simulator/SimulatorProvider'
 import { getCurrentSimulation } from '@/services/simulations/get-current-simulation'
-import { getSimulationComputationStatus } from '@nosgestesclimat/core/features/simulation-computation/services/get-simulation-computation-status.service'
+import { getSimulationComputationStatus } from '@/services/simulations/get-simulation-computation-status'
 import { isSimulationComputationInProgress } from '@nosgestesclimat/core/features/simulation-computation/types/computation'
 import { isSimulationCompleted } from '@nosgestesclimat/core/features/simulations/helpers/simulation-guards'
 import { redirect } from 'next/navigation'
@@ -42,10 +42,9 @@ export default async function SimulationLayout({
     redirect(START_SIMULATION_PATH)
   }
   if (isSimulationCompleted(currentSimulation)) {
-    const computationStatus = await getSimulationComputationStatus({
-      simulationId: currentSimulation.id,
-      userId: user.id,
-    })
+    const computationStatus = await getSimulationComputationStatus(
+      currentSimulation.id
+    )
     redirect(
       isSimulationComputationInProgress(computationStatus)
         ? PRE_RESULT_PATH

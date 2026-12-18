@@ -8,10 +8,7 @@ import {
   markSimulationComputationCompleted,
   markSimulationComputationFailed,
 } from '../../repositories/simulation-computations.repository.ts'
-import {
-  getLatestSimulationComputation,
-  getSimulationComputationStatus,
-} from '../get-simulation-computation-status.service.ts'
+import { getSimulationComputationStatus } from '../get-simulation-computation-status.service.ts'
 
 describe('getSimulationComputationStatus', () => {
   afterEach(async () => {
@@ -103,44 +100,5 @@ describe('getSimulationComputationStatus', () => {
         userId: user.id,
       })
     ).toBe('failed')
-  })
-})
-
-describe('getLatestSimulationComputation', () => {
-  afterEach(async () => {
-    await emptyDatabase(prisma)
-  })
-
-  it('returns undefined when the user has no completed simulation', async () => {
-    const user = await userFactory.verified().create()
-    await simulationFactory
-      .withStatus('answering_major_questions')
-      .params({ userId: user.id })
-      .create()
-
-    expect(
-      await getLatestSimulationComputation({ userId: user.id })
-    ).toBeUndefined()
-  })
-
-  it('returns the latest completed simulation id and its computation status', async () => {
-    const user = await userFactory.verified().create()
-    const older = await simulationFactory
-      .withStatus('full_result_seen')
-      .params({ userId: user.id, createdAt: new Date('2026-01-01T00:00:00Z') })
-      .create()
-    await createSimulationComputation(older.id)
-    await markSimulationComputationCompleted(older.id)
-
-    const latest = await simulationFactory
-      .withStatus('full_result_seen')
-      .params({ userId: user.id, createdAt: new Date('2026-02-01T00:00:00Z') })
-      .create()
-    await createSimulationComputation(latest.id)
-
-    expect(await getLatestSimulationComputation({ userId: user.id })).toEqual({
-      simulationId: latest.id,
-      computationStatus: 'pending',
-    })
   })
 })
