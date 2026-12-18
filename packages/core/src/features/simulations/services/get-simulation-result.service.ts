@@ -69,7 +69,7 @@ export function createGetSimulationResult(deps: GetSimulationResultDeps) {
  * `getSimulationResult` and `getLatestSimulationResult`.
  */
 export const findSimulationResultGroup = async (
-  simulation: Pick<Simulation, 'id'>
+  simulation: Simulation
 ): Promise<SimulationResultGroupInfo | null> => {
   // Most recent poll this simulation participated in
   const [poll] = await findManyPollSummariesBySimulationId({

@@ -5,9 +5,8 @@ import {
   START_SIMULATION_PATH,
 } from '@/constants/urls/paths'
 import { getUserSession } from '@/services/auth/get-user-session'
-import { getCurrentSimulation } from '@/services/simulations/get-current-simulation'
-import { toSimulationDto } from '@/services/simulations/simulation.dto'
 import { simulationFactory } from '@nosgestesclimat/core/features/simulations/factories/simulation.factory'
+import { getCurrentSimulationWithComputation } from '@nosgestesclimat/core/features/simulations/services/get-current-simulation-with-computation.service'
 import { findSimulationResultGroup } from '@nosgestesclimat/core/features/simulations/services/get-simulation-result.service'
 import { v4 as randomUUID } from 'uuid'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -17,9 +16,12 @@ vi.mock('@/services/auth/get-user-session', () => ({
   getUserSession: vi.fn(),
 }))
 
-vi.mock('@/services/simulations/get-current-simulation', () => ({
-  getCurrentSimulation: vi.fn(),
-}))
+vi.mock(
+  '@nosgestesclimat/core/features/simulations/services/get-current-simulation-with-computation.service',
+  () => ({
+    getCurrentSimulationWithComputation: vi.fn(),
+  })
+)
 
 vi.mock(
   '@nosgestesclimat/core/features/simulations/services/get-simulation-result.service',
@@ -50,7 +52,7 @@ describe('getPreResultPageData', () => {
 
   it('redirects to start page without a current simulation', async () => {
     vi.mocked(getUserSession).mockResolvedValue(aSession())
-    vi.mocked(getCurrentSimulation).mockResolvedValue(undefined)
+    vi.mocked(getCurrentSimulationWithComputation).mockResolvedValue(null)
 
     await expect(getPreResultPageData()).rejects.toThrow(
       `REDIRECT:${START_SIMULATION_PATH}`
@@ -58,24 +60,27 @@ describe('getPreResultPageData', () => {
   })
 
   it('redirects to the simulator when the simulation is not completed', async () => {
+    const simulation = simulationFactory
+      .withStatus('answering_major_questions')
+      .build()
     vi.mocked(getUserSession).mockResolvedValue(aSession())
-    vi.mocked(getCurrentSimulation).mockResolvedValue(
-      toSimulationDto(
-        simulationFactory.withStatus('answering_major_questions').build()
-      )
-    )
+    vi.mocked(getCurrentSimulationWithComputation).mockResolvedValue({
+      simulation,
+      computationStatus: null,
+    })
 
     await expect(getPreResultPageData()).rejects.toThrow(
       `REDIRECT:${SIMULATOR_PATH}`
     )
   })
 
-  it('returns the email page as nextHref for an unverified user in a poll or group', async () => {
-    const simulation = toSimulationDto(
-      simulationFactory.withStatus('full_result_seen').build()
-    )
+  it('returns the email page and isComputing=true for an unverified user in a poll while pending', async () => {
+    const simulation = simulationFactory.withStatus('full_result_seen').build()
     vi.mocked(getUserSession).mockResolvedValue(aSession({ isAuth: false }))
-    vi.mocked(getCurrentSimulation).mockResolvedValue(simulation)
+    vi.mocked(getCurrentSimulationWithComputation).mockResolvedValue({
+      simulation,
+      computationStatus: 'pending',
+    })
     vi.mocked(findSimulationResultGroup).mockResolvedValue({
       type: 'poll',
       value: {} as never,
@@ -83,19 +88,22 @@ describe('getPreResultPageData', () => {
 
     expect(await getPreResultPageData()).toEqual({
       simulationId: simulation.id,
+      isComputing: true,
       nextHref: EMAIL_PAGE_PATH,
     })
   })
 
-  it('returns the end page as nextHref for a verified user without querying groups', async () => {
-    const simulation = toSimulationDto(
-      simulationFactory.withStatus('full_result_seen').build()
-    )
+  it('returns the end page and isComputing=false for a verified user when completed', async () => {
+    const simulation = simulationFactory.withStatus('full_result_seen').build()
     vi.mocked(getUserSession).mockResolvedValue(aSession({ isAuth: true }))
-    vi.mocked(getCurrentSimulation).mockResolvedValue(simulation)
+    vi.mocked(getCurrentSimulationWithComputation).mockResolvedValue({
+      simulation,
+      computationStatus: 'completed',
+    })
 
     expect(await getPreResultPageData()).toEqual({
       simulationId: simulation.id,
+      isComputing: false,
       nextHref: END_PAGE_PATH,
     })
     expect(findSimulationResultGroup).not.toHaveBeenCalled()

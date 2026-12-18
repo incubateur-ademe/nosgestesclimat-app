@@ -8,10 +8,10 @@ import { parseModel } from '@/helpers/server/model/models'
 import type { Locale } from '@/i18nConfig'
 import logger from '@/logger/logger.server'
 import { getUserSession } from '@/services/auth/get-user-session'
-import { getCurrentSimulation } from '@/services/simulations/get-current-simulation'
-import { getSimulationComputationStatus } from '@nosgestesclimat/core/features/simulation-computation/services/get-simulation-computation-status.service'
+import { toSimulationDto } from '@/services/simulations/simulation.dto'
 import { isSimulationComputationInProgress } from '@nosgestesclimat/core/features/simulation-computation/types/computation'
 import { isSimulationCompleted } from '@nosgestesclimat/core/features/simulations/helpers/simulation-guards'
+import { getCurrentSimulationWithComputation } from '@nosgestesclimat/core/features/simulations/services/get-current-simulation-with-computation.service'
 import { redirect } from 'next/navigation'
 
 export async function getSimulationLayoutData(locale: Locale) {
@@ -20,8 +20,8 @@ export async function getSimulationLayoutData(locale: Locale) {
     redirect(START_SIMULATION_PATH)
   }
 
-  const currentSimulation = await getCurrentSimulation()
-  if (!currentSimulation) {
+  const current = await getCurrentSimulationWithComputation({ userId: user.id })
+  if (!current) {
     // Warn, without an `Error`: no stack is needed, the `scope` below names
     // the view this happened in.
     logger.warn('No current simulation, redirecting to the start page', {
@@ -30,18 +30,15 @@ export async function getSimulationLayoutData(locale: Locale) {
     redirect(START_SIMULATION_PATH)
   }
 
-  if (isSimulationCompleted(currentSimulation)) {
-    const computationStatus = await getSimulationComputationStatus({
-      simulationId: currentSimulation.id,
-      userId: user.id,
-    })
+  if (isSimulationCompleted(current.simulation)) {
     redirect(
-      isSimulationComputationInProgress(computationStatus)
+      isSimulationComputationInProgress(current.computationStatus)
         ? PRE_RESULT_PATH
         : END_PAGE_PATH
     )
   }
 
+  const currentSimulation = toSimulationDto(current.simulation)
   const rules = await getCachedRules({
     modelStr: currentSimulation.model,
     locale,
