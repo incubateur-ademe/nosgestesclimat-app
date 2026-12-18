@@ -218,7 +218,7 @@ export const updateSimulation = async (
     situation: Situation<DottedName>
     foldedSteps: DottedName[]
     status: SimulationStatus
-    computedResults: ComputedResults
+    computedResults?: ComputedResults
     model?: ModelString
   },
   tx: Transaction = prisma
@@ -231,7 +231,12 @@ export const updateSimulation = async (
         situation: situation as unknown as Prisma.InputJsonValue,
         foldedSteps: foldedSteps as unknown as Prisma.InputJsonValue[],
         status,
-        computedResults: computedResults as unknown as Prisma.InputJsonValue,
+        ...(computedResults !== undefined
+          ? {
+              computedResults:
+                computedResults as unknown as Prisma.InputJsonValue,
+            }
+          : {}),
         ...(model ? { model } : {}),
       },
       // `select` is narrowed to the id to reduce data transfer because Prisma
