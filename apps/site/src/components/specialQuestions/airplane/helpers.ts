@@ -4,6 +4,15 @@ import type {
   PartialAirplaneTravel,
 } from './airplaneTravel/types'
 
+export const getInitialViewModes = (
+  travels: PartialAirplaneTravel[]
+): Record<string, AirplaneTravelMode> =>
+  Object.fromEntries(
+    travels
+      .filter((travel) => !isAirplaneTravelComplete(travel))
+      .map((travel) => [travel.id, 'edit'])
+  ) as Record<string, AirplaneTravelMode>
+
 export const getTravelModes = (
   travels: PartialAirplaneTravel[],
   viewModes: Record<string, AirplaneTravelMode>

@@ -26,7 +26,7 @@ const SECOND_COMPLETE_TRAVEL = createTravel({
   destination: BCN,
 })
 
-function useHarness({
+function useTravelStateHarness({
   initialTravels = [],
   onChange = vi.fn(),
 }: {
@@ -46,7 +46,7 @@ function useHarness({
 
 describe('useAirplaneTravelList', () => {
   it('starts with one empty edit travel and disables adding', () => {
-    const { result } = renderHook(() => useHarness())
+    const { result } = renderHook(() => useTravelStateHarness())
 
     expect(result.current.travels).toHaveLength(1)
     expect(result.current.travels[0]).toMatchObject({
@@ -61,14 +61,14 @@ describe('useAirplaneTravelList', () => {
 
   it('derives the initial mode of provided travels from their completeness and count', () => {
     const singleComplete = renderHook(() =>
-      useHarness({ initialTravels: [COMPLETE_TRAVEL] })
+      useTravelStateHarness({ initialTravels: [COMPLETE_TRAVEL] })
     )
     expect(singleComplete.result.current.modes['travel-complete']).toBe('edit')
     expect(singleComplete.result.current.canAddTravel).toBe(true)
     singleComplete.unmount()
 
     const severalComplete = renderHook(() =>
-      useHarness({
+      useTravelStateHarness({
         initialTravels: [COMPLETE_TRAVEL, SECOND_COMPLETE_TRAVEL],
       })
     )
@@ -82,16 +82,36 @@ describe('useAirplaneTravelList', () => {
     severalComplete.unmount()
 
     const incomplete = renderHook(() =>
-      useHarness({ initialTravels: [EMPTY_TRAVEL] })
+      useTravelStateHarness({ initialTravels: [EMPTY_TRAVEL] })
     )
     expect(incomplete.result.current.modes['travel-empty']).toBe('edit')
     expect(incomplete.result.current.canAddTravel).toBe(false)
   })
 
+  it('keeps an incomplete travel in edit mode once completed after mount', () => {
+    const { result } = renderHook(() =>
+      useTravelStateHarness({
+        initialTravels: [COMPLETE_TRAVEL, EMPTY_TRAVEL],
+      })
+    )
+
+    expect(result.current.modes[EMPTY_TRAVEL.id]).toBe('edit')
+
+    const completedTravel = {
+      ...EMPTY_TRAVEL,
+      departure: CDG,
+      destination: BCN,
+    }
+
+    act(() => result.current.changeTravel(completedTravel))
+
+    expect(result.current.modes[EMPTY_TRAVEL.id]).toBe('edit')
+  })
+
   it('updates a travel, keeps it in edit mode and notifies', () => {
     const onChange = vi.fn()
     const { result } = renderHook(() =>
-      useHarness({ initialTravels: [COMPLETE_TRAVEL], onChange })
+      useTravelStateHarness({ initialTravels: [COMPLETE_TRAVEL], onChange })
     )
 
     const updatedTravel = { ...COMPLETE_TRAVEL, count: 3 }
@@ -106,7 +126,7 @@ describe('useAirplaneTravelList', () => {
   it('changes the mode of a travel and requests focus when leaving minified mode', () => {
     const onChange = vi.fn()
     const { result } = renderHook(() =>
-      useHarness({
+      useTravelStateHarness({
         initialTravels: [COMPLETE_TRAVEL, SECOND_COMPLETE_TRAVEL],
         onChange,
       })
@@ -123,7 +143,7 @@ describe('useAirplaneTravelList', () => {
     expect(onChange).not.toHaveBeenCalled()
 
     const alreadyEdit = renderHook(() =>
-      useHarness({ initialTravels: [EMPTY_TRAVEL] })
+      useTravelStateHarness({ initialTravels: [EMPTY_TRAVEL] })
     )
     act(() => alreadyEdit.result.current.changeMode('travel-empty', 'edit'))
     expect(alreadyEdit.result.current.focusRequest).toBeNull()
@@ -132,7 +152,7 @@ describe('useAirplaneTravelList', () => {
   it('adds an empty edit travel and minifies the existing ones', () => {
     const onChange = vi.fn()
     const { result } = renderHook(() =>
-      useHarness({ initialTravels: [COMPLETE_TRAVEL], onChange })
+      useTravelStateHarness({ initialTravels: [COMPLETE_TRAVEL], onChange })
     )
 
     act(() => result.current.addTravel())
@@ -162,7 +182,9 @@ describe('useAirplaneTravelList', () => {
       destination: BCN,
     })
     const { result } = renderHook(() =>
-      useHarness({ initialTravels: [COMPLETE_TRAVEL, travelWithLengthId] })
+      useTravelStateHarness({
+        initialTravels: [COMPLETE_TRAVEL, travelWithLengthId],
+      })
     )
 
     act(() => result.current.removeTravel('travel-complete'))
@@ -177,7 +199,7 @@ describe('useAirplaneTravelList', () => {
   it('ignores adding when a travel is incomplete', () => {
     const onChange = vi.fn()
     const { result } = renderHook(() =>
-      useHarness({
+      useTravelStateHarness({
         initialTravels: [COMPLETE_TRAVEL, EMPTY_TRAVEL],
         onChange,
       })
@@ -197,7 +219,7 @@ describe('useAirplaneTravelList', () => {
       destination: BCN,
     })
     const { result } = renderHook(() =>
-      useHarness({
+      useTravelStateHarness({
         initialTravels: [COMPLETE_TRAVEL, secondTravel],
         onChange,
       })
@@ -230,7 +252,7 @@ describe('useAirplaneTravelList', () => {
       destination: BCN,
     })
     const { result } = renderHook(() =>
-      useHarness({
+      useTravelStateHarness({
         initialTravels: [COMPLETE_TRAVEL, SECOND_COMPLETE_TRAVEL, thirdTravel],
       })
     )
@@ -250,7 +272,7 @@ describe('useAirplaneTravelList', () => {
       destination: BCN,
     })
     const { result } = renderHook(() =>
-      useHarness({
+      useTravelStateHarness({
         initialTravels: [COMPLETE_TRAVEL, SECOND_COMPLETE_TRAVEL, thirdTravel],
       })
     )
@@ -270,7 +292,7 @@ describe('useAirplaneTravelList', () => {
       destination: BCN,
     })
     const { result } = renderHook(() =>
-      useHarness({
+      useTravelStateHarness({
         initialTravels: [COMPLETE_TRAVEL, SECOND_COMPLETE_TRAVEL, thirdTravel],
       })
     )

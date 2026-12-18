@@ -8,7 +8,11 @@ import type {
   AirplaneTravelFocusTarget,
   AirplaneTravelMode,
 } from '../../airplaneTravel/types'
-import { getTravelMode, getTravelModes } from '../../helpers'
+import {
+  getInitialViewModes,
+  getTravelMode,
+  getTravelModes,
+} from '../../helpers'
 
 interface UseAirplaneTravelListModesOptions {
   travels: PartialAirplaneTravel[]
@@ -21,7 +25,7 @@ export function useAirplaneTravelListModes({
 }: UseAirplaneTravelListModesOptions) {
   const [viewModes, setViewModes] = useState<
     Record<string, AirplaneTravelMode>
-  >({})
+  >(() => getInitialViewModes(travels))
 
   const modes = useMemo(
     () => getTravelModes(travels, viewModes),
