@@ -11,6 +11,9 @@ import {
 /**
  * Opens the action links of the page in the drawer instead of navigating.
  * The links keep their href: new tab clicks and crawlers still reach the page.
+ *
+ * We can't use next.js route interception and parallel routes due to the
+ * A/B test. We should refactor after A/B test.
  */
 export default function ActionDrawerLinkInterceptor() {
   const router = useRouter()

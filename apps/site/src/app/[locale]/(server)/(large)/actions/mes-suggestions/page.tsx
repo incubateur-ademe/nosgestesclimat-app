@@ -10,7 +10,6 @@ import { getThemes } from '@/services/actions/get-themes'
 import { getUserSession } from '@/services/auth/get-user-session'
 import { getCurrentSimulation } from '@/services/simulations/get-current-simulation'
 import type { DefaultPageProps } from '@/types'
-import { toSearchParams } from '@/utils/nextjs/toSearchParams'
 import { redirect } from 'next/navigation'
 
 export const generateMetadata = getCommonMetadata({
@@ -25,7 +24,6 @@ export default async function SuggestedActionsPage({
   searchParams,
 }: DefaultPageProps) {
   const { locale } = await params
-  const urlSearchParams = toSearchParams(await searchParams)
   const user = await getUserSession()
   const { t } = await getServerTranslation()
 
@@ -69,7 +67,7 @@ export default async function SuggestedActionsPage({
           }
           themes={themes}
           from="mes-suggestions"
-          searchParams={urlSearchParams}
+          searchParams={searchParams}
           totalFootprint={currentSimulation?.computedResults.carbone.bilan}
         />
       )}
