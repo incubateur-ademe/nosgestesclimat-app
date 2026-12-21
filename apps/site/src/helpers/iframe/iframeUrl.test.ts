@@ -2,13 +2,13 @@ import { describe, expect, it } from 'vitest'
 import { buildStandaloneUrl } from './iframeUrl'
 
 describe('buildStandaloneUrl', () => {
-  it('removes the iframe-only params and keeps the page context', () => {
+  it('removes the iframe-only params and keeps the integratorUrl and page context', () => {
     expect(
       buildStandaloneUrl(
         'https://nosgestesclimat.fr/fr/simulateur/bilan?iframe=true&integratorUrl=https%3A%2F%2Fexample.org&shareData=true&onlySimulation=true&region=CH&utm_source=partner#top'
       )
     ).toBe(
-      'https://nosgestesclimat.fr/fr/simulateur/bilan?region=CH&utm_source=partner#top'
+      'https://nosgestesclimat.fr/fr/simulateur/bilan?integratorUrl=https%3A%2F%2Fexample.org&region=CH&utm_source=partner#top'
     )
   })
 

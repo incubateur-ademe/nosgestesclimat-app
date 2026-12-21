@@ -75,7 +75,7 @@ describe('IOSRedirectBanner', () => {
     expect(href.pathname).toBe('/fr/simulateur/bilan')
     expect(href.searchParams.get('region')).toBe('CH')
     expect(href.searchParams.has('iframe')).toBe(false)
-    expect(href.searchParams.has('integratorUrl')).toBe(false)
+    expect(href.searchParams.get('integratorUrl')).toBe('https://example.org')
     expect(href.searchParams.has('shareData')).toBe(false)
     expect(href.searchParams.has('onlySimulation')).toBe(false)
   })
