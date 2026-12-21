@@ -7,7 +7,7 @@ import { formatFootprint } from '@/helpers/formatters/formatFootprint'
 import { useClientTranslation } from '@/hooks/useClientTranslation'
 import { useLocale } from '@/hooks/useLocale'
 import { TrendingDown, TrendingUp } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { match } from 'ts-pattern'
 import {
   computeFootprintUpdateDelta,
@@ -27,21 +27,10 @@ export default function FootprintUpdatedBanner({
   const { t } = useClientTranslation()
   const [previousBilan, setPreviousBilan] = useState<number | null>(null)
   const [dismissed, setDismissed] = useState(false)
-  const consumedRef = useRef<{
-    simulationId: string
-    previousBilan: number
-  } | null>(null)
 
   useEffect(() => {
-    // Preserve the consumed value across React StrictMode dev remounts.
-    if (consumedRef.current?.simulationId === simulationId) {
-      setPreviousBilan(consumedRef.current.previousBilan)
-      return
-    }
-
     const stored = consumeRefinedPreviousBilan(simulationId)
     if (stored !== null) {
-      consumedRef.current = { simulationId, previousBilan: stored }
       setPreviousBilan(stored)
     }
   }, [simulationId])
