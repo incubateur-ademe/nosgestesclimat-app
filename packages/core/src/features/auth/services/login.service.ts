@@ -237,6 +237,7 @@ export function createLogin({
                 ? {
                     [Attributes.LAST_SIMULATION_DATE]:
                       simulation.date.toISOString(),
+                    [Attributes.LANGUE]: locale,
                     ...mapComputedResultsToContactAttributes(
                       simulation.computedResults,
                       locale

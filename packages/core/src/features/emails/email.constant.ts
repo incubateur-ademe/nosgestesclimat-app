@@ -27,6 +27,8 @@ export const Attributes = {
   ORGANISATION_TYPE: 'ORGANISATION_TYPE',
   USER_ID: 'USER_ID',
   PRENOM: 'PRENOM',
+  /** Language of the user's last interaction with the app ('fr' or 'en'), used to target emails and automations */
+  LANGUE: 'LANGUE',
   OPT_IN: 'OPT_IN',
 } as const
 

@@ -437,6 +437,7 @@ describe('completeSimulation', () => {
           [Attributes.LAST_SIMULATION_DATE]: new Date(
             '2024-01-01'
           ).toISOString(),
+          [Attributes.LANGUE]: 'fr',
           [Attributes.LAST_SIMULATION_BILAN_FOOTPRINT]: '1',
         }),
       })

@@ -193,6 +193,7 @@ export function createCompleteSimulation({
             attributes: {
               [Attributes.USER_ID]: userId,
               [Attributes.LAST_SIMULATION_DATE]: simulation.date.toISOString(),
+              [Attributes.LANGUE]: locale,
               ...mapComputedResultsToContactAttributes(computedResults, locale),
             },
           })

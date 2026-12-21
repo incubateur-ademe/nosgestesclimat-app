@@ -627,6 +627,7 @@ describe('Given a NGC user', () => {
             attributes: {
               USER_ID: administratorId,
               LAST_SIMULATION_DATE: date.toISOString(),
+              LANGUE: 'fr',
               LAST_SIMULATION_BILAN_FOOTPRINT: (
                 computedResults.carbone.bilan / 1000
               ).toLocaleString('fr-FR', {
