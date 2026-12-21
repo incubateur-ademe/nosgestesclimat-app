@@ -1047,8 +1047,8 @@ entries:
   eau.resultats.isItALot.text2: Nous n'affichons pas la valeur par défaut en début de test. En effet, notre modèle eau étant le premier du genre en France, nous ne voulons pas qu'elle soit perçue comme la valeur moyenne nationale.
   eau.resultats.isItALot.title: Est-ce que c'est beaucoup ?
   endpage.meta.title.carbon: Mon empreinte carbone - Nos Gestes Climat
-  endpage.refineFootprint.cta: Préciser mon empreinte
-  endpage.refineFootprint.resumeCta: Reprendre l'approfondissement
+  endpage.refineFootprint.cta: Préciser votre empreinte
+  endpage.refineFootprint.resumeCta: Continuer à préciser
   endPage.waterActions.article1Title: Les 4 réflexes à adopter pour une garde-robe économe en eau
   endPage.waterActions.article2Title: Les 9 manières d'améliorer l'empreinte eau de mon assiette
   endPage.waterActions.description1: <0>La majeure partie de l'empreinte eau concerne la pousse des végétaux,</0> que ce soit pour nous alimenter, pour nourrir le bétail, ou pour obtenir la matière première de nombre de nos vêtements.
@@ -1523,3 +1523,10 @@ entries:
   simulator.preResult.subtitle: Nous avons pu calculer ce qui pèse le plus lourd dans votre empreinte carbone.
   simulator.preResult.unaddressed.description: 'Nous vous avons posé les <1>questions essentielles</1> pour calculer votre empreinte. Potager, streaming, vapotage... beaucoup d’autres sujets <4>pèsent très peu</4> ou sont déjà comptés ailleurs : c’est pour cela que nous ne les avons pas abordés.'
   simulator.preResult.unaddressed.title: Ce qu’on ne vous a pas demandé
+  endpage.footprintUpdated.decrease: Elle passe de {{previous}} à {{current}} de CO₂e / an, soit <6>–{{delta}}.</6>
+  endpage.footprintUpdated.increase: Elle passe de {{previous}} à {{current}} de CO₂e / an, soit <6>+{{delta}}.</6>
+  endpage.footprintUpdated.title: Votre empreinte carbone a été mise à jour
+  endpage.footprintUpdated.unchanged: Elle reste à {{current}} de CO₂e / an.
+  endpage.refineFootprint.description: <0>Répondez à des questions complémentaires</0> pour avoir un résultat encore plus précis (boissons, vacances, déchets…).
+  endpage.refineFootprint.duration: Environ 5 minutes
+  endpage.refineFootprint.resumeDescription: <0>Reprenez les questions complémentaires</0> pour avoir un résultat encore plus précis (boissons, vacances, déchets…).

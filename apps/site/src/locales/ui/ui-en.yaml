@@ -1426,10 +1426,10 @@ entries:
   simulation.eau.climateAndWater.title.lock: Eau, climat, même combat ?
   endpage.meta.title.carbon: My carbon footprint - Nos Gestes Climat
   endpage.meta.title.carbon.lock: Mon empreinte carbone - Nos Gestes Climat
-  endpage.refineFootprint.cta: Refine my footprint
-  endpage.refineFootprint.cta.lock: Préciser mon empreinte
-  endpage.refineFootprint.resumeCta: Resume refining
-  endpage.refineFootprint.resumeCta.lock: Reprendre l'approfondissement
+  endpage.refineFootprint.cta: Refine your footprint
+  endpage.refineFootprint.cta.lock: Préciser votre empreinte
+  endpage.refineFootprint.resumeCta: Continue refining
+  endpage.refineFootprint.resumeCta.lock: Continuer à préciser
   simulation.eau.title: The water footprint involved in producing what you consume
   simulation.eau.title.lock: L'empreinte eau qui sert à produire ce que vous consommez
   simulation.eau.whatIsWaterFootprint.vigieEau: Visit VigiEau to find out more.
@@ -2347,3 +2347,17 @@ entries:
   simulator.preResult.unaddressed.title.lock: Ce qu’on ne vous a pas demandé
   simulator.preResult.unaddressed.description: 'We asked you the <1>essential questions</1> to calculate your footprint. Vegetable garden, streaming, vaping... many other topics <4>weigh very little</4> or are already counted elsewhere: that is why we did not cover them.'
   simulator.preResult.unaddressed.description.lock: 'Nous vous avons posé les <1>questions essentielles</1> pour calculer votre empreinte. Potager, streaming, vapotage... beaucoup d’autres sujets <4>pèsent très peu</4> ou sont déjà comptés ailleurs : c’est pour cela que nous ne les avons pas abordés.'
+  endpage.footprintUpdated.title: Your carbon footprint has been updated
+  endpage.footprintUpdated.title.lock: Votre empreinte carbone a été mise à jour
+  endpage.footprintUpdated.decrease: It goes from {{previous}} to {{current}} of CO₂e / year, or <6>–{{delta}}.</6>
+  endpage.footprintUpdated.decrease.lock: Elle passe de {{previous}} à {{current}} de CO₂e / an, soit <6>–{{delta}}.</6>
+  endpage.footprintUpdated.increase: It goes from {{previous}} to {{current}} of CO₂e / year, or <6>+{{delta}}.</6>
+  endpage.footprintUpdated.increase.lock: Elle passe de {{previous}} à {{current}} de CO₂e / an, soit <6>+{{delta}}.</6>
+  endpage.footprintUpdated.unchanged: It remains at {{current}} of CO₂e / year.
+  endpage.footprintUpdated.unchanged.lock: Elle reste à {{current}} de CO₂e / an.
+  endpage.refineFootprint.description: <0>Answer additional questions</0> to get an even more accurate result (drinks, holidays, waste…).
+  endpage.refineFootprint.description.lock: <0>Répondez à des questions complémentaires</0> pour avoir un résultat encore plus précis (boissons, vacances, déchets…).
+  endpage.refineFootprint.duration: About 5 minutes
+  endpage.refineFootprint.duration.lock: Environ 5 minutes
+  endpage.refineFootprint.resumeDescription: <0>Resume the additional questions</0> to get an even more accurate result (drinks, holidays, waste…).
+  endpage.refineFootprint.resumeDescription.lock: <0>Reprenez les questions complémentaires</0> pour avoir un résultat encore plus précis (boissons, vacances, déchets…).

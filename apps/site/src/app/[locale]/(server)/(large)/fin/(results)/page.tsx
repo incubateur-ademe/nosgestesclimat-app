@@ -12,6 +12,7 @@ import { getLatestSimulationResult } from '@/services/simulations/get-latest-sim
 import type { DefaultPageProps } from '@/types'
 import { canRefineSimulation } from '@nosgestesclimat/core/features/simulations/helpers/simulation-guards'
 import { redirect } from 'next/navigation'
+import FootprintUpdatedBanner from './_components/FootprintUpdatedBanner'
 import RefineFootprintCta from './_components/RefineFootprintCta'
 
 export async function generateMetadata({ params }: DefaultPageProps) {
@@ -61,6 +62,14 @@ export default async function FinPage({
     locale: locale as Locale,
   })
 
+  const updateBanner =
+    result.simulation.status === 'full_result_seen' ? (
+      <FootprintUpdatedBanner
+        simulationId={result.simulation.id}
+        currentBilan={result.simulation.computedResults.carbone.bilan}
+      />
+    ) : undefined
+
   const refineCta = canRefineSimulation(result.simulation) ? (
     <RefineFootprintCta
       simulationId={result.simulation.id}
@@ -77,6 +86,7 @@ export default async function FinPage({
         tendency={result.tendency ?? undefined}
         hasPreviousSimulation={result.tendency !== null}
         group={result.group ? getGroupDisplayInfo(result.group) : null}
+        updateBanner={updateBanner}
         refineCta={refineCta}
       />
 
