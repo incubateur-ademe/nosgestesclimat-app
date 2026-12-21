@@ -614,6 +614,7 @@ export const addOrUpdateContactAfterSimulationCreated = async ({
   computedResults,
   lastSimulationDate,
   subscribeToGroupNewsletter,
+  locale,
 }: {
   name: string | null
   email: string
@@ -622,10 +623,12 @@ export const addOrUpdateContactAfterSimulationCreated = async ({
   computedResults: ComputedResults
   lastSimulationDate: Date
   subscribeToGroupNewsletter: boolean
+  locale: Locales
 }) => {
   const attributes = {
     [Attributes.USER_ID]: userId,
     [Attributes.LAST_SIMULATION_DATE]: lastSimulationDate.toISOString(),
+    [Attributes.LANGUAGE]: locale,
     ...mapComputedResultsToContactAttributes(computedResults, Locales.fr),
     ...(name
       ? {
