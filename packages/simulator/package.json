@@ -22,7 +22,8 @@
     "lint": "eslint --cache --cache-location ./node_modules/.cache/eslint",
     "format": "prettier --write ./**/*.{js,ts,json}",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:update-personas": "vitest run --update src/__tests__/personas.test.ts"
   },
   "license": "ISC",
   "peerDependencies": {
@@ -30,7 +31,7 @@
     "publicodes": "^1.10.4"
   },
   "devDependencies": {
-    "@incubateur-ademe/nosgestesclimat": "https://pkg.pr.new/@incubateur-ademe/nosgestesclimat@e139551a",
+    "@incubateur-ademe/nosgestesclimat": "5.5.0",
     "publicodes": "^1.10.4",
     "typescript": "6.0.3",
     "vitest": "^5.1.1"
