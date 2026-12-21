@@ -18,6 +18,10 @@ export const FLAGS = {
     kind: 'variant',
     variants: ['control', '5-postes'],
   },
+  'ab-test-airplane-travel': {
+    kind: 'variant',
+    variants: ['control', 'new-airplane-question'],
+  },
 } as const satisfies Record<string, FlagDefinition>
 
 export type FeatureFlagName = keyof typeof FLAGS

@@ -1,0 +1,81 @@
+'use client'
+
+import { isAirplaneTravelComplete } from '@nosgestesclimat/core/features/airplane-travel/helpers/is-airplane-travel-complete'
+import type {
+  AirplaneTravel,
+  AirplaneTravelType,
+  PartialAirplaneTravel,
+} from '@nosgestesclimat/core/features/airplane-travel/types/airplane-travel.type'
+import type { Airport } from '@nosgestesclimat/core/features/airplane-travel/types/airport.type'
+
+import { getAirplaneTravelViewMode } from '../../helpers'
+import type { AirplaneTravelMode, AirplaneTravelRoute } from '../types'
+
+interface UseAirplaneTravelOptions {
+  travel: PartialAirplaneTravel
+  mode: AirplaneTravelMode
+  onChange: (travel: PartialAirplaneTravel) => void
+  onModeChange: (mode: AirplaneTravelMode) => void
+  onRemove?: (id: string) => void
+}
+
+export function useAirplaneTravel({
+  travel,
+  mode,
+  onChange,
+  onModeChange,
+  onRemove,
+}: UseAirplaneTravelOptions) {
+  const isComplete = isAirplaneTravelComplete(travel)
+  const viewMode = getAirplaneTravelViewMode(mode, travel)
+  const route = isComplete ? getAirplaneTravelRoute(travel) : null
+
+  const changeDeparture = (departure: Airport | null) => {
+    onChange({ ...travel, departure })
+  }
+
+  const changeDestination = (destination: Airport | null) => {
+    onChange({ ...travel, destination })
+  }
+
+  const changeType = (type: AirplaneTravelType) => {
+    onChange({ ...travel, type })
+  }
+
+  const decrementCount = () => {
+    onChange({ ...travel, count: travel.count - 1 })
+  }
+
+  const incrementCount = () => {
+    onChange({ ...travel, count: travel.count + 1 })
+  }
+
+  const edit = () => {
+    onModeChange('edit')
+  }
+
+  const remove = onRemove ? () => onRemove(travel.id) : undefined
+
+  return {
+    viewMode,
+    isDisplayingAllFields: isComplete,
+    route,
+    changeDeparture,
+    changeDestination,
+    changeType,
+    decrementCount,
+    incrementCount,
+    edit,
+    remove,
+  }
+}
+
+export const getAirportDisplayName = (airport: Airport): string =>
+  airport.airport.replace(/\s+Airport$/i, '')
+
+export const getAirplaneTravelRoute = (
+  travel: AirplaneTravel
+): AirplaneTravelRoute => ({
+  from: getAirportDisplayName(travel.departure),
+  to: getAirportDisplayName(travel.destination),
+})

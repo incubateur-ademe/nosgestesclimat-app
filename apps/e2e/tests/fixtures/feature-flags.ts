@@ -11,6 +11,7 @@ export const DEFAULT_FLAGS = {
   'abc-test-layout-catalogue': 'control',
   'abc-test-action-card': 'control',
   'ab-test-slider-housing-surface': 'control',
+  'ab-test-airplane-travel': 'control',
   'ab-test-nombre-postes': 'control',
 } satisfies DefaultFlagValues
 

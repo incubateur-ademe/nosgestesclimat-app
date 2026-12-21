@@ -1503,6 +1503,35 @@ entries:
   Le saviez-vous ?: Le saviez-vous ?
   results.groupThankYou.title.friends: Où vous situez-vous dans le groupe <2></2><3>« {{groupName}} »</3> ?
   results.groupThankYou.title.organisation: Où vous situez-vous parmi les participants de <2></2><3>« {{groupName}} »</3> ?
+  airportComboBox.hint: Saisir au moins 2 caractères pour rechercher un aéroport
+  airportComboBox.loadError: Impossible de charger la liste des aéroports
+  airportComboBox.noResults: Aucun aéroport trouvé
+  airportComboBox.placeholder: Tapez une ville ou un code (ex. Paris, CDG)
+  airportComboBox.searching: Recherche…
+  airplaneTravel.count.announcement_many: '{{count}} fois sur l’année'
+  airplaneTravel.count.announcement_one: '{{count}} fois sur l’année'
+  airplaneTravel.count.announcement_other: '{{count}} fois sur l’année'
+  airplaneTravel.count.decrement: Diminuer le nombre de fois sur l’année
+  airplaneTravel.count.increment: Augmenter le nombre de fois sur l’année
+  airplaneTravel.count.label: Nombre de fois sur l’année
+  airplaneTravel.departure.label: Aéroport de départ
+  airplaneTravel.destination.label: Aéroport de destination
+  airplaneTravel.edit: Modifier
+  airplaneTravel.remove: Supprimer
+  airplaneTravel.removeSuccess: Voyage supprimé
+  airplaneTravel.route.direction: vers
+  airplaneTravel.summary_many: '{{tripType}} · {{count}} fois'
+  airplaneTravel.summary_one: '{{tripType}} · {{count}} fois'
+  airplaneTravel.summary_other: '{{tripType}} · {{count}} fois'
+  airplaneTravel.type.label: Type de voyage
+  airplaneTravel.type.oneWay: Aller simple
+  airplaneTravel.type.oneWaySummary: Aller simple
+  airplaneTravel.type.roundTrip: Aller-retour
+  airplaneTravel.type.roundTripSummary: Aller-retour
+  airplaneTravelList.add: Ajouter un voyage
+  airplaneTravelList.title: Voyage {{number}}
+  airplaneTravelQuestion.annual.description: Ajoutez vos voyages en avion effectués sur l’année. Les distances sont calculées à partir des aéroports de départ et d’arrivée.
+  airplaneTravelQuestion.annual.label: Quels vols personnels avez-vous pris au cours des 12 derniers mois ?
   actions.components.actionCard.highlighted.rank.first: 1re action
   actions.components.actionCard.highlighted.rank.second: 2e action
   actions.components.actionCard.highlighted.rank.third: 3e action
@@ -1510,3 +1539,4 @@ entries:
   '{1}': 1re action
   '{2}': 2e action
   '{3}': 3e action
+  airplaneTravel.summary: '{{tripType}} · {{count}} fois'
