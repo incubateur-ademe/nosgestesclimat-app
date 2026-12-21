@@ -29,10 +29,7 @@ export const getTravelMode = (
   travelCount: number,
   viewModes: Record<string, AirplaneTravelMode>
 ): AirplaneTravelMode =>
-  // Force edit mode if only one item
-  travelCount === 1
-    ? 'edit'
-    : (viewModes[travel.id] ?? getAirplaneTravelViewMode('minified', travel))
+  viewModes[travel.id] ?? getAirplaneTravelViewMode('minified', travel)
 
 export const getAirplaneTravelViewMode = (
   mode: AirplaneTravelMode,
