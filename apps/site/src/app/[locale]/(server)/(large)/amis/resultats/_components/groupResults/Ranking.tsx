@@ -3,10 +3,7 @@
 import type { Group } from '@/types/groups'
 
 import Trans from '@/components/translation/trans/TransClient'
-import { eauMetric } from '@/constants/model/metric'
-import Emoji from '@/design-system/utils/Emoji'
 import { getTopThreeAndRestMembers } from '@/helpers/groups/getTopThreeAndRestMembers'
-import type { Metrics } from '@incubateur-ademe/nosgestesclimat'
 import type { AppUser } from '@nosgestesclimat/core/features/auth/types/user-session'
 import { cn } from 'cn'
 import { useState } from 'react'
@@ -21,17 +18,15 @@ function getIndexAfterPodium(index: number) {
 
 export default function Ranking({
   group,
-  metric,
   user,
 }: {
   group: Group
-  metric: Metrics
   user: AppUser
 }) {
   const [isExpanded, setIsExpanded] = useState(false)
 
   const { topThreeMembers, restOfMembers, membersWithUncompletedSimulations } =
-    getTopThreeAndRestMembers(group.participants, metric)
+    getTopThreeAndRestMembers(group.participants)
 
   const participantsLength = group.participants.length
 
@@ -42,29 +37,16 @@ export default function Ranking({
 
   return (
     <>
-      {metric === eauMetric && (
-        <p className="border-primary-200 mb-4 rounded-lg border-2 p-2 text-sm md:max-w-[60%]">
-          <Emoji>✨</Emoji>{' '}
-          <Trans>
-            Voici un aperçu du classement des participants en fonction de leur
-            empreinte eau. Cette fonctionnalité est encore en cours de
-            développement.
-          </Trans>
-        </p>
-      )}
-
       <ul
         className={cn(
           'mt-2 rounded-xl px-3 py-4',
           hasOneParticipant
             ? 'bg-primary-50 text-primary-700'
-            : 'bg-primary-700 text-white',
-          metric === eauMetric ? 'bg-primary-300' : ''
+            : 'bg-primary-700 text-white'
         )}>
         {topThreeMembers.map((participant, index) => {
           return (
             <RankingMember
-              metric={metric}
               key={participant.id}
               index={index}
               participant={participant}
@@ -73,11 +55,7 @@ export default function Ranking({
               group={group}
               user={user}
               numberOfParticipants={group.participants.length}
-              textColor={
-                metric === eauMetric || hasOneParticipant
-                  ? 'text-primary-950'
-                  : 'text-white'
-              }
+              textColor={hasOneParticipant ? 'text-primary-950' : 'text-white'}
             />
           )
         })}
@@ -99,7 +77,6 @@ export default function Ranking({
                   group={group}
                   user={user}
                   index={getIndexAfterPodium(index)}
-                  metric={metric}
                   participant={participant}
                 />
               )

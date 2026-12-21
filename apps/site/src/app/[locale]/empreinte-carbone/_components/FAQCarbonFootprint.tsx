@@ -101,15 +101,13 @@ export default async function FAQCarbonFootprint() {
               <p>
                 <Trans>
                   Le simulateur en ligne Nos Gestes Climat permet d’estimer
-                  votre empreinte écologique, la fois votre empreinte carbone et{' '}
-                  <Link href="/empreinte-eau">votre empreinte eau</Link> en
-                  moins de 10 minutes.
+                  votre empreinte carbone en moins de 10 minutes.
                 </Trans>
               </p>
 
               <p>
                 <Trans>
-                  Ces deux indicateurs permettent de mieux comprendre l’impact
+                  Cet indicateur permet de mieux comprendre l’impact
                   environnemental de vos choix pour agir de manière plus
                   responsable.
                 </Trans>

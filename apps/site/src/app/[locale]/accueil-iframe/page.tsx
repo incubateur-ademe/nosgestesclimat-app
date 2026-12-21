@@ -40,8 +40,7 @@ export default async function Homepage({ params }: DefaultPageProps) {
               <Trans>
                 Calculez votre{' '}
                 <strong className="text-primary-700">empreinte carbone</strong>{' '}
-                et votre{' '}
-                <strong className="text-primary-700">empreinte eau</strong> en{' '}
+                en{' '}
                 <strong className="text-secondary-700">
                   seulement 10 minutes
                 </strong>

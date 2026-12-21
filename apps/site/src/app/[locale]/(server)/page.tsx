@@ -8,6 +8,7 @@ import { t } from '@/helpers/metadata/fakeMetadataT'
 import { getCommonMetadata } from '@/helpers/metadata/getCommonMetadata'
 import { type Locale } from '@/i18nConfig'
 import Partners from '../../../components/landing-pages/Partners'
+import CarbonFootprintSection from '../_components/CarbonFootprintSection'
 import CollectivelyCommit from '../_components/CollectivelyCommit'
 import DecryptChallenges from '../_components/DecryptChallenges'
 import DidYouKnowMainLanding from '../_components/DidYouKnowMainLanding'
@@ -17,10 +18,9 @@ import InteractiveIllustration from '../_components/InteractiveIllustration'
 import Mobilise from '../_components/Mobilise'
 import ModelInfo from '../_components/ModelInfo'
 import TheySpeakAboutUs from '../_components/TheySpeakAboutUs'
-import TwoFootprints from '../_components/TwoFootprints'
 
 export const generateMetadata = getCommonMetadata({
-  title: t('Calculez votre empreinte carbone et eau avec Nos Gestes Climat'),
+  title: t('Calculez votre empreinte carbone avec Nos Gestes Climat'),
   image: '/_static/cms/calculer_empreinte_carbone_et_eau_ecccc9a625.png',
   description: t(
     'Comme 2 millions de personnes, mesurez votre empreinte écologique en 10 minutes. Un outil gratuit pour faire le bilan et réduire vos émissions de CO2.'
@@ -73,7 +73,7 @@ export default async function Homepage({ params }: PageProps<'/[locale]'>) {
           </div>
         }
         heroPartners={<Partners />}>
-        <TwoFootprints />
+        <CarbonFootprintSection />
 
         <DidYouKnowMainLanding />
 

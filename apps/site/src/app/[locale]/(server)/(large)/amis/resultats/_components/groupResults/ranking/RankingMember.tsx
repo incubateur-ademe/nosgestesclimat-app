@@ -10,7 +10,6 @@ import { formatFootprint } from '@/helpers/formatters/formatFootprint'
 import { useClientTranslation } from '@/hooks/useClientTranslation'
 import logger from '@/logger/logger.browser'
 import type { Group, Participant } from '@/types/groups'
-import type { Metrics } from '@incubateur-ademe/nosgestesclimat'
 import type { AppUser } from '@nosgestesclimat/core/features/auth/types/user-session'
 import { isSimulationCompleted } from '@nosgestesclimat/core/features/simulations/helpers/simulation-guards'
 import { toError } from '@nosgestesclimat/core/lib/to-error'
@@ -42,7 +41,6 @@ export default function RankingMember({
   group,
   numberOfParticipants,
   textColor,
-  metric,
   user,
 }: {
   isTopThree?: boolean
@@ -52,7 +50,6 @@ export default function RankingMember({
   numberOfParticipants?: number
   textColor?: string
   participant: Participant
-  metric: Metrics
   user: AppUser
 }) {
   const [isConfirmationModalOpen, setIsConfirmationModalOpen] = useState(false)
@@ -67,21 +64,21 @@ export default function RankingMember({
 
   const [isPending, startTransition] = useTransition()
 
-  const { formattedValue, unit } = formatFootprint(
-    participant.simulation.computedResults?.[metric]?.bilan ?? '',
-    {
-      metric,
-      shouldUseAbbreviation,
-    }
-  )
+  const carboneBilan =
+    participant.simulation.computedResults[carboneMetric].bilan
 
-  const suffix = metric === carboneMetric ? t('CO₂e / an') : t('/ jour')
+  const { formattedValue, unit } = formatFootprint(carboneBilan, {
+    metric: carboneMetric,
+    shouldUseAbbreviation,
+  })
+
+  const suffix = t('CO₂e / an')
 
   const quantity = !isSimulationCompleted(participant.simulation) ? (
     <span className="text-sm text-gray-600">
       <Trans>En cours</Trans>
     </span>
-  ) : participant.simulation.computedResults?.[metric]?.bilan ? (
+  ) : carboneBilan ? (
     <span className="m-none leading-[160%]">
       <strong>{formattedValue}</strong>{' '}
       <span className="text-sm font-light">

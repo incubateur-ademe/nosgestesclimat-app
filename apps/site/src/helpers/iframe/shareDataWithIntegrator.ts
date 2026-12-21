@@ -1,4 +1,4 @@
-import { carboneMetric, eauMetric } from '@/constants/model/metric'
+import { carboneMetric } from '@/constants/model/metric'
 import type { ComputedResults } from '@/types/simulation'
 import { postMessageToIntegrator } from './postMessageToIntegrator'
 
@@ -11,7 +11,6 @@ export function shareDataWithIntegrator(computedResults: ComputedResults) {
     s: computedResults[carboneMetric].categories['services sociétaux'],
     footprints: {
       carbon: computedResults[carboneMetric],
-      water: computedResults[eauMetric],
     },
   }
 

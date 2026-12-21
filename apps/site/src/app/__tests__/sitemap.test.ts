@@ -90,6 +90,7 @@ describe('sitemap', () => {
     // Static pages: never include pruned paths (auth-gated or dead entries)
     expect(urls.some((url) => url.includes('personas'))).toBe(false)
     expect(urls.some((url) => url.includes('mon-espace'))).toBe(false)
+    expect(urls.some((url) => url.includes('empreinte-eau'))).toBe(false)
 
     // Documentation rule pages (publicodes encodeRuleName turns " . " into "/"),
     // localised, titleless rules excluded, no fabricated "now" date

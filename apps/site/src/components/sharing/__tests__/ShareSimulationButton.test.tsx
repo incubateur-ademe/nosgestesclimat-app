@@ -30,7 +30,7 @@ describe('ShareSimulationButton', () => {
 
     expect(screen.getByTestId('share-button-link-4')).toHaveAttribute(
       'href',
-      `mailto:?subject=Voici mes empreintes carbone et eau ; tu connais les tiennes ?&body=${encodeURIComponent(sharedUrl)}`
+      `mailto:?subject=Voici mon empreinte carbone ; tu connais la tienne ?&body=${encodeURIComponent(sharedUrl)}`
     )
   })
 })

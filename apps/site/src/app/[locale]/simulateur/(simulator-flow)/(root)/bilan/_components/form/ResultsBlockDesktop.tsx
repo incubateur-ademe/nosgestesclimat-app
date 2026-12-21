@@ -23,7 +23,7 @@ export default function ResultsBlockDesktop() {
           <div className="relative w-full">
             <div className="flex items-center gap-2">
               <h2 className="-mb-2 text-[13px] font-bold md:text-base">
-                <TotalFootprintNumber metric="carbone" />
+                <TotalFootprintNumber />
               </h2>
             </div>
             <ValueChangeDisplay metric="carbone" size="md" />

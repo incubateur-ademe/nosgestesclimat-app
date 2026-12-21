@@ -3,16 +3,12 @@
 import Link from '@/components/Link'
 import BilanChart from '@/components/charts/BilanChart'
 import { RULES_TO_HIDE } from '@/constants/documentation'
-import { carboneMetric } from '@/constants/model/metric'
 import BlockSkeleton from '@/design-system/layout/BlockSkeleton'
 import Markdown from '@/design-system/utils/Markdown'
 import { useLocale } from '@/hooks/useLocale'
 import { useOptionalSimulator } from '@/providers/simulator/SimulatorProvider'
-import type { Metric } from '@/types/simulation'
 import { RulePage } from '@publicodes/react-ui'
 import Head from 'next/head'
-import { useState } from 'react'
-import MetricSwitchButton from './documentationClient/MetricSwitchButton'
 
 const DocumentationLink = ({
   children,
@@ -44,38 +40,25 @@ export default function DocumentationClient({ slugs }: Props) {
 
   const simulator = useOptionalSimulator()
 
-  const [metric, setMetric] = useState<Metric>(carboneMetric)
   const isPending = !simulator
   if (isPending) {
     return <BlockSkeleton />
   }
 
   return (
-    <>
-      <MetricSwitchButton
-        metric={metric}
-        setMetric={(metric) => {
-          setMetric(metric)
-          simulator.engine.setSituation(
-            { métrique: `'${metric}'` },
-            { keepPreviousSituation: true }
-          )
-        }}
-      />
-      <RulePage
-        language={locale}
-        rulePath={path ?? ''}
-        engine={simulator.engine}
-        documentationPath={documentationPath}
-        searchBar={true}
-        rulesToHide={Array.from(RULES_TO_HIDE)}
-        renderers={{
-          Head,
-          Link: DocumentationLink,
-          Text: DocumentationText,
-        }}
-        mainContentId="main-content"
-      />
-    </>
+    <RulePage
+      language={locale}
+      rulePath={path ?? ''}
+      engine={simulator.engine}
+      documentationPath={documentationPath}
+      searchBar={true}
+      rulesToHide={Array.from(RULES_TO_HIDE)}
+      renderers={{
+        Head,
+        Link: DocumentationLink,
+        Text: DocumentationText,
+      }}
+      mainContentId="main-content"
+    />
   )
 }

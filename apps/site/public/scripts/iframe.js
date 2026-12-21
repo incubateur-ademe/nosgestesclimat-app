@@ -96,7 +96,7 @@
     const link = document.createElement('div')
 
     link.innerHTML = `
-    <a href="https://nosgestesclimat.fr" target="_blank">Calculer mon empreinte carbone et eau ⬇️</a>
+    <a href="https://nosgestesclimat.fr" target="_blank">Calculer mon empreinte carbone ⬇️</a>
   `
 
     link.style.cssText = `

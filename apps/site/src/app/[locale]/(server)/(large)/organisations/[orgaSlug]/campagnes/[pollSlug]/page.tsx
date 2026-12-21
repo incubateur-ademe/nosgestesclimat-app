@@ -11,7 +11,6 @@ import dayjs from 'dayjs'
 import CommunicationKit from './_components/CommunicationKit'
 import ShareSection from './_components/ShareSection'
 import FootprintDistribution from './_components/footPrintDistribution/FootprintDistribution'
-import WaterFootprintSection from './_components/waterFootprint/WaterFootprintSection'
 
 export default async function CampagnePage({
   params,
@@ -99,11 +98,6 @@ export default async function CampagnePage({
             participantsCount={participantsCount}
             organisationName={poll.organisation.name}
             isAdmin={isAdmin}
-          />
-
-          <WaterFootprintSection
-            computedResults={stats?.computedResults ?? null}
-            participantsCount={participantsCount}
           />
 
           {isAdmin && participantsCount > 0 && (

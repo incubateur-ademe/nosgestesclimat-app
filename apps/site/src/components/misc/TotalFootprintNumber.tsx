@@ -6,34 +6,27 @@ import { formatFootprint } from '@/helpers/formatters/formatFootprint'
 import { useClientTranslation } from '@/hooks/useClientTranslation'
 import { useLocale } from '@/hooks/useLocale'
 import { useSimulator } from '@/providers/simulator/SimulatorProvider'
-import type { Metric } from '@/types/simulation'
 import { cn } from 'cn'
 
 type Sizes = 'md' | 'lg'
 
 interface Props {
-  metric?: Metric
   className?: string
   size?: Sizes
 }
 
-const duration = {
-  carbone: <Trans>de CO₂e par an</Trans>,
-  eau: <Trans>d'eau par jour</Trans>,
-}
 export default function TotalFootprintNumber({
-  metric = carboneMetric,
   className,
   size = 'md',
 }: Props) {
   const locale = useLocale()
   const { t } = useClientTranslation()
   const { getNumericValue } = useSimulator()
-  const totalFootprintValue = getNumericValue('bilan', metric)
+  const totalFootprintValue = getNumericValue('bilan', carboneMetric)
 
   const { formattedValue: formatedTotalFootprintValue, unit } = formatFootprint(
     totalFootprintValue,
-    { t, locale, metric }
+    { t, locale, metric: carboneMetric }
   )
 
   return (
@@ -60,7 +53,9 @@ export default function TotalFootprintNumber({
           'block text-xs leading-none font-medium lg:inline lg:text-sm',
           size === 'lg' && 'text-sm md:text-base'
         )}>
-        <span className="xs:inline hidden">{duration[metric]}</span>
+        <span className="xs:inline hidden">
+          <Trans>de CO₂e par an</Trans>
+        </span>
       </span>
     </div>
   )

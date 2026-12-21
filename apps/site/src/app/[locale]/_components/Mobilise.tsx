@@ -23,8 +23,7 @@ export default function Mobilise() {
                 lancez-vous dans un défi collectif
               </strong>{' '}
               pour réduire votre empreinte. Suivez vos progrès et voyez qui
-              parvient à réduire le plus ses émissions de carbone ou sa
-              consommation d’eau.
+              parvient à réduire le plus ses émissions de carbone.
             </Trans>
           </p>
 
@@ -62,7 +61,7 @@ export default function Mobilise() {
                 engagez votre organisation dans une démarche durable
               </strong>{' '}
               avec un test collectif Nos Gestes Climat. Sensibilisez vos parties
-              prenantes à l’empreinte carbone et à l’empreinte eau{' '}
+              prenantes à l’empreinte carbone{' '}
               <strong className="text-primary-600">
                 grâce à nos outils clés en main
               </strong>

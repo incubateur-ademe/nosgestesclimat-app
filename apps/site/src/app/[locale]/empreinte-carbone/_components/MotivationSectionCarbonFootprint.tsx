@@ -34,7 +34,7 @@ export default async function MotivationSectionCarbonFootprint() {
           },
           description: t(
             'landing.carbon.motivation.items.passTest.description',
-            "Évaluer son empreinte écologique (carbone et eau) pour identifier les principaux leviers d'action."
+            "Évaluer son empreinte carbone pour identifier les principaux leviers d'action."
           ),
         },
         {

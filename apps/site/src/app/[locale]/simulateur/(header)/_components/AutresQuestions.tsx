@@ -190,40 +190,6 @@ export default function AutresQuestions() {
             </div>
           </details>
         </li>
-        <li className="mb-4" id={'eau'}>
-          <details id={'eau'} className="text-sm">
-            <summary
-              className="text-primary-700 cursor-pointer text-sm font-bold md:text-lg"
-              role="button"
-              tabIndex={0}
-              aria-expanded="false"
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault()
-                  const details = e.currentTarget
-                    .parentElement as HTMLDetailsElement
-                  details.open = !details.open
-                }
-              }}>
-              <Trans>Pourquoi avons-nous ajouté l'empreinte eau ?</Trans>
-              <span className="sr-only">Cliquez pour afficher la réponse</span>
-            </summary>
-            <div className="my-2 ml-3.5">
-              <p>
-                <Trans>
-                  L’eau est une ressource planétaire précieuse. Comme le climat,{' '}
-                  <strong className="text-secondary-700">
-                    le cycle de l’eau est fortement impacté par les activités
-                    humaines.
-                  </strong>{' '}
-                  Nous avons fait le choix d’ajouter l'empreinte eau à notre
-                  modèle de calcul afin de vous apporter des éléments de
-                  compréhension de cet impact.
-                </Trans>
-              </p>
-            </div>
-          </details>
-        </li>
       </ul>
       <ButtonLink
         href="/questions-frequentes"

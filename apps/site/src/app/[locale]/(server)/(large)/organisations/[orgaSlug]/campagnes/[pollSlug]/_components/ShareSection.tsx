@@ -108,7 +108,7 @@ export default function ShareSection({ poll, className, title }: Props) {
           variant="outlined"
           target="_blank"
           rel="noopener noreferrer"
-          href={`mailto:?subject=${t('Voici mes empreintes carbone et eau ; tu connais les tiennes ?')}&body=${url}`}>
+          href={`mailto:?subject=${t('Voici mon empreinte carbone ; tu connais la tienne ?')}&body=${url}`}>
           <span className="flex items-center gap-2">
             <Trans i18nKey="poll.shareSection.sendByEmail">
               Envoyer par e-mail

@@ -1,21 +1,18 @@
 'use client'
 
 import DotIcon from '@/components/icons/DotIcon'
-import WaterDropIcon from '@/components/icons/WaterDropIcon'
 import Trans from '@/components/translation/trans/TransClient'
-import type { ReactNode } from 'react'
 import { cn } from 'cn'
+import type { ReactNode } from 'react'
 
 export default function FloatingInfo({
   title,
   carbonScore,
-  waterScore,
   className,
   orientation = 'right',
 }: {
   title: ReactNode
   carbonScore?: number
-  waterScore?: number
   className?: string
   orientation?: 'left' | 'right'
 }) {
@@ -31,25 +28,6 @@ export default function FloatingInfo({
       )}>
       <p className="text-primary-600 mb-0 text-sm font-bold">{title}</p>
 
-      {waterScore ? (
-        <div className="flex items-center justify-between gap-2 text-sm">
-          <div className="text-primary-600">
-            <Trans>Eau</Trans>
-          </div>
-          <div className="-mr-[3px] flex items-center">
-            {Array.from({ length: 5 }).map((_, index) => (
-              <WaterDropIcon
-                key={index}
-                className={cn(
-                  'h-4 w-4 fill-blue-600',
-                  index + 1 > (waterScore ?? 0) ? 'fill-gray-300' : ''
-                )}
-              />
-            ))}
-          </div>
-        </div>
-      ) : null}
-
       {carbonScore ? (
         <div className="flex items-center justify-between gap-2 text-sm">
           <div className="text-primary-600">
@@ -61,7 +39,7 @@ export default function FloatingInfo({
                 key={index}
                 className={cn(
                   'h-4 w-4',
-                  index + 1 > (carbonScore ?? 0) ? 'fill-gray-300' : ''
+                  index + 1 > carbonScore ? 'fill-gray-300' : ''
                 )}
               />
             ))}

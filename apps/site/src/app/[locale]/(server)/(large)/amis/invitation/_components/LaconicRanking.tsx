@@ -1,7 +1,6 @@
 'use client'
 
 import Trans from '@/components/translation/trans/TransClient'
-import { carboneMetric } from '@/constants/model/metric'
 import Emoji from '@/design-system/utils/Emoji'
 import { sortParticipantsByFootprint } from '@/helpers/groups/sortParticipantsByFootprint'
 import { useClientTranslation } from '@/hooks/useClientTranslation'
@@ -41,8 +40,7 @@ export default function LaconicRanking({ group }: Props) {
   )
 
   const particpantsOrdered = sortParticipantsByFootprint(
-    participantsWithCompletedTest,
-    carboneMetric
+    participantsWithCompletedTest
   )
 
   // Display a list of participants with their rank and an emoji medal for the first three
