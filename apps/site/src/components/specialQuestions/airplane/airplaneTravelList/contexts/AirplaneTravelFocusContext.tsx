@@ -11,6 +11,7 @@ import {
   useState,
 } from 'react'
 
+import { invariant } from '@nosgestesclimat/core/lib/invariant'
 import type { AirplaneTravelFocusTarget } from '../../airplaneTravel/types'
 
 export interface AirplaneTravelFocusRequest {
@@ -53,11 +54,10 @@ export function AirplaneTravelFocusProvider({ children }: PropsWithChildren) {
 export function useAirplaneTravelListFocusContext() {
   const context = useContext(AirplaneTravelFocusContext)
 
-  if (!context) {
-    throw new Error(
-      'useAirplaneTravelListFocusContext must be used within an AirplaneTravelFocusProvider'
-    )
-  }
+  invariant(
+    !!context,
+    'useAirplaneTravelListFocusContext must be used within an AirplaneTravelFocusProvider'
+  )
 
   return context
 }
