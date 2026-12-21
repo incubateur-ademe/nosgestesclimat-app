@@ -82,7 +82,7 @@
     "html-to-image": "^1.11.13",
     "i18next": "^27.2.12",
     "ioredis": "^6.1.1",
-    "iron-session": "^8.0.4",
+    "iron-session": "^9.1.1",
     "is-mobile": "^5.0.0",
     "jszip": "^3.10.2",
     "lucide-react": "^1.91.0",
