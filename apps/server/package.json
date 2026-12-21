@@ -33,7 +33,7 @@
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1189.0",
     "@aws-sdk/s3-request-presigner": "^3.1189.0",
-    "@incubateur-ademe/nosgestesclimat": "https://pkg.pr.new/@incubateur-ademe/nosgestesclimat@1eaff4a",
+    "@incubateur-ademe/nosgestesclimat": "https://pkg.pr.new/@incubateur-ademe/nosgestesclimat@e139551a",
     "@nosgestesclimat/core": "workspace:*",
     "@notionhq/client": "^2.3.0",
     "@prisma/adapter-pg": "^7.10.1",

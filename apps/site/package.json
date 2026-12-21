@@ -51,7 +51,7 @@
     "build-storybook": "storybook build"
   },
   "dependencies": {
-    "@incubateur-ademe/nosgestesclimat": "https://pkg.pr.new/@incubateur-ademe/nosgestesclimat@1eaff4a",
+    "@incubateur-ademe/nosgestesclimat": "https://pkg.pr.new/@incubateur-ademe/nosgestesclimat@e139551a",
     "@next/mdx": "^16.5.1",
     "@nosgestesclimat/core": "workspace:*",
     "@nosgestesclimat/simulator": "workspace:*",
