@@ -86,7 +86,7 @@ describe('completeSimulation', () => {
     vi.clearAllMocks()
     serviceMock.completeSimulation.mockResolvedValue({
       success: true,
-      data: { groups: [], polls: [], isMinorCompletion: false },
+      data: { groups: [], polls: [] },
     })
     serviceMock.waitForSimulationComputation.mockResolvedValue(undefined)
   })
@@ -247,11 +247,7 @@ describe('completeSimulation', () => {
     vi.mocked(getUserSession).mockResolvedValue(aSession())
     serviceMock.completeSimulation.mockResolvedValue({
       success: true,
-      data: {
-        groups: [{ id: randomUUID() }],
-        polls: [{ id: randomUUID() }],
-        isMinorCompletion: false,
-      },
+      data: { groups: [{ id: randomUUID() }], polls: [{ id: randomUUID() }] },
     })
 
     await expect(completeSimulation(aPayload())).rejects.toThrow(
@@ -260,15 +256,11 @@ describe('completeSimulation', () => {
     expect(serviceMock.waitForSimulationComputation).not.toHaveBeenCalled()
   })
 
-  it('waits for computation, revalidates /fin and groups, and redirects directly to /fin on minor completion', async () => {
+  it('waits for computation, revalidates /fin and groups, and redirects directly to /fin when completing with full_result_seen', async () => {
     vi.mocked(getUserSession).mockResolvedValue(aSession())
     serviceMock.completeSimulation.mockResolvedValue({
       success: true,
-      data: {
-        groups: [{ id: randomUUID() }],
-        polls: [],
-        isMinorCompletion: true,
-      },
+      data: { groups: [{ id: randomUUID() }], polls: [] },
     })
     const payload = aPayload({ status: 'full_result_seen' })
 

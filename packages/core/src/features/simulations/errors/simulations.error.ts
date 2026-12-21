@@ -80,10 +80,7 @@ export type UpdateSimulationSituationError =
   SimulationNotFoundError | SimulationCompletedError | InvalidPayloadError
 
 export type StartMinorQuestionsError =
-  | SimulationNotFoundError
-  | SimulationIncompleteError
-  | SimulationCompletedError
-  | InvalidPayloadError
+  SimulationNotFoundError | SimulationIncompleteError | SimulationCompletedError
 
 export type CompleteSimulationError =
   | SimulationIncompleteError

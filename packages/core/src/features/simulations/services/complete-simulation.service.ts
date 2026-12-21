@@ -93,10 +93,7 @@ export function createCompleteSimulation({
       locale: ISOSupportedLanguage
       logger: Logger
     }): Promise<
-      Result<
-        { groups: Group[]; polls: PollSummary[]; isMinorCompletion: boolean },
-        CompleteSimulationError
-      >
+      Result<{ groups: Group[]; polls: PollSummary[] }, CompleteSimulationError>
     > => {
       const userId = userSession.id
 
@@ -183,7 +180,7 @@ export function createCompleteSimulation({
       })
 
       if (!userSession.isAuth) {
-        return success({ groups, polls, isMinorCompletion })
+        return success({ groups, polls })
       }
 
       runSideEffect(
@@ -244,7 +241,6 @@ export function createCompleteSimulation({
       return success({
         groups,
         polls,
-        isMinorCompletion,
       })
     }
   )

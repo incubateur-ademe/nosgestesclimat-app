@@ -53,19 +53,6 @@ describe('startMinorQuestions', () => {
     expect(nextMock.revalidatePath).not.toHaveBeenCalled()
   })
 
-  it('rejects a malformed simulation id without reaching the core service', async () => {
-    vi.mocked(getUserSession).mockResolvedValue(aSession())
-
-    const result = await startMinorQuestions({ simulationId: 'not-a-uuid' })
-
-    expect(result).toMatchObject({
-      success: false,
-      error: { code: 'invalid_payload' },
-    })
-    expect(serviceMock.startMinorQuestions).not.toHaveBeenCalled()
-    expect(nextMock.revalidatePath).not.toHaveBeenCalled()
-  })
-
   it('transitions the simulation, revalidates /fin, and redirects to the simulator', async () => {
     const session = aSession()
     const simulationId = randomUUID()

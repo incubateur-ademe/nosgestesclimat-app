@@ -250,7 +250,7 @@ describe('updateSimulationSituation', () => {
     expect(updated).toEqual(expect.objectContaining({ situation: {} }))
   })
 
-  it('refuses to update a simulation in major_questions_result_seen', async () => {
+  it('refuses to update a simulation in major_questions_result_seen and leaves it unchanged', async () => {
     const user = await userFactory.create()
     const simulation = await simulationFactory
       .withModelRegion('FR')
@@ -268,9 +268,12 @@ describe('updateSimulationSituation', () => {
       success: false,
       error: new SimulationCompletedError(),
     })
+    expect(
+      await findSimulationById({ id: simulation.id, userId: user.id })
+    ).toEqual(simulation)
   })
 
-  it('persists situation and foldedSteps during answering_minor_questions without altering computedResults or status', async () => {
+  it('persists situation and foldedSteps during answering_minor_questions without altering computedResults', async () => {
     const user = await userFactory.create()
     const simulation = await simulationFactory
       .withModelRegion('FR')
@@ -287,20 +290,44 @@ describe('updateSimulationSituation', () => {
     })
 
     expect(result).toEqual({ success: true })
-
-    const updated = await findSimulationById({
-      id: simulation.id,
-      userId: user.id,
+    expect(
+      await findSimulationById({ id: simulation.id, userId: user.id })
+    ).toEqual({
+      ...simulation,
+      situation,
+      foldedSteps,
+      updatedAt: expect.any(Date),
     })
-    expect(updated).toEqual(
-      expect.objectContaining({
+  })
+
+  it.each(['answering_major_questions', 'full_result_seen'] as const)(
+    'keeps status at answering_minor_questions even when payload carries %s',
+    async (incomingStatus) => {
+      const user = await userFactory.create()
+      const simulation = await simulationFactory
+        .withModelRegion('FR')
+        .withStatus('answering_minor_questions')
+        .params({ userId: user.id })
+        .create()
+
+      const result = await updateSimulationSituation({
+        userId: user.id,
+        simulationId: simulation.id,
+        situation,
+        foldedSteps,
+        status: incomingStatus,
+      })
+
+      expect(result).toEqual({ success: true })
+      expect(
+        await findSimulationById({ id: simulation.id, userId: user.id })
+      ).toMatchObject({
         status: 'answering_minor_questions',
         situation,
         foldedSteps,
-        computedResults: simulation.computedResults,
       })
-    )
-  })
+    }
+  )
 })
 
 const situation = {

@@ -12,7 +12,6 @@ import {
   CURRENT_MODEL_VERSION,
   serializeModel,
 } from '../../../models/helpers/model-versions.ts'
-import { upsertRules } from '../../../models/repositories/rules.repository.ts'
 import type { ModelRegion } from '../../../models/types/model.ts'
 import { pollFactory } from '../../../polls/factories/poll.factory.ts'
 import { getPollStatsComputationStatus } from '../../../polls/stats/repositories/poll-stats-computations.repository.ts'
@@ -27,11 +26,12 @@ import {
   ZeroFootprintError,
 } from '../../errors/simulations.error.ts'
 import { simulationFactory } from '../../factories/simulation.factory.ts'
-import {
-  createRuleEvaluations,
-  findPublicRuleEvaluationsBySimulation,
-} from '../../repository/rule-evaluations.repository.ts'
+import { findPublicRuleEvaluationsBySimulation } from '../../repository/rule-evaluations.repository.ts'
 import { findSimulationById } from '../../repository/simulation.repository.ts'
+import {
+  evaluateSimulationWith,
+  footprintModel,
+} from '../../test-utils/rule-evaluations.ts'
 import type { ComputedResults } from '../../validators/computed-results.schema.ts'
 import { createCompleteSimulation } from '../complete-simulation.service.ts'
 
@@ -69,7 +69,6 @@ describe('completeSimulation', () => {
             },
           },
         ],
-        isMinorCompletion: false,
       },
     })
 
@@ -133,7 +132,7 @@ describe('completeSimulation', () => {
 
     expect(result).toEqual({
       success: true,
-      data: { groups: [], polls: [], isMinorCompletion: false },
+      data: { groups: [], polls: [] },
     })
   })
 
@@ -712,47 +711,10 @@ describe('completeSimulation', () => {
   })
 
   describe('when completing minor questions', () => {
-    it('updates answers, resets computation to pending without deleting rule evaluations, re-enqueues poll stats, and updates Brevo without resending emails', async () => {
-      const {
-        completeSimulation,
-        addOrUpdateContact,
-        sendEmail,
-        settleBackground,
-      } = setup()
+    it('persists the full answers, computed results and full_result_seen status', async () => {
+      const { completeSimulation } = setup()
       const user = await userFactory.verified().create()
-      const simulation = await simulationFactory
-        .withModelRegion('FR')
-        .withStatus('answering_minor_questions')
-        .withCompletedComputation()
-        .params({ userId: user.id, date: new Date('2024-01-01') })
-        .create()
-
-      const [rule] = await upsertRules([
-        {
-          name: 'bilan',
-          public: true,
-          appliesToWaterMetric: false,
-          title: null,
-          description: null,
-        },
-      ])
-      await createRuleEvaluations(
-        [
-          {
-            simulationId: simulation.id,
-            createdAt: new Date(),
-            name: rule.name,
-            metric: null,
-            applicable: true,
-            value: 8000,
-            missingVariables: [],
-          },
-        ],
-        [rule]
-      )
-
-      const { poll } = await joinPoll(simulation.id)
-      const group = await joinGroup({ simulationId: simulation.id, user })
+      const simulation = await minorInProgressSimulation(user.id)
 
       const result = await completeSimulation({
         userSession: authenticated(user),
@@ -760,39 +722,49 @@ describe('completeSimulation', () => {
         ...payload,
         status: 'full_result_seen',
       })
-      await settleBackground()
 
       expect(result).toEqual({
         success: true,
-        data: {
-          groups: [group],
-          polls: [
-            {
-              id: poll.id,
-              slug: poll.slug,
-              name: poll.name,
-              mode: poll.mode,
-              organisation: {
-                name: poll.organisation.name,
-                slug: poll.organisation.slug,
-              },
-            },
-          ],
-          isMinorCompletion: true,
-        },
+        data: { groups: [], polls: [] },
       })
-
-      const updated = await findSimulationById({
+      expect(
+        await findSimulationById({ id: simulation.id, userId: user.id })
+      ).toEqual({
         id: simulation.id,
-        userId: user.id,
-      })
-      expect(updated).toMatchObject({
+        date: new Date('2024-01-01'),
+        model: simulation.model,
         status: 'full_result_seen',
         situation,
         foldedSteps,
         computedResults,
+        createdAt: simulation.createdAt,
+        updatedAt: expect.any(Date),
+        userId: user.id,
+      })
+    })
+
+    it('resets an existing computation to pending without deleting prior rule evaluations', async () => {
+      const { completeSimulation } = setup()
+      const user = await userFactory.verified().create()
+      const simulation = await simulationFactory
+        .withModelRegion('FR')
+        .withStatus('answering_minor_questions')
+        .withCompletedComputation()
+        .params({ userId: user.id, date: new Date('2024-01-01') })
+        .create()
+      await evaluateSimulationWith(
+        simulation,
+        footprintModel({ carbone: { bilan: 8000 } })
+      )
+
+      const result = await completeSimulation({
+        userSession: authenticated(user),
+        simulationId: simulation.id,
+        ...payload,
+        status: 'full_result_seen',
       })
 
+      expect(result).toEqual(expect.objectContaining({ success: true }))
       expect(await findSimulationComputation(simulation.id)).toMatchObject({
         status: 'pending',
         startedAt: null,
@@ -800,28 +772,13 @@ describe('completeSimulation', () => {
       })
       expect(
         await findPublicRuleEvaluationsBySimulation(simulation.id)
-      ).toHaveLength(1)
-      expect(await getPollStatsComputationStatus(poll.id)).toMatchObject({
-        status: 'pending',
-      })
-      expect(addOrUpdateContact).toHaveBeenCalledWith({
-        email: user.email,
-        attributes: expect.objectContaining({
-          [Attributes.USER_ID]: user.id,
-          [Attributes.LAST_SIMULATION_DATE]: simulation.date.toISOString(),
-        }),
-      })
-      expect(sendEmail).not.toHaveBeenCalled()
+      ).toEqual([expect.objectContaining({ name: 'bilan', value: 8000 })])
     })
 
-    it('creates a pending computation row when none existed before', async () => {
+    it('creates a pending computation when none existed before', async () => {
       const { completeSimulation } = setup()
       const user = await userFactory.verified().create()
-      const simulation = await simulationFactory
-        .withModelRegion('FR')
-        .withStatus('answering_minor_questions')
-        .params({ userId: user.id })
-        .create()
+      const simulation = await minorInProgressSimulation(user.id)
 
       const result = await completeSimulation({
         userSession: authenticated(user),
@@ -836,14 +793,58 @@ describe('completeSimulation', () => {
       })
     })
 
-    it('rejects a minor completion whose payload status is not full_result_seen', async () => {
+    it('re-enqueues poll stats computation for every poll the simulation belongs to', async () => {
       const { completeSimulation } = setup()
       const user = await userFactory.verified().create()
-      const simulation = await simulationFactory
-        .withModelRegion('FR')
-        .withStatus('answering_minor_questions')
-        .params({ userId: user.id })
-        .create()
+      const simulation = await minorInProgressSimulation(user.id)
+      const { poll } = await joinPoll(simulation.id)
+
+      await completeSimulation({
+        userSession: authenticated(user),
+        simulationId: simulation.id,
+        ...payload,
+        status: 'full_result_seen',
+      })
+
+      expect(await getPollStatsComputationStatus(poll.id)).toMatchObject({
+        status: 'pending',
+      })
+    })
+
+    it('updates the Brevo contact without resending group or poll emails', async () => {
+      const {
+        completeSimulation,
+        addOrUpdateContact,
+        sendEmail,
+        settleBackground,
+      } = setup()
+      const user = await userFactory.verified().create()
+      const simulation = await minorInProgressSimulation(user.id)
+      await joinPoll(simulation.id)
+      await joinGroup({ simulationId: simulation.id, user })
+
+      await completeSimulation({
+        userSession: authenticated(user),
+        simulationId: simulation.id,
+        ...payload,
+        status: 'full_result_seen',
+      })
+      await settleBackground()
+
+      expect(addOrUpdateContact).toHaveBeenCalledWith({
+        email: user.email,
+        attributes: expect.objectContaining({
+          [Attributes.USER_ID]: user.id,
+          [Attributes.LAST_SIMULATION_DATE]: simulation.date.toISOString(),
+        }),
+      })
+      expect(sendEmail).not.toHaveBeenCalled()
+    })
+
+    it('rejects a minor completion whose payload status is not full_result_seen and leaves the simulation unchanged', async () => {
+      const { completeSimulation } = setup()
+      const user = await userFactory.verified().create()
+      const simulation = await minorInProgressSimulation(user.id)
 
       const result = await completeSimulation({
         userSession: authenticated(user),
@@ -856,9 +857,12 @@ describe('completeSimulation', () => {
         success: false,
         error: new SimulationIncompleteError(),
       })
+      expect(
+        await findSimulationById({ id: simulation.id, userId: user.id })
+      ).toEqual(simulation)
     })
 
-    it('rejects a simulation in major_questions_result_seen with simulation_completed', async () => {
+    it('rejects a simulation in major_questions_result_seen with simulation_completed and leaves it unchanged', async () => {
       const { completeSimulation } = setup()
       const user = await userFactory.verified().create()
       const simulation = await simulationFactory
@@ -878,6 +882,9 @@ describe('completeSimulation', () => {
         success: false,
         error: new SimulationCompletedError(),
       })
+      expect(
+        await findSimulationById({ id: simulation.id, userId: user.id })
+      ).toEqual(simulation)
     })
   })
 })
@@ -923,6 +930,13 @@ const startedSimulation = (userId: string) =>
   simulationFactory
     .withModelRegion('FR')
     .withStatus('answering_major_questions')
+    .params({ userId, date: new Date('2024-01-01') })
+    .create()
+
+const minorInProgressSimulation = (userId: string) =>
+  simulationFactory
+    .withModelRegion('FR')
+    .withStatus('answering_minor_questions')
     .params({ userId, date: new Date('2024-01-01') })
     .create()
 

@@ -13,9 +13,11 @@ import {
 } from '../../../simulation-computation/factories/engine.factory.ts'
 import { simulationFactory } from '../../../simulations/factories/simulation.factory.ts'
 import type { Simulation } from '../../../simulations/types/simulation.ts'
+import { userFactory } from '../../../users/factories/user.factory.ts'
 import { ActionAssessmentPublicodesError } from '../../errors/action-assessment.error.ts'
 import { actionFactory } from '../../factories/action.factory.ts'
 import { findActionAssessmentsBySimulation } from '../../repositories/action-assessments.repository.ts'
+import { upsertActionChoice } from '../../repositories/action-choice.repository.ts'
 import { createAssessActions } from '../assess-actions.service.ts'
 
 const logger = createTestLogger()
@@ -339,23 +341,27 @@ describe('assessActions', () => {
 
   describe('of a simulation already assessed', () => {
     it('replaces existing action assessments with fresh evaluations and keeps user action choices untouched', async () => {
-      const user = await prisma.user.create({
-        data: { id: faker.string.uuid() },
-      })
+      const user = await userFactory.create()
+      const ownedSimulation = await simulationFactory
+        .withStatus('full_result_seen')
+        .params({ userId: user.id })
+        .create()
       const action = await actionFactory
         .params({ ruleId: APPLICABLE_RULE_ID })
         .published()
         .create()
-      await prisma.actionChoice.create({
-        data: {
-          userId: user.id,
-          actionId: action.id,
-          type: 'committed',
-        },
+      await upsertActionChoice({
+        userId: user.id,
+        actionId: action.id,
+        type: 'committed',
       })
 
-      await assess()
-      expect(await findActionAssessments()).toEqual([
+      await transaction((session) =>
+        assessActions(engine, ownedSimulation.id, { session })
+      )
+      expect(
+        await findActionAssessmentsBySimulation(ownedSimulation.id)
+      ).toEqual([
         expect.objectContaining({
           actionId: action.id,
           applicable: true,
@@ -372,9 +378,13 @@ describe('assessActions', () => {
           meta: { id: APPLICABLE_RULE_ID },
         },
       })
-      await assess(updatedEngine)
+      await transaction((session) =>
+        assessActions(updatedEngine, ownedSimulation.id, { session })
+      )
 
-      expect(await findActionAssessments()).toEqual([
+      expect(
+        await findActionAssessmentsBySimulation(ownedSimulation.id)
+      ).toEqual([
         expect.objectContaining({
           actionId: action.id,
           applicable: true,
@@ -402,6 +412,25 @@ describe('assessActions', () => {
       await assess()
 
       expect(await findActionAssessments()).toHaveLength(2)
+    })
+
+    it('keeps existing assessments when the re-assessment fails before writing', async () => {
+      const action = await actionFactory
+        .params({ ruleId: APPLICABLE_RULE_ID })
+        .published()
+        .create()
+      await assess()
+
+      const result = await assess(
+        createTestEngine({ ...METRIC_RULE, 'test . no-meta': { valeur: 42 } })
+      )
+
+      expect(result).toEqual(
+        failure(expect.any(ActionAssessmentPublicodesError))
+      )
+      expect(await findActionAssessments()).toEqual([
+        expect.objectContaining({ actionId: action.id, impact: 42 }),
+      ])
     })
   })
 

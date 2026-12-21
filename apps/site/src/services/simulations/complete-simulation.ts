@@ -88,16 +88,18 @@ export const completeSimulation = logger.withSpan(
       return result
     }
 
-    const { groups, isMinorCompletion } = result.data
+    const isFullResult = status === 'full_result_seen'
 
-    if (isMinorCompletion) {
+    if (isFullResult) {
       await waitForSimulationComputation(id)
     }
 
     revalidatePath(END_PAGE_PATH, 'layout')
 
+    const { groups } = result.data
+
     if (groups.length) revalidatePath(GROUP_RESULTS_ROUTE_PATTERN, 'page')
 
-    redirect(isMinorCompletion ? END_PAGE_PATH : PRE_RESULT_PATH)
+    redirect(isFullResult ? END_PAGE_PATH : PRE_RESULT_PATH)
   }
 )

@@ -16,7 +16,7 @@ describe('startMinorQuestions', () => {
     await emptyDatabase(prisma)
   })
 
-  it('transitions a major_questions_result_seen simulation to answering_minor_questions without touching computedResults', async () => {
+  it('transitions a major_questions_result_seen simulation to answering_minor_questions without altering its answers or footprint', async () => {
     const user = await userFactory.create()
     const simulation = await simulationFactory
       .withStatus('major_questions_result_seen')
@@ -29,17 +29,16 @@ describe('startMinorQuestions', () => {
     })
 
     expect(result).toEqual({ success: true })
-    const updated = await findSimulationById({
-      id: simulation.id,
-      userId: user.id,
-    })
-    expect(updated).toMatchObject({
+    expect(
+      await findSimulationById({ id: simulation.id, userId: user.id })
+    ).toEqual({
+      ...simulation,
       status: 'answering_minor_questions',
-      computedResults: simulation.computedResults,
+      updatedAt: expect.any(Date),
     })
   })
 
-  it('is idempotent when the simulation is already in answering_minor_questions', async () => {
+  it('is idempotent when the simulation is already answering minor questions', async () => {
     const user = await userFactory.create()
     const simulation = await simulationFactory
       .withStatus('answering_minor_questions')
@@ -52,9 +51,12 @@ describe('startMinorQuestions', () => {
     })
 
     expect(result).toEqual({ success: true })
+    expect(
+      await findSimulationById({ id: simulation.id, userId: user.id })
+    ).toEqual(simulation)
   })
 
-  it('refuses a simulation that already reached full_result_seen', async () => {
+  it('refuses a simulation already in full_result_seen and leaves it unchanged', async () => {
     const user = await userFactory.create()
     const simulation = await simulationFactory
       .withStatus('full_result_seen')
@@ -70,10 +72,13 @@ describe('startMinorQuestions', () => {
       success: false,
       error: new SimulationCompletedError(),
     })
+    expect(
+      await findSimulationById({ id: simulation.id, userId: user.id })
+    ).toEqual(simulation)
   })
 
   it.each(['not_started', 'answering_major_questions'] as const)(
-    'refuses a simulation whose major questions are not completed (%s)',
+    'refuses a simulation whose major questions are incomplete (%s) and leaves it unchanged',
     async (status) => {
       const user = await userFactory.create()
       const simulation = await simulationFactory
@@ -90,10 +95,28 @@ describe('startMinorQuestions', () => {
         success: false,
         error: new SimulationIncompleteError(),
       })
+      expect(
+        await findSimulationById({ id: simulation.id, userId: user.id })
+      ).toEqual(simulation)
     }
   )
 
-  it('fails with simulation_not_found when the simulation does not exist or belongs to another user', async () => {
+  it('fails with simulation_not_found for an unknown simulation', async () => {
+    const user = await userFactory.create()
+    const unknownId = '00000000-0000-0000-0000-000000000000'
+
+    const result = await startMinorQuestions({
+      userId: user.id,
+      simulationId: unknownId,
+    })
+
+    expect(result).toEqual({
+      success: false,
+      error: new SimulationNotFoundError(unknownId),
+    })
+  })
+
+  it('fails with simulation_not_found for a simulation owned by another user without altering it', async () => {
     const [user, other] = await Promise.all([
       userFactory.create(),
       userFactory.create(),
@@ -103,26 +126,17 @@ describe('startMinorQuestions', () => {
       .params({ userId: other.id })
       .create()
 
-    expect(
-      await startMinorQuestions({
-        userId: user.id,
-        simulationId: simulation.id,
-      })
-    ).toEqual({
+    const result = await startMinorQuestions({
+      userId: user.id,
+      simulationId: simulation.id,
+    })
+
+    expect(result).toEqual({
       success: false,
       error: new SimulationNotFoundError(simulation.id),
     })
-
     expect(
-      await startMinorQuestions({
-        userId: user.id,
-        simulationId: '00000000-0000-0000-0000-000000000000',
-      })
-    ).toEqual({
-      success: false,
-      error: new SimulationNotFoundError(
-        '00000000-0000-0000-0000-000000000000'
-      ),
-    })
+      await findSimulationById({ id: simulation.id, userId: other.id })
+    ).toEqual(simulation)
   })
 })
