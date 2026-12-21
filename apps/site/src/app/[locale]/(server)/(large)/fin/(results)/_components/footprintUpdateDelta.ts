@@ -1,5 +1,11 @@
 import { REFINED_SIMULATION_PREVIOUS_BILAN_KEY } from '@/constants/storage'
 import { safeLocalStorage } from '@/utils/browser/safeLocalStorage'
+import * as v from 'valibot'
+
+const RefinedPreviousBilanSchema = v.object({
+  simulationId: v.string(),
+  previousBilan: v.pipe(v.number(), v.finite()),
+})
 
 export type FootprintUpdateDirection = 'decrease' | 'increase' | 'unchanged'
 
@@ -17,31 +23,24 @@ export function consumeRefinedPreviousBilan(
   const raw = safeLocalStorage.getItem(REFINED_SIMULATION_PREVIOUS_BILAN_KEY)
   if (!raw) return null
 
-  let parsed: unknown
+  let json: unknown
   try {
-    parsed = JSON.parse(raw)
+    json = JSON.parse(raw)
   } catch {
     safeLocalStorage.removeItem(REFINED_SIMULATION_PREVIOUS_BILAN_KEY)
     return null
   }
 
-  if (
-    typeof parsed !== 'object' ||
-    parsed === null ||
-    !('simulationId' in parsed) ||
-    !('previousBilan' in parsed) ||
-    typeof parsed.simulationId !== 'string' ||
-    typeof parsed.previousBilan !== 'number' ||
-    !Number.isFinite(parsed.previousBilan)
-  ) {
+  const parsed = v.safeParse(RefinedPreviousBilanSchema, json)
+  if (!parsed.success) {
     safeLocalStorage.removeItem(REFINED_SIMULATION_PREVIOUS_BILAN_KEY)
     return null
   }
 
-  if (parsed.simulationId !== simulationId) return null
+  if (parsed.output.simulationId !== simulationId) return null
 
   safeLocalStorage.removeItem(REFINED_SIMULATION_PREVIOUS_BILAN_KEY)
-  return parsed.previousBilan
+  return parsed.output.previousBilan
 }
 
 /** Computes the refinement delta from values rounded to 0.1 t so displayed numbers stay consistent. */
