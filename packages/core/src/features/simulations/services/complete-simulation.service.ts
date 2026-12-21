@@ -37,7 +37,10 @@ import {
   SimulationNotFoundError,
   ZeroFootprintError,
 } from '../errors/simulations.error.ts'
-import { isSimulationCompleted } from '../helpers/simulation-guards.ts'
+import {
+  isCompletionSimulationStatus,
+  isSimulationCompleted,
+} from '../helpers/simulation-guards.ts'
 import {
   findSimulationById,
   updateSimulation,
@@ -91,7 +94,7 @@ export function createCompleteSimulation({
     > => {
       const userId = userSession.id
 
-      if (!isSimulationCompleted({ status })) {
+      if (!isCompletionSimulationStatus(status)) {
         return failure(new SimulationIncompleteError())
       }
       if (computedResults.carbone.bilan === 0) {

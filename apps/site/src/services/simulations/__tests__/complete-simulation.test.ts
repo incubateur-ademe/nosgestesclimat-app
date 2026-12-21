@@ -106,23 +106,27 @@ describe('completeSimulation', () => {
     expect(nextMock.revalidatePath).not.toHaveBeenCalled()
   })
 
-  it('rejects a completion the client did not finish', async () => {
-    vi.mocked(getUserSession).mockResolvedValue(aSession())
+  it.each([
+    'not_started',
+    'answering_major_questions',
+    'answering_minor_questions',
+  ] as const)(
+    'rejects a status that cannot complete the major flow (%s)',
+    async (status) => {
+      vi.mocked(getUserSession).mockResolvedValue(aSession())
 
-    // The payload carries a finished simulation, so the schema settles it here;
-    // the core keeps its own check for the callers that do not come through an
-    // action.
-    const result = await completeSimulation(
-      aPayload({ status: 'answering_major_questions' })
-    )
+      // The schema settles it here; the core keeps its own check for callers
+      // that bypass this action.
+      const result = await completeSimulation(aPayload({ status }))
 
-    expect(result).toMatchObject({
-      success: false,
-      error: { code: 'invalid_payload' },
-    })
-    expect(serviceMock.completeSimulation).not.toHaveBeenCalled()
-    expect(nextMock.revalidatePath).not.toHaveBeenCalled()
-  })
+      expect(result).toMatchObject({
+        success: false,
+        error: { code: 'invalid_payload' },
+      })
+      expect(serviceMock.completeSimulation).not.toHaveBeenCalled()
+      expect(nextMock.revalidatePath).not.toHaveBeenCalled()
+    }
+  )
 
   it('forwards the session, the answers and the locale to the core service', async () => {
     const session = aSession()
@@ -137,7 +141,7 @@ describe('completeSimulation', () => {
       userSession: session,
       simulationId: payload.id,
       model: payload.model,
-      status: 'full_result_seen',
+      status: 'major_questions_result_seen',
       situation: payload.situation,
       foldedSteps: payload.foldedSteps,
       computedResults: payload.computedResults,
@@ -251,7 +255,7 @@ const aPayload = (
 ): CompleteSimulationPayload => {
   const simulation = toSimulationDto(
     simulationFactory
-      .withStatus('full_result_seen')
+      .withStatus('major_questions_result_seen')
       .params({ foldedSteps: ['transport . voiture . km'] })
       .build()
   )
