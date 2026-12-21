@@ -58,6 +58,16 @@ const childValues = <V>(
 ) =>
   Object.fromEntries(children.map((child) => [child.dottedName, child.value]))
 
+const WOOD_HEATING_SITUATION = {
+  'logement . chauffage . mode': "'individuel'",
+  'logement . chauffage . principal': "'PAC air eau'",
+  'logement . chauffage . principal . ecs': "'identique'",
+  'logement . chauffage . appoint . bois . présent': 'oui',
+}
+const WOOD_SYSTEM = 'logement . chauffage . bois . système' as DottedName
+const WOOD_STOVE = `${WOOD_SYSTEM} . poêle bûches . présent` as DottedName
+const WOOD_BOILER = `${WOOD_SYSTEM} . chaudière bûches . présent` as DottedName
+
 describe('selectMosaic', () => {
   it('initializes sibling children to non on first selection and folds only the parent', () => {
     childOf(selectMosaic(PUBLIC_TRANSPORT).children, BUS).onChange(true)
@@ -139,6 +149,73 @@ describe('selectMosaic', () => {
     const after = selectMosaic(PUBLIC_TRANSPORT)
     expect(after.none).toBe(false)
     expect(childValues(after.children)).toMatchObject({ [BUS]: true })
+  })
+})
+
+describe('selectMosaic with non-applicable children', () => {
+  beforeEach(() => {
+    simulator = createTestSimulator({
+      situation: { ...WOOD_HEATING_SITUATION },
+    })
+    answerEditor = createTestAnswerEditor(simulator)
+  })
+
+  it('hides non-applicable children from the mosaic view', () => {
+    const mosaic = selectMosaic(WOOD_SYSTEM)
+
+    expect(mosaic.mosaicChildren).not.toContain(WOOD_BOILER)
+    expect(mosaic.children.map((child) => child.dottedName)).not.toContain(
+      WOOD_BOILER
+    )
+  })
+
+  it('keeps conditionally displayed children when their option applies', () => {
+    simulator = createTestSimulator({
+      situation: {
+        'logement . chauffage . mode': "'individuel'",
+        'logement . chauffage . principal': "'bois'",
+        'logement . chauffage . principal . ecs': "'électricité'",
+      },
+    })
+    answerEditor = createTestAnswerEditor(simulator)
+
+    const mosaic = selectMosaic(WOOD_SYSTEM)
+
+    expect(mosaic.mosaicChildren).toContain(WOOD_BOILER)
+    expect(mosaic.children.map((child) => child.dottedName)).toContain(
+      WOOD_BOILER
+    )
+  })
+
+  it('keeps none selected when a child is not applicable', () => {
+    selectMosaic(WOOD_SYSTEM).onNoneChange(true)
+
+    const after = selectMosaic(WOOD_SYSTEM)
+    expect(after).toMatchObject({ isMissing: false, none: true })
+    expect(childValues(after.children)).toMatchObject({ [WOOD_STOVE]: false })
+  })
+
+  it('toggles none off when some children are not applicable', () => {
+    selectMosaic(WOOD_SYSTEM).onNoneChange(true)
+    const checked = selectMosaic(WOOD_SYSTEM)
+    expect(checked.none).toBe(true)
+    checked.onNoneChange(!checked.none)
+
+    expect(selectMosaic(WOOD_SYSTEM)).toMatchObject({
+      isMissing: true,
+      none: false,
+    })
+  })
+
+  it('withdraws the answer when unchecking the last selected child beside a non-applicable sibling', () => {
+    childOf(selectMosaic(WOOD_SYSTEM).children, WOOD_STOVE).onChange(true)
+    childOf(selectMosaic(WOOD_SYSTEM).children, WOOD_STOVE).onChange(false)
+
+    const after = selectMosaic(WOOD_SYSTEM)
+    expect(after).toMatchObject({ isMissing: true, none: false })
+    for (const child of after.mosaicChildren) {
+      expect(simulator.situation[child]).toBeUndefined()
+    }
   })
 })
 

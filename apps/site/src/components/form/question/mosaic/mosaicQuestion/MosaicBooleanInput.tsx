@@ -8,7 +8,6 @@ import { useClientTranslation } from '@/hooks/useClientTranslation'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import { cn } from 'cn'
 import { motion } from 'framer-motion'
-import { useIsNotApplicableHack } from '../useIsNotApplicableHack'
 
 interface Props {
   question: DottedName
@@ -46,12 +45,6 @@ export default function MosaicBooleanInput({
   warningId,
 }: Props) {
   const { t } = useClientTranslation()
-
-  const isNotApplicableOption = useIsNotApplicableHack(question)
-
-  if (isNotApplicableOption) {
-    return null
-  }
 
   const status = isInactive
     ? 'inactive'
