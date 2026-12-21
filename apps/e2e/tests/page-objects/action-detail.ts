@@ -3,7 +3,7 @@ import type { Page } from '@playwright/test'
 /**
  * The detail page of an action (/actions/<themeSlug>/<slug>?from=…).
  * Personalized to the visitor's last finished simulation when there is one:
- * impact block, commitment banner, and assessed cross-sell cards.
+ * impact line, floating commitment bar, and assessed cross-sell cards.
  *
  * The site has no test ids there: the locators rely on accessible roles and
  * names.
@@ -26,8 +26,8 @@ export class ActionDetail {
 
   /**
    * The page header: theme, title (h1) and, when the impact is numeric, the
-   * « Réduction max sur votre empreinte » block. Not a landmark (it sits in
-   * main), hence the tag.
+   * « Jusqu'à … CO₂e/an sur votre empreinte » line. Not a landmark (it sits
+   * in main), hence the tag.
    */
   header() {
     return this.page.getByRole('main').locator('header')
@@ -74,27 +74,34 @@ export class ActionDetail {
   }
 
   /**
-   * The bottom banner's commit button. Only rendered when the action is
-   * assessed for the visitor. The cross-sell cards have buttons of the same
-   * name, after it in the page.
+   * The floating commitment bar, fixed at the bottom of the screen. Only
+   * rendered when the action is assessed for the visitor. It comes last in
+   * the page, after the cross-sell cards, whose buttons have the same names:
+   * hence the locators below, scoped to the bar.
    */
+  commitmentBar() {
+    return this.page.getByRole('region', {
+      name: 'Ajouter cette action à mon plan',
+      exact: true,
+    })
+  }
+
+  /** The bar's commit button (« Ajouter à mon plan »). */
   commitmentButton() {
-    return this.page
-      .getByRole('button', { name: 'Ajouter à mon plan', exact: true })
-      .first()
+    return this.commitmentBar().getByRole('button', {
+      name: 'Ajouter à mon plan',
+      exact: true,
+    })
   }
 
   /**
-   * The bottom banner's button once committed (« Ajouté »): clicking it again
-   * abandons the commitment. Like `commitmentButton()`, the first one on the
-   * page.
+   * The bar's button once committed (« Ajouté »): clicking it again abandons
+   * the commitment.
    */
   committedButton() {
-    return this.page
-      .getByRole('button', {
-        name: "Ajouté, cliquer à nouveau pour retirer l'action de votre plan",
-        exact: true,
-      })
-      .first()
+    return this.commitmentBar().getByRole('button', {
+      name: "Ajouté, cliquer à nouveau pour retirer l'action de votre plan",
+      exact: true,
+    })
   }
 }

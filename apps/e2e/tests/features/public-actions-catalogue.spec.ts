@@ -18,11 +18,11 @@ import { ActionsCatalogue } from '../page-objects/actions-catalogue'
  * Everything the site shows of an assessed action's impact: card tags
  * (« Jusqu'à … t CO2e / an », « Moins de … », « Impact non quantifiable »,
  * « En cours de calcul »), the highlighted cards' panel (« Impact potentiel »,
- * « soit N % de votre empreinte totale ») and the detail page's block
- * (« Réduction max sur votre empreinte »).
+ * « soit N % de votre empreinte totale ») and the detail page's impact
+ * line and commitment bar (« Jusqu'à … t CO₂e/an », « … CO₂e / an »).
  */
 const IMPACT_TEXT =
-  /Impact potentiel|Jusqu.à|Moins de|Impact non quantifiable|En cours de calcul|CO2e \/ an|de votre empreinte totale|Réduction max sur votre empreinte/
+  /Impact potentiel|Jusqu.à|Moins de|Impact non quantifiable|En cours de calcul|CO2e \/ an|CO₂e|de votre empreinte totale/
 
 /**
  * The theme sections, in the order of the themes, each listing all its
@@ -188,7 +188,7 @@ test.describe('Public actions catalogue', () => {
         ).toBeAttached()
       }
 
-      // No impact block, no commitment banner.
+      // No impact line, no commitment bar.
       await expect(page.getByRole('main')).not.toContainText(IMPACT_TEXT)
       await expect(actionsCatalogue.addButton(page)).toHaveCount(0)
       await expect(actionsCatalogue.addedButton(page)).toHaveCount(0)
