@@ -91,7 +91,7 @@ export default function RefineFootprintCta({
         }}>
         {isResuming ? (
           <Trans i18nKey="endpage.refineFootprint.resumeCta">
-            Reprendre l&apos;approfondissement
+            Continuer à préciser
           </Trans>
         ) : (
           <Trans i18nKey="endpage.refineFootprint.cta">
