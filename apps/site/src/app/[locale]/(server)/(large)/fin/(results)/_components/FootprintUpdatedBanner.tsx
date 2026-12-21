@@ -4,15 +4,15 @@ import CheckCircleIcon from '@/components/icons/status/CheckCircleIcon'
 import Trans from '@/components/translation/trans/TransClient'
 import Alert from '@/design-system/alert/Alert'
 import { formatFootprint } from '@/helpers/formatters/formatFootprint'
+import {
+  computeFootprintUpdateDelta,
+  consumeRefinedPreviousBilan,
+} from '@/helpers/simulation/refinedFootprintDelta'
 import { useClientTranslation } from '@/hooks/useClientTranslation'
 import { useLocale } from '@/hooks/useLocale'
 import { TrendingDown, TrendingUp } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { match } from 'ts-pattern'
-import {
-  computeFootprintUpdateDelta,
-  consumeRefinedPreviousBilan,
-} from './footprintUpdateDelta'
 
 interface Props {
   simulationId: string

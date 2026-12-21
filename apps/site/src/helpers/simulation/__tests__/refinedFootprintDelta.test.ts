@@ -1,9 +1,9 @@
-import { REFINED_SIMULATION_PREVIOUS_BILAN_KEY } from '@/constants/storage'
 import { beforeEach, describe, expect, it } from 'vitest'
 import {
   computeFootprintUpdateDelta,
   consumeRefinedPreviousBilan,
-} from '../footprintUpdateDelta'
+  saveRefinedPreviousBilan,
+} from '../refinedFootprintDelta'
 
 describe('computeFootprintUpdateDelta', () => {
   it('computes a decrease from values rounded to 0.1 t', () => {
@@ -34,43 +34,44 @@ describe('computeFootprintUpdateDelta', () => {
   })
 })
 
-describe('consumeRefinedPreviousBilan', () => {
+describe('saveRefinedPreviousBilan / consumeRefinedPreviousBilan', () => {
   beforeEach(() => {
     window.localStorage.clear()
   })
 
-  it('returns the stored previousBilan once and removes the key when simulationId matches', () => {
-    window.localStorage.setItem(
-      REFINED_SIMULATION_PREVIOUS_BILAN_KEY,
-      JSON.stringify({ simulationId: 'sim-1', previousBilan: 11_500 })
-    )
+  it('returns the stored previousBilan once and removes it when simulationId matches', () => {
+    saveRefinedPreviousBilan('sim-1', 11_500)
 
     expect(consumeRefinedPreviousBilan('sim-1')).toBe(11_500)
-    expect(
-      window.localStorage.getItem(REFINED_SIMULATION_PREVIOUS_BILAN_KEY)
-    ).toBeNull()
+    expect(window.localStorage.length).toBe(0)
     expect(consumeRefinedPreviousBilan('sim-1')).toBeNull()
   })
 
   it('ignores and keeps entries belonging to another simulation', () => {
-    const raw = JSON.stringify({ simulationId: 'sim-2', previousBilan: 9_800 })
-    window.localStorage.setItem(REFINED_SIMULATION_PREVIOUS_BILAN_KEY, raw)
+    saveRefinedPreviousBilan('sim-2', 9_800)
 
     expect(consumeRefinedPreviousBilan('sim-1')).toBeNull()
-    expect(
-      window.localStorage.getItem(REFINED_SIMULATION_PREVIOUS_BILAN_KEY)
-    ).toBe(raw)
+    expect(consumeRefinedPreviousBilan('sim-2')).toBe(9_800)
   })
 
-  it('clears malformed JSON entries and returns null', () => {
+  it('clears malformed stored entries and returns null', () => {
+    saveRefinedPreviousBilan('sim-1', 11_500)
+    const key = window.localStorage.key(0)!
+    window.localStorage.setItem(key, 'not-json')
+
+    expect(consumeRefinedPreviousBilan('sim-1')).toBeNull()
+    expect(window.localStorage.length).toBe(0)
+  })
+
+  it('clears schema-invalid stored entries and returns null', () => {
+    saveRefinedPreviousBilan('sim-1', 11_500)
+    const key = window.localStorage.key(0)!
     window.localStorage.setItem(
-      REFINED_SIMULATION_PREVIOUS_BILAN_KEY,
-      'not-json'
+      key,
+      JSON.stringify({ simulationId: 'sim-1', previousBilan: 'bad' })
     )
 
     expect(consumeRefinedPreviousBilan('sim-1')).toBeNull()
-    expect(
-      window.localStorage.getItem(REFINED_SIMULATION_PREVIOUS_BILAN_KEY)
-    ).toBeNull()
+    expect(window.localStorage.length).toBe(0)
   })
 })

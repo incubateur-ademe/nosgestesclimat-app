@@ -1,10 +1,9 @@
-import { REFINED_SIMULATION_PREVIOUS_BILAN_KEY } from '@/constants/storage'
+import { saveRefinedPreviousBilan } from '@/helpers/simulation/refinedFootprintDelta'
 import { useFormFlow } from '@/providers/form/FormFlowProvider'
 import { useSimulationMeta } from '@/providers/SimulationMetaProvider'
 import { useSimulator } from '@/providers/simulator/SimulatorProvider'
 import { completeSimulation as completeSimulationAction } from '@/services/simulations/complete-simulation'
 import type { CompleteSimulationPayload } from '@/services/simulations/complete-simulation-payload.schema'
-import { safeLocalStorage } from '@/utils/browser/safeLocalStorage'
 import { getComputedResults } from '@nosgestesclimat/core/features/simulations/helpers/get-computed-results'
 import { useTransition } from 'react'
 
@@ -33,10 +32,7 @@ export function useCompleteSimulation() {
           payload.status === 'full_result_seen' &&
           initialBilan !== undefined
         ) {
-          safeLocalStorage.setItem(
-            REFINED_SIMULATION_PREVIOUS_BILAN_KEY,
-            JSON.stringify({ simulationId: id, previousBilan: initialBilan })
-          )
+          saveRefinedPreviousBilan(id, initialBilan)
         }
 
         await completeSimulationAction(payload)
