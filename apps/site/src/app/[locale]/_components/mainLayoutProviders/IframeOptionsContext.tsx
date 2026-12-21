@@ -1,6 +1,7 @@
 'use client'
 
 import { getIsFrenchRegion } from '@/helpers/regions/getIsFrenchRegion'
+import { useIsClient } from '@/hooks/useIsClient'
 import { getIsIframe } from '@/utils/getIsIframe'
 import { Suspense, createContext, useEffect } from 'react'
 import { useBypassConsentDataShare } from './_hooks/useBypassConsentDataShare'
@@ -27,6 +28,7 @@ export const IframeOptionsProvider = ({
 }) => {
   // Detect iframe mode using window check
   const isIframe = getIsIframe()
+  const isClient = useIsClient()
 
   // Special case : Safari doesn't handle cookies in iframes
   const { needPermission, askForPermission, hasError } = useStoragePermissions()
@@ -72,7 +74,7 @@ export const IframeOptionsProvider = ({
         />
       ) : (
         <>
-          {isIframe && (
+          {isClient && isIframe && (
             <Suspense fallback={null}>
               <IOSRedirectBanner />
             </Suspense>
