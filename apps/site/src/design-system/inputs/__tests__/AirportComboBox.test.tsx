@@ -1,4 +1,5 @@
 import { AirportDataLoadError } from '@nosgestesclimat/core/features/airplane-travel/errors/airport-data-load.error'
+import { CDG } from '@nosgestesclimat/core/features/airplane-travel/fixtures'
 import type * as AirportSearchService from '@nosgestesclimat/core/features/airplane-travel/services/search-airports.service'
 import type { Airport } from '@nosgestesclimat/core/features/airplane-travel/types/airport.type'
 import { failure, success, type Result } from '@nosgestesclimat/core/lib/result'
@@ -15,8 +16,10 @@ import * as axe from 'axe-core'
 import type { PropsWithChildren, ReactElement } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import AirportComboBox from '../AirportComboBox'
-import { getAirportLabel } from '../airportComboBox/useAirportComboBox'
-import { CDG } from './fixtures'
+import {
+  getAirportLabel,
+  getAirportOptionLabel,
+} from '../airportComboBox/useAirportComboBox'
 
 const { searchAirportsMock } = vi.hoisted(() => ({
   searchAirportsMock: vi.fn(),
@@ -40,6 +43,7 @@ vi.mock('@/hooks/useClientTranslation', () => ({
 }))
 
 const getLabel = getAirportLabel
+const getOptionLabel = getAirportOptionLabel
 
 const createWrapper = () => {
   const queryClient = new QueryClient({
@@ -65,24 +69,6 @@ describe('AirportComboBox', () => {
     searchAirportsMock.mockResolvedValue(success([CDG]))
   })
 
-  it('shows the hint until 2 characters are typed', async () => {
-    const user = userEvent.setup()
-    render(<AirportComboBox name="airport" label="Aéroport de départ" />)
-
-    const input = screen.getByRole('combobox', {
-      name: 'Aéroport de départ',
-    })
-    await waitForReady(input)
-    await user.click(input)
-
-    expect(
-      await screen.findByText(
-        'Saisir au moins 2 caractères pour rechercher un aéroport'
-      )
-    ).toBeInTheDocument()
-    expect(searchAirportsMock).not.toHaveBeenCalled()
-  })
-
   it('searches and selects an airport with the pointer', async () => {
     const onChange = vi.fn()
     const user = userEvent.setup()
@@ -101,9 +87,9 @@ describe('AirportComboBox', () => {
     await waitForReady(input)
     await user.type(input, 'paris')
 
-    expect(await screen.findByText(getLabel(CDG))).toBeInTheDocument()
+    expect(await screen.findByText(getOptionLabel(CDG))).toBeInTheDocument()
 
-    await user.click(screen.getByText(getLabel(CDG)))
+    await user.click(screen.getByText(getOptionLabel(CDG)))
 
     expect(onChange).toHaveBeenCalledWith(CDG)
     expect(input).toHaveValue(getLabel(CDG))
@@ -133,7 +119,7 @@ describe('AirportComboBox', () => {
     await waitForReady(input)
     await user.type(input, 'paris')
 
-    await screen.findByText(getLabel(CDG))
+    await screen.findByText(getOptionLabel(CDG))
 
     await user.keyboard('{ArrowDown}{Enter}')
 
@@ -172,10 +158,10 @@ describe('AirportComboBox', () => {
       await Promise.resolve()
     })
 
-    expect(await screen.findByText(getLabel(CDG))).toBeInTheDocument()
+    expect(await screen.findByText(getOptionLabel(CDG))).toBeInTheDocument()
   })
 
-  it('keeps the selected value when the input is edited', async () => {
+  it('restores the selected airport when the field is clicked or edited', async () => {
     const onChange = vi.fn()
     const user = userEvent.setup()
 
@@ -194,33 +180,16 @@ describe('AirportComboBox', () => {
     expect(input).toHaveValue(getLabel(CDG))
     await waitForReady(input)
 
+    await user.click(input)
+
+    expect(await screen.findByText(getOptionLabel(CDG))).toBeInTheDocument()
+    expect(searchAirportsMock).not.toHaveBeenCalled()
+
     await user.type(input, 'lond')
     await user.tab()
 
     expect(input).toHaveValue(getLabel(CDG))
     expect(onChange).not.toHaveBeenCalled()
-  })
-
-  it('shows the selected airport when the field is clicked', async () => {
-    const user = userEvent.setup()
-
-    render(
-      <AirportComboBox
-        name="airport"
-        label="Aéroport de départ"
-        defaultValue={CDG}
-      />
-    )
-
-    const input = screen.getByRole('combobox', {
-      name: 'Aéroport de départ',
-    })
-    await waitForReady(input)
-
-    await user.click(input)
-
-    expect(await screen.findByText(getLabel(CDG))).toBeInTheDocument()
-    expect(searchAirportsMock).not.toHaveBeenCalled()
   })
 
   it('has no detectable accessibility violation when results are open', async () => {
@@ -232,7 +201,7 @@ describe('AirportComboBox', () => {
     })
     await waitForReady(input)
     await user.type(input, 'paris')
-    await screen.findByText(getLabel(CDG))
+    await screen.findByText(getOptionLabel(CDG))
 
     const results = await axe.run(document.body, {
       rules: {

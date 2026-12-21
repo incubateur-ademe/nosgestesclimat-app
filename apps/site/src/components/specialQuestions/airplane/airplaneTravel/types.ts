@@ -1,20 +1,14 @@
-import type { AirplaneTravel } from '@nosgestesclimat/core/features/airplane-travel/types/airplane-travel.type'
-import type { Airport } from '@nosgestesclimat/core/features/airplane-travel/types/airport.type'
+import type { PartialAirplaneTravel } from '@nosgestesclimat/core/features/airplane-travel/types/airplane-travel.type'
 
 export type {
   AirplaneTravel,
   AirplaneTravelType,
+  PartialAirplaneTravel,
 } from '@nosgestesclimat/core/features/airplane-travel/types/airplane-travel.type'
 
-export type PartialAirplaneTravel = Omit<
-  AirplaneTravel,
-  'departure' | 'destination'
-> & {
-  departure: Airport | null
-  destination: Airport | null
-}
-
 export type AirplaneTravelMode = 'edit' | 'minified'
+
+export type AirplaneTravelFocusTarget = 'firstField' | 'editButton'
 
 export type AirplaneTravels = PartialAirplaneTravel[]
 
@@ -30,7 +24,5 @@ export interface AirplaneTravelProps {
   onChange: (travel: PartialAirplaneTravel) => void
   onModeChange: (mode: AirplaneTravelMode) => void
   onRemove?: (id: string) => void
-  shouldFocus?: boolean
-  onFocusConsumed?: () => void
   className?: string
 }

@@ -4,13 +4,25 @@ import Button from '@/design-system/buttons/Button'
 import { useClientTranslation } from '@/hooks/useClientTranslation'
 import { cn } from 'cn'
 import { Plus } from 'lucide-react'
+import { toast } from 'sonner'
 
 import AirplaneTravel from './AirplaneTravel'
+import { AirplaneTravelFocusProvider } from './airplaneTravelList/contexts/AirplaneTravelFocusContext'
 import { useAirplaneTravelList } from './airplaneTravelList/hooks/useAirplaneTravelList'
 import type { AirplaneTravelListProps } from './airplaneTravelList/types'
 
-export default function AirplaneTravelList({
-  initialTravels,
+const TOAST_DISPLAY_DURATION = 5_000
+
+export default function AirplaneTravelList(props: AirplaneTravelListProps) {
+  return (
+    <AirplaneTravelFocusProvider>
+      <AirplaneTravelListContent {...props} />
+    </AirplaneTravelFocusProvider>
+  )
+}
+
+function AirplaneTravelListContent({
+  travels: controlledTravels,
   onChange,
   className,
 }: AirplaneTravelListProps) {
@@ -18,18 +30,23 @@ export default function AirplaneTravelList({
   const {
     travels,
     modes,
-    focusTravelId,
     canAddTravel,
     addTravel,
     changeTravel,
     changeMode,
-    consumeFocus,
     removeTravel,
-  } = useAirplaneTravelList({ initialTravels, onChange })
+  } = useAirplaneTravelList({ travels: controlledTravels, onChange })
+
+  const handleRemove = (id: string) => {
+    removeTravel(id)
+    toast.success(t('airplaneTravel.removeSuccess', 'Voyage supprimé'), {
+      duration: TOAST_DISPLAY_DURATION,
+    })
+  }
 
   return (
-    <div className={cn('flex flex-col gap-8', className)}>
-      <ul className="flex list-none flex-col gap-6 p-0">
+    <div className={cn('flex w-full flex-col gap-8', className)}>
+      <ul className="flex w-full list-none flex-col gap-6 p-0">
         {travels.map((travel, index) => (
           <li key={travel.id}>
             <AirplaneTravel
@@ -40,9 +57,7 @@ export default function AirplaneTravelList({
               })}
               onChange={changeTravel}
               onModeChange={(mode) => changeMode(travel.id, mode)}
-              onRemove={travels.length > 1 ? removeTravel : undefined}
-              shouldFocus={focusTravelId === travel.id}
-              onFocusConsumed={() => consumeFocus(travel.id)}
+              onRemove={travels.length > 1 ? handleRemove : undefined}
             />
           </li>
         ))}

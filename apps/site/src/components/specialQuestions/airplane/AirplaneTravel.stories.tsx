@@ -6,11 +6,10 @@ import AirplaneTravel from './AirplaneTravel'
 import {
   COMPLETE_TRAVEL,
   EMPTY_TRAVEL,
-} from './airplaneTravel/fixtures'
-import type {
-  AirplaneTravelMode,
-  PartialAirplaneTravel,
-} from './airplaneTravel/types'
+} from '@nosgestesclimat/core/features/airplane-travel/fixtures'
+import type { PartialAirplaneTravel } from '@nosgestesclimat/core/features/airplane-travel/types/airplane-travel.type'
+
+import type { AirplaneTravelMode } from './airplaneTravel/types'
 
 interface AirplaneTravelControllerProps {
   initialTravel: PartialAirplaneTravel

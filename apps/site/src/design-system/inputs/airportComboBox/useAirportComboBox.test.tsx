@@ -1,5 +1,9 @@
 import { AirportDataLoadError } from '@nosgestesclimat/core/features/airplane-travel/errors/airport-data-load.error'
 import { AirportSearchError } from '@nosgestesclimat/core/features/airplane-travel/errors/airport-search.error'
+import {
+  CDG,
+  LHR,
+} from '@nosgestesclimat/core/features/airplane-travel/fixtures'
 import type * as AirportSearchService from '@nosgestesclimat/core/features/airplane-travel/services/search-airports.service'
 import type { Airport } from '@nosgestesclimat/core/features/airplane-travel/types/airport.type'
 import { failure, success, type Result } from '@nosgestesclimat/core/lib/result'
@@ -7,7 +11,6 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, renderHook, waitFor } from '@testing-library/react'
 import type { PropsWithChildren } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { CDG, LHR } from '../__tests__/fixtures'
 import { getAirportLabel, useAirportComboBox } from './useAirportComboBox'
 
 const { searchAirportsMock } = vi.hoisted(() => ({
@@ -43,20 +46,13 @@ describe('useAirportComboBox', () => {
     searchAirportsMock.mockResolvedValue(success([CDG, LHR]))
   })
 
-  it('does not call the service on mount', () => {
+  it('searches only when the input has at least 2 characters', async () => {
     const { result } = renderHook(() => useAirportComboBox(), {
       wrapper: createWrapper(),
     })
 
+    act(() => result.current.handleInputValueChange('p'))
     expect(searchAirportsMock).not.toHaveBeenCalled()
-    expect(result.current.loadError).toBe(false)
-    expect(result.current.isBusy).toBe(false)
-  })
-
-  it('calls the service on the first valid search', async () => {
-    const { result } = renderHook(() => useAirportComboBox(), {
-      wrapper: createWrapper(),
-    })
 
     act(() => result.current.handleInputValueChange('pa'))
 
@@ -98,7 +94,7 @@ describe('useAirportComboBox', () => {
     expect(result.current.results).toEqual([LHR])
   })
 
-  it('clears results when the input goes back to the selected label', async () => {
+  it('clears results when the input is selected, emptied or the popup closes', async () => {
     const { result } = renderHook(() => useAirportComboBox(), {
       wrapper: createWrapper(),
     })
@@ -113,34 +109,14 @@ describe('useAirportComboBox', () => {
     expect(result.current.results).toEqual([])
     expect(result.current.canSearch).toBe(false)
     expect(result.current.isBusy).toBe(false)
-  })
-
-  it('clears results without searching when the input is emptied', async () => {
-    const { result } = renderHook(() => useAirportComboBox(), {
-      wrapper: createWrapper(),
-    })
-
-    act(() => result.current.handleInputValueChange('paris'))
-    await waitFor(() => expect(result.current.results).toEqual([CDG, LHR]))
 
     act(() => result.current.handleInputValueChange(''))
 
     expect(result.current.results).toEqual([])
     expect(result.current.canSearch).toBe(false)
-    expect(result.current.isBusy).toBe(false)
     expect(searchAirportsMock).toHaveBeenCalledTimes(1)
-  })
 
-  it('restores the selected label when the popup closes', () => {
-    const { result } = renderHook(() => useAirportComboBox(), {
-      wrapper: createWrapper(),
-    })
-
-    act(() => result.current.handleValueChange(CDG))
     act(() => result.current.handleInputValueChange('lond'))
-
-    expect(result.current.inputValue).toBe('lond')
-
     act(() => result.current.handleOpenChange(false))
 
     expect(result.current.inputValue).toBe(getAirportLabel(CDG))
@@ -158,10 +134,12 @@ describe('useAirportComboBox', () => {
     expect(result.current.results).toEqual([CDG])
   })
 
-  it('sets loadError when the library cannot be loaded', async () => {
-    searchAirportsMock.mockResolvedValueOnce(
-      failure(new AirportDataLoadError(new Error('Import failed')))
-    )
+  it('sets loadError when the library cannot be loaded and retries on a new search', async () => {
+    searchAirportsMock
+      .mockResolvedValueOnce(
+        failure(new AirportDataLoadError(new Error('Import failed')))
+      )
+      .mockResolvedValueOnce(success([CDG]))
 
     const { result } = renderHook(() => useAirportComboBox(), {
       wrapper: createWrapper(),
@@ -176,21 +154,6 @@ describe('useAirportComboBox', () => {
     expect(result.current.isOpen).toBe(true)
     expect(result.current.results).toEqual([])
     expect(result.current.isBusy).toBe(false)
-  })
-
-  it('clears loadError and retries on a new search attempt', async () => {
-    searchAirportsMock
-      .mockResolvedValueOnce(
-        failure(new AirportDataLoadError(new Error('Import failed')))
-      )
-      .mockResolvedValueOnce(success([CDG]))
-
-    const { result } = renderHook(() => useAirportComboBox(), {
-      wrapper: createWrapper(),
-    })
-
-    act(() => result.current.handleInputValueChange('pa'))
-    await waitFor(() => expect(result.current.loadError).toBe(true))
 
     act(() => result.current.handleInputValueChange('paris'))
 

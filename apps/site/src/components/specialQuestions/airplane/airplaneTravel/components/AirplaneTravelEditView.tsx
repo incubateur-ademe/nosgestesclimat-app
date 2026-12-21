@@ -4,16 +4,19 @@ import Button from '@/design-system/buttons/Button'
 import AirportComboBox from '@/design-system/inputs/AirportComboBox'
 import { useClientTranslation } from '@/hooks/useClientTranslation'
 import { MIN_AIRPLANE_TRAVEL_COUNT } from '@nosgestesclimat/core/features/airplane-travel/constants/airplane-travel'
-import type { AirplaneTravelType } from '@nosgestesclimat/core/features/airplane-travel/types/airplane-travel.type'
+import type {
+  AirplaneTravelType,
+  PartialAirplaneTravel,
+} from '@nosgestesclimat/core/features/airplane-travel/types/airplane-travel.type'
 import type { Airport } from '@nosgestesclimat/core/features/airplane-travel/types/airport.type'
 import { cn } from 'cn'
 import { Minus, Plus } from 'lucide-react'
-import { useId } from 'react'
-import type { PartialAirplaneTravel } from '../types'
+import { useId, type Ref } from 'react'
 
 interface AirplaneTravelEditViewProps {
   travel: PartialAirplaneTravel
   isDisplayingAllFields: boolean
+  departureInputRef?: Ref<HTMLInputElement>
   onDepartureChange: (airport: Airport | null) => void
   onDestinationChange: (airport: Airport | null) => void
   onTypeChange: (type: AirplaneTravelType) => void
@@ -24,6 +27,7 @@ interface AirplaneTravelEditViewProps {
 export default function AirplaneTravelEditView({
   travel,
   isDisplayingAllFields,
+  departureInputRef,
   onDepartureChange,
   onDestinationChange,
   onTypeChange,
@@ -46,10 +50,11 @@ export default function AirplaneTravelEditView({
   const typeInputName = `airplane-travel-type-${id}`
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex w-full flex-col gap-4">
       <div className="grid gap-6 sm:grid-cols-2">
         <AirportComboBox
           key={`${travel.id}-departure`}
+          inputRef={departureInputRef}
           name={`${travel.id}-departure`}
           label={t('airplaneTravel.departure.label', 'Aéroport de départ')}
           defaultValue={travel.departure}

@@ -9,6 +9,7 @@ import {
   answerQuestion as writeAnswer,
   dismissNotification as writeDismissNotification,
   foldQuestions as writeFoldQuestions,
+  unfoldQuestions as writeUnfoldQuestions,
   type SimulationBase,
   type SimulationUpdate,
 } from './answers/writeAnswers.ts'
@@ -106,6 +107,10 @@ export function createSimulator(options: SimulatorOptions) {
     /** Move past questions without answering them. */
     foldQuestions: (names: DottedName[]) => {
       commit(writeFoldQuestions(state.foldedSteps, names))
+    },
+    /** Remove questions from foldedSteps so they are asked again. */
+    unfoldQuestions: (names: DottedName[]) => {
+      commit(writeUnfoldQuestions(state.foldedSteps, names))
     },
     /** Silence a notification in the current situation without folding. */
     dismissNotification: (name: DottedName) => {

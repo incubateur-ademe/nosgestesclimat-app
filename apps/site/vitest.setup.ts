@@ -108,6 +108,15 @@ vi.stubGlobal('jest', {
   advanceTimersByTime: vi.advanceTimersByTime.bind(vi),
 })
 
+vi.stubGlobal(
+  'ResizeObserver',
+  class {
+    observe = vi.fn()
+    unobserve = vi.fn()
+    disconnect = vi.fn()
+  }
+)
+
 // Setup MSW
 beforeAll(() => {
   mswServer.listen({

@@ -1518,6 +1518,7 @@ entries:
   airplaneTravel.destination.label: Aéroport de destination
   airplaneTravel.edit: Modifier
   airplaneTravel.remove: Supprimer
+  airplaneTravel.removeSuccess: Voyage supprimé
   airplaneTravel.route.direction: vers
   airplaneTravel.summary_many: '{{tripType}} · {{count}} fois'
   airplaneTravel.summary_one: '{{tripType}} · {{count}} fois'
@@ -1525,10 +1526,12 @@ entries:
   airplaneTravel.type.label: Type de voyage
   airplaneTravel.type.oneWay: Aller simple
   airplaneTravel.type.oneWaySummary: Aller simple
-  airplaneTravel.type.roundTrip: Aller retour
+  airplaneTravel.type.roundTrip: Aller-retour
   airplaneTravel.type.roundTripSummary: Aller-retour
   airplaneTravelList.add: Ajouter un voyage
   airplaneTravelList.title: Voyage {{number}}
+  airplaneTravelQuestion.annual.description: Ajoutez vos voyages en avion effectués sur l’année. Les distances sont calculées à partir des aéroports de départ et d’arrivée.
+  airplaneTravelQuestion.annual.label: Quels vols personnels avez-vous pris au cours des 12 derniers mois ?
   actions.components.actionCard.highlighted.rank.first: 1re action
   actions.components.actionCard.highlighted.rank.second: 2e action
   actions.components.actionCard.highlighted.rank.third: 3e action
@@ -1536,3 +1539,4 @@ entries:
   '{1}': 1re action
   '{2}': 2e action
   '{3}': 3e action
+  airplaneTravel.summary: '{{tripType}} · {{count}} fois'

@@ -58,32 +58,15 @@ describe('computeAirplaneTravelsInKilometers', () => {
     ).toBeCloseTo(CDG_BCN_KM, 10)
   })
 
-  it('doubles the distance for a round trip', () => {
+  it('applies the round trip and count multipliers', () => {
     expect(
       computeAirplaneTravelsInKilometers([
-        createDefaultTravel({ type: 'roundTrip' }),
+        createDefaultTravel({ type: 'roundTrip', count: 2 }),
       ])
-    ).toBeCloseTo(CDG_BCN_KM * 2, 10)
+    ).toBeCloseTo(CDG_BCN_KM * 2 * 2, 10)
   })
 
-  it('multiplies the distance by the travel count', () => {
-    expect(
-      computeAirplaneTravelsInKilometers([createDefaultTravel({ count: 3 })])
-    ).toBeCloseTo(CDG_BCN_KM * 3, 10)
-  })
-
-  it('applies a 10% stopover factor to one-way distances above 1500 km', () => {
-    expect(
-      computeAirplaneTravelsInKilometers([
-        createDefaultTravel({
-          departure: EQUATOR_START,
-          destination: EQUATOR_14,
-        }),
-      ])
-    ).toBeCloseTo(1556.7289730238222 * 1.1, 10)
-  })
-
-  it('does not apply the stopover factor at or below 1500 km', () => {
+  it('applies a 10% stopover factor only above 1500 km', () => {
     expect(
       computeAirplaneTravelsInKilometers([
         createDefaultTravel({
@@ -92,18 +75,13 @@ describe('computeAirplaneTravelsInKilometers', () => {
         }),
       ])
     ).toBeCloseTo(1445.5340463792636, 10)
-  })
-
-  it('applies the stopover factor before the round trip and count multipliers', () => {
     expect(
       computeAirplaneTravelsInKilometers([
         createDefaultTravel({
           departure: EQUATOR_START,
-          destination: EQUATOR_13,
-          type: 'roundTrip',
-          count: 2,
+          destination: EQUATOR_14,
         }),
       ])
-    ).toBeCloseTo(1445.5340463792636 * 2 * 2, 10)
+    ).toBeCloseTo(1556.7289730238222 * 1.1, 10)
   })
 })

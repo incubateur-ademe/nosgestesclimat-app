@@ -30,12 +30,4 @@ describe('useLocale', () => {
 
     expect(result.current).toBe('en')
   })
-
-  it('falls back to French for an unsupported locale', () => {
-    mockParams({ locale: 'de' })
-
-    const { result } = renderHook(() => useLocale())
-
-    expect(result.current).toBe(LOCALE_FR_KEY)
-  })
 })

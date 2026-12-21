@@ -1,13 +1,17 @@
+import type { PartialAirplaneTravel } from '@nosgestesclimat/core/features/airplane-travel/types/airplane-travel.type'
 import { act, renderHook } from '@testing-library/react'
+import { useState } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 
 import {
   BCN,
   CDG,
   createAirplaneTravel as createTravel,
-} from '../../../airplaneTravel/fixtures'
-
-import type { PartialAirplaneTravel } from '../../../airplaneTravel/types'
+} from '@nosgestesclimat/core/features/airplane-travel/fixtures'
+import {
+  AirplaneTravelFocusProvider,
+  useAirplaneTravelListFocusContext,
+} from '../../contexts/AirplaneTravelFocusContext'
 import { useAirplaneTravelList } from '../useAirplaneTravelList'
 
 const COMPLETE_TRAVEL: PartialAirplaneTravel = createTravel({
@@ -16,11 +20,46 @@ const COMPLETE_TRAVEL: PartialAirplaneTravel = createTravel({
   destination: BCN,
 })
 
-const EMPTY_TRAVEL: PartialAirplaneTravel = createTravel({ id: 'travel-empty' })
+const EMPTY_TRAVEL: PartialAirplaneTravel = createTravel({
+  id: 'travel-empty',
+})
+
+const SECOND_COMPLETE_TRAVEL = createTravel({
+  id: 'travel-complete-2',
+  departure: CDG,
+  destination: BCN,
+})
+
+function useTravelStateHarness({
+  initialTravels = [],
+  onChange = vi.fn(),
+}: {
+  initialTravels?: PartialAirplaneTravel[]
+  onChange?: (travels: PartialAirplaneTravel[]) => void
+} = {}) {
+  const [travels, setTravels] = useState(initialTravels)
+  const { focusRequest } = useAirplaneTravelListFocusContext()
+
+  return {
+    ...useAirplaneTravelList({
+      travels,
+      onChange: (nextTravels) => {
+        onChange(nextTravels)
+        setTravels(nextTravels)
+      },
+    }),
+    focusRequest,
+  }
+}
+
+const renderHookWithFocusProvider = <Result,>(hook: () => Result) =>
+  renderHook(hook, { wrapper: AirplaneTravelFocusProvider })
 
 describe('useAirplaneTravelList', () => {
   it('starts with one empty edit travel and disables adding', () => {
-    const { result } = renderHook(() => useAirplaneTravelList())
+    const { result } = renderHookWithFocusProvider(() =>
+      useTravelStateHarness()
+    )
 
     expect(result.current.travels).toHaveLength(1)
     expect(result.current.travels[0]).toMatchObject({
@@ -33,46 +72,78 @@ describe('useAirplaneTravelList', () => {
     expect(result.current.canAddTravel).toBe(false)
   })
 
-  it('starts provided complete travels in minified mode and allows adding', () => {
-    const { result } = renderHook(() =>
-      useAirplaneTravelList({ initialTravels: [COMPLETE_TRAVEL] })
+  it('derives the initial mode of provided travels from their completeness', () => {
+    const singleComplete = renderHookWithFocusProvider(() =>
+      useTravelStateHarness({ initialTravels: [COMPLETE_TRAVEL] })
     )
-
-    expect(result.current.modes['travel-complete']).toBe('minified')
-    expect(result.current.canAddTravel).toBe(true)
-  })
-
-  it('keeps provided incomplete travels in edit mode', () => {
-    const { result } = renderHook(() =>
-      useAirplaneTravelList({ initialTravels: [EMPTY_TRAVEL] })
+    expect(singleComplete.result.current.modes['travel-complete']).toBe(
+      'minified'
     )
+    expect(singleComplete.result.current.canAddTravel).toBe(true)
+    singleComplete.unmount()
 
-    expect(result.current.modes['travel-empty']).toBe('edit')
-    expect(result.current.canAddTravel).toBe(false)
-  })
-
-  it('updates a travel and notifies without exposing modes', () => {
-    const onChange = vi.fn()
-    const { result } = renderHook(() =>
-      useAirplaneTravelList({
-        initialTravels: [COMPLETE_TRAVEL],
-        onChange,
+    const severalComplete = renderHookWithFocusProvider(() =>
+      useTravelStateHarness({
+        initialTravels: [COMPLETE_TRAVEL, SECOND_COMPLETE_TRAVEL],
       })
+    )
+    expect(severalComplete.result.current.modes['travel-complete']).toBe(
+      'minified'
+    )
+    expect(severalComplete.result.current.modes['travel-complete-2']).toBe(
+      'minified'
+    )
+    expect(severalComplete.result.current.canAddTravel).toBe(true)
+    severalComplete.unmount()
+
+    const incomplete = renderHookWithFocusProvider(() =>
+      useTravelStateHarness({ initialTravels: [EMPTY_TRAVEL] })
+    )
+    expect(incomplete.result.current.modes['travel-empty']).toBe('edit')
+    expect(incomplete.result.current.canAddTravel).toBe(false)
+  })
+
+  it('keeps an incomplete travel in edit mode once completed after mount', () => {
+    const { result } = renderHookWithFocusProvider(() =>
+      useTravelStateHarness({
+        initialTravels: [COMPLETE_TRAVEL, EMPTY_TRAVEL],
+      })
+    )
+
+    expect(result.current.modes[EMPTY_TRAVEL.id]).toBe('edit')
+
+    const completedTravel = {
+      ...EMPTY_TRAVEL,
+      departure: CDG,
+      destination: BCN,
+    }
+
+    act(() => result.current.changeTravel(completedTravel))
+
+    expect(result.current.modes[EMPTY_TRAVEL.id]).toBe('edit')
+  })
+
+  it('updates a travel, keeps it in edit mode and notifies', () => {
+    const onChange = vi.fn()
+    const { result } = renderHookWithFocusProvider(() =>
+      useTravelStateHarness({ initialTravels: [COMPLETE_TRAVEL], onChange })
     )
 
     const updatedTravel = { ...COMPLETE_TRAVEL, count: 3 }
 
+    act(() => result.current.changeMode('travel-complete', 'edit'))
     act(() => result.current.changeTravel(updatedTravel))
 
     expect(result.current.travels).toEqual([updatedTravel])
+    expect(result.current.modes['travel-complete']).toBe('edit')
     expect(onChange).toHaveBeenCalledWith([updatedTravel])
   })
 
-  it('changes the mode of a travel without notifying', () => {
+  it('changes the mode of a travel and requests focus when leaving minified mode', () => {
     const onChange = vi.fn()
-    const { result } = renderHook(() =>
-      useAirplaneTravelList({
-        initialTravels: [COMPLETE_TRAVEL],
+    const { result } = renderHookWithFocusProvider(() =>
+      useTravelStateHarness({
+        initialTravels: [COMPLETE_TRAVEL, SECOND_COMPLETE_TRAVEL],
         onChange,
       })
     )
@@ -80,16 +151,24 @@ describe('useAirplaneTravelList', () => {
     act(() => result.current.changeMode('travel-complete', 'edit'))
 
     expect(result.current.modes['travel-complete']).toBe('edit')
+    expect(result.current.modes['travel-complete-2']).toBe('minified')
+    expect(result.current.focusRequest).toEqual({
+      travelId: 'travel-complete',
+      target: 'firstField',
+    })
     expect(onChange).not.toHaveBeenCalled()
+
+    const alreadyEdit = renderHookWithFocusProvider(() =>
+      useTravelStateHarness({ initialTravels: [EMPTY_TRAVEL] })
+    )
+    act(() => alreadyEdit.result.current.changeMode('travel-empty', 'edit'))
+    expect(alreadyEdit.result.current.focusRequest).toBeNull()
   })
 
   it('adds an empty edit travel and minifies the existing ones', () => {
     const onChange = vi.fn()
-    const { result } = renderHook(() =>
-      useAirplaneTravelList({
-        initialTravels: [COMPLETE_TRAVEL],
-        onChange,
-      })
+    const { result } = renderHookWithFocusProvider(() =>
+      useTravelStateHarness({ initialTravels: [COMPLETE_TRAVEL], onChange })
     )
 
     act(() => result.current.addTravel())
@@ -105,7 +184,10 @@ describe('useAirplaneTravelList', () => {
     expect(result.current.modes['travel-complete']).toBe('minified')
     expect(result.current.modes[result.current.travels[1].id]).toBe('edit')
     expect(result.current.canAddTravel).toBe(false)
-    expect(result.current.focusTravelId).toBe(result.current.travels[1].id)
+    expect(result.current.focusRequest).toEqual({
+      travelId: result.current.travels[1].id,
+      target: 'firstField',
+    })
     expect(onChange).toHaveBeenCalledWith(result.current.travels)
   })
 
@@ -115,8 +197,8 @@ describe('useAirplaneTravelList', () => {
       departure: CDG,
       destination: BCN,
     })
-    const { result } = renderHook(() =>
-      useAirplaneTravelList({
+    const { result } = renderHookWithFocusProvider(() =>
+      useTravelStateHarness({
         initialTravels: [COMPLETE_TRAVEL, travelWithLengthId],
       })
     )
@@ -130,62 +212,10 @@ describe('useAirplaneTravelList', () => {
     ])
   })
 
-  it('requests focus when a complete travel switches from minified to edit', () => {
-    const { result } = renderHook(() =>
-      useAirplaneTravelList({ initialTravels: [COMPLETE_TRAVEL] })
-    )
-
-    expect(result.current.focusTravelId).toBeNull()
-
-    act(() => result.current.changeMode('travel-complete', 'edit'))
-
-    expect(result.current.focusTravelId).toBe('travel-complete')
-  })
-
-  it('does not request focus when an already edit travel is set to edit', () => {
-    const { result } = renderHook(() =>
-      useAirplaneTravelList({ initialTravels: [EMPTY_TRAVEL] })
-    )
-
-    act(() => result.current.changeMode('travel-empty', 'edit'))
-    expect(result.current.focusTravelId).toBeNull()
-  })
-
-  it('clears a pending focus request when the travel returns to minified', () => {
-    const { result } = renderHook(() =>
-      useAirplaneTravelList({ initialTravels: [COMPLETE_TRAVEL] })
-    )
-
-    act(() => result.current.changeMode('travel-complete', 'edit'))
-    act(() => result.current.changeMode('travel-complete', 'minified'))
-
-    expect(result.current.focusTravelId).toBeNull()
-  })
-
-  it('consumes a focus request only for the matching travel', () => {
-    const otherTravel = createTravel({
-      id: 'travel-other',
-      departure: CDG,
-      destination: BCN,
-    })
-    const { result } = renderHook(() =>
-      useAirplaneTravelList({
-        initialTravels: [COMPLETE_TRAVEL, otherTravel],
-      })
-    )
-
-    act(() => result.current.changeMode('travel-complete', 'edit'))
-    act(() => result.current.consumeFocus('travel-other'))
-    expect(result.current.focusTravelId).toBe('travel-complete')
-
-    act(() => result.current.consumeFocus('travel-complete'))
-    expect(result.current.focusTravelId).toBeNull()
-  })
-
   it('ignores adding when a travel is incomplete', () => {
     const onChange = vi.fn()
-    const { result } = renderHook(() =>
-      useAirplaneTravelList({
+    const { result } = renderHookWithFocusProvider(() =>
+      useTravelStateHarness({
         initialTravels: [COMPLETE_TRAVEL, EMPTY_TRAVEL],
         onChange,
       })
@@ -197,15 +227,15 @@ describe('useAirplaneTravelList', () => {
     expect(onChange).not.toHaveBeenCalled()
   })
 
-  it('removes a travel and its mode, then notifies', () => {
+  it('removes a travel and its mode, then ignores removing the last one', () => {
     const onChange = vi.fn()
     const secondTravel = createTravel({
       id: 'travel-second',
       departure: CDG,
       destination: BCN,
     })
-    const { result } = renderHook(() =>
-      useAirplaneTravelList({
+    const { result } = renderHookWithFocusProvider(() =>
+      useTravelStateHarness({
         initialTravels: [COMPLETE_TRAVEL, secondTravel],
         onChange,
       })
@@ -215,21 +245,80 @@ describe('useAirplaneTravelList', () => {
 
     expect(result.current.travels).toEqual([secondTravel])
     expect(result.current.modes).toEqual({ 'travel-second': 'minified' })
+    expect(result.current.focusRequest).toEqual({
+      travelId: 'travel-second',
+      target: 'editButton',
+    })
     expect(onChange).toHaveBeenCalledWith([secondTravel])
+
+    act(() => result.current.removeTravel('travel-second'))
+
+    expect(result.current.travels).toEqual([secondTravel])
+    expect(result.current.focusRequest).toEqual({
+      travelId: 'travel-second',
+      target: 'editButton',
+    })
+    expect(onChange).toHaveBeenCalledTimes(1)
   })
 
-  it('ignores removing the last remaining travel', () => {
-    const onChange = vi.fn()
-    const { result } = renderHook(() =>
-      useAirplaneTravelList({
-        initialTravels: [COMPLETE_TRAVEL],
-        onChange,
+  it('focuses the next minified travel when removing one from the list', () => {
+    const thirdTravel = createTravel({
+      id: 'travel-third',
+      departure: CDG,
+      destination: BCN,
+    })
+    const { result } = renderHookWithFocusProvider(() =>
+      useTravelStateHarness({
+        initialTravels: [COMPLETE_TRAVEL, SECOND_COMPLETE_TRAVEL, thirdTravel],
       })
     )
 
     act(() => result.current.removeTravel('travel-complete'))
 
-    expect(result.current.travels).toEqual([COMPLETE_TRAVEL])
-    expect(onChange).not.toHaveBeenCalled()
+    expect(result.current.focusRequest).toEqual({
+      travelId: 'travel-complete-2',
+      target: 'editButton',
+    })
+  })
+
+  it('focuses the previous minified travel when removing the last travel', () => {
+    const thirdTravel = createTravel({
+      id: 'travel-third',
+      departure: CDG,
+      destination: BCN,
+    })
+    const { result } = renderHookWithFocusProvider(() =>
+      useTravelStateHarness({
+        initialTravels: [COMPLETE_TRAVEL, SECOND_COMPLETE_TRAVEL, thirdTravel],
+      })
+    )
+
+    act(() => result.current.removeTravel('travel-third'))
+
+    expect(result.current.focusRequest).toEqual({
+      travelId: 'travel-complete-2',
+      target: 'editButton',
+    })
+  })
+
+  it('focuses the first field of an edit-mode neighbor when removing a travel', () => {
+    const thirdTravel = createTravel({
+      id: 'travel-third',
+      departure: CDG,
+      destination: BCN,
+    })
+    const { result } = renderHookWithFocusProvider(() =>
+      useTravelStateHarness({
+        initialTravels: [COMPLETE_TRAVEL, SECOND_COMPLETE_TRAVEL, thirdTravel],
+      })
+    )
+
+    act(() => result.current.changeMode('travel-complete-2', 'edit'))
+    act(() => result.current.removeTravel('travel-complete'))
+
+    expect(result.current.focusRequest).toEqual({
+      travelId: 'travel-complete-2',
+      target: 'firstField',
+    })
   })
 })
