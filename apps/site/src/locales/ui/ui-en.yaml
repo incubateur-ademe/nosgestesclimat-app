@@ -2327,3 +2327,7 @@ entries:
   stats.impact_matrix.description: Please refer to our <2>impact matrix</2> to find out about <5>our usage and impact indicators</5>.
   stats.impact_matrix.description.lock: Consultez notre <2>matrice d'impact</2> afin de prendre connaissance de <5>nos indicateurs d’usage et d’impact</5>.
   Le saviez-vous ?: Did you know?
+  iframe.ios.openInBrowser.cta: Open ‘Nos Gestes Climat’ in your browser
+  iframe.ios.openInBrowser.cta.lock: Ouvrir Nos Gestes Climat dans le navigateur
+  iframe.ios.openInBrowser.desc: Are you having trouble with the integrated version of Nos Gestes Climat?
+  iframe.ios.openInBrowser.desc.lock: Vous rencontrez des difficultés avec la version intégrée de Nos Gestes Climat ?

@@ -1510,3 +1510,8 @@ entries:
   actions.components.actionCard.highlighted.rank.second: 2e action
   actions.components.actionCard.highlighted.rank.third: 3e action
   actions.components.actionCard.highlighted.shortLink: Voir
+  '{1}': 1re action
+  '{2}': 2e action
+  '{3}': 3e action
+  iframe.ios.openInBrowser.cta: Ouvrir Nos Gestes Climat dans le navigateur
+  iframe.ios.openInBrowser.desc: Vous rencontrez des difficultés avec la version intégrée de Nos Gestes Climat ?

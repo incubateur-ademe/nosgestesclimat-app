@@ -72,9 +72,12 @@ export const IframeOptionsProvider = ({
         />
       ) : (
         <>
-          <Suspense fallback={null}>
-            <IOSRedirectBanner isIframe={isIframe} />
-          </Suspense>
+          {isFrame && (
+            <Suspense fallback={null}>
+              <IOSRedirectBanner />
+            </Suspense>
+          )}
+
           {children}
         </>
       )}
