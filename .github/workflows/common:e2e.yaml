@@ -1,13 +1,62 @@
 name: E2E
 
-on: [pull_request]
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
 
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
 jobs:
+  changes:
+    name: Detect changes
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: read
+    outputs:
+      e2e: ${{ steps.filter.outputs.app == 'true' || steps.filter.outputs.e2e == 'true' || steps.filter.outputs.ci == 'true' }}
+    steps:
+      - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
+        id: filter
+        with:
+          predicate-quantifier: every
+          filters: |
+            app:
+              - '**'
+              - '!**/*.md'
+              - '!LICENSE'
+              - '!.github/**'
+              - '!.vscode/**'
+              - '!.devcontainer/**'
+              - '!.husky/**'
+              - '!.worktreeinclude'
+              - '!infra/**'
+              - '!waf/**'
+              - '!eslint.config.js'
+              - '!knip.json'
+              - '!**/__tests__/**'
+              - '!**/*.{spec,test}.{ts,tsx}'
+              - '!**/vitest.*'
+              - '!**/*.stories.tsx'
+              - '!**/.storybook/**'
+            e2e:
+              - 'apps/e2e/**'
+              - '!**/*.md'
+            ci:
+              - '.github/{actions/**,scripts/**,e2e-local.env,workflows/common:e2e.yaml}'
+
   build:
     name: Build site
+    needs: changes
+    # A skipped job counts as passed for required checks: if the change
+    # detection fails, everything runs.
+    if: >-
+      !cancelled() && !github.event.pull_request.draft &&
+      (needs.changes.result != 'success' || needs.changes.outputs.e2e == 'true')
     runs-on: ubuntu-latest
     # CMS_URL/CMS_TOKEN (prerender CMS) viennent de l'env 'Test E2E'.
     environment: Test E2E
@@ -63,26 +112,26 @@ jobs:
           include-hidden-files: true
           retention-days: 1
 
-  e2e-tests:
-    name: ${{ matrix.project }}
-    needs: build
+  # Two named jobs instead of a matrix: a skipped matrix job reports a
+  # `matrix.project` check, never the required `Chrome` and `Firefox`.
+  chrome:
+    name: Chrome
+    needs: [changes, build]
+    if: &e2e-if >-
+      !cancelled() && !github.event.pull_request.draft &&
+      (needs.changes.result != 'success' || needs.changes.outputs.e2e == 'true')
     runs-on: ubuntu-latest
     # CMS_URL/CMS_TOKEN (pages dynamiques du site au runtime) — env 'Test E2E'.
     environment: Test E2E
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - project: Chrome
-            browser: chromium
-          - project: Firefox
-            browser: firefox
+    env:
+      PROJECT: Chrome
+      BROWSER: chromium
 
     # Local stacks, no devcontainer: postgres and redis run as native GitHub
     # Actions services. Playwright starts the mock server, then its globalSetup
     # (apps/e2e/stack) one database, API server, site and worker per worker.
     # Playwright browsers stay on the host.
-    services:
+    services: &e2e-services
       postgres:
         image: postgres:15
         env:
@@ -102,13 +151,21 @@ jobs:
           --health-cmd "redis-cli ping" --health-interval 5s
           --health-timeout 5s --health-retries 5
 
-    steps:
+    steps: &e2e-steps
+      # Runs even when the build failed, so the required check fails instead
+      # of being skipped (a skipped check passes).
+      - name: Require a successful build
+        if: needs.build.result != 'success'
+        run: |
+          echo "::error::Build site ended with '${{ needs.build.result }}'"
+          exit 1
+
       - uses: actions/checkout@v7
 
       - name: Setup Playwright
         uses: ./.github/actions/setup-playwright
         with:
-          browser: ${{ matrix.browser }}
+          browser: ${{ env.BROWSER }}
 
       - name: Download build
         uses: actions/download-artifact@v8
@@ -116,7 +173,7 @@ jobs:
           name: next-build
           path: apps/site/.next
 
-      - name: Run E2E tests (${{ matrix.project }})
+      - name: Run E2E tests (${{ env.PROJECT }})
         working-directory: apps/e2e
         env:
           # Postgres instance of the per-worker databases (ngc_e2e_<i>, created
@@ -130,28 +187,40 @@ jobs:
           SESSION_ENCRYPTION_KEY: ${{ secrets.E2E_SESSION_KEY }}
           E2E_MAILBOX_STUB_URL: http://localhost:3002
           CI: 'true'
-        run: pnpm playwright test --project="${{ matrix.project }}"
+        run: pnpm playwright test --project="$PROJECT"
 
       - name: Upload blob report
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && needs.build.result == 'success' }}
         uses: actions/upload-artifact@v7
         with:
-          name: blob-report-${{ matrix.project }}
+          name: blob-report-${{ env.PROJECT }}
           path: apps/e2e/blob-report
           retention-days: 1
 
       - name: Upload logs
-        if: ${{ failure() }}
+        if: ${{ failure() && needs.build.result == 'success' }}
         uses: actions/upload-artifact@v7
         with:
-          name: e2e-logs-${{ matrix.project }}
+          name: e2e-logs-${{ env.PROJECT }}
           path: apps/e2e/logs/
           retention-days: 7
 
+  firefox:
+    name: Firefox
+    needs: [changes, build]
+    if: *e2e-if
+    runs-on: ubuntu-latest
+    environment: Test E2E
+    env:
+      PROJECT: Firefox
+      BROWSER: firefox
+    services: *e2e-services
+    steps: *e2e-steps
+
   merge-reports:
-    # Skip if e2e-tests was skipped (build failed) — nothing to merge.
-    if: ${{ !cancelled() && needs.e2e-tests.result != 'skipped' }}
-    needs: e2e-tests
+    # Nothing to merge when the build did not succeed or the tests were skipped.
+    if: ${{ !cancelled() && needs.build.result == 'success' }}
+    needs: [build, chrome, firefox]
     runs-on: ubuntu-latest
     name: Merge reports
     defaults:
