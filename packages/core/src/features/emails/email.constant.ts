@@ -27,6 +27,8 @@ export const Attributes = {
   ORGANISATION_TYPE: 'ORGANISATION_TYPE',
   USER_ID: 'USER_ID',
   PRENOM: 'PRENOM',
+  /** Language of the user's last interaction with the app ('fr' or 'en'), used to target emails and automations */
+  LANGUAGE: 'LANGUAGE',
   OPT_IN: 'OPT_IN',
 } as const
 
@@ -101,8 +103,7 @@ export type TemplateIds = ValueOf<typeof TemplateIds>
 export type TemplateId = FrTemplateIds | EnTemplateIds
 
 export type GroupTemplateId =
-  | typeof FrTemplateIds.GROUP_CREATED
-  | typeof FrTemplateIds.GROUP_JOINED
+  typeof FrTemplateIds.GROUP_CREATED | typeof FrTemplateIds.GROUP_JOINED
 
 export const TRACKING_SOURCE = 'NGC'
 export const TRACKING_MEDIUM = 'email-automatise'
