@@ -102,6 +102,7 @@ const nextConfig = withMDX({
     authInterrupts: true,
     mdxRs: true,
     turbopackFileSystemCacheForBuild: false,
+    agentUpgrade: false,
   },
 
   webpack(config) {

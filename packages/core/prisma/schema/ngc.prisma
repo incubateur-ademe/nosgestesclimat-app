@@ -338,6 +338,7 @@ model Rule {
   description          String?
   evaluations          RuleEvaluation[]
   missingVariableOf    RuleEvaluationMissingVariable[]
+  actions              Action[]
 
   @@unique([name, appliesToWaterMetric])
   @@schema("ngc")

@@ -35,16 +35,15 @@ export function setChild(
       for (const c of mosaicChildren) children[c] = false
     }
     children[child] = value as boolean
-    if (value === false && mosaicChildren.every((c) => children[c] === false)) {
+    const hasSelectedChild = mosaicChildren.some((c) => children[c] === true)
+    if (value === false && !hasSelectedChild) {
       return {
         kind: 'selectMosaic',
         none: false,
         children: emptyChildren(mosaicChildren),
       }
     }
-    const none = mosaicChildren.some((c) => children[c] === true)
-      ? false
-      : answer.none
+    const none = hasSelectedChild ? false : answer.none
     return { kind: 'selectMosaic', none, children }
   }
 

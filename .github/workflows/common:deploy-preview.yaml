@@ -10,7 +10,49 @@ on:
         required: true
         type: number
 
+# Serializes the pushes and the manual redeploys of a PR without cancelling:
+# a cancelled run stops watching the Scalingo deployment, not the deployment.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || inputs.pr_number }}
+  cancel-in-progress: false
+
 jobs:
+  changes:
+    name: Detect changes
+    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request'
+    permissions:
+      pull-requests: read
+    outputs:
+      app: ${{ steps.filter.outputs.app == 'true' || steps.filter.outputs.ci == 'true' }}
+    steps:
+      - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
+        id: filter
+        with:
+          predicate-quantifier: every
+          filters: |
+            app:
+              - '**'
+              - '!**/*.md'
+              - '!LICENSE'
+              - '!.github/**'
+              - '!.vscode/**'
+              - '!.devcontainer/**'
+              - '!.husky/**'
+              - '!.worktreeinclude'
+              - '!infra/**'
+              - '!waf/**'
+              - '!apps/e2e/**'
+              - '!eslint.config.js'
+              - '!knip.json'
+              - '!**/__tests__/**'
+              - '!**/*.{spec,test}.{ts,tsx}'
+              - '!**/vitest.*'
+              - '!**/*.stories.tsx'
+              - '!**/.storybook/**'
+            ci:
+              - '.github/{actions/**,scripts/**,workflows/common:deploy-preview.yaml}'
+
   resolve-pr:
     name: Resolve PR info
     runs-on: ubuntu-latest
@@ -50,9 +92,15 @@ jobs:
 
   ensure-review-apps:
     name: Ensure review apps exist
-    needs: resolve-pr
+    needs: [changes, resolve-pr]
     runs-on: ubuntu-latest
-    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.draft == false
+    # Manual redeploys always run. A skipped job counts as passed for required
+    # checks: if the change detection fails, the deployment runs.
+    if: >-
+      !cancelled() && needs.resolve-pr.result == 'success' &&
+      (github.event_name == 'workflow_dispatch' ||
+      (github.event.pull_request.draft == false &&
+      (needs.changes.result != 'success' || needs.changes.outputs.app == 'true')))
     environment: Preview app
     steps:
       - name: Checkout repository
@@ -77,8 +125,12 @@ jobs:
   deploy-server-preview:
     name: Deploy server preview
     runs-on: ubuntu-latest
-    needs: [ensure-review-apps, resolve-pr]
-    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.draft == false
+    needs: [changes, ensure-review-apps, resolve-pr]
+    if: >-
+      !cancelled() && needs.ensure-review-apps.result == 'success' &&
+      (github.event_name == 'workflow_dispatch' ||
+      (github.event.pull_request.draft == false &&
+      (needs.changes.result != 'success' || needs.changes.outputs.app == 'true')))
     environment: Preview app
 
     steps:
@@ -96,8 +148,12 @@ jobs:
   deploy-site-preview:
     name: Deploy site preview
     runs-on: ubuntu-latest
-    needs: [ensure-review-apps, resolve-pr, deploy-server-preview]
-    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.draft == false
+    needs: [changes, ensure-review-apps, resolve-pr, deploy-server-preview]
+    if: >-
+      !cancelled() && needs.deploy-server-preview.result == 'success' &&
+      (github.event_name == 'workflow_dispatch' ||
+      (github.event.pull_request.draft == false &&
+      (needs.changes.result != 'success' || needs.changes.outputs.app == 'true')))
     environment:
       name: Preview app
       url: ${{ needs.resolve-pr.outputs.site_url }}

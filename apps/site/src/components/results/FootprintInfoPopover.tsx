@@ -11,6 +11,7 @@ import { useIsMobileLayout } from '@/hooks/useIsMobileLayout'
 import { cn } from 'cn'
 import { Globe, Info } from 'lucide-react'
 import type { ComponentProps, ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 
 interface Props {
   className?: string
@@ -44,10 +45,14 @@ export default function FootprintInfoPopover({
 
   return (
     <Popover>
-      {/* On mobile, the popover opens at the bottom of the screen */}
-      {isMobile && (
-        <PopoverAnchor className="pointer-events-none fixed inset-x-0 bottom-0" />
-      )}
+      {/* On mobile, the popover opens at the bottom of the screen. Portalled:
+        a transformed ancestor (e.g. an entrance animation) would otherwise
+        pin the fixed anchor to itself instead of the viewport */}
+      {isMobile &&
+        createPortal(
+          <PopoverAnchor className="pointer-events-none fixed inset-x-0 bottom-0" />,
+          document.body
+        )}
 
       <PopoverTrigger asChild>
         <button

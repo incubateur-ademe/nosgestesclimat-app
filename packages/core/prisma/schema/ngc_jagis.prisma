@@ -2,6 +2,8 @@ model Action {
   id            String              @id @default(uuid()) @db.Uuid
   trackingId    String
   ruleId        String              @db.Uuid
+  ruleIdV2      Int?
+  rule          Rule?               @relation(fields: [ruleIdV2], references: [id], onDelete: Restrict)
   themeId       String              @db.Uuid
   targeted      Boolean?
   translations  ActionTranslation[]

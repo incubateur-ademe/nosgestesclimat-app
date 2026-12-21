@@ -51,6 +51,22 @@ describe('getQuestion', () => {
     ])
   })
 
+  it('omits non-applicable children of a mosaic with conditional options', () => {
+    const appoint = 'logement . chauffage . appoint' as DottedName
+    const simulator = createTestSimulator({
+      situation: {
+        'logement . chauffage . mode': "'individuel'",
+        'logement . chauffage . principal': "'électricité'",
+        'logement . chauffage . principal . ecs': "'identique'",
+      },
+    })
+
+    expect(simulator.getQuestion(appoint).mosaicChildren).toEqual([
+      'logement . chauffage . appoint . bois . présent',
+      'logement . chauffage . appoint . bouteille gaz cuisson . présent',
+    ])
+  })
+
   it('surfaces active notifications on their subcategory only and silences them without folding', () => {
     simulator.answerQuestion(CAR_USER, { kind: 'choices', value: 'jamais' })
 

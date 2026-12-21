@@ -1003,10 +1003,6 @@ entries:
   mon-espace.instructions.list.item1.part2.lock: vos résultats d'empreinte
   mon-espace.welcome.description.part1: Here you can <1>track your results</1>, take <4>action</4> and <7>get other people on board</7>.
   mon-espace.welcome.description.part1.lock: Ici, vous pourrez <1>suivre vos résultats</1>, passer à <4>l’action</4>, et <7>embarquer d’autres personnes</7> avec vous.
-  mon-espace.tabs.actionPlan: Action plan
-  mon-espace.tabs.actionPlan.lock: Plan d'action
-  mon-espace.tabs.actions: Take action
-  mon-espace.tabs.actions.lock: J'agis
   mon-espace.tabs.groups: Groups
   mon-espace.tabs.groups.lock: Groupes
   mon-espace.instructions.link.text: Taking the test
@@ -1526,10 +1522,10 @@ entries:
   common.alimentation.lock: Alimentation
   results.actions.text: We’ve prepared a range of <1>personalized actions</1> to help you go further
   results.actions.text.lock: Nous avons préparé des <1>actions personnalisées</1> pour vous aider à aller plus loin
-  carbonResults.tendency.decrease: <0>Down since</0><1>your last result</1>
-  carbonResults.tendency.decrease.lock: <0>En baisse depuis</0><1>votre dernier résultat</1>
-  carbonResults.tendency.increase: <0>Up since</0><1>your last result</1>
-  carbonResults.tendency.increase.lock: <0>En hausse depuis</0><1>votre dernier résultat</1>
+  carbonResults.tendency.decrease: Down since your last result
+  carbonResults.tendency.decrease.lock: En baisse depuis votre dernier résultat
+  carbonResults.tendency.increase: Up since your last result
+  carbonResults.tendency.increase.lock: En hausse depuis votre dernier résultat
   mon-espace.resultsDetail.breadcrumb.waterFootprint: Water footprint
   mon-espace.resultsDetail.breadcrumb.waterFootprint.lock: Empreinte eau
   results.saveResults.title: Access your results anytime
@@ -2028,8 +2024,8 @@ entries:
   actions.publicListPage.metaTitle.lock: Mes actions pour réduire mon empreinte carbone - Nos Gestes Climat
   actions.publicListPage.cta.title: Do you know what your carbon footprint is?
   actions.publicListPage.cta.title.lock: Connaissez-vous votre empreinte carbone ?
-  actions.publicListPage.cta.description: Take the 10-minute simulator and discover the personalised actions that will have the greatest impact on your carbon footprint.
-  actions.publicListPage.cta.description.lock: Passez le simulateur en 10 minutes et découvrez les actions personnalisées qui auront le plus d'impact sur votre empreinte.
+  actions.publicListPage.cta.description: Take the 10-minute test and discover the personalised actions that will have the greatest impact on your carbon footprint.
+  actions.publicListPage.cta.description.lock: Passez le test en 10 minutes et découvrez les actions personnalisées qui auront le plus d'impact sur votre empreinte.
   footer.resources.actions: My action plan
   footer.resources.actions.lock: Mon plan d'action
   emailConfirmation.title: Competition -

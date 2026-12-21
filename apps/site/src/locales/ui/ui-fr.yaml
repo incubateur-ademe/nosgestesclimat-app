@@ -759,7 +759,7 @@ entries:
   actions.publicListPage.metaTitle: Mes actions pour réduire mon empreinte carbone - Nos Gestes Climat
   actions.publicListPage.metaDescription: 'Découvrez des actions concrètes pour réduire votre empreinte carbone : transports, alimentation, efficacité énergétique, consommation durable, logement… Des solutions pour un avenir durable !'
   actions.publicListPage.cta.title: Connaissez-vous votre empreinte carbone ?
-  actions.publicListPage.cta.description: Passez le simulateur en 10 minutes et découvrez les actions personnalisées qui auront le plus d'impact sur votre empreinte.
+  actions.publicListPage.cta.description: Passez le test en 10 minutes et découvrez les actions personnalisées qui auront le plus d'impact sur votre empreinte.
   actions.detailPage.404.title: Action non trouvée
   actions.detailPage.404.description: L'action que vous cherchez n'existe pas ou a été supprimée.
   actions.detailPage.sections.understand: Je comprends l'enjeu
@@ -848,8 +848,6 @@ entries:
   mon-espace.noResults.description: Passez le test pour débloquer le contenu ici
   mon-espace.noResults.link.text: Je calcule mon empreinte
   mon-espace.settings.title: Paramètres
-  mon-espace.tabs.actionPlan: Plan d'action
-  mon-espace.tabs.actions: J'agis
   mon-espace.tabs.groups: Groupes
   mon-espace.tabs.results: Résultats
   mon-espace.tabs.settings: Paramètres
@@ -1108,8 +1106,8 @@ entries:
   results.footprintSources.solutions.showActions_many: Voir {{count}} autre(s) action(s)
   results.footprintSources.solutions.showActions_other: Voir {{count}} autre(s) action(s)
   results.footprintSources.solutions.hideActions: Masquer
-  carbonResults.tendency.decrease: <0>En baisse depuis</0><1>votre dernier résultat</1>
-  carbonResults.tendency.increase: <0>En hausse depuis</0><1>votre dernier résultat</1>
+  carbonResults.tendency.decrease: En baisse depuis votre dernier résultat
+  carbonResults.tendency.increase: En hausse depuis votre dernier résultat
   mon-espace.resultsDetail.breadcrumb.waterFootprint: Empreinte eau
   results.saveResults.title: 'Retrouvez facilement vos résultats '
   pages.result.notfound: <0>Impossible de retrouver ces résultats</0><1>Cela signifie qu'ils n'existent pas, ou qu'ils ne sont pas reliés à votre e-mail.</1><2>Dans ce dernier cas, vous pouvez essayer de vous re-connecter avec d'autres identifiants.</2><3>Retour à mon espace</3>
@@ -1535,3 +1533,6 @@ entries:
   actions.components.actionCard.highlighted.rank.second: 2e action
   actions.components.actionCard.highlighted.rank.third: 3e action
   actions.components.actionCard.highlighted.shortLink: Voir
+  '{1}': 1re action
+  '{2}': 2e action
+  '{3}': 3e action
