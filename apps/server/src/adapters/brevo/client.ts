@@ -628,7 +628,7 @@ export const addOrUpdateContactAfterSimulationCreated = async ({
   const attributes = {
     [Attributes.USER_ID]: userId,
     [Attributes.LAST_SIMULATION_DATE]: lastSimulationDate.toISOString(),
-    [Attributes.LANGUE]: locale,
+    [Attributes.LANGUAGE]: locale,
     ...mapComputedResultsToContactAttributes(computedResults, Locales.fr),
     ...(name
       ? {

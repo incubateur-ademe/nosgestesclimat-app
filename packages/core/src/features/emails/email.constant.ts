@@ -28,7 +28,7 @@ export const Attributes = {
   USER_ID: 'USER_ID',
   PRENOM: 'PRENOM',
   /** Language of the user's last interaction with the app ('fr' or 'en'), used to target emails and automations */
-  LANGUE: 'LANGUE',
+  LANGUAGE: 'LANGUAGE',
   OPT_IN: 'OPT_IN',
 } as const
 

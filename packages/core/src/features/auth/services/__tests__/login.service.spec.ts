@@ -218,7 +218,7 @@ describe('login', () => {
         attributes: {
           USER_ID: verifiedUser.id,
           LAST_SIMULATION_DATE: simulation.date.toISOString(),
-          LANGUE: 'fr',
+          LANGUAGE: 'fr',
           ...mapComputedResultsToContactAttributes(computedResults, 'fr'),
         },
       })
@@ -642,7 +642,7 @@ describe('login', () => {
             USER_ID: unverifiedUser.id,
             PRENOM: 'Bob',
             LAST_SIMULATION_DATE: simulation.date.toISOString(),
-            LANGUE: 'fr',
+            LANGUAGE: 'fr',
             ...mapComputedResultsToContactAttributes(computedResults, 'fr'),
           },
         })
