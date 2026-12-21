@@ -1,12 +1,32 @@
 import ImpactCO2Iframe from '@/components/iframe/ImpactCO2Iframe'
 import type { Locale } from '@/i18nConfig'
 import { type ActionMedia as ActionMediaType } from '@nosgestesclimat/core/features/actions/types/action-media'
-import Image from 'next/image'
 import { cn } from 'cn'
+import Image from 'next/image'
 
 interface MediaProps extends React.ComponentPropsWithoutRef<'figure'> {
   media: ActionMediaType
   locale: Locale
+}
+
+/**
+ * Impact CO2's resizer no longer reports the height of its widgets, so the
+ * iframe would stay at its default 150px. A minimum height per widget keeps
+ * the whole widget visible; the resizer still takes over if it answers again.
+ */
+const IMPACT_CO2_MIN_HEIGHT_CLASSNAMES: Record<string, string> = {
+  infographie: '[&_iframe]:min-h-[880px]! md:[&_iframe]:min-h-[800px]!',
+  transport: '[&_iframe]:min-h-[1120px]! md:[&_iframe]:min-h-[1060px]!',
+  'comparateur/etiquette':
+    '[&_iframe]:min-h-[420px]! md:[&_iframe]:min-h-[380px]!',
+}
+const DEFAULT_IMPACT_CO2_MIN_HEIGHT_CLASSNAME = '[&_iframe]:min-h-144!'
+
+function getImpactCO2MinHeightClassName(type: string) {
+  return (
+    IMPACT_CO2_MIN_HEIGHT_CLASSNAMES[type.replace(/^\/+/, '')] ??
+    DEFAULT_IMPACT_CO2_MIN_HEIGHT_CLASSNAME
+  )
 }
 
 export function ActionMedia({
@@ -16,20 +36,23 @@ export function ActionMedia({
   ...props
 }: MediaProps) {
   return (
-    <figure className={cn('flex flex-col md:gap-2', className)} {...props}>
+    <figure className={cn('flex flex-col gap-3', className)} {...props}>
       {(() => {
         switch (media.type) {
           case 'impact_co2':
             return (
               // Compensate widget's inner iframe margins
-              <div className="[&_iframe]:-my-4! md:[&_iframe]:-my-8!">
+              <div
+                className={cn(
+                  '[&_iframe]:-my-4! md:[&_iframe]:-my-8!',
+                  getImpactCO2MinHeightClassName(media.data.type)
+                )}>
                 <ImpactCO2Iframe
                   type={media.data.type}
                   locale={locale}
                   title={media.title}
                   hideButtons
                   options={media.data.options}
-                  className="min-h-144"
                 />
               </div>
             )
