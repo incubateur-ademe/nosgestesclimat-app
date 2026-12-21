@@ -145,7 +145,7 @@
     "i18next-parser": "^9.4.0",
     "jsdom": "^27.4.0",
     "msw": "^2.12.14",
-    "msw-storybook-addon": "^2.0.5",
+    "msw-storybook-addon": "^3.0.3",
     "pino-pretty": "^13.2.0",
     "postcss": "8.5.35",
     "ramda": "^0.32.0",
