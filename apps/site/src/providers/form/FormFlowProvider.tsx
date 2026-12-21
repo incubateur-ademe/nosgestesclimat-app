@@ -11,6 +11,7 @@ import {
   type AnswerDraft,
   type AnswerEditor,
   type FormFlow,
+  type SimulationStatus,
   type Simulator,
 } from '@nosgestesclimat/simulator'
 import { useSearchParams } from 'next/navigation'
@@ -76,8 +77,12 @@ function buildQuestionUrl(question: DottedName): string {
 
 function ActiveFormFlowProvider({
   simulator,
+  initialStatus,
   children,
-}: PropsWithChildren<{ simulator: Simulator }>) {
+}: PropsWithChildren<{
+  simulator: Simulator
+  initialStatus?: SimulationStatus
+}>) {
   const isClient = useIsClient()
   const isDebug = useDebug()
   const searchParams = useSearchParams()
@@ -113,6 +118,7 @@ function ActiveFormFlowProvider({
     () =>
       getFormFlow({
         simulator,
+        status: initialStatus,
         requestedQuestion: optimisticQuestion,
         setRequestedQuestion: navigateToQuestion,
         isDebug,
@@ -121,6 +127,7 @@ function ActiveFormFlowProvider({
       }),
     [
       simulator,
+      initialStatus,
       optimisticQuestion,
       navigateToQuestion,
       isDebug,
@@ -161,7 +168,10 @@ function ActiveFormFlowProvider({
 }
 
 /** Provides the URL-driven form flow once the simulator is loaded on the client. */
-export default function FormFlowProvider({ children }: PropsWithChildren) {
+export default function FormFlowProvider({
+  initialStatus,
+  children,
+}: PropsWithChildren<{ initialStatus?: SimulationStatus }>) {
   const simulator = useOptionalSimulator()
 
   if (!simulator) {
@@ -173,7 +183,7 @@ export default function FormFlowProvider({ children }: PropsWithChildren) {
   }
 
   return (
-    <ActiveFormFlowProvider simulator={simulator}>
+    <ActiveFormFlowProvider simulator={simulator} initialStatus={initialStatus}>
       {children}
     </ActiveFormFlowProvider>
   )

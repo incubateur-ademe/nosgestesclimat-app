@@ -1,5 +1,9 @@
 import { describe, expect, it, vi } from 'vitest'
-import { CAR_NOTIF_NEVER, CAR_USER } from '../../__tests__/questions.ts'
+import {
+  CAR_NOTIF_NEVER,
+  CAR_USER,
+  HOT_DRINKS,
+} from '../../__tests__/questions.ts'
 import {
   baseQuestions,
   createTestFlowController,
@@ -199,5 +203,40 @@ describe('getFormFlow', () => {
     expect(state.flow.goNext()).toEqual({ kind: 'question', question: second })
     expect(simulator.foldedSteps).toBe(initialFoldedSteps)
     expect(simulator.getQuestions()).toBe(initialQuestions)
+  })
+
+  it('resumes an older simulation with minor answers on the first unanswered major question', () => {
+    const [first, second] = baseQuestions
+    const simulator = createTestSimulator({
+      foldedSteps: [first, HOT_DRINKS],
+    })
+    const state = createTestFlowController(simulator, {
+      requestedQuestion: HOT_DRINKS,
+    })
+
+    expect(state.flow.currentQuestion).toBe(second)
+    expect(state.flow.foldedQuestions).toEqual([first])
+  })
+
+  it('derives lifecycle status live on completion without retrograding a completed simulation', () => {
+    const last = baseQuestions.at(-1)!
+    const simulator = createTestSimulator()
+    const state = createTestFlowController(simulator)
+
+    expect(state.flow.status).toBe('not_started')
+
+    simulator.foldQuestions(baseQuestions.slice(0, -1))
+    expect(state.flow.status).toBe('answering_major_questions')
+
+    const endFlow = createTestFlowController(simulator, {
+      requestedQuestion: last,
+    }).flow
+    expect(endFlow.goNext()).toEqual({ kind: 'end' })
+    expect(endFlow.status).toBe('full_result_seen')
+
+    const reopened = createTestFlowController(createTestSimulator(), {
+      status: 'full_result_seen',
+    })
+    expect(reopened.flow.status).toBe('full_result_seen')
   })
 })

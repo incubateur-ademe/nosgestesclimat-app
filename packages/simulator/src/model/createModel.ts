@@ -24,14 +24,14 @@ import { safeGetRule } from './safeGetRule.ts'
 
 export interface ModelOptions {
   rules: Partial<NGCRules>
-  root?: DottedName
+  targets: readonly DottedName[]
   logger: Logger
 }
 
 /** Compiled rules model and engine wrappers, reusable across state updates. */
 export interface SimulatorModel {
-  /** Root rule the simulation evaluates. */
-  root: DottedName
+  /** Target rules the simulation evaluates. */
+  targets: readonly DottedName[]
   /** Publicodes engine holding the model's current situation. */
   engine: Engine<DottedName>
   /** Evaluate an expression against the current situation, for the given metric (carbone by default). */
@@ -60,11 +60,11 @@ export interface SimulatorModel {
  * Compile a Publicodes rule set and index the rules the simulator reads.
  *
  * @param options.rules - Publicodes rules to compile.
- * @param options.root - Root rule the simulation evaluates. Defaults to `bilan`.
+ * @param options.targets - Target rules the simulation evaluates.
  * @param options.logger - Sink for Publicodes compilation and evaluation logs.
  */
 export function createModel(options: ModelOptions): SimulatorModel {
-  const { rules, root = 'bilan', logger } = options
+  const { rules, targets, logger } = options
   const engine = new Engine<DottedName>(rules, {
     logger: {
       log: (msg) => logger.debug(msg, { scope: 'simulator.engine' }),
@@ -98,10 +98,11 @@ export function createModel(options: ModelOptions): SimulatorModel {
   const getRuleNode = (rule: DottedName): NGCRuleNode | undefined =>
     safeGetRule(rule, engine, logger) ?? undefined
 
-  // Empty situation: the index lists every question, not only those still missing.
+  // Engine starts with an empty situation, so the index lists every question.
   const index = indexRules({
-    engine: engine.shallowCopy().setSituation({}),
-    root,
+    engine,
+    targets,
+    evaluate,
   })
   const subcategories = getSubcategories({
     categories: orderedCategories,
@@ -122,7 +123,7 @@ export function createModel(options: ModelOptions): SimulatorModel {
   }
 
   return {
-    root,
+    targets,
     engine,
     evaluate,
     getRule: (rule: DottedName): Rule =>

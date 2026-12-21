@@ -9,7 +9,7 @@ import { updateSimulationSituation as updateSimulationSituationService } from '@
 import { type Result } from '@nosgestesclimat/core/lib/result'
 import { validatePayload } from '@nosgestesclimat/core/lib/validate-payload'
 import { unauthorized } from 'next/navigation'
-import { match, P } from 'ts-pattern'
+import { match } from 'ts-pattern'
 import { ensureSimulationModel } from './ensure-simulation-model'
 import {
   type UpdateSimulationSituationPayload,
@@ -41,7 +41,7 @@ export const updateSimulationSituation = logger.withSpan(
       return parsed
     }
 
-    const { id, model, situation, foldedSteps, status, computedResults } =
+    const { id, model, situation, foldedSteps, status } =
       await ensureSimulationModel(parsed.data, logger)
 
     const result = await updateSimulationSituationService({
@@ -50,15 +50,12 @@ export const updateSimulationSituation = logger.withSpan(
       situation,
       foldedSteps: foldedSteps as DottedName[],
       status,
-      computedResults,
       model,
     })
 
     if (!result.success) {
       match(result.error.code)
-        .with(P.union('simulation_not_found', 'zero_footprint'), () =>
-          logger.error(result.error)
-        )
+        .with('simulation_not_found', () => logger.error(result.error))
         .with('simulation_completed', () => logger.warn(result.error))
         .exhaustive()
       return result

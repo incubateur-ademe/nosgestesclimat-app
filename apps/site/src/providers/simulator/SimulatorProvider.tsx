@@ -7,11 +7,13 @@ import { invariant } from '@nosgestesclimat/core/lib/invariant'
 import {
   createModel,
   createSimulator,
+  MAJOR_QUESTION_NAMESPACES,
+  NGC_TARGET_RULES,
+  type QuestionSelection,
   type SimulationState,
   type Simulator,
   type SimulatorModel,
 } from '@nosgestesclimat/simulator'
-import { notFound } from 'next/navigation'
 import {
   createContext,
   type PropsWithChildren,
@@ -53,24 +55,26 @@ export function useOptionalSimulator(): Simulator | undefined {
 
 interface Props {
   rules: Partial<NGCRules>
-  root?: DottedName
+  targets?: readonly DottedName[]
   initialState?: Partial<SimulationState>
+  questionSelection?: QuestionSelection
 }
 
 export default function SimulatorProvider({
   rules,
-  root = 'bilan',
+  targets = NGC_TARGET_RULES,
   initialState,
+  questionSelection = MAJOR_QUESTION_NAMESPACES,
   children,
 }: PropsWithChildren<Props>) {
   const [state, setState] = useState<SimulationState>(() => ({
     situation: initialState?.situation ?? {},
     foldedSteps: initialState?.foldedSteps ?? [],
-    status: initialState?.status ?? 'not_started',
   }))
   const model = useMemo(
-    () => (isServerSide() ? undefined : createModel({ rules, root, logger })),
-    [rules, root]
+    () =>
+      isServerSide() ? undefined : createModel({ rules, targets, logger }),
+    [rules, targets]
   )
 
   const simulator = useMemo<Simulator | undefined>(
@@ -80,13 +84,10 @@ export default function SimulatorProvider({
         model,
         state,
         setState,
+        questionSelection,
       }),
-    [model, state]
+    [model, state, questionSelection]
   )
-
-  if (simulator && !simulator.hasRule(root)) {
-    notFound()
-  }
 
   return (
     <ModelContext.Provider value={model}>

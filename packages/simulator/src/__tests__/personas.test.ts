@@ -1,7 +1,12 @@
 import type { DottedName, Persona } from '@incubateur-ademe/nosgestesclimat'
 import personas from '@incubateur-ademe/nosgestesclimat/public/personas-fr.json' with { type: 'json' }
 import { describe, expect, it } from 'vitest'
-import type { Answer, Simulator } from '../index.ts'
+import {
+  isSelectedQuestion,
+  MAJOR_QUESTION_NAMESPACES,
+  type Answer,
+  type Simulator,
+} from '../index.ts'
 import {
   createTestFlowController,
   createTestSimulator,
@@ -97,7 +102,11 @@ describe('personas', () => {
     it(`writes the expected situation and folded steps for persona « ${persona.nom} »`, async () => {
       const { simulator, askedQuestions } = playPersona(persona.situation)
       const uncovered = Object.keys(persona.situation).filter(
-        (dottedName) => !askedQuestions.has(dottedName as DottedName)
+        (dottedName) =>
+          isSelectedQuestion(
+            dottedName as DottedName,
+            MAJOR_QUESTION_NAMESPACES
+          ) && !askedQuestions.has(dottedName as DottedName)
       )
       expect(uncovered).toEqual([])
 
