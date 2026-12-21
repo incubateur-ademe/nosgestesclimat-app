@@ -18,7 +18,7 @@ export default function RefineFootprintCta({
   const [isPending, startTransition] = useTransition()
 
   return (
-    <Card className="border-primary-200 mb-8 flex-col items-start justify-between gap-4 rounded-2xl px-5 py-4 sm:flex-row sm:items-center">
+    <Card className="border-primary-200 mb-8 flex-col items-start justify-between gap-4 rounded-2xl px-5 py-4 sm:flex-row sm:items-center md:mb-12">
       <div className="flex items-center gap-4">
         <span
           aria-hidden="true"

@@ -49,8 +49,6 @@ export default function CarbonFootprintResults({
         tendency={tendency}
       />
 
-      {refineCta}
-
       {footprintSources ? (
         <FootprintSourcesSection
           footprintSources={footprintSources}
@@ -64,6 +62,8 @@ export default function CarbonFootprintResults({
           metric="carbone"
         />
       )}
+
+      {refineCta}
 
       {group && <GroupThankYouBlock group={group} />}
 
