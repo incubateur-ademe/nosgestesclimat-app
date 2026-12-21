@@ -45,7 +45,7 @@ export function SectionBody({
   return (
     <div
       className={cn(
-        'text-lg/7 [&_.markdown_p]:mb-6 [&_.markdown_ul]:mb-6 [&_.markdown_ul:last-child]:mb-0 [&_.markdown_ul>li]:mb-4',
+        'text-lg/7 [&_.markdown_ul:last-child]:mb-0 [&_.markdown_ul>li]:mb-4',
         className
       )}
       {...props}>

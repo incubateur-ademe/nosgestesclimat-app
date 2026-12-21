@@ -767,7 +767,6 @@ entries:
   actions.detailPage.sections.incentives: J'y gagne
   actions.detailPage.sections.furtherReading: À découvrir aussi
   actions.detailPage.impact.title: Réduction max sur votre empreinte
-  actions.detailPage.impact.value: <0>{{formattedValue}}</0> {{unit}} CO<4>2</4>e / an
   actions.detailPage.impact.upTo: Jusqu’à <1>{{formattedValue}} {{unit}} CO₂e/an</1> sur votre empreinte
   actions.detailPage.impact.lessThan: Moins de <1>{{formattedValue}} {{unit}} CO₂e/an</1> sur votre empreinte
   actions.detailPage.commitmentBar.ariaLabel: Ajouter cette action à mon plan

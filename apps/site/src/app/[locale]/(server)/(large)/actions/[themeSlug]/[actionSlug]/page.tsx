@@ -122,7 +122,7 @@ export default async function ActionPage({ params, searchParams }: Props) {
   const isThemeSectionDisplayed = otherThemeActions.length > 0
 
   return (
-    <div className="pt-2 pb-36">
+    <div className="pt-2">
       <ActionTracker eventName="consulted" action={action} />
       <ActionDetailJSONLD action={action} />
 
@@ -134,7 +134,7 @@ export default async function ActionPage({ params, searchParams }: Props) {
                 ? FROM_PATH_MAP[from]
                 : FROM_PATH_MAP.index
             }
-            className="self-start text-lg!"
+            className="self-start"
           />
           <ThemeBadge theme={action.theme} className="self-start" />
           <h1 className="mb-0 text-[2rem]/10 font-bold md:text-[2.5rem]/12">

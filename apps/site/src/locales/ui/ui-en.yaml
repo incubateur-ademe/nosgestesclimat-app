@@ -1737,8 +1737,6 @@ entries:
   actions.detailPage.404.description.lock: L'action que vous cherchez n'existe pas ou a été supprimée.
   actions.detailPage.impact.title: Max reduction on your footprint
   actions.detailPage.impact.title.lock: Réduction max sur votre empreinte
-  actions.detailPage.impact.value: <0>{{formattedValue}}</0> {{unit}} <4>CO2e</4>/ year
-  actions.detailPage.impact.value.lock: <0>{{formattedValue}}</0> {{unit}} CO<4>2</4>e / an
   actions.detailPage.impact.upTo: Up to <1>{{formattedValue}} {{unit}} CO₂e/year</1> on your footprint
   actions.detailPage.impact.upTo.lock: Jusqu’à <1>{{formattedValue}} {{unit}} CO₂e/an</1> sur votre empreinte
   actions.detailPage.impact.lessThan: Less than <1>{{formattedValue}} {{unit}} CO₂e/year</1> on your footprint
