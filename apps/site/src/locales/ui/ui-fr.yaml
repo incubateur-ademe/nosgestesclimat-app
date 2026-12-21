@@ -1231,6 +1231,7 @@ entries:
   common.byDay: / jour
   simulator.tutorial.letsGoButton.label: C'est parti !
   L'empreinte moyenne d'un Français est de <2>8,2 tonnes de CO2e par an</2> (source SDES).: L'empreinte moyenne d'un Français est de <2>8,2 tonnes de CO2e par an</2> (source SDES).
+  iframe.ios.openInBrowser: Ouvrir Nos Gestes Climat dans le navigateur
   iframe.safari.askPermission: Autoriser
   iframe.safari.step1: Pour que le calculateur fonctionne, votre navigateur a besoin d'accéder aux cookies de Nos Gestes Climat.
   iframe.safari.step2: Dans certains cas, une fenêtre s'ouvrira pour confirmer l'action ; veuillez cliquer sur "Autoriser" dans celle-ci.
@@ -1510,3 +1511,5 @@ entries:
   '{1}': 1re action
   '{2}': 2e action
   '{3}': 3e action
+  iframe.ios.openInBrowser.cta: Ouvrir Nos Gestes Climat dans le navigateur
+  iframe.ios.openInBrowser.desc: Vous rencontrez des difficultés avec la version intégrée de Nos Gestes Climat ?

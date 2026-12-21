@@ -1782,6 +1782,8 @@ entries:
   components.carousel.lastSlideMessage: This is the last slide
   components.carousel.lastSlideMessage.lock: Ceci est la dernière diapo
   L'empreinte moyenne d'un Français est de <2>8,2 tonnes de CO2e par an</2> (source SDES).: The average footprint of a French person is <2>8.2 tonnes of CO2e per year</2> (source SDES).
+  iframe.ios.openInBrowser: Open Nos Gestes Climat in your browser
+  iframe.ios.openInBrowser.lock: Ouvrir Nos Gestes Climat dans le navigateur
   iframe.safari.askPermission: Authorise
   iframe.safari.askPermission.lock: Autoriser
   iframe.safari.title: Authorisation required to display the footprint calculator
@@ -2321,3 +2323,7 @@ entries:
   stats.impact_matrix.description: Please refer to our <2>impact matrix</2> to find out about <5>our usage and impact indicators</5>.
   stats.impact_matrix.description.lock: Consultez notre <2>matrice d'impact</2> afin de prendre connaissance de <5>nos indicateurs d’usage et d’impact</5>.
   Le saviez-vous ?: Did you know?
+  iframe.ios.openInBrowser.cta: Open ‘Nos Gestes Climat’ in your browser
+  iframe.ios.openInBrowser.cta.lock: Ouvrir Nos Gestes Climat dans le navigateur
+  iframe.ios.openInBrowser.desc: Are you having trouble with the integrated version of Nos Gestes Climat?
+  iframe.ios.openInBrowser.desc.lock: Vous rencontrez des difficultés avec la version intégrée de Nos Gestes Climat ?
