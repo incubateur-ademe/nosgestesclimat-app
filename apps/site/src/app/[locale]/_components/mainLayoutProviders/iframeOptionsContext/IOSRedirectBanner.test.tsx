@@ -40,20 +40,10 @@ vi.mock('@/hooks/useClientTranslation', () => ({
 }))
 
 describe('IOSRedirectBanner', () => {
-  it('renders nothing outside an iframe', () => {
-    setUserAgent(IPHONE_IOS_17_UA)
-
-    render(<IOSRedirectBanner isIframe={false} />)
-
-    expect(
-      screen.queryByTestId('iframe-ios-redirect-banner')
-    ).not.toBeInTheDocument()
-  })
-
   it('renders nothing on iOS 19', () => {
     setUserAgent(IPHONE_IOS_19_UA)
 
-    render(<IOSRedirectBanner isIframe />)
+    render(<IOSRedirectBanner />)
 
     expect(
       screen.queryByTestId('iframe-ios-redirect-banner')
@@ -63,7 +53,7 @@ describe('IOSRedirectBanner', () => {
   it('renders on iOS 18', () => {
     setUserAgent(IPHONE_IOS_18_UA)
 
-    render(<IOSRedirectBanner isIframe />)
+    render(<IOSRedirectBanner />)
 
     expect(screen.getByTestId('iframe-ios-redirect-banner')).toBeInTheDocument()
   })
@@ -71,7 +61,7 @@ describe('IOSRedirectBanner', () => {
   it('renders a centered link opening the standalone page in iOS 17 in an iframe', () => {
     setUserAgent(IPHONE_IOS_17_UA)
 
-    render(<IOSRedirectBanner isIframe />)
+    render(<IOSRedirectBanner />)
 
     expect(screen.getByTestId('iframe-ios-redirect-banner')).toBeInTheDocument()
 
