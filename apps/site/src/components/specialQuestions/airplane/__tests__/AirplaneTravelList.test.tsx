@@ -174,7 +174,7 @@ describe('AirplaneTravelList focus behaviour', () => {
     await waitFor(() => expect(departureInputs[0]).toHaveFocus())
   })
 
-  it('focuses the first field when removal leaves a single travel in edit mode', async () => {
+  it('focuses the edit button when removal leaves a single minified travel', async () => {
     const user = userEvent.setup()
     renderList(
       <AirplaneTravelListController
@@ -184,9 +184,7 @@ describe('AirplaneTravelList focus behaviour', () => {
 
     await user.click(screen.getAllByRole('button', { name: 'Supprimer' })[0])
 
-    const departureInput = await screen.findByRole('combobox', {
-      name: 'Aéroport de départ',
-    })
-    await waitFor(() => expect(departureInput).toHaveFocus())
+    const editButton = await screen.findByRole('button', { name: /Modifier/ })
+    await waitFor(() => expect(editButton).toHaveFocus())
   })
 })

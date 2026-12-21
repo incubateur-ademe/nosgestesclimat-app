@@ -128,13 +128,24 @@ describe('useAirplaneTravelLengthSync', () => {
     expect(foldQuestionsMock).not.toHaveBeenCalled()
   })
 
-  it('does nothing when no travel is complete and the question is already unfolded without values', () => {
+  it('clears both km rules and unfolds the question even when already unfolded without values', () => {
     const { result } = renderHook(() => useAirplaneTravelLengthSync(QUESTION))
 
     act(() => result.current.syncTravels([]))
 
-    expect(answerQuestionMock).not.toHaveBeenCalled()
-    expect(unfoldQuestionsMock).not.toHaveBeenCalled()
+    expect(answerQuestionMock).toHaveBeenNthCalledWith(
+      1,
+      SHORT_HAUL_KM_RULENAME,
+      { kind: 'number', value: undefined },
+      { fold: false }
+    )
+    expect(answerQuestionMock).toHaveBeenNthCalledWith(
+      2,
+      MEDIUM_LONG_HAUL_KM_RULENAME,
+      { kind: 'number', value: undefined },
+      { fold: false }
+    )
+    expect(unfoldQuestionsMock).toHaveBeenCalledWith([QUESTION])
     expect(foldQuestionsMock).not.toHaveBeenCalled()
   })
 })

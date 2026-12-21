@@ -72,11 +72,13 @@ describe('useAirplaneTravelList', () => {
     expect(result.current.canAddTravel).toBe(false)
   })
 
-  it('derives the initial mode of provided travels from their completeness and count', () => {
+  it('derives the initial mode of provided travels from their completeness', () => {
     const singleComplete = renderHookWithFocusProvider(() =>
       useTravelStateHarness({ initialTravels: [COMPLETE_TRAVEL] })
     )
-    expect(singleComplete.result.current.modes['travel-complete']).toBe('edit')
+    expect(singleComplete.result.current.modes['travel-complete']).toBe(
+      'minified'
+    )
     expect(singleComplete.result.current.canAddTravel).toBe(true)
     singleComplete.unmount()
 
@@ -129,6 +131,7 @@ describe('useAirplaneTravelList', () => {
 
     const updatedTravel = { ...COMPLETE_TRAVEL, count: 3 }
 
+    act(() => result.current.changeMode('travel-complete', 'edit'))
     act(() => result.current.changeTravel(updatedTravel))
 
     expect(result.current.travels).toEqual([updatedTravel])
@@ -241,10 +244,10 @@ describe('useAirplaneTravelList', () => {
     act(() => result.current.removeTravel('travel-complete'))
 
     expect(result.current.travels).toEqual([secondTravel])
-    expect(result.current.modes).toEqual({ 'travel-second': 'edit' })
+    expect(result.current.modes).toEqual({ 'travel-second': 'minified' })
     expect(result.current.focusRequest).toEqual({
       travelId: 'travel-second',
-      target: 'firstField',
+      target: 'editButton',
     })
     expect(onChange).toHaveBeenCalledWith([secondTravel])
 
@@ -253,7 +256,7 @@ describe('useAirplaneTravelList', () => {
     expect(result.current.travels).toEqual([secondTravel])
     expect(result.current.focusRequest).toEqual({
       travelId: 'travel-second',
-      target: 'firstField',
+      target: 'editButton',
     })
     expect(onChange).toHaveBeenCalledTimes(1)
   })
