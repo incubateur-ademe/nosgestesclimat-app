@@ -447,8 +447,8 @@ importers:
         specifier: ^11.0.5
         version: 11.0.5(storybook@10.6.9(@types/react@19.3.3)(prettier@3.10.3)(react@19.3.1))
       '@storybook/addon-vitest':
-        specifier: ^10.6.9
-        version: 10.6.9(@vitest/browser@5.1.2)(react@19.3.1)(storybook@10.6.9(@types/react@19.3.3)(prettier@3.10.3)(react@19.3.1))(vitest@5.1.1)
+        specifier: ^11.0.5
+        version: 11.0.5(@vitest/browser@5.1.2)(react@19.3.1)(storybook@10.6.9(@types/react@19.3.3)(prettier@3.10.3)(react@19.3.1))(vitest@5.1.1)
       '@storybook/nextjs':
         specifier: ^11.0.5
         version: 11.0.5(@storybook/react-docgen-typescript-plugin@1.0.6--canary.9.0c3f3b7.0(typescript@6.0.3)(webpack@5.113.0(esbuild@0.28.2)(postcss@8.5.35)))(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(@types/webpack@5.28.5(esbuild@0.28.2)(postcss@8.5.35))(babel-plugin-macros@3.1.0)(esbuild@0.28.2)(next@16.5.1(@babel/core@7.29.19)(@opentelemetry/api@1.10.0)(@playwright/test@1.66.0)(@types/node@26.6.12)(babel-plugin-macros@3.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-docgen-typescript@2.4.0(typescript@6.0.3))(react-docgen@8.0.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(storybook@10.6.9(@types/react@19.3.3)(prettier@3.10.3)(react@19.3.1))(type-fest@4.41.0)(typescript@6.0.3)(webpack-hot-middleware@2.26.1)(webpack@5.113.0(esbuild@0.28.2)(postcss@8.5.35))
@@ -4635,12 +4635,12 @@ packages:
     peerDependencies:
       storybook: ^11.0.5
 
-  '@storybook/addon-vitest@10.6.9':
-    resolution: {integrity: sha512-L+GHQ0QJRti0cb/UXIeUnihufqC+zt+ZcDiS3MoHCps2KSFV04EJ4rXBDw4z6qPRbZ+CdR+z61lt5hX03AaVYg==}
+  '@storybook/addon-vitest@11.0.5':
+    resolution: {integrity: sha512-ANsStCmNJu7fNRXvRPWS/wefB/YWmBhW7/nH9+U5Q7XZZJXd/qDR+PauusMz8d/bJiGSbUEH91eiVAD4Mqv2lg==}
     peerDependencies:
       '@vitest/browser': ^4.0.0 || ^5.0.0
       '@vitest/browser-playwright': ^4.0.0 || ^5.0.0
-      storybook: ^10.6.9
+      storybook: ^11.0.5
       vitest: ^4.0.0 || ^5.0.0
     peerDependenciesMeta:
       '@vitest/browser':
@@ -15878,9 +15878,8 @@ snapshots:
     dependencies:
       storybook: 10.6.9(@types/react@19.3.3)(prettier@3.10.3)(react@19.3.1)
 
-  '@storybook/addon-vitest@10.6.9(@vitest/browser@5.1.2)(react@19.3.1)(storybook@10.6.9(@types/react@19.3.3)(prettier@3.10.3)(react@19.3.1))(vitest@5.1.1)':
+  '@storybook/addon-vitest@11.0.5(@vitest/browser@5.1.2)(react@19.3.1)(storybook@10.6.9(@types/react@19.3.3)(prettier@3.10.3)(react@19.3.1))(vitest@5.1.1)':
     dependencies:
-      '@storybook/global': 5.0.0
       '@storybook/icons': 2.2.0(react@19.3.1)
       storybook: 10.6.9(@types/react@19.3.3)(prettier@3.10.3)(react@19.3.1)
     optionalDependencies:
