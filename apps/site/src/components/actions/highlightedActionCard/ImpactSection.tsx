@@ -3,7 +3,7 @@
 import { formatFootprint } from '@/helpers/formatters/formatFootprint'
 import { useLocale } from '@/hooks/useLocale'
 import type { AssessmentStatus } from '@nosgestesclimat/core/features/actions/services/get-personalized-actions-catalogue.service'
-import type { ActionAssessment } from '@nosgestesclimat/core/features/actions/types/action'
+import type { ActionEvaluation } from '@nosgestesclimat/core/features/actions/types/action'
 import type { ThemeKey } from '@nosgestesclimat/core/features/actions/types/theme'
 import { cn } from 'cn'
 import { Trans } from 'react-i18next'
@@ -13,7 +13,7 @@ import { classesByTheme } from './impactSection/classes-by-theme'
 
 interface Props {
   themeKey: ThemeKey
-  assessment?: ActionAssessment | null
+  assessment?: ActionEvaluation | null
   actionCatalogueContext: ActionCatalogueContext
   className?: string
 }

@@ -9,6 +9,7 @@ import {
 import Button from '@/design-system/buttons/Button'
 import Title from '@/design-system/layout/Title'
 import { useClientTranslation } from '@/hooks/useClientTranslation'
+import { useFeatureFlag } from '@/hooks/useFeatureFlag'
 import type { Locale } from '@/i18nConfig'
 import { trackEvent } from '@/utils/analytics/trackEvent'
 import type { FootprintSources } from '@nosgestesclimat/core/features/simulations/types/footprint-source'
@@ -27,6 +28,7 @@ import {
 } from './footprintSources'
 
 const DEFAULT_VISIBLE_COUNT = 3
+const AB_TEST_VISIBLE_COUNT = 5
 const VISIBLE_COUNT_STEP = 5
 
 const SECTION_TITLE_ID = 'footprint-sources-title'
@@ -46,7 +48,12 @@ export default function FootprintSourcesSection({
 }: Props) {
   const { t } = useClientTranslation()
 
-  const [visibleCount, setVisibleCount] = useState(DEFAULT_VISIBLE_COUNT)
+  const defaultVisibleCount =
+    useFeatureFlag('ab-test-nombre-postes') === '5-postes'
+      ? AB_TEST_VISIBLE_COUNT
+      : DEFAULT_VISIBLE_COUNT
+  const [expandedCount, setExpandedCount] = useState<number>()
+  const visibleCount = expandedCount ?? defaultVisibleCount
 
   const rows = getFootprintSourceRows({
     footprintSources,
@@ -98,7 +105,7 @@ export default function FootprintSourcesSection({
   const handleClick = () => {
     if (areAllRowsShown) {
       trackEvent(captureClickFootprintSourcesCollapseButton)
-      setVisibleCount(DEFAULT_VISIBLE_COUNT)
+      setExpandedCount(undefined)
       document.getElementById(SECTION_TITLE_ID)?.scrollIntoView({
         behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches
           ? 'auto'
@@ -109,7 +116,7 @@ export default function FootprintSourcesSection({
     }
 
     trackEvent(captureClickFootprintSourcesExpandButton)
-    setVisibleCount(shownCount + VISIBLE_COUNT_STEP)
+    setExpandedCount(shownCount + VISIBLE_COUNT_STEP)
     rowRefs.current[shownCount]?.focus()
   }
 
@@ -245,7 +252,7 @@ export default function FootprintSourcesSection({
         })}
       </ul>
 
-      {totalCount > DEFAULT_VISIBLE_COUNT && (
+      {totalCount > defaultVisibleCount && (
         <div className="mt-6 flex justify-center">
           <Button
             variant="outlined"

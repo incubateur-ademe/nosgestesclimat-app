@@ -66,8 +66,8 @@ function CallToAction({ className, ...rest }: CallToActionProps) {
       </h2>
       <p className="mb-8 text-base/normal">
         <Trans i18nKey="actions.publicListPage.cta.description">
-          Passez le simulateur en 10 minutes et découvrez les actions
-          personnalisées qui auront le plus d'impact sur votre empreinte.
+          Passez le test en 10 minutes et découvrez les actions personnalisées
+          qui auront le plus d'impact sur votre empreinte.
         </Trans>
       </p>
       <div className="flex items-start">

@@ -177,7 +177,7 @@ describe('getPersonalizedActionsCatalogue', () => {
         actionFactory.published().create(),
         actionFactory.published().create(),
       ])
-      const [applicableAssessment] = await Promise.all([
+      await Promise.all([
         actionAssessmentFactory
           .params({ simulationId: completed.id, actionId: applicable.id })
           .applicable({ impact: 1000 })
@@ -193,10 +193,18 @@ describe('getPersonalizedActionsCatalogue', () => {
       expect(result).toEqual({
         assessmentStatus: 'completed',
         actions: [
-          { ...applicable, assessment: applicableAssessment, choice: null },
+          {
+            ...applicable,
+            assessment: { applicable: true, impact: 1000 },
+            choice: null,
+          },
         ],
         topActions: [
-          { ...applicable, assessment: applicableAssessment, choice: null },
+          {
+            ...applicable,
+            assessment: { applicable: true, impact: 1000 },
+            choice: null,
+          },
         ],
         plan: null,
       })
@@ -219,45 +227,64 @@ describe('getPersonalizedActionsCatalogue', () => {
           actionFactory.published().create(),
         ])
 
-      const [highAssessment, lowAssessment, noImpactAssessment] =
-        await Promise.all([
-          actionAssessmentFactory
-            .params({ simulationId: simulation.id, actionId: high.id })
-            .applicable({ impact: 1000 })
-            .create(),
-          actionAssessmentFactory
-            .params({ simulationId: simulation.id, actionId: low.id })
-            .applicable({ impact: 200 })
-            .create(),
-          actionAssessmentFactory
-            .params({ simulationId: simulation.id, actionId: noImpact.id })
-            .applicable({ impact: undefined })
-            .create(),
-          actionAssessmentFactory
-            .params({ simulationId: simulation.id, actionId: inapplicable.id })
-            .inapplicable()
-            .create(),
-          actionAssessmentFactory
-            .params({
-              simulationId: simulation.id,
-              actionId: unknownApplicability.id,
-            })
-            .unknownApplicability()
-            .create(),
-        ])
+      await Promise.all([
+        actionAssessmentFactory
+          .params({ simulationId: simulation.id, actionId: high.id })
+          .applicable({ impact: 1000 })
+          .create(),
+        actionAssessmentFactory
+          .params({ simulationId: simulation.id, actionId: low.id })
+          .applicable({ impact: 200 })
+          .create(),
+        actionAssessmentFactory
+          .params({ simulationId: simulation.id, actionId: noImpact.id })
+          .applicable({ impact: undefined })
+          .create(),
+        actionAssessmentFactory
+          .params({ simulationId: simulation.id, actionId: inapplicable.id })
+          .inapplicable()
+          .create(),
+        actionAssessmentFactory
+          .params({
+            simulationId: simulation.id,
+            actionId: unknownApplicability.id,
+          })
+          .unknownApplicability()
+          .create(),
+      ])
 
       const result = await getPersonalizedActionsCatalogue(user.id, 'fr')
 
       expect(result).toEqual({
         assessmentStatus: 'completed',
         actions: [
-          { ...high, assessment: highAssessment, choice: null },
-          { ...low, assessment: lowAssessment, choice: null },
-          { ...noImpact, assessment: noImpactAssessment, choice: null },
+          {
+            ...high,
+            assessment: { applicable: true, impact: 1000 },
+            choice: null,
+          },
+          {
+            ...low,
+            assessment: { applicable: true, impact: 200 },
+            choice: null,
+          },
+          {
+            ...noImpact,
+            assessment: { applicable: true, impact: undefined },
+            choice: null,
+          },
         ],
         topActions: [
-          { ...high, assessment: highAssessment, choice: null },
-          { ...low, assessment: lowAssessment, choice: null },
+          {
+            ...high,
+            assessment: { applicable: true, impact: 1000 },
+            choice: null,
+          },
+          {
+            ...low,
+            assessment: { applicable: true, impact: 200 },
+            choice: null,
+          },
         ],
         plan: null,
       })
@@ -278,32 +305,43 @@ describe('getPersonalizedActionsCatalogue', () => {
         actionFactory.published().create(),
       ])
 
-      const [firstAssessment, secondAssessment, thirdAssessment] =
-        await Promise.all([
-          actionAssessmentFactory
-            .params({ simulationId: simulation.id, actionId: first.id })
-            .applicable({ impact: 1000 })
-            .create(),
-          actionAssessmentFactory
-            .params({ simulationId: simulation.id, actionId: second.id })
-            .applicable({ impact: 800 })
-            .create(),
-          actionAssessmentFactory
-            .params({ simulationId: simulation.id, actionId: third.id })
-            .applicable({ impact: 600 })
-            .create(),
-          actionAssessmentFactory
-            .params({ simulationId: simulation.id, actionId: fourth.id })
-            .applicable({ impact: 400 })
-            .create(),
-        ])
+      await Promise.all([
+        actionAssessmentFactory
+          .params({ simulationId: simulation.id, actionId: first.id })
+          .applicable({ impact: 1000 })
+          .create(),
+        actionAssessmentFactory
+          .params({ simulationId: simulation.id, actionId: second.id })
+          .applicable({ impact: 800 })
+          .create(),
+        actionAssessmentFactory
+          .params({ simulationId: simulation.id, actionId: third.id })
+          .applicable({ impact: 600 })
+          .create(),
+        actionAssessmentFactory
+          .params({ simulationId: simulation.id, actionId: fourth.id })
+          .applicable({ impact: 400 })
+          .create(),
+      ])
 
       const result = await getPersonalizedActionsCatalogue(user.id, 'fr')
 
       expect(result.topActions).toEqual([
-        { ...first, assessment: firstAssessment, choice: null },
-        { ...second, assessment: secondAssessment, choice: null },
-        { ...third, assessment: thirdAssessment, choice: null },
+        {
+          ...first,
+          assessment: { applicable: true, impact: 1000 },
+          choice: null,
+        },
+        {
+          ...second,
+          assessment: { applicable: true, impact: 800 },
+          choice: null,
+        },
+        {
+          ...third,
+          assessment: { applicable: true, impact: 600 },
+          choice: null,
+        },
       ])
     })
 
@@ -476,7 +514,7 @@ describe('getPersonalizedActionsCatalogue', () => {
         .withStatus('full_result_seen')
         .params({ userId: user.id })
         .create()
-      const assessment = await actionAssessmentFactory
+      await actionAssessmentFactory
         .params({ simulationId: simulation.id, actionId: action.id })
         .applicable({ impact: 500 })
         .create()
@@ -493,7 +531,7 @@ describe('getPersonalizedActionsCatalogue', () => {
           furtherExplore: 'English further explore',
           media,
           metadata,
-          assessment,
+          assessment: { applicable: true, impact: 500 },
         }),
       ])
     })

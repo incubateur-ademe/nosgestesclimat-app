@@ -143,7 +143,7 @@ export default async function CarbonFootprintHero({
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+          <div className="flex flex-col items-start gap-3">
             <p
               className={cn(
                 'mb-0 inline-flex items-center rounded-lg px-3 py-1.5 text-[0.9rem] font-bold tabular-nums',

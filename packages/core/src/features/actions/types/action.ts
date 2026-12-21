@@ -22,6 +22,10 @@ export interface Action {
   /** Publicodes rule. Using an id is more stable than the rule name */
   ruleId: string
   /**
+   * Model rule used to evaluate actions.
+   */
+  ruleIdV2: number | null
+  /**
    * Whether the action's applicability varies between people, meaning its
    * rule has no hard-coded `applicable si: oui` / `non`.
    */
@@ -60,6 +64,7 @@ export interface ActionTranslationInput {
 export interface NewAction {
   trackingId: string
   ruleId: string
+  ruleIdV2: number | null
   themeId: string
   targeted?: boolean | null
   publishedAt?: Date | null
@@ -101,7 +106,7 @@ export type ActionChoice = {
 export type ActionChoiceType = 'committed' // | 'rejected'
 
 export type ActionEvaluation =
-  // Case 1. The action is applicable and the impact is either a number or not evaluable
+  // Case 1. The action is applicable, with an impact or with none
   | {
       applicable: true
       impact: number | undefined
@@ -129,7 +134,7 @@ export type ActionAssessment = NewActionAssessment & {
 
 export interface PersonalizedAction extends Action {
   choice: Pick<ActionChoice, 'type' | 'chosenAt'> | null
-  assessment: ActionAssessment | null
+  assessment: ActionEvaluation | null
 }
 
 /** An action optionally enriched with user-specific data, when available */

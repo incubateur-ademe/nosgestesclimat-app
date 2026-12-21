@@ -22,6 +22,8 @@ import type {
 import type { ActionMedia } from '@nosgestesclimat/core/features/actions/types/action-media'
 import type { SeoMetadata } from '@nosgestesclimat/core/features/actions/types/seo-metadata'
 import type { Theme } from '@nosgestesclimat/core/features/actions/types/theme'
+import { findRulesByName } from '@nosgestesclimat/core/features/models/repositories/rules.repository'
+import type { Rule } from '@nosgestesclimat/core/features/models/types/rule'
 import { trackingIdSchema } from '@nosgestesclimat/core/features/tracking/schema'
 import { Client, isFullPage } from '@notionhq/client'
 import type { BaseIssue, InferOutput } from 'valibot'
@@ -103,6 +105,7 @@ export const NotionActionRowSchema = v.pipe(
     ),
     published_at: nullishString(v.pipe(v.string(), v.toDate())),
     rule_id: v.pipe(trimmedLowercaseString, v.uuid()),
+    rule_name: v.pipe(trimmedString, v.nonEmpty()),
     // A Notion checkbox: absent only when the column is
     targeted: v.nullish(v.boolean()),
     slug: v.pipe(trimmedLowercaseString, v.slug()),
@@ -135,12 +138,16 @@ export const NotionActionRowSchema = v.pipe(
 
 type NotionActionRow = InferOutput<typeof NotionActionRowSchema>
 
+/** A valid row, with the id of the Rule row its `rule_name` names. */
+type LinkedNotionActionRow = NotionActionRow & { ruleIdV2: number }
+
 export interface NotionRawRow {
   ID?: string | number
   theme?: string | null
   published_at?: string | null
   rule_id?: string | null
   targeted?: boolean | null
+  rule_name?: string | null
   slug?: string | null
   tracking_id?: string | null
   front_title_fr?: string | null
@@ -201,7 +208,12 @@ export async function syncNotionActions({
     `Found ${existingDbActions.length} existing actions from database`
   )
 
-  const { validRows, invalidRows } = validateNotionRows(themes, rows)
+  const rules = await findRulesByName(
+    rows.flatMap((row) =>
+      typeof row.rule_name === 'string' ? row.rule_name.trim() : []
+    )
+  )
+  const { validRows, invalidRows } = validateNotionRows(themes, rules, rows)
   const { toCreate, toUpdate, toDelete } = categorizeNotionRows(
     rows,
     validRows,
@@ -248,14 +260,23 @@ export async function syncNotionActions({
   )
 }
 
-function validateNotionRows(themes: Theme[], rows: NotionRawRow[]) {
+/**
+ * Keeps the rows that parse, name a known theme and name a rule already
+ * stored: the sync never creates a Rule row.
+ */
+function validateNotionRows(
+  themes: Theme[],
+  rules: Rule[],
+  rows: NotionRawRow[]
+) {
   const validThemeIds = new Set(themes.map((t) => t.id))
+  const ruleIds = new Map(rules.map((rule) => [rule.name, rule.id]))
 
   // Validate rows and filter out invalid ones
-  const validRows: NotionActionRow[] = []
+  const validRows: LinkedNotionActionRow[] = []
   const invalidRows: {
     row: NotionRawRow
-    reason: 'schema_validation' | 'invalid_theme'
+    reason: 'schema_validation' | 'invalid_theme' | 'unknown_rule'
     issues?: BaseIssue<unknown>[]
   }[] = []
   for (const row of rows) {
@@ -272,7 +293,12 @@ function validateNotionRows(themes: Theme[], rows: NotionRawRow[]) {
       invalidRows.push({ row, reason: 'invalid_theme' })
       continue
     }
-    validRows.push(result.output)
+    const ruleIdV2 = ruleIds.get(result.output.rule_name)
+    if (ruleIdV2 === undefined) {
+      invalidRows.push({ row, reason: 'unknown_rule' })
+      continue
+    }
+    validRows.push({ ...result.output, ruleIdV2 })
   }
 
   return { validRows, invalidRows }
@@ -280,7 +306,7 @@ function validateNotionRows(themes: Theme[], rows: NotionRawRow[]) {
 
 function categorizeNotionRows(
   allRows: NotionRawRow[],
-  validRows: NotionActionRow[],
+  validRows: LinkedNotionActionRow[],
   existingDbActions: Action[]
 ) {
   const allNotionActionSlugs = new Set(allRows.map((r) => r.slug))
@@ -548,7 +574,7 @@ function extractEnglishTranslation(
 }
 
 function mapNotionRowToAction(
-  row: NotionActionRow,
+  row: LinkedNotionActionRow,
   duplicatedEnglishSlugs: Set<string>
 ): NewAction {
   const media = row.media_fr
@@ -560,6 +586,7 @@ function mapNotionRowToAction(
   return {
     trackingId: row.tracking_id,
     ruleId: row.rule_id,
+    ruleIdV2: row.ruleIdV2,
     themeId: row.theme,
     targeted: row.targeted ?? null,
     publishedAt: row.published_at ?? null,

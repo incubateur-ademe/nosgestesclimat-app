@@ -33,6 +33,10 @@ node --experimental-strip-types ./src/jobs/ensure-sedd-event.ts
 # 2. Sync Notion actions to the review app database
 actions_synced=false
 if [[ -n "${NOTION_API_KEY:-}" && -n "${NOTION_ACTION_DATABASE_ID:-}" ]]; then
+  # The sync links each action to its Rule row and never creates one: a fresh
+  # review app database has none until the worker computes a simulation.
+  echo "── Ensuring public rules ─────────────────────────────────"
+  node --experimental-strip-types ./src/jobs/ensure-public-rules.ts
   echo "── Syncing Notion actions ───────────────────────────────"
   node --experimental-strip-types ./src/jobs/sync-notion-actions.ts
   actions_synced=true

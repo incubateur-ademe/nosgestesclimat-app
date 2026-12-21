@@ -12,6 +12,7 @@ describe('NotionActionRowSchema', () => {
     theme: 'Alimentation',
     published_at: '2024-01-15',
     rule_id: faker.string.uuid(),
+    rule_name: 'alimentation . plats',
     slug: 'test-action',
     tracking_id: 'test_action',
     front_title_fr: 'Test Action',
@@ -36,6 +37,7 @@ describe('NotionActionRowSchema', () => {
       ID: '456',
       theme: 'Transport',
       rule_id: faker.string.uuid(),
+      rule_name: 'transport . voiture . voyageurs',
       slug: 'minimal-action',
       tracking_id: 'minimal_action',
       front_title_fr: 'Minimal Action',
@@ -190,6 +192,32 @@ describe('NotionActionRowSchema', () => {
       const result = v.safeParse(NotionActionRowSchema, row)
       expect.assert(result.success)
       expect(result.output.rule_id).toBe(ruleId)
+    })
+  })
+
+  describe('rule_name field', () => {
+    it('should trim whitespace from rule_name', () => {
+      const row = generateValidRow({
+        rule_name: '  alimentation . plats  ',
+      })
+      const result = v.safeParse(NotionActionRowSchema, row)
+      expect.assert(result.success)
+      expect(result.output.rule_name).toBe('alimentation . plats')
+    })
+
+    it('should fail if rule_name is missing', () => {
+      const row = generateValidRow()
+      const { rule_name: _, ...rowWithoutRuleName } = row
+      const result = v.safeParse(NotionActionRowSchema, rowWithoutRuleName)
+      expect(result.success).toBe(false)
+    })
+
+    it('should fail if rule_name is empty or whitespace-only', () => {
+      for (const rule_name of ['', '   ']) {
+        const row = generateValidRow({ rule_name })
+        const result = v.safeParse(NotionActionRowSchema, row)
+        expect(result.success).toBe(false)
+      }
     })
   })
 

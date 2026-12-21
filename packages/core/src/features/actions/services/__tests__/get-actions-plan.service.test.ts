@@ -8,7 +8,7 @@ import { userFactory } from '../../../users/factories/user.factory.ts'
 import { food, housing, transport } from '../../data/themes/index.ts'
 import { actionAssessmentFactory } from '../../factories/action-assessment.factory.ts'
 import { actionFactory } from '../../factories/action.factory.ts'
-import type { Action, ActionAssessment } from '../../types/action.ts'
+import type { Action, ActionEvaluation } from '../../types/action.ts'
 import type { ThemeRow } from '../../types/theme.ts'
 import { getActionsPlan } from '../get-actions-plan.service.ts'
 
@@ -130,7 +130,7 @@ describe('getActionsPlan', () => {
       .params({ userId: user.id })
       .withCompletedComputation()
       .create()
-    const [foodAssessment, housingAssessment] = await Promise.all([
+    await Promise.all([
       actionAssessmentFactory
         .params({ simulationId: simulation.id, actionId: foodAction.id })
         .applicable({ impact: 500 })
@@ -155,12 +155,20 @@ describe('getActionsPlan', () => {
         {
           ...toExpectedTheme(housing, 'fr'),
           actions: [
-            toExpectedCommittedAction(housingAction, housingAssessment),
+            toExpectedCommittedAction(housingAction, {
+              applicable: true,
+              impact: 1000,
+            }),
           ],
         },
         {
           ...toExpectedTheme(food, 'fr'),
-          actions: [toExpectedCommittedAction(foodAction, foodAssessment)],
+          actions: [
+            toExpectedCommittedAction(foodAction, {
+              applicable: true,
+              impact: 500,
+            }),
+          ],
         },
       ],
     })
@@ -183,7 +191,7 @@ describe('getActionsPlan', () => {
       .params({ userId: user.id })
       .withCompletedComputation()
       .create()
-    const [lowAssessment, highAssessment] = await Promise.all([
+    await Promise.all([
       actionAssessmentFactory
         .params({ simulationId: simulation.id, actionId: low.id })
         .applicable({ impact: 200 })
@@ -206,8 +214,8 @@ describe('getActionsPlan', () => {
         {
           ...toExpectedTheme(food, 'fr'),
           actions: [
-            toExpectedCommittedAction(high, highAssessment),
-            toExpectedCommittedAction(low, lowAssessment),
+            toExpectedCommittedAction(high, { applicable: true, impact: 1000 }),
+            toExpectedCommittedAction(low, { applicable: true, impact: 200 }),
           ],
         },
       ],
@@ -231,7 +239,7 @@ describe('getActionsPlan', () => {
       .params({ userId: user.id })
       .withCompletedComputation()
       .create()
-    const [applicableAssessment, inapplicableAssessment] = await Promise.all([
+    await Promise.all([
       actionAssessmentFactory
         .params({ simulationId: simulation.id, actionId: applicableAction.id })
         .applicable({ impact: 1000 })
@@ -262,16 +270,19 @@ describe('getActionsPlan', () => {
         {
           ...toExpectedTheme(housing, 'fr'),
           actions: [
-            toExpectedCommittedAction(
-              inapplicableAction,
-              inapplicableAssessment
-            ),
+            toExpectedCommittedAction(inapplicableAction, {
+              applicable: false,
+              impact: undefined,
+            }),
           ],
         },
         {
           ...toExpectedTheme(food, 'fr'),
           actions: [
-            toExpectedCommittedAction(applicableAction, applicableAssessment),
+            toExpectedCommittedAction(applicableAction, {
+              applicable: true,
+              impact: 1000,
+            }),
           ],
         },
       ],
@@ -382,7 +393,7 @@ const toExpectedTheme = (
  */
 const toExpectedCommittedAction = (
   action: Action,
-  assessment: ActionAssessment | null
+  assessment: ActionEvaluation | null
 ) => ({
   ...action,
   assessment,

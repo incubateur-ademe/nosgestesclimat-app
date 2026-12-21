@@ -93,9 +93,6 @@ export function createSimulator(options: SimulatorOptions) {
       toNumericValue(model.evaluate(name, metric)?.nodeValue),
     /** Whether the model defines `name`. */
     hasRule: model.hasRule,
-    /** Whether `name` is not applicable in the current situation. */
-    isNotApplicable: (name: DottedName): boolean =>
-      model.evaluate({ 'est non applicable': name })?.nodeValue === true,
     /** Commit an answer; folds the question unless `fold` is false. */
     answerQuestion: (
       name: DottedName,
