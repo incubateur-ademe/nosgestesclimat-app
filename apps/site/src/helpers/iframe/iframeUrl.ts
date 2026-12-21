@@ -1,9 +1,4 @@
-const IFRAME_ONLY_PARAMS = [
-  'iframe',
-  'integratorUrl',
-  'shareData',
-  'onlySimulation',
-]
+const IFRAME_ONLY_PARAMS = ['iframe', 'shareData', 'onlySimulation']
 
 export function buildStandaloneUrl(href: string): string {
   try {
