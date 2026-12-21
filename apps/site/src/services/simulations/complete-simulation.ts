@@ -25,6 +25,7 @@ import {
   CompleteSimulationPayloadSchema,
 } from './complete-simulation-payload.schema'
 import { ensureSimulationModel } from './ensure-simulation-model'
+import { waitForSimulationComputation } from './wait-for-simulation-computation'
 
 const completeSimulationService = createCompleteSimulation({
   logger,
@@ -87,12 +88,16 @@ export const completeSimulation = logger.withSpan(
       return result
     }
 
-    revalidatePath(END_PAGE_PATH, 'layout')
+    const { groups, isMinorCompletion } = result.data
 
-    const { groups } = result.data
+    if (isMinorCompletion) {
+      await waitForSimulationComputation(id)
+    }
+
+    revalidatePath(END_PAGE_PATH, 'layout')
 
     if (groups.length) revalidatePath(GROUP_RESULTS_ROUTE_PATTERN, 'page')
 
-    redirect(PRE_RESULT_PATH)
+    redirect(isMinorCompletion ? END_PAGE_PATH : PRE_RESULT_PATH)
   }
 )

@@ -93,11 +93,3 @@ export type CompleteSimulationError =
   | ZeroFootprintError
   | ComputationAlreadyExistsError
   | InvalidPayloadError
-
-export type CompleteMinorQuestionsError =
-  | SimulationIncompleteError
-  | SimulationNotFoundError
-  | SimulationCompletedError
-  | SimulationInvalidModelStringError
-  | ZeroFootprintError
-  | InvalidPayloadError

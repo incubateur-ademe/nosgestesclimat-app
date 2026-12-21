@@ -6,6 +6,7 @@ import { useSimulator } from '@/providers/simulator/SimulatorProvider'
 import { updateSimulationSituation } from '@/services/simulations/update-simulation-situation'
 import type { UpdateSimulationSituationPayload } from '@/services/simulations/update-simulation-situation-payload.schema'
 import { useDebounce } from '@/utils/debounce'
+import { isSimulationEditable } from '@nosgestesclimat/core/features/simulations/helpers/simulation-guards'
 import { useEffect } from 'react'
 
 /**
@@ -32,12 +33,7 @@ export function useAutoSaveSimulation() {
      * makes the simulator layout redirect to the end page. Completing is the
      * "Terminer" button's job, so the last answer waits for it.
      */
-    if (
-      status !== 'answering_major_questions' &&
-      status !== 'answering_minor_questions'
-    ) {
-      return
-    }
+    if (status === 'not_started' || !isSimulationEditable({ status })) return
 
     debouncedSave({
       id,

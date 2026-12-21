@@ -18,8 +18,6 @@ export default async function SimulationLayout({
   const questionSelection = getQuestionSelectionForStatus(
     currentSimulation.status
   )
-  const phaseKey =
-    currentSimulation.status === 'answering_minor_questions' ? 'minor' : 'major'
 
   return (
     <ClientLayout
@@ -27,13 +25,13 @@ export default async function SimulationLayout({
       locale={locale}
       userSession={user}>
       <CurrentSimulationTracker currentSimulation={currentSimulation} />
-      {/* Keyed by simulation id and phase so starting a new simulation or entering minor questions remounts simulator and flow state. */}
+      {/* Keyed by simulation id so starting a new simulation remounts simulator and flow state. */}
       <SimulationMetaProvider
         id={currentSimulation.id}
         model={currentSimulation.model}
         initialBilan={currentSimulation.computedResults.carbone.bilan}>
         <SimulatorProvider
-          key={`${currentSimulation.id}-${phaseKey}`}
+          key={currentSimulation.id}
           rules={rules}
           initialState={currentSimulation}
           questionSelection={questionSelection}>

@@ -2,7 +2,6 @@ import { REFINED_SIMULATION_PREVIOUS_BILAN_KEY } from '@/constants/storage'
 import { useFormFlow } from '@/providers/form/FormFlowProvider'
 import { useSimulationMeta } from '@/providers/SimulationMetaProvider'
 import { useSimulator } from '@/providers/simulator/SimulatorProvider'
-import { completeMinorQuestions as completeMinorQuestionsAction } from '@/services/simulations/complete-minor-questions'
 import { completeSimulation as completeSimulationAction } from '@/services/simulations/complete-simulation'
 import type { CompleteSimulationPayload } from '@/services/simulations/complete-simulation-payload.schema'
 import { safeLocalStorage } from '@/utils/browser/safeLocalStorage'
@@ -30,15 +29,14 @@ export function useCompleteSimulation() {
           computedResults: getComputedResults(simulator.engine),
         }
 
-        if (payload.status === 'full_result_seen') {
-          if (initialBilan !== undefined) {
-            safeLocalStorage.setItem(
-              REFINED_SIMULATION_PREVIOUS_BILAN_KEY,
-              JSON.stringify({ simulationId: id, previousBilan: initialBilan })
-            )
-          }
-          await completeMinorQuestionsAction(payload)
-          return
+        if (
+          payload.status === 'full_result_seen' &&
+          initialBilan !== undefined
+        ) {
+          safeLocalStorage.setItem(
+            REFINED_SIMULATION_PREVIOUS_BILAN_KEY,
+            JSON.stringify({ simulationId: id, previousBilan: initialBilan })
+          )
         }
 
         await completeSimulationAction(payload)
