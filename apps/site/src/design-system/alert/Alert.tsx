@@ -2,8 +2,8 @@
 
 import CloseIcon from '@/components/icons/Close'
 import Trans from '@/components/translation/trans/TransClient'
-import { type ReactNode, createElement } from 'react'
 import { cn } from 'cn'
+import { type HTMLAttributes, type ReactNode, createElement } from 'react'
 
 export type AlertType = 'default' | 'success' | 'warning' | 'error'
 
@@ -25,6 +25,7 @@ export default function Alert({
   title,
   titleTag,
   description,
+  icon,
   onClose,
   type = 'default',
   className,
@@ -34,10 +35,11 @@ export default function Alert({
   title?: ReactNode | string
   titleTag?: string
   description: ReactNode | string
+  icon?: ReactNode
   onClose?: () => void
   type?: AlertType
   className?: string
-}) {
+} & Omit<HTMLAttributes<HTMLElement>, 'title'>) {
   const onCloseClassName = onClose ? 'pr-14' : ''
 
   return (
@@ -52,6 +54,7 @@ export default function Alert({
       {...otherProps}>
       {onClose && (
         <button
+          type="button"
           data-testid="alert-close"
           className="absolute top-3 right-4"
           onClick={onClose}>
@@ -64,13 +67,32 @@ export default function Alert({
         </button>
       )}
 
-      {title &&
-        createElement(
-          titleTag ?? 'h2',
-          { className: 'mb-3 text-sm font-bold' },
-          title
-        )}
-      <div className="mb-0 text-sm">{description}</div>
+      {icon ? (
+        <div className="flex items-start gap-3.5">
+          <div aria-hidden="true" className="mt-0.5 shrink-0">
+            {icon}
+          </div>
+          <div className="min-w-0 flex-1">
+            {title &&
+              createElement(
+                titleTag ?? 'h2',
+                { className: 'mb-1 text-base font-bold' },
+                title
+              )}
+            <div className="mb-0 text-sm md:text-base">{description}</div>
+          </div>
+        </div>
+      ) : (
+        <>
+          {title &&
+            createElement(
+              titleTag ?? 'h2',
+              { className: 'mb-3 text-sm font-bold' },
+              title
+            )}
+          <div className="mb-0 text-sm">{description}</div>
+        </>
+      )}
     </section>
   )
 }

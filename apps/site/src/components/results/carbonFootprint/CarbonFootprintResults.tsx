@@ -24,6 +24,7 @@ interface Props {
   tendency?: Tendency
   hasPreviousSimulation?: boolean
   group?: GroupDisplayInfo | null
+  updateBanner?: ReactNode
   refineCta?: ReactNode
 }
 
@@ -35,10 +36,13 @@ export default function CarbonFootprintResults({
   tendency,
   hasPreviousSimulation = false,
   group,
+  updateBanner,
   refineCta,
 }: Props) {
   return (
     <>
+      {updateBanner}
+
       <CarbonFootprintHero
         className="my-8 md:my-12"
         value={computedResults.carbone.bilan}
