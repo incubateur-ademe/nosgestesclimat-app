@@ -848,8 +848,6 @@ entries:
   mon-espace.noResults.description: Passez le test pour débloquer le contenu ici
   mon-espace.noResults.link.text: Je calcule mon empreinte
   mon-espace.settings.title: Paramètres
-  mon-espace.tabs.actionPlan: Plan d'action
-  mon-espace.tabs.actions: J'agis
   mon-espace.tabs.groups: Groupes
   mon-espace.tabs.results: Résultats
   mon-espace.tabs.settings: Paramètres

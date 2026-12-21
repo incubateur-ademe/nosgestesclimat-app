@@ -13,6 +13,7 @@ export const updateBrevoContact: Handler<SimulationUpsertedEvent> = async ({
     simulation: { status, computedResults, date: lastSimulationDate },
     user: { id: userId, email, name },
     newsletters,
+    locale,
   },
 }) => {
   if (!email) {
@@ -34,6 +35,7 @@ export const updateBrevoContact: Handler<SimulationUpsertedEvent> = async ({
       computedResults: computedResults as ComputedResults,
       lastSimulationDate,
       subscribeToGroupNewsletter,
+      locale,
     })
   } else if (!attributes.group) {
     return addOrUpdateContactAfterIncompleteSimulationCreated({
