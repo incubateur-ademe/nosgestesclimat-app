@@ -13,6 +13,7 @@ export interface Simulation {
   status: SimulationStatus
   situation: Situation<DottedName>
   foldedSteps: DottedName[]
+  lockedFoldedSteps: DottedName[]
   computedResults: ComputedResults
   createdAt: Date
   updatedAt: Date

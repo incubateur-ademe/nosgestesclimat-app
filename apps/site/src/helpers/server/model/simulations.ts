@@ -10,6 +10,7 @@ export interface Simulation {
   date: Date | string
   situation: Situation
   foldedSteps: DottedName[]
+  lockedFoldedSteps?: DottedName[]
   persona?: string
   computedResults: ComputedResults
   status: SimulationStatus

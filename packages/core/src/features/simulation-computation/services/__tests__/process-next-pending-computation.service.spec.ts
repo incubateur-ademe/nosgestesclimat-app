@@ -6,6 +6,7 @@ import { ActionAssessmentPublicodesError } from '../../../actions/errors/action-
 import { actionFactory } from '../../../actions/factories/action.factory.ts'
 import {
   createActionAssessments,
+  deleteActionAssessmentsBySimulation,
   findActionAssessmentsBySimulation,
 } from '../../../actions/repositories/action-assessments.repository.ts'
 import { serializeModel } from '../../../models/helpers/model-versions.ts'
@@ -16,7 +17,10 @@ import { simulationFactory } from '../../../simulations/factories/simulation.fac
 import { createRuleEvaluations } from '../../../simulations/repository/rule-evaluations.repository.ts'
 import { SimulationComputationFailedError } from '../../errors/simulation-computation.error.ts'
 import { createTestEngine } from '../../factories/engine.factory.ts'
-import { findSimulationComputation } from '../../repositories/simulation-computations.repository.ts'
+import {
+  findSimulationComputation,
+  upsertPendingSimulationComputation,
+} from '../../repositories/simulation-computations.repository.ts'
 import {
   createProcessNextPendingComputation,
   type AssessActions,
@@ -150,7 +154,7 @@ describe('processNextPendingComputation', () => {
     expect(computation!.status).toBe('failed')
   })
 
-  it('keeps the action assessments and marks the job failed when the evaluation throws', async () => {
+  it('rolls back the action assessments and marks the job failed when the evaluation throws', async () => {
     const simulation = await simulationFactory
       .withStatus('full_result_seen')
       .withPendingComputation()
@@ -173,16 +177,13 @@ describe('processNextPendingComputation', () => {
     })
 
     expect(await findActionAssessmentsBySimulation(simulation.id)).toHaveLength(
-      1
+      0
     )
     const computation = await findSimulationComputation(simulation.id)
     expect(computation!.status).toBe('failed')
   })
 
-  // The stored evaluations of a computed simulation are complete for its
-  // model: the job fails rather than completing without some of them. The
-  // action assessments do not depend on them: they are kept.
-  it('keeps the action assessments, marks the job failed and fails with the public rules that cannot be evaluated', async () => {
+  it('rolls back the action assessments, marks the job failed and fails with the public rules that cannot be evaluated', async () => {
     const simulation = await simulationFactory
       .withStatus('full_result_seen')
       .withPendingComputation()
@@ -207,7 +208,7 @@ describe('processNextPendingComputation', () => {
     })
 
     expect(await findActionAssessmentsBySimulation(simulation.id)).toHaveLength(
-      1
+      0
     )
     const computation = await findSimulationComputation(simulation.id)
     expect(computation!.status).toBe('failed')
@@ -352,6 +353,101 @@ describe('processNextPendingComputation', () => {
 
       expect(resetCache.mock.invocationCallOrder.at(-1)).toBeGreaterThan(
         evaluateSimulation.mock.invocationCallOrder[0]
+      )
+    })
+  })
+
+  describe('on recomputation of a previously computed simulation', () => {
+    it('replaces prior action assessments and marks the recomputed job completed', async () => {
+      const simulation = await simulationFactory
+        .withStatus('full_result_seen')
+        .withCompletedComputation()
+        .create()
+      const action = await actionFactory.published().create()
+      await createActionAssessments([
+        {
+          simulationId: simulation.id,
+          actionId: action.id,
+          applicable: true,
+          impact: 10,
+        },
+      ])
+      await upsertPendingSimulationComputation(simulation.id)
+
+      assessActions.mockImplementation(
+        async (_engine, simulationId, { session }) => {
+          await deleteActionAssessmentsBySimulation(simulationId, { session })
+          await createActionAssessments(
+            [
+              {
+                simulationId,
+                actionId: action.id,
+                applicable: true,
+                impact: 99,
+              },
+            ],
+            { session }
+          )
+          return success()
+        }
+      )
+
+      const result = await processNextPendingComputation(getEngine)
+
+      expect(result).toEqual(success(true))
+      expect(await findActionAssessmentsBySimulation(simulation.id)).toEqual([
+        expect.objectContaining({ actionId: action.id, impact: 99 }),
+      ])
+      const computation = await findSimulationComputation(simulation.id)
+      expect(computation!.status).toBe('completed')
+      expect(computation!.completedAt).not.toBeNull()
+    })
+
+    it('preserves prior action assessments when evaluateSimulation fails mid-recomputation', async () => {
+      const simulation = await simulationFactory
+        .withStatus('full_result_seen')
+        .withCompletedComputation()
+        .create()
+      const action = await actionFactory.published().create()
+      await createActionAssessments([
+        {
+          simulationId: simulation.id,
+          actionId: action.id,
+          applicable: true,
+          impact: 10,
+        },
+      ])
+      await upsertPendingSimulationComputation(simulation.id)
+
+      assessActions.mockImplementation(
+        async (_engine, simulationId, { session }) => {
+          await deleteActionAssessmentsBySimulation(simulationId, { session })
+          await createActionAssessments(
+            [
+              {
+                simulationId,
+                actionId: action.id,
+                applicable: true,
+                impact: 99,
+              },
+            ],
+            { session }
+          )
+          return success()
+        }
+      )
+      evaluateSimulation.mockResolvedValue(
+        failure(new PublicRulesEvaluationError(1))
+      )
+
+      const result = await processNextPendingComputation(getEngine)
+
+      expect(result.success).toBe(false)
+      expect(await findActionAssessmentsBySimulation(simulation.id)).toEqual([
+        expect.objectContaining({ actionId: action.id, impact: 10 }),
+      ])
+      expect((await findSimulationComputation(simulation.id))!.status).toBe(
+        'failed'
       )
     })
   })

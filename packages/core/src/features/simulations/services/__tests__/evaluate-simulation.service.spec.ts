@@ -851,5 +851,65 @@ describe('evaluateSimulation', () => {
         })
       ).toBe(1)
     })
+
+    it('replaces existing evaluations and missing variables when a simulation is re-evaluated', async () => {
+      const rules = await storeRules(['footprint . total'])
+      const engine = engineWith({
+        transport: {},
+        'footprint . total': { public: 'oui', valeur: 'transport . km * 2' },
+        'transport . km': {
+          question: 'Combien de km ?',
+          'par défaut': 10,
+          unité: 'km',
+        },
+      })
+
+      expect(await evaluate(engine, rules)).toEqual(success())
+      expect(await findEvaluations()).toEqual([
+        expect.objectContaining({ name: 'footprint . total', value: 20 }),
+      ])
+      expect(await findLinks()).toHaveLength(1)
+
+      engine.setSituation({ 'transport . km': 50 })
+
+      expect(await evaluate(engine, rules)).toEqual(success())
+      expect(await findEvaluations()).toEqual([
+        expect.objectContaining({ name: 'footprint . total', value: 100 }),
+      ])
+      expect(await findLinks()).toEqual([])
+    })
+
+    it('keeps existing evaluations and missing variables when a re-evaluation fails', async () => {
+      const rules = await storeRules(['footprint . total'])
+      expect(
+        await evaluate(
+          engineWith({
+            'footprint . total': {
+              public: 'oui',
+              valeur: 'transport . km * 2',
+            },
+            'transport . km': {
+              question: 'Combien de km ?',
+              'par défaut': 10,
+              unité: 'km',
+            },
+          }),
+          rules
+        )
+      ).toEqual(success())
+
+      const result = await evaluate(
+        engineWith({
+          'footprint . total': { public: 'oui', valeur: '1 / 0' },
+        }),
+        rules
+      )
+
+      expect(failedRules(result)).toHaveLength(1)
+      expect(await findEvaluations()).toEqual([
+        expect.objectContaining({ name: 'footprint . total', value: 20 }),
+      ])
+      expect(await findLinks()).toHaveLength(1)
+    })
   })
 })

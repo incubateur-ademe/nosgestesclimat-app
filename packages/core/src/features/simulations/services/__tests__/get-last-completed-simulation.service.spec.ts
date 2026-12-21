@@ -80,6 +80,7 @@ describe('getLastCompletedSimulation', () => {
       status: 'full_result_seen',
       situation: {},
       foldedSteps: [],
+      lockedFoldedSteps: [],
       computedResults: computedResultsFactory.valid().build(),
       createdAt: latest.createdAt,
       updatedAt: latest.updatedAt,

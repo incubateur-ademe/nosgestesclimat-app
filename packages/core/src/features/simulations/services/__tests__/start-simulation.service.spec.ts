@@ -26,6 +26,7 @@ describe('startSimulation', () => {
       status: 'not_started',
       situation: {},
       foldedSteps: [],
+      lockedFoldedSteps: [],
       computedResults: computedResultsFactory.empty().build(),
       createdAt: expect.any(Date),
       updatedAt: expect.any(Date),

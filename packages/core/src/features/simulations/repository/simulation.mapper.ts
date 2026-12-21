@@ -13,6 +13,7 @@ type SimulationRow = {
   status: SimulationStatus
   situation: unknown
   foldedSteps: unknown
+  lockedFoldedSteps: string[]
   computedResults: unknown
   createdAt: Date
   updatedAt: Date
@@ -39,6 +40,7 @@ export const mapSimulation = (row: SimulationRow): Simulation | null => {
     status: row.status,
     situation: row.situation as Situation<DottedName>,
     foldedSteps: row.foldedSteps as DottedName[],
+    lockedFoldedSteps: row.lockedFoldedSteps as DottedName[],
     computedResults: row.computedResults,
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,

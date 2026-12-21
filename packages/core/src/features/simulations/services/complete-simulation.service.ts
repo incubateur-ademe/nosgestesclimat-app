@@ -21,7 +21,10 @@ import { findManyPollSummariesBySimulationId } from '../../polls/repositories/po
 import { enqueuePollStatsComputation } from '../../polls/stats/services/enqueue-poll-stats-computation.ts'
 import type { PollSummary } from '../../polls/types/poll.ts'
 import { isModelSupported } from '../../simulation-computation/model-support/is-model-supported.ts'
-import { createSimulationComputation } from '../../simulation-computation/repositories/simulation-computations.repository.ts'
+import {
+  createSimulationComputation,
+  upsertPendingSimulationComputation,
+} from '../../simulation-computation/repositories/simulation-computations.repository.ts'
 import { findUserById } from '../../users/repositories/users.repository.ts'
 import { mapComputedResultsToContactAttributes } from '../emails/map-computed-results-to-contact-attributes.ts'
 import {
@@ -39,7 +42,7 @@ import {
 } from '../errors/simulations.error.ts'
 import {
   isCompletionSimulationStatus,
-  isSimulationCompleted,
+  isSimulationEditable,
 } from '../helpers/simulation-guards.ts'
 import {
   findSimulationById,
@@ -112,8 +115,14 @@ export function createCompleteSimulation({
         userId,
       })
       if (!simulation) return failure(new SimulationNotFoundError())
-      if (isSimulationCompleted(simulation))
+      if (!isSimulationEditable(simulation))
         return failure(new SimulationCompletedError())
+
+      const isMinorCompletion =
+        simulation.status === 'answering_minor_questions'
+      if (isMinorCompletion && status !== 'full_result_seen') {
+        return failure(new SimulationIncompleteError())
+      }
 
       const isModelSupportedForComputation = isModelSupported(clientModel)
 
@@ -143,11 +152,15 @@ export function createCompleteSimulation({
         if (!update.success) return update
 
         if (isModelSupportedForComputation) {
-          const computation = await createSimulationComputation(
-            simulationId,
-            tx
-          )
-          if (!computation.success) return computation
+          if (isMinorCompletion) {
+            await upsertPendingSimulationComputation(simulationId, tx)
+          } else {
+            const computation = await createSimulationComputation(
+              simulationId,
+              tx
+            )
+            if (!computation.success) return computation
+          }
         }
 
         // The completed simulation changes the poll totals; every poll it belongs
@@ -185,43 +198,45 @@ export function createCompleteSimulation({
           })
       )
 
-      runSideEffect(
-        'joinedEmail',
-        { logger, backgroundTaskRunner },
-        async () => {
-          // The most recent membership is the one the user just completed.
-          const lastPoll = polls[0]
-          if (lastPoll) {
-            return sendEmail(
-              createPollJoinedEmail({
-                organisation: lastPoll.organisation,
-                simulationId,
-                locale,
-                origin,
-                email: userSession.email,
-                poll: lastPoll,
-              })
-            )
-          }
-
-          const lastGroup = groups[0]
-          if (lastGroup) {
-            const user = await findUserById(userId)
-            invariant(user && user.email) // safe as retrieve by reliable ids
-            const params = {
-              group: lastGroup,
-              origin,
-              user,
+      if (!isMinorCompletion) {
+        runSideEffect(
+          'joinedEmail',
+          { logger, backgroundTaskRunner },
+          async () => {
+            // The most recent membership is the one the user just completed.
+            const lastPoll = polls[0]
+            if (lastPoll) {
+              return sendEmail(
+                createPollJoinedEmail({
+                  organisation: lastPoll.organisation,
+                  simulationId,
+                  locale,
+                  origin,
+                  email: userSession.email,
+                  poll: lastPoll,
+                })
+              )
             }
 
-            return lastGroup.administratorId === userId
-              ? sendEmail(createGroupCreatedEmail(params))
-              : sendEmail(createGroupJoinedEmail(params))
-          }
+            const lastGroup = groups[0]
+            if (lastGroup) {
+              const user = await findUserById(userId)
+              invariant(user && user.email) // safe as retrieve by reliable ids
+              const params = {
+                group: lastGroup,
+                origin,
+                user,
+              }
 
-          return success()
-        }
-      )
+              return lastGroup.administratorId === userId
+                ? sendEmail(createGroupCreatedEmail(params))
+                : sendEmail(createGroupJoinedEmail(params))
+            }
+
+            return success()
+          }
+        )
+      }
 
       return success({
         groups,

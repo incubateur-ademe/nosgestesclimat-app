@@ -33,12 +33,13 @@ describe('toSimulationDto', () => {
     expect(dto.updatedAt).toBe('2024-01-02T00:00:00.000Z')
   })
 
-  it('passes through situation, foldedSteps, and computedResults', () => {
-    const entity = buildEntity()
+  it('passes through situation, foldedSteps, lockedFoldedSteps, and computedResults', () => {
+    const entity = buildEntity({ lockedFoldedSteps: ['logement . type'] })
     const dto = toSimulationDto(entity)
 
     expect(dto.situation).toBe(entity.situation)
     expect(dto.foldedSteps).toBe(entity.foldedSteps)
+    expect(dto.lockedFoldedSteps).toBe(entity.lockedFoldedSteps)
     expect(dto.computedResults).toEqual(entity.computedResults)
   })
 

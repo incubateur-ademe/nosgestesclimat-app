@@ -10,11 +10,16 @@ import {
   HOUSING_TYPE,
   LIVING_PLACE,
   MEALS,
+  PUBLIC_TRANSPORT,
   SURFACE,
   TRAIN,
 } from '../../__tests__/questions.ts'
 import { createTestSimulator } from '../../__tests__/testSimulator.ts'
-import { isSelectedQuestion, MAJOR_QUESTION_NAMESPACES } from '../../index.ts'
+import {
+  isSelectedQuestion,
+  MAJOR_QUESTION_NAMESPACES,
+  orderedTestCategories,
+} from '../../index.ts'
 
 const TEXTILE_VOLUME = 'divers . textile . volume' satisfies DottedName
 const TEXTILE_QUALITY = 'divers . textile . qualité' satisfies DottedName
@@ -177,5 +182,70 @@ describe('getQuestions', () => {
     simulator.foldQuestions([CAR_USER])
     expect(simulator.getQuestions()).toBe(afterFold)
     expect(simulator.getQuestion(CAR_USER)).toBe(afterFoldQuestion)
+  })
+
+  it('excludes exact question names in selection.exclude without excluding their descendants', () => {
+    const lockedMajorSteps = createTestSimulator()
+      .getQuestions()
+      .remainingQuestions.filter((q) => q !== SURFACE)
+
+    const selection = {
+      namespaces: orderedTestCategories,
+      exclude: lockedMajorSteps,
+    }
+    expect(isSelectedQuestion(HOUSING_TYPE, selection)).toBe(false)
+    expect(isSelectedQuestion(SURFACE, selection)).toBe(true)
+    expect(
+      isSelectedQuestion(
+        'divers . numérique . appareils . renouvellement téléphone',
+        {
+          namespaces: orderedTestCategories,
+          exclude: ['divers . numérique . appareils'],
+        }
+      )
+    ).toBe(true)
+
+    const simulator = createTestSimulator({
+      foldedSteps: [...lockedMajorSteps, HOT_DRINKS],
+      questionSelection: selection,
+    })
+    const {
+      foldedQuestions,
+      remainingQuestions,
+      missingVariables,
+      questionsByCategories,
+    } = simulator.getQuestions()
+
+    expect(foldedQuestions).toEqual([HOT_DRINKS])
+    for (const locked of lockedMajorSteps) {
+      expect(remainingQuestions).not.toContain(locked)
+      expect(foldedQuestions).not.toContain(locked)
+      expect(missingVariables).not.toHaveProperty([locked])
+    }
+    expect(remainingQuestions).toContain(SURFACE)
+    expect(remainingQuestions).toContain(PUBLIC_TRANSPORT)
+    expect(questionsByCategories.profil).toEqual([])
+
+    const lastHousing = remainingQuestions.findLastIndex((q) =>
+      q.startsWith('logement . ')
+    )
+    const firstFood = remainingQuestions.findIndex((q) =>
+      q.startsWith('alimentation . ')
+    )
+    const lastFood = remainingQuestions.findLastIndex((q) =>
+      q.startsWith('alimentation . ')
+    )
+    const firstTransport = remainingQuestions.findIndex((q) =>
+      q.startsWith('transport . ')
+    )
+    const lastTransport = remainingQuestions.findLastIndex((q) =>
+      q.startsWith('transport . ')
+    )
+    const firstDivers = remainingQuestions.findIndex((q) =>
+      q.startsWith('divers . ')
+    )
+    expect(lastHousing).toBeLessThan(firstFood)
+    expect(lastFood).toBeLessThan(firstTransport)
+    expect(lastTransport).toBeLessThan(firstDivers)
   })
 })

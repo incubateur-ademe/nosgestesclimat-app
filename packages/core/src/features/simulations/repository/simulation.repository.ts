@@ -25,6 +25,7 @@ const simulationSelect = {
   status: true,
   situation: true,
   foldedSteps: true,
+  lockedFoldedSteps: true,
   computedResults: true,
   createdAt: true,
   updatedAt: true,
@@ -241,6 +242,39 @@ export const updateSimulation = async (
       },
       // `select` is narrowed to the id to reduce data transfer because Prisma
       // always returns a row: nothing here reads it.
+      select: { id: true },
+    })
+
+    return success()
+  } catch (error) {
+    if (isPrismaErrorNotFound(error)) {
+      return failure(new SimulationNotFoundError())
+    }
+    throw error
+  }
+}
+
+export const updateSimulationStatus = async (
+  {
+    id,
+    userId,
+    status,
+    lockedFoldedSteps,
+  }: {
+    id: string
+    userId: string
+    status: SimulationStatus
+    lockedFoldedSteps?: DottedName[]
+  },
+  tx: Transaction = prisma
+): Promise<Result<void, SimulationNotFoundError>> => {
+  try {
+    await tx.simulation.update({
+      where: { id, userId },
+      data: {
+        status,
+        ...(lockedFoldedSteps !== undefined ? { lockedFoldedSteps } : {}),
+      },
       select: { id: true },
     })
 

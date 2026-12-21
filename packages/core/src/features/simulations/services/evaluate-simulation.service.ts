@@ -7,7 +7,10 @@ import { getModelRule } from '../../models/helpers/model-rules.ts'
 import { upsertRules } from '../../models/repositories/rules.repository.ts'
 import type { NewRule, Rule } from '../../models/types/rule.ts'
 import { PublicRulesEvaluationError } from '../errors/simulations.error.ts'
-import { createRuleEvaluations } from '../repository/rule-evaluations.repository.ts'
+import {
+  createRuleEvaluations,
+  deleteRuleEvaluationsBySimulation,
+} from '../repository/rule-evaluations.repository.ts'
 
 interface EvaluateSimulationDeps {
   logger: Logger
@@ -65,6 +68,8 @@ export function createEvaluateSimulation(deps: EvaluateSimulationDeps) {
     }
 
     const storedNewRules = await upsertRules(newRules, { session })
+
+    await deleteRuleEvaluationsBySimulation(simulationId, { session })
 
     if (evaluations.length > 0) {
       await createRuleEvaluations(

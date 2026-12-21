@@ -56,6 +56,15 @@ export const findCarbonRuleEvaluationsByUserSimulation = async ({
   return rows.map(mapRuleEvaluation)
 }
 
+export const deleteRuleEvaluationsBySimulation = async (
+  simulationId: string,
+  { session = prisma }: { session?: Transaction } = {}
+): Promise<void> => {
+  await session.ruleEvaluation.deleteMany({
+    where: { simulationId },
+  })
+}
+
 /**
  * Each evaluation references its metric's rule row; each link the missing
  * variable's row of the reporting metric when stored, else its default row.

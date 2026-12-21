@@ -98,21 +98,38 @@ describe('getSimulationLayoutData', () => {
     }
   )
 
-  it('returns the simulation, user, rules and model when the simulation is in progress', async () => {
-    const session = aSession()
+  it.each(['answering_major_questions', 'answering_minor_questions'] as const)(
+    'returns the simulation, user, rules and model when the simulation is editable (%s)',
+    async (status) => {
+      const session = aSession()
+      const simulation = simulationFactory.withStatus(status).build()
+      vi.mocked(getUserSession).mockResolvedValue(session)
+      vi.mocked(getCurrentSimulationWithComputation).mockResolvedValue({
+        simulation,
+        computationStatus:
+          status === 'answering_minor_questions' ? 'completed' : null,
+      })
+
+      const data = await getSimulationLayoutData('fr')
+
+      expect(data.user).toBe(session)
+      expect(data.currentSimulation.id).toBe(simulation.id)
+    }
+  )
+
+  it('redirects to /fin when the simulation is in major_questions_result_seen with a completed computation', async () => {
     const simulation = simulationFactory
-      .withStatus('answering_major_questions')
+      .withStatus('major_questions_result_seen')
       .build()
-    vi.mocked(getUserSession).mockResolvedValue(session)
+    vi.mocked(getUserSession).mockResolvedValue(aSession())
     vi.mocked(getCurrentSimulationWithComputation).mockResolvedValue({
       simulation,
-      computationStatus: null,
+      computationStatus: 'completed',
     })
 
-    const data = await getSimulationLayoutData('fr')
-
-    expect(data.user).toBe(session)
-    expect(data.currentSimulation.id).toBe(simulation.id)
+    await expect(getSimulationLayoutData('fr')).rejects.toThrow(
+      `REDIRECT:${END_PAGE_PATH}`
+    )
   })
 })
 

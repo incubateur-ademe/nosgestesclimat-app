@@ -81,6 +81,7 @@ describe('listCompletedSimulations', () => {
         status: 'full_result_seen',
         situation: {},
         foldedSteps: [],
+        lockedFoldedSteps: [],
         computedResults: computedResultsFactory.valid().build(),
         createdAt: newer.createdAt,
         updatedAt: newer.updatedAt,

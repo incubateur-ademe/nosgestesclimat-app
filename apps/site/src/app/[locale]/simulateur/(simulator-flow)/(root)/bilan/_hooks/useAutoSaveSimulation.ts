@@ -6,7 +6,7 @@ import { useSimulator } from '@/providers/simulator/SimulatorProvider'
 import { updateSimulationSituation } from '@/services/simulations/update-simulation-situation'
 import type { UpdateSimulationSituationPayload } from '@/services/simulations/update-simulation-situation-payload.schema'
 import { useDebounce } from '@/utils/debounce'
-import { isSimulationCompleted } from '@nosgestesclimat/core/features/simulations/helpers/simulation-guards'
+import { isSimulationEditable } from '@nosgestesclimat/core/features/simulations/helpers/simulation-guards'
 import { useEffect } from 'react'
 
 /**
@@ -29,11 +29,11 @@ export function useAutoSaveSimulation() {
 
   useEffect(() => {
     /**
-     * Persisting a completed status freezes the simulation server-side and
+     * Persisting a completion status freezes the simulation server-side and
      * makes the simulator layout redirect to the end page. Completing is the
      * "Terminer" button's job, so the last answer waits for it.
      */
-    if (status === 'not_started' || isSimulationCompleted({ status })) return
+    if (status === 'not_started' || !isSimulationEditable({ status })) return
 
     debouncedSave({
       id,

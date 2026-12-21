@@ -14,6 +14,7 @@ import { toSimulationDto } from '../simulation.dto'
 
 const serviceMock = vi.hoisted(() => ({
   completeSimulation: vi.fn(),
+  waitForSimulationComputation: vi.fn(),
 }))
 
 const nextMock = vi.hoisted(() => ({
@@ -36,6 +37,10 @@ vi.mock(
     createCompleteSimulation: vi.fn(() => serviceMock.completeSimulation),
   })
 )
+
+vi.mock('../wait-for-simulation-computation', () => ({
+  waitForSimulationComputation: serviceMock.waitForSimulationComputation,
+}))
 
 vi.mock(
   '@nosgestesclimat/core/features/polls/stats/services/enqueue-poll-stats-computation',
@@ -83,6 +88,7 @@ describe('completeSimulation', () => {
       success: true,
       data: { groups: [], polls: [] },
     })
+    serviceMock.waitForSimulationComputation.mockResolvedValue(undefined)
   })
 
   it('calls unauthorized when there is no session', async () => {
@@ -247,6 +253,34 @@ describe('completeSimulation', () => {
     await expect(completeSimulation(aPayload())).rejects.toThrow(
       `REDIRECT:${PRE_RESULT_PATH}`
     )
+    expect(serviceMock.waitForSimulationComputation).not.toHaveBeenCalled()
+  })
+
+  describe('when completing with full_result_seen', () => {
+    it('waits for computation, revalidates /fin and groups, and redirects directly to /fin', async () => {
+      vi.mocked(getUserSession).mockResolvedValue(aSession())
+      serviceMock.completeSimulation.mockResolvedValue({
+        success: true,
+        data: { groups: [{ id: randomUUID() }], polls: [] },
+      })
+      const payload = aPayload({ status: 'full_result_seen' })
+
+      await expect(completeSimulation(payload)).rejects.toThrow(
+        `REDIRECT:${END_PAGE_PATH}`
+      )
+
+      expect(serviceMock.waitForSimulationComputation).toHaveBeenCalledWith(
+        payload.id
+      )
+      expect(nextMock.revalidatePath).toHaveBeenCalledWith(
+        END_PAGE_PATH,
+        'layout'
+      )
+      expect(nextMock.revalidatePath).toHaveBeenCalledWith(
+        GROUP_RESULTS_ROUTE_PATTERN,
+        'page'
+      )
+    })
   })
 })
 

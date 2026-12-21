@@ -26,6 +26,7 @@ export {
 export {
   MAJOR_QUESTION_NAMESPACES,
   NGC_TARGET_RULES,
+  getQuestionSelectionForStatus,
 } from './flow/questions.ts'
 export {
   COMPLETED_SIMULATION_STATUSES,

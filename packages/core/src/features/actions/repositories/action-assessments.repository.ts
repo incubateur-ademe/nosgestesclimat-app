@@ -15,15 +15,13 @@ export const findActionAssessmentsBySimulation = async (
   return rows.map(mapActionAssessment)
 }
 
-export const hasActionAssessments = async (
+export const deleteActionAssessmentsBySimulation = async (
   simulationId: string,
   { session = prisma }: { session?: Transaction } = {}
-): Promise<boolean> => {
-  const row = await session.actionAssessment.findFirst({
+): Promise<void> => {
+  await session.actionAssessment.deleteMany({
     where: { simulationId },
-    select: { id: true },
   })
-  return row !== null
 }
 
 export const createActionAssessments = async (

@@ -19,6 +19,7 @@ export const mapSimulation = (db: SimulationModel): Simulation => {
     model,
     situation: db.situation as Situation<DottedName>,
     foldedSteps: db.foldedSteps as DottedName[],
+    lockedFoldedSteps: db.lockedFoldedSteps as DottedName[],
     computedResults: db.computedResults as Simulation['computedResults'],
     createdAt: db.createdAt,
     updatedAt: db.updatedAt,

@@ -65,7 +65,9 @@ export function getMissingVariables({
       !isNaN(maxMissingVariableScoreInMosaic) &&
       maxMissingVariableScoreInMosaic > 0
     ) {
-      tempMissingVariables[mosaicParent] = maxMissingVariableScoreInMosaic
+      if (isSelectedQuestion(mosaicParent, questionSelection)) {
+        tempMissingVariables[mosaicParent] = maxMissingVariableScoreInMosaic
+      }
       mosaicChildren.forEach((mosaicChild) => {
         delete tempMissingVariables[mosaicChild]
       })

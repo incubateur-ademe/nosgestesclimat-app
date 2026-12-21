@@ -13,9 +13,11 @@ import {
 } from '../../../simulation-computation/factories/engine.factory.ts'
 import { simulationFactory } from '../../../simulations/factories/simulation.factory.ts'
 import type { Simulation } from '../../../simulations/types/simulation.ts'
+import { userFactory } from '../../../users/factories/user.factory.ts'
 import { ActionAssessmentPublicodesError } from '../../errors/action-assessment.error.ts'
 import { actionFactory } from '../../factories/action.factory.ts'
 import { findActionAssessmentsBySimulation } from '../../repositories/action-assessments.repository.ts'
+import { upsertActionChoice } from '../../repositories/action-choice.repository.ts'
 import { createAssessActions } from '../assess-actions.service.ts'
 
 const logger = createTestLogger()
@@ -337,25 +339,45 @@ describe('assessActions', () => {
     }
   )
 
-  // A retried computation keeps the assessments of its first attempt.
   describe('of a simulation already assessed', () => {
-    it('does not assess the actions again', async () => {
+    it('replaces existing action assessments without touching user action choices', async () => {
+      const user = await userFactory.create()
       const action = await actionFactory
         .params({ ruleId: APPLICABLE_RULE_ID })
         .published()
         .create()
+      await upsertActionChoice({
+        userId: user.id,
+        actionId: action.id,
+        type: 'committed',
+      })
       await assess()
-      const [assessment] = await findActionAssessments()
-      const evaluate = vi.spyOn(engine, 'evaluate')
 
-      await assess()
+      await assess(
+        createTestEngine({
+          ...METRIC_RULE,
+          'test . applicable': {
+            valeur: 120,
+            meta: { id: APPLICABLE_RULE_ID },
+          },
+        })
+      )
 
-      expect(evaluate).not.toHaveBeenCalled()
-      expect(await findActionAssessments()).toEqual([assessment])
-      expect(assessment).toMatchObject({ actionId: action.id, impact: 42 })
+      expect(await findActionAssessments()).toEqual([
+        expect.objectContaining({
+          actionId: action.id,
+          applicable: true,
+          impact: 120,
+        }),
+      ])
+      expect(
+        await prisma.actionChoice.findUnique({
+          where: { userId_actionId: { userId: user.id, actionId: action.id } },
+        })
+      ).toMatchObject({ type: 'committed' })
     })
 
-    it('does not assess an action published since', async () => {
+    it('includes an action published since the previous assessment', async () => {
       await actionFactory
         .params({ ruleId: APPLICABLE_RULE_ID })
         .published()
@@ -368,7 +390,26 @@ describe('assessActions', () => {
 
       await assess()
 
-      expect(await findActionAssessments()).toHaveLength(1)
+      expect(await findActionAssessments()).toHaveLength(2)
+    })
+
+    it('keeps existing assessments when the re-assessment fails before writing', async () => {
+      const action = await actionFactory
+        .params({ ruleId: APPLICABLE_RULE_ID })
+        .published()
+        .create()
+      await assess()
+
+      const result = await assess(
+        createTestEngine({ ...METRIC_RULE, 'test . no-meta': { valeur: 42 } })
+      )
+
+      expect(result).toEqual(
+        failure(expect.any(ActionAssessmentPublicodesError))
+      )
+      expect(await findActionAssessments()).toEqual([
+        expect.objectContaining({ actionId: action.id, impact: 42 }),
+      ])
     })
   })
 

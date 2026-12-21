@@ -8,6 +8,7 @@ export function toSimulationDto(simulation: SimulationEntity): Simulation {
     date: simulation.date.toISOString(),
     situation: simulation.situation,
     foldedSteps: simulation.foldedSteps,
+    lockedFoldedSteps: simulation.lockedFoldedSteps,
     computedResults:
       simulation.computedResults as Simulation['computedResults'],
     status: simulation.status,

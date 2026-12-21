@@ -1047,6 +1047,8 @@ entries:
   eau.resultats.isItALot.text2: Nous n'affichons pas la valeur par défaut en début de test. En effet, notre modèle eau étant le premier du genre en France, nous ne voulons pas qu'elle soit perçue comme la valeur moyenne nationale.
   eau.resultats.isItALot.title: Est-ce que c'est beaucoup ?
   endpage.meta.title.carbon: Mon empreinte carbone - Nos Gestes Climat
+  endpage.refineFootprint.cta: Préciser mon empreinte
+  endpage.refineFootprint.resumeCta: Reprendre l'approfondissement
   endPage.waterActions.article1Title: Les 4 réflexes à adopter pour une garde-robe économe en eau
   endPage.waterActions.article2Title: Les 9 manières d'améliorer l'empreinte eau de mon assiette
   endPage.waterActions.description1: <0>La majeure partie de l'empreinte eau concerne la pousse des végétaux,</0> que ce soit pour nous alimenter, pour nourrir le bétail, ou pour obtenir la matière première de nombre de nos vêtements.

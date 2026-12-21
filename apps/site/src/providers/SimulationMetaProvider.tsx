@@ -2,7 +2,12 @@
 
 import type { Simulation } from '@/helpers/server/model/simulations'
 import { invariant } from '@nosgestesclimat/core/lib/invariant'
-import { createContext, useContext, useMemo, type PropsWithChildren } from 'react'
+import {
+  createContext,
+  useContext,
+  useMemo,
+  type PropsWithChildren,
+} from 'react'
 
 export type SimulationMeta = Pick<Simulation, 'id' | 'model'>
 

@@ -74,9 +74,8 @@ const failComputation = async (
 /**
  * Entry point called by the worker in a loop.
  *
- * A job completes with all of its simulation's rule evaluations, or fails
- * with none. The action assessments are committed apart: they survive a failed
- * job, which a retry does not assess again.
+ * Replaces action assessments and rule evaluations atomically inside a single
+ * transaction so readers never see a partially recomputed simulation.
  *
  * Returns `success(true)` when a job was processed, `success(false)` when the
  * queue was empty, and a failure otherwise, for the worker to report.
@@ -97,23 +96,20 @@ export function createProcessNextPendingComputation(
       // `setSituation` is called once — all subsequent evaluate() calls benefit from the publicodes internal cache.
       const { id, model, situation } = job.simulation
       const engine = await getEngine(model)
-      let computed: Result<void, PublicRulesEvaluationError>
+      let computed: Result<
+        void,
+        ActionAssessmentPublicodesError | PublicRulesEvaluationError
+      >
       try {
         engine.setSituation(situation)
         // Outside the transaction: the resolver caches the ids of the rules it
         // stores, which a rollback must not take away.
         const publicRules = await resolvePublicRules(engine, model)
-        // Committed apart, so a failed evaluation does not take them away.
-        const assessed = await transaction((session) =>
-          assessActions(engine, id, { session })
-        )
-        // Nothing to evaluate the simulation for: the actions are part of it.
-        if (!assessed.success) {
-          return failComputation(job.simulation, assessed.error)
-        }
-        // A reclaimed job whose earlier attempt crashed left no evaluation
-        // behind: they were never committed.
         computed = await transaction(async (session) => {
+          const assessed = await assessActions(engine, id, { session })
+          if (!assessed.success) {
+            return assessed
+          }
           const evaluated = await evaluateSimulation(engine, id, publicRules, {
             session,
           })

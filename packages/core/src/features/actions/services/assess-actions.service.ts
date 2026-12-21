@@ -10,7 +10,7 @@ import {
 } from '../helpers/action-assessment.ts'
 import {
   createActionAssessments,
-  hasActionAssessments,
+  deleteActionAssessmentsBySimulation,
 } from '../repositories/action-assessments.repository.ts'
 import { findActionRuleIds } from '../repositories/actions.repository.ts'
 import type { NewActionAssessment } from '../types/action.ts'
@@ -20,12 +20,10 @@ interface AssessActionsDeps {
 }
 
 /**
- * Assesses every action against a simulation and persists the assessments.
+ * Assesses every action against a simulation and replaces its persisted
+ * assessments through `session`.
  *
  * The engine's situation must already be set to the simulation's.
- *
- * Idempotent, so a retried computation keeps the assessments of its first
- * attempt.
  */
 export function createAssessActions(deps: AssessActionsDeps) {
   return async function assessActions(
@@ -37,10 +35,6 @@ export function createAssessActions(deps: AssessActionsDeps) {
       scope: 'core.service.assessActions',
       simulationId,
     })
-
-    if (await hasActionAssessments(simulationId, { session })) {
-      return success()
-    }
 
     const actions = await findActionRuleIds({ session })
 
@@ -94,6 +88,7 @@ export function createAssessActions(deps: AssessActionsDeps) {
       }
     )
 
+    await deleteActionAssessmentsBySimulation(simulationId, { session })
     if (assessments.length > 0) {
       await createActionAssessments(assessments, { session })
     }

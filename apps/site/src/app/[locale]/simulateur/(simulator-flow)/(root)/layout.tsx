@@ -5,6 +5,7 @@ import type { Locale } from '@/i18nConfig'
 import FormFlowProvider from '@/providers/form/FormFlowProvider'
 import { SimulationMetaProvider } from '@/providers/SimulationMetaProvider'
 import SimulatorProvider from '@/providers/simulator/SimulatorProvider'
+import { getQuestionSelectionForStatus } from '@nosgestesclimat/simulator'
 import { getSimulationLayoutData } from './_actions/get-simulation-layout-data'
 
 export default async function SimulationLayout({
@@ -14,6 +15,10 @@ export default async function SimulationLayout({
   const { locale } = await params
   const { user, currentSimulation, rules, model } =
     await getSimulationLayoutData(locale as Locale)
+  const questionSelection = getQuestionSelectionForStatus(
+    currentSimulation.status,
+    currentSimulation.lockedFoldedSteps
+  )
 
   return (
     <ClientLayout
@@ -28,7 +33,8 @@ export default async function SimulationLayout({
         <SimulatorProvider
           key={currentSimulation.id}
           rules={rules}
-          initialState={currentSimulation}>
+          initialState={currentSimulation}
+          questionSelection={questionSelection}>
           {model && <LocalisationBanner model={model} />}
           <FormFlowProvider initialStatus={currentSimulation.status}>
             {children}

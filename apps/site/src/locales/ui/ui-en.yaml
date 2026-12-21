@@ -1426,6 +1426,10 @@ entries:
   simulation.eau.climateAndWater.title.lock: Eau, climat, même combat ?
   endpage.meta.title.carbon: My carbon footprint - Nos Gestes Climat
   endpage.meta.title.carbon.lock: Mon empreinte carbone - Nos Gestes Climat
+  endpage.refineFootprint.cta: Refine my footprint
+  endpage.refineFootprint.cta.lock: Préciser mon empreinte
+  endpage.refineFootprint.resumeCta: Resume refining
+  endpage.refineFootprint.resumeCta.lock: Reprendre l'approfondissement
   simulation.eau.title: The water footprint involved in producing what you consume
   simulation.eau.title.lock: L'empreinte eau qui sert à produire ce que vous consommez
   simulation.eau.whatIsWaterFootprint.vigieEau: Visit VigiEau to find out more.

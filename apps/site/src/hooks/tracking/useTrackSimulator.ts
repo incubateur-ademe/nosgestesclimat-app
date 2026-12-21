@@ -17,7 +17,6 @@ import {
   getIsEventTracked,
   markAsEventTracked,
 } from '@/utils/analytics/trackUniqueEvent'
-import { isSimulationCompleted } from '@nosgestesclimat/core/features/simulations/helpers/simulation-guards'
 import { useEffect } from 'react'
 import { useTrackTimeOnSimulation } from './useTrackTimeOnSimulation'
 
@@ -77,7 +76,7 @@ export function useTrackSimulator() {
 
   useEffect(() => {
     if (
-      isSimulationCompleted({ status }) &&
+      status === 'major_questions_result_seen' &&
       !getIsEventTracked(TEST_COMPLETED, simulationId)
     ) {
       const timeSpentOnSimulation = trackTimeOnSimulation()

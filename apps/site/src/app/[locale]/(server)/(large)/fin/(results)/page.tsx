@@ -10,7 +10,9 @@ import _logger from '@/logger/logger.server'
 import { getUserSession } from '@/services/auth/get-user-session'
 import { getLatestSimulationResult } from '@/services/simulations/get-latest-simulation-result'
 import type { DefaultPageProps } from '@/types'
+import { canRefineSimulation } from '@nosgestesclimat/core/features/simulations/helpers/simulation-guards'
 import { redirect } from 'next/navigation'
+import RefineFootprintCta from './_components/RefineFootprintCta'
 
 export async function generateMetadata({ params }: DefaultPageProps) {
   const { locale } = await params
@@ -59,6 +61,13 @@ export default async function FinPage({
     locale: locale as Locale,
   })
 
+  const refineCta = canRefineSimulation(result.simulation) ? (
+    <RefineFootprintCta
+      simulationId={result.simulation.id}
+      isResuming={result.simulation.status === 'answering_minor_questions'}
+    />
+  ) : undefined
+
   return (
     <>
       <CarbonFootprintResults
@@ -68,6 +77,7 @@ export default async function FinPage({
         tendency={result.tendency ?? undefined}
         hasPreviousSimulation={result.tendency !== null}
         group={result.group ? getGroupDisplayInfo(result.group) : null}
+        refineCta={refineCta}
       />
 
       <IframeDataShareModal

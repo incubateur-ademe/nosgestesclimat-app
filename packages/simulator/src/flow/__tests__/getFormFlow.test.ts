@@ -9,7 +9,11 @@ import {
   createTestFlowController,
   createTestSimulator,
 } from '../../__tests__/testSimulator.ts'
-import { getFormFlow, getNamespace } from '../../index.ts'
+import {
+  getFormFlow,
+  getNamespace,
+  orderedTestCategories,
+} from '../../index.ts'
 
 describe('getFormFlow', () => {
   it('resolves the initial step and updates position as the user navigates', () => {
@@ -238,5 +242,68 @@ describe('getFormFlow', () => {
       status: 'major_questions_result_seen',
     })
     expect(reopened.flow.status).toBe('major_questions_result_seen')
+  })
+
+  it('runs minor questions from 0% to 100%, blocks going back into excluded steps, and derives full_result_seen on completion', () => {
+    const minorSimulator = createTestSimulator({
+      foldedSteps: [...baseQuestions],
+      questionSelection: {
+        namespaces: orderedTestCategories,
+        exclude: [...baseQuestions],
+      },
+    })
+    const state = createTestFlowController(minorSimulator, {
+      status: 'answering_minor_questions',
+    })
+
+    const minorQuestions = state.flow.relevantQuestions
+    expect(minorQuestions.length).toBeGreaterThan(1)
+    expect(state.flow.foldedQuestions).toEqual([])
+    expect(state.flow.progression).toBe(0)
+    expect(state.flow.hasPrev).toBe(false)
+    expect(state.flow.goPrev()).toBeNull()
+    expect(state.flow.status).toBe('answering_minor_questions')
+
+    expect(state.flow.goTo(baseQuestions[0])).toEqual({
+      kind: 'question',
+      question: minorQuestions[0],
+    })
+
+    const nextStep = state.flow.goNext()
+    expect(nextStep).toEqual({ kind: 'question', question: minorQuestions[1] })
+    expect(state.flow.progression).toBeCloseTo(1 / minorQuestions.length)
+    expect(state.flow.hasPrev).toBe(true)
+    expect(state.flow.status).toBe('answering_minor_questions')
+
+    const lastMinor = minorQuestions.at(-1)!
+    minorSimulator.foldQuestions(minorQuestions.slice(0, -1))
+    const endState = createTestFlowController(minorSimulator, {
+      status: 'answering_minor_questions',
+      requestedQuestion: lastMinor,
+    })
+    expect(endState.flow.hasNext).toBe(false)
+    expect(endState.flow.status).toBe('answering_minor_questions')
+    expect(endState.flow.goNext()).toEqual({ kind: 'end' })
+    expect(endState.flow.status).toBe('full_result_seen')
+  })
+
+  it('asks an unexcluded major question added after phase 1 and keeps it navigable via goPrev once folded', () => {
+    const addedMajor = baseQuestions[0]
+    const lockedSteps = baseQuestions.slice(1)
+    const simulator = createTestSimulator({
+      foldedSteps: [...lockedSteps],
+      questionSelection: {
+        namespaces: orderedTestCategories,
+        exclude: [...lockedSteps],
+      },
+    })
+    const state = createTestFlowController(simulator, {
+      status: 'answering_minor_questions',
+    })
+
+    expect(state.flow.remainingQuestions).toContain(addedMajor)
+    const first = state.flow.currentQuestion!
+    expect(state.flow.goNext().kind).toBe('question')
+    expect(state.flow.goPrev()).toEqual({ kind: 'question', question: first })
   })
 })
