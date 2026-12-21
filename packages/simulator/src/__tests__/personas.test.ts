@@ -4,7 +4,10 @@ import { describe, expect, it } from 'vitest'
 import {
   isSelectedQuestion,
   MAJOR_QUESTION_NAMESPACES,
+  MINOR_QUESTION_SELECTION,
   type Answer,
+  type QuestionSelection,
+  type SimulationStatus,
   type Simulator,
 } from '../index.ts'
 import {
@@ -63,9 +66,26 @@ function getPersonaAnswer(
   }
 }
 
-function playPersona(situation: Persona['situation']) {
-  const simulator = createTestSimulator()
-  const flowController = createTestFlowController(simulator)
+function playPhase(
+  situation: Persona['situation'],
+  {
+    initialState,
+    questionSelection,
+    status,
+  }: {
+    initialState?: {
+      situation: Simulator['situation']
+      foldedSteps: Simulator['foldedSteps']
+    }
+    questionSelection: QuestionSelection
+    status?: SimulationStatus
+  }
+) {
+  const simulator = createTestSimulator({
+    ...initialState,
+    questionSelection,
+  })
+  const flowController = createTestFlowController(simulator, { status })
   const askedQuestions = new Set<DottedName>()
 
   while (true) {
@@ -93,37 +113,61 @@ function playPersona(situation: Persona['situation']) {
   }
 
   // Clicking the end button runs goNext, which dismisses the last notification.
-  flowController.flow.goNext()
-  return { simulator, askedQuestions }
+  const finalFlow = flowController.flow
+  finalFlow.goNext()
+  return { simulator, askedQuestions, status: finalFlow.status }
 }
 
-describe('personas', () => {
+function serializeSnapshot(simulator: Simulator) {
+  const situation = Object.fromEntries(
+    Object.entries(simulator.situation).sort(([a], [b]) => a.localeCompare(b))
+  )
+  return `${JSON.stringify({ situation, foldedSteps: simulator.foldedSteps }, null, 2)}\n`
+}
+
+describe('personas', { timeout: 20_000 }, () => {
   for (const [dottedName, persona] of Object.entries(personas)) {
-    it(`writes the expected situation and folded steps for persona « ${persona.nom} »`, async () => {
-      const { simulator, askedQuestions } = playPersona(persona.situation)
-      const uncovered = Object.keys(persona.situation).filter(
-        (dottedName) =>
-          isSelectedQuestion(
-            dottedName as DottedName,
-            MAJOR_QUESTION_NAMESPACES
-          ) && !askedQuestions.has(dottedName as DottedName)
-      )
-      expect(uncovered).toEqual([])
+    const name = dottedName.replace('personas . ', '').replaceAll(' ', '-')
 
-      const situation = Object.fromEntries(
-        Object.entries(simulator.situation).sort(([a], [b]) =>
-          a.localeCompare(b)
-        )
+    it(`writes the expected situation and folded steps for persona « ${persona.nom} » across major and minor phases`, async () => {
+      const major = playPhase(persona.situation, {
+        questionSelection: MAJOR_QUESTION_NAMESPACES,
+      })
+      const uncoveredMajor = Object.keys(persona.situation).filter(
+        (key) =>
+          isSelectedQuestion(key as DottedName, MAJOR_QUESTION_NAMESPACES) &&
+          !major.askedQuestions.has(key as DottedName)
       )
-      const snapshot = JSON.stringify(
-        { situation, foldedSteps: simulator.foldedSteps },
-        null,
-        2
-      )
-      const name = dottedName.replace('personas . ', '').replaceAll(' ', '-')
+      expect(uncoveredMajor).toEqual([])
+      expect(major.status).toBe('major_questions_result_seen')
 
-      await expect(`${snapshot}\n`).toMatchFileSnapshot(
+      await expect(serializeSnapshot(major.simulator)).toMatchFileSnapshot(
         `./__snapshots__/personas.test.ts/${name}.json`
+      )
+
+      const minor = playPhase(persona.situation, {
+        initialState: {
+          situation: major.simulator.situation,
+          foldedSteps: major.simulator.foldedSteps,
+        },
+        questionSelection: MINOR_QUESTION_SELECTION,
+        status: 'answering_minor_questions',
+      })
+      const reaskedMajor = [...minor.askedQuestions].filter((question) =>
+        isSelectedQuestion(question, MAJOR_QUESTION_NAMESPACES)
+      )
+      expect(reaskedMajor).toEqual([])
+
+      const uncoveredMinor = Object.keys(persona.situation).filter(
+        (key) =>
+          isSelectedQuestion(key as DottedName, MINOR_QUESTION_SELECTION) &&
+          !minor.askedQuestions.has(key as DottedName)
+      )
+      expect(uncoveredMinor).toEqual([])
+      expect(minor.status).toBe('full_result_seen')
+
+      await expect(serializeSnapshot(minor.simulator)).toMatchFileSnapshot(
+        `./__snapshots__/personas.test.ts/${name}.minor.json`
       )
     })
   }

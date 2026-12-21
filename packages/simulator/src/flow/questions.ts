@@ -1,4 +1,7 @@
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
+import { orderedTestCategories } from '../model/categories.ts'
+import type { QuestionSelection } from '../simulator/questions/questionSelection.ts'
+import type { SimulationStatus } from './status.ts'
 
 /** Target rules evaluated by the NGC simulator: the footprint plus the two profile questions. */
 export const NGC_TARGET_RULES: readonly DottedName[] = [
@@ -35,3 +38,18 @@ export const MAJOR_QUESTION_NAMESPACES: readonly DottedName[] = [
   'divers . textile . qualité',
   'profil . âge',
 ]
+
+/** Minor questions across test categories, excluding all major namespaces. */
+export const MINOR_QUESTION_SELECTION: QuestionSelection = {
+  namespaces: orderedTestCategories,
+  exclude: MAJOR_QUESTION_NAMESPACES,
+}
+
+/** Question selection matching the simulation's current answering phase. */
+export function getQuestionSelectionForStatus(
+  status: SimulationStatus
+): QuestionSelection {
+  return status === 'answering_minor_questions'
+    ? MINOR_QUESTION_SELECTION
+    : MAJOR_QUESTION_NAMESPACES
+}

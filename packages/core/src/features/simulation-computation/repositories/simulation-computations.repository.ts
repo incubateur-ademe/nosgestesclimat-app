@@ -40,6 +40,17 @@ export const createSimulationComputation = async (
   }
 }
 
+export const upsertPendingSimulationComputation = async (
+  simulationId: string,
+  tx: Transaction = prisma
+): Promise<void> => {
+  await tx.simulationComputation.upsert({
+    where: { simulationId },
+    create: { simulationId, status: 'pending' },
+    update: { status: 'pending', startedAt: null, completedAt: null },
+  })
+}
+
 export const findSimulationComputation = async (simulationId: string) =>
   prisma.simulationComputation.findUnique({
     where: { simulationId },

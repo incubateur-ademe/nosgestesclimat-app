@@ -252,3 +252,31 @@ export const updateSimulation = async (
     throw error
   }
 }
+
+export const updateSimulationStatus = async (
+  {
+    id,
+    userId,
+    status,
+  }: {
+    id: string
+    userId: string
+    status: SimulationStatus
+  },
+  tx: Transaction = prisma
+): Promise<Result<void, SimulationNotFoundError>> => {
+  try {
+    await tx.simulation.update({
+      where: { id, userId },
+      data: { status },
+      select: { id: true },
+    })
+
+    return success()
+  } catch (error) {
+    if (isPrismaErrorNotFound(error)) {
+      return failure(new SimulationNotFoundError())
+    }
+    throw error
+  }
+}

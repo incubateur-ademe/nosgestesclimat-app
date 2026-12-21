@@ -4,6 +4,7 @@ import type { Locale } from '@/i18nConfig'
 import type { ComputedResults } from '@/types/simulation'
 import type { Tendency } from '@nosgestesclimat/core/features/simulations/services/get-simulation-result.service'
 import type { FootprintSources } from '@nosgestesclimat/core/features/simulations/types/footprint-source'
+import type { ReactNode } from 'react'
 import Trans from '../../translation/trans/TransServer'
 import ActionsBlock from '../ActionsBlock'
 import FootprintDetail from '../FootprintDetail'
@@ -23,6 +24,7 @@ interface Props {
   tendency?: Tendency
   hasPreviousSimulation?: boolean
   group?: GroupDisplayInfo | null
+  refineCta?: ReactNode
 }
 
 export default function CarbonFootprintResults({
@@ -33,6 +35,7 @@ export default function CarbonFootprintResults({
   tendency,
   hasPreviousSimulation = false,
   group,
+  refineCta,
 }: Props) {
   return (
     <>
@@ -41,6 +44,8 @@ export default function CarbonFootprintResults({
         value={computedResults.carbone.bilan}
         tendency={tendency}
       />
+
+      {refineCta}
 
       {footprintSources ? (
         <FootprintSourcesSection

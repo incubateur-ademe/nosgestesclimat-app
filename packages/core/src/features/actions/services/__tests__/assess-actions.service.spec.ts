@@ -337,25 +337,58 @@ describe('assessActions', () => {
     }
   )
 
-  // A retried computation keeps the assessments of its first attempt.
   describe('of a simulation already assessed', () => {
-    it('does not assess the actions again', async () => {
+    it('replaces existing action assessments with fresh evaluations and keeps user action choices untouched', async () => {
+      const user = await prisma.user.create({
+        data: { id: faker.string.uuid() },
+      })
       const action = await actionFactory
         .params({ ruleId: APPLICABLE_RULE_ID })
         .published()
         .create()
-      await assess()
-      const [assessment] = await findActionAssessments()
-      const evaluate = vi.spyOn(engine, 'evaluate')
+      await prisma.actionChoice.create({
+        data: {
+          userId: user.id,
+          actionId: action.id,
+          type: 'committed',
+        },
+      })
 
       await assess()
+      expect(await findActionAssessments()).toEqual([
+        expect.objectContaining({
+          actionId: action.id,
+          applicable: true,
+          impact: 42,
+        }),
+      ])
 
-      expect(evaluate).not.toHaveBeenCalled()
-      expect(await findActionAssessments()).toEqual([assessment])
-      expect(assessment).toMatchObject({ actionId: action.id, impact: 42 })
+      const updatedEngine = createTestEngine({
+        ...METRIC_RULE,
+        'test . applicable': {
+          valeur: 120,
+          unité: 'kgCO2e',
+          titre: 'Test applicable',
+          meta: { id: APPLICABLE_RULE_ID },
+        },
+      })
+      await assess(updatedEngine)
+
+      expect(await findActionAssessments()).toEqual([
+        expect.objectContaining({
+          actionId: action.id,
+          applicable: true,
+          impact: 120,
+        }),
+      ])
+      expect(
+        await prisma.actionChoice.findUnique({
+          where: { userId_actionId: { userId: user.id, actionId: action.id } },
+        })
+      ).toMatchObject({ type: 'committed' })
     })
 
-    it('does not assess an action published since', async () => {
+    it('includes an action published since the previous assessment', async () => {
       await actionFactory
         .params({ ruleId: APPLICABLE_RULE_ID })
         .published()
@@ -368,7 +401,7 @@ describe('assessActions', () => {
 
       await assess()
 
-      expect(await findActionAssessments()).toHaveLength(1)
+      expect(await findActionAssessments()).toHaveLength(2)
     })
   })
 

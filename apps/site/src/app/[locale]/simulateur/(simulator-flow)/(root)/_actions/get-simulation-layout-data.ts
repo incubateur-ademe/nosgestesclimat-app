@@ -10,7 +10,7 @@ import logger from '@/logger/logger.server'
 import { getUserSession } from '@/services/auth/get-user-session'
 import { toSimulationDto } from '@/services/simulations/simulation.dto'
 import { isSimulationComputationInProgress } from '@nosgestesclimat/core/features/simulation-computation/types/computation'
-import { isSimulationCompleted } from '@nosgestesclimat/core/features/simulations/helpers/simulation-guards'
+import { isSimulationEditable } from '@nosgestesclimat/core/features/simulations/helpers/simulation-guards'
 import { getCurrentSimulationWithComputation } from '@nosgestesclimat/core/features/simulations/services/get-current-simulation-with-computation.service'
 import { redirect } from 'next/navigation'
 
@@ -28,7 +28,7 @@ export async function getSimulationLayoutData(locale: Locale) {
     redirect(START_SIMULATION_PATH)
   }
 
-  if (isSimulationCompleted(current.simulation)) {
+  if (!isSimulationEditable(current.simulation)) {
     redirect(
       isSimulationComputationInProgress(current.computationStatus)
         ? PRE_RESULT_PATH

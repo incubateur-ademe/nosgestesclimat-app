@@ -851,5 +851,45 @@ describe('evaluateSimulation', () => {
         })
       ).toBe(1)
     })
+
+    it('replaces existing evaluations and missing variables when a simulation is re-evaluated', async () => {
+      const rules = await storeRules(['footprint . total'])
+      const firstEngine = engineWith({
+        'footprint . total': { public: 'oui', valeur: 'transport . km * 2' },
+        'transport . km': {
+          question: 'Combien de km ?',
+          'par défaut': 10,
+          unité: 'km',
+        },
+      })
+      expect(await evaluate(firstEngine, rules)).toEqual(success())
+      expect(await findEvaluations()).toEqual([
+        expect.objectContaining({
+          name: 'footprint . total',
+          value: 20,
+        }),
+      ])
+      expect(await findLinks()).toHaveLength(1)
+
+      const secondEngine = engineWith({
+        transport: {},
+        'footprint . total': { public: 'oui', valeur: 'transport . km * 2' },
+        'transport . km': {
+          question: 'Combien de km ?',
+          'par défaut': 10,
+          unité: 'km',
+        },
+      })
+      secondEngine.setSituation({ 'transport . km': 50 })
+
+      expect(await evaluate(secondEngine, rules)).toEqual(success())
+      expect(await findEvaluations()).toEqual([
+        expect.objectContaining({
+          name: 'footprint . total',
+          value: 100,
+        }),
+      ])
+      expect(await findLinks()).toEqual([])
+    })
   })
 })

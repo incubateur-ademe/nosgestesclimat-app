@@ -15,7 +15,10 @@ import { PublicRulesEvaluationError } from '../../../simulations/errors/simulati
 import { simulationFactory } from '../../../simulations/factories/simulation.factory.ts'
 import { createRuleEvaluations } from '../../../simulations/repository/rule-evaluations.repository.ts'
 import { SimulationComputationFailedError } from '../../errors/simulation-computation.error.ts'
-import { createTestEngine } from '../../factories/engine.factory.ts'
+import {
+  createTestEngine,
+  METRIC_RULE,
+} from '../../factories/engine.factory.ts'
 import { findSimulationComputation } from '../../repositories/simulation-computations.repository.ts'
 import {
   createProcessNextPendingComputation,
@@ -150,7 +153,7 @@ describe('processNextPendingComputation', () => {
     expect(computation!.status).toBe('failed')
   })
 
-  it('keeps the action assessments and marks the job failed when the evaluation throws', async () => {
+  it('rolls back the action assessments and marks the job failed when the evaluation throws', async () => {
     const simulation = await simulationFactory
       .withStatus('full_result_seen')
       .withPendingComputation()
@@ -173,16 +176,13 @@ describe('processNextPendingComputation', () => {
     })
 
     expect(await findActionAssessmentsBySimulation(simulation.id)).toHaveLength(
-      1
+      0
     )
     const computation = await findSimulationComputation(simulation.id)
     expect(computation!.status).toBe('failed')
   })
 
-  // The stored evaluations of a computed simulation are complete for its
-  // model: the job fails rather than completing without some of them. The
-  // action assessments do not depend on them: they are kept.
-  it('keeps the action assessments, marks the job failed and fails with the public rules that cannot be evaluated', async () => {
+  it('rolls back the action assessments, marks the job failed and fails with the public rules that cannot be evaluated', async () => {
     const simulation = await simulationFactory
       .withStatus('full_result_seen')
       .withPendingComputation()
@@ -207,7 +207,7 @@ describe('processNextPendingComputation', () => {
     })
 
     expect(await findActionAssessmentsBySimulation(simulation.id)).toHaveLength(
-      1
+      0
     )
     const computation = await findSimulationComputation(simulation.id)
     expect(computation!.status).toBe('failed')
@@ -354,5 +354,95 @@ describe('processNextPendingComputation', () => {
         evaluateSimulation.mock.invocationCallOrder[0]
       )
     })
+  })
+
+  it('atomically replaces existing rule evaluations and action assessments on recomputation without touching user action choices', async () => {
+    const { createAssessActions } =
+      await import('../../../actions/services/assess-actions.service.ts')
+    const { createEvaluateSimulation } =
+      await import('../../../simulations/services/evaluate-simulation.service.ts')
+    const { findPublicRuleEvaluationsBySimulation } =
+      await import('../../../simulations/repository/rule-evaluations.repository.ts')
+    const { upsertPendingSimulationComputation } =
+      await import('../../repositories/simulation-computations.repository.ts')
+    const { createTestLogger } =
+      await import('../../../../test-utils/logger.ts')
+    const { userFactory } =
+      await import('../../../users/factories/user.factory.ts')
+
+    const logger = createTestLogger()
+    const ruleId = '11111111-1111-4111-8111-111111111111'
+    const user = await userFactory.create()
+    const action = await actionFactory.params({ ruleId }).published().create()
+    await prisma.actionChoice.create({
+      data: { userId: user.id, actionId: action.id, type: 'committed' },
+    })
+
+    const simulation = await simulationFactory
+      .withStatus('major_questions_result_seen')
+      .withPendingComputation()
+      .params({
+        userId: user.id,
+        situation: { 'minor . answer': 10 } as never,
+      })
+      .create()
+
+    const publicRules = await upsertRules([
+      {
+        name: 'footprint . total',
+        public: true,
+        appliesToWaterMetric: false,
+        title: null,
+        description: null,
+      },
+    ])
+    const recomputationEngine = createTestEngine({
+      ...METRIC_RULE,
+      minor: {},
+      'minor . answer': { question: '?', 'par défaut': 10 },
+      footprint: {},
+      'footprint . total': { public: 'oui', valeur: 'minor . answer * 2' },
+      action: {},
+      'action . demo': {
+        valeur: 'minor . answer * 3',
+        unité: 'kgCO2e',
+        meta: { id: ruleId },
+      },
+    })
+    const worker = createProcessNextPendingComputation({
+      assessActions: createAssessActions({ logger }),
+      evaluateSimulation: createEvaluateSimulation({ logger }),
+      resolvePublicRules: vi.fn().mockResolvedValue(publicRules),
+    })
+
+    expect(await worker(() => recomputationEngine)).toEqual(success(true))
+    expect(await findPublicRuleEvaluationsBySimulation(simulation.id)).toEqual([
+      expect.objectContaining({ name: 'footprint . total', value: 20 }),
+    ])
+    expect(await findActionAssessmentsBySimulation(simulation.id)).toEqual([
+      expect.objectContaining({ actionId: action.id, impact: 30 }),
+    ])
+
+    await prisma.simulation.update({
+      where: { id: simulation.id },
+      data: {
+        status: 'full_result_seen',
+        situation: { 'minor . answer': 50 },
+      },
+    })
+    await upsertPendingSimulationComputation(simulation.id)
+
+    expect(await worker(() => recomputationEngine)).toEqual(success(true))
+    expect(await findPublicRuleEvaluationsBySimulation(simulation.id)).toEqual([
+      expect.objectContaining({ name: 'footprint . total', value: 100 }),
+    ])
+    expect(await findActionAssessmentsBySimulation(simulation.id)).toEqual([
+      expect.objectContaining({ actionId: action.id, impact: 150 }),
+    ])
+    expect(
+      await prisma.actionChoice.findUnique({
+        where: { userId_actionId: { userId: user.id, actionId: action.id } },
+      })
+    ).toMatchObject({ type: 'committed' })
   })
 })

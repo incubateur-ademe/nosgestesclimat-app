@@ -249,6 +249,58 @@ describe('updateSimulationSituation', () => {
     })
     expect(updated).toEqual(expect.objectContaining({ situation: {} }))
   })
+
+  it('refuses to update a simulation in major_questions_result_seen', async () => {
+    const user = await userFactory.create()
+    const simulation = await simulationFactory
+      .withModelRegion('FR')
+      .withStatus('major_questions_result_seen')
+      .params({ userId: user.id })
+      .create()
+
+    const result = await updateSimulationSituation({
+      userId: user.id,
+      simulationId: simulation.id,
+      ...payload,
+    })
+
+    expect(result).toEqual({
+      success: false,
+      error: new SimulationCompletedError(),
+    })
+  })
+
+  it('persists situation and foldedSteps during answering_minor_questions without altering computedResults or status', async () => {
+    const user = await userFactory.create()
+    const simulation = await simulationFactory
+      .withModelRegion('FR')
+      .withStatus('answering_minor_questions')
+      .params({ userId: user.id })
+      .create()
+
+    const result = await updateSimulationSituation({
+      userId: user.id,
+      simulationId: simulation.id,
+      situation,
+      foldedSteps,
+      status: 'answering_minor_questions',
+    })
+
+    expect(result).toEqual({ success: true })
+
+    const updated = await findSimulationById({
+      id: simulation.id,
+      userId: user.id,
+    })
+    expect(updated).toEqual(
+      expect.objectContaining({
+        status: 'answering_minor_questions',
+        situation,
+        foldedSteps,
+        computedResults: simulation.computedResults,
+      })
+    )
+  })
 })
 
 const situation = {

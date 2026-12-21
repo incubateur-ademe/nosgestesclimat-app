@@ -46,6 +46,11 @@ export function deriveSimulationStatus(
   currentStatus: SimulationStatus,
   questions: Pick<QuestionModel, 'relevantQuestions' | 'remainingQuestions'>
 ): SimulationStatus {
+  if (currentStatus === 'answering_minor_questions') {
+    return questions.remainingQuestions.length === 0
+      ? 'full_result_seen'
+      : 'answering_minor_questions'
+  }
   if (isCompletedSimulationStatus(currentStatus)) {
     return currentStatus
   }

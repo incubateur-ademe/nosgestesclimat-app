@@ -14,7 +14,11 @@ import {
   TRAIN,
 } from '../../__tests__/questions.ts'
 import { createTestSimulator } from '../../__tests__/testSimulator.ts'
-import { isSelectedQuestion, MAJOR_QUESTION_NAMESPACES } from '../../index.ts'
+import {
+  isSelectedQuestion,
+  MAJOR_QUESTION_NAMESPACES,
+  MINOR_QUESTION_SELECTION,
+} from '../../index.ts'
 
 const TEXTILE_VOLUME = 'divers . textile . volume' satisfies DottedName
 const TEXTILE_QUALITY = 'divers . textile . qualité' satisfies DottedName
@@ -177,5 +181,56 @@ describe('getQuestions', () => {
     simulator.foldQuestions([CAR_USER])
     expect(simulator.getQuestions()).toBe(afterFold)
     expect(simulator.getQuestion(CAR_USER)).toBe(afterFoldQuestion)
+  })
+
+  it('selects only minor questions in test category order, excluding all major namespaces and profile', () => {
+    expect(isSelectedQuestion(HOT_DRINKS, MINOR_QUESTION_SELECTION)).toBe(true)
+    expect(isSelectedQuestion(TRAIN, MINOR_QUESTION_SELECTION)).toBe(true)
+    expect(isSelectedQuestion(HOUSING_TYPE, MINOR_QUESTION_SELECTION)).toBe(
+      false
+    )
+    expect(isSelectedQuestion(CAR_KM, MINOR_QUESTION_SELECTION)).toBe(false)
+    expect(isSelectedQuestion(AGE, MINOR_QUESTION_SELECTION)).toBe(false)
+    expect(isSelectedQuestion(LIVING_PLACE, MINOR_QUESTION_SELECTION)).toBe(
+      false
+    )
+
+    const simulator = createTestSimulator({
+      questionSelection: MINOR_QUESTION_SELECTION,
+    })
+    const { remainingQuestions, questionsByCategories } =
+      simulator.getQuestions()
+
+    expect(remainingQuestions.length).toBeGreaterThan(0)
+    expect(
+      remainingQuestions.every(
+        (question) =>
+          isSelectedQuestion(question, MINOR_QUESTION_SELECTION) &&
+          !isSelectedQuestion(question, MAJOR_QUESTION_NAMESPACES)
+      )
+    ).toBe(true)
+    expect(questionsByCategories.profil).toEqual([])
+
+    const lastHousing = remainingQuestions.findLastIndex((q) =>
+      q.startsWith('logement . ')
+    )
+    const firstFood = remainingQuestions.findIndex((q) =>
+      q.startsWith('alimentation . ')
+    )
+    const lastFood = remainingQuestions.findLastIndex((q) =>
+      q.startsWith('alimentation . ')
+    )
+    const firstTransport = remainingQuestions.findIndex((q) =>
+      q.startsWith('transport . ')
+    )
+    const lastTransport = remainingQuestions.findLastIndex((q) =>
+      q.startsWith('transport . ')
+    )
+    const firstDivers = remainingQuestions.findIndex((q) =>
+      q.startsWith('divers . ')
+    )
+    expect(lastHousing).toBeLessThan(firstFood)
+    expect(lastFood).toBeLessThan(firstTransport)
+    expect(lastTransport).toBeLessThan(firstDivers)
   })
 })

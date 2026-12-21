@@ -7,13 +7,13 @@ import {
   SimulationCompletedError,
   SimulationNotFoundError,
 } from '../errors/simulations.error.ts'
-import { isSimulationCompleted } from '../helpers/simulation-guards.ts'
+import { isSimulationEditable } from '../helpers/simulation-guards.ts'
 import { findSimulationProgressById } from '../repository/simulation-progress.repository.ts'
 import { updateSimulation } from '../repository/simulation.repository.ts'
 import type { SimulationStatus } from '../validators/simulation.schema.ts'
 
 /**
- * Updates what changes when a user answers a question. Unlike  creation,
+ * Updates what changes when a user answers a question. Unlike creation,
  * it neither creates the user nor touches group or poll membership:
  * those are established when the simulation is created or joined.
  */
@@ -44,16 +44,21 @@ export const updateSimulationSituation = async ({
     return failure(new SimulationNotFoundError())
   }
 
-  if (isSimulationCompleted(existing)) {
+  if (!isSimulationEditable(existing)) {
     return failure(new SimulationCompletedError())
   }
+
+  const nextStatus =
+    existing.status === 'answering_minor_questions'
+      ? 'answering_minor_questions'
+      : status
 
   return await updateSimulation({
     id: simulationId,
     userId,
     situation,
     foldedSteps,
-    status,
+    status: nextStatus,
     model,
   })
 }

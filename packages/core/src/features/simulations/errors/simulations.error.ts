@@ -79,6 +79,12 @@ export class PublicRulesEvaluationError extends DomainError<'public_rules_evalua
 export type UpdateSimulationSituationError =
   SimulationNotFoundError | SimulationCompletedError | InvalidPayloadError
 
+export type StartMinorQuestionsError =
+  | SimulationNotFoundError
+  | SimulationIncompleteError
+  | SimulationCompletedError
+  | InvalidPayloadError
+
 export type CompleteSimulationError =
   | SimulationIncompleteError
   | SimulationNotFoundError
@@ -86,4 +92,12 @@ export type CompleteSimulationError =
   | SimulationInvalidModelStringError
   | ZeroFootprintError
   | ComputationAlreadyExistsError
+  | InvalidPayloadError
+
+export type CompleteMinorQuestionsError =
+  | SimulationIncompleteError
+  | SimulationNotFoundError
+  | SimulationCompletedError
+  | SimulationInvalidModelStringError
+  | ZeroFootprintError
   | InvalidPayloadError
