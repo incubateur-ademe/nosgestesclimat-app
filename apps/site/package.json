@@ -124,7 +124,7 @@
     "@storybook/addon-onboarding": "^11.0.5",
     "@storybook/addon-vitest": "^10.6.9",
     "@storybook/nextjs": "^11.0.5",
-    "@storybook/nextjs-vite": "^10.6.9",
+    "@storybook/nextjs-vite": "^11.0.5",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",
