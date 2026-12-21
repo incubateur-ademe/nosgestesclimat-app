@@ -1511,5 +1511,13 @@ entries:
   '{2}': 2e action
   '{3}': 3e action
   simulator.preResult.meta.title: Calcul de votre empreinte - Nos Gestes Climat
-  simulator.preResult.nextButton: Suivant
-  simulator.preResult.title: Calcul de votre empreinte en cours
+  simulator.preResult.title: Merci pour vos réponses !
+  simulator.preResult.calculatedShare: <0>{{percentage}} %</0> de votre empreinte est calculée à partir de vos réponses
+  simulator.preResult.estimated.description: Vacances, boissons, déchets... Ces sujets <2>pèsent moins lourd</2>, on a donc utilisé une <5>valeur moyenne</5>. Vous pourrez les préciser après vos résultats.
+  simulator.preResult.estimated.title: Ce qu’on a estimé pour vous
+  simulator.preResult.legend.answers: Vos réponses <1>{{percentage}}%</1>
+  simulator.preResult.legend.estimated: Estimé pour vous <1>{{percentage}}%</1>
+  simulator.preResult.legend.unaddressed: Sujets non abordés
+  simulator.preResult.subtitle: Nous avons pu calculer ce qui pèse le plus lourd dans votre empreinte carbone.
+  simulator.preResult.unaddressed.description: 'Nous vous avons posé les <1>questions essentielles</1> pour calculer votre empreinte. Potager, streaming, vapotage... beaucoup d’autres sujets <4>pèsent très peu</4> ou sont déjà comptés ailleurs : c’est pour cela que nous ne les avons pas abordés.'
+  simulator.preResult.unaddressed.title: Ce qu’on ne vous a pas demandé
