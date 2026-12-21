@@ -25,6 +25,7 @@ const simulationSelect = {
   status: true,
   situation: true,
   foldedSteps: true,
+  lockedFoldedSteps: true,
   computedResults: true,
   createdAt: true,
   updatedAt: true,
@@ -258,17 +259,22 @@ export const updateSimulationStatus = async (
     id,
     userId,
     status,
+    lockedFoldedSteps,
   }: {
     id: string
     userId: string
     status: SimulationStatus
+    lockedFoldedSteps?: DottedName[]
   },
   tx: Transaction = prisma
 ): Promise<Result<void, SimulationNotFoundError>> => {
   try {
     await tx.simulation.update({
       where: { id, userId },
-      data: { status },
+      data: {
+        status,
+        ...(lockedFoldedSteps !== undefined ? { lockedFoldedSteps } : {}),
+      },
       select: { id: true },
     })
 

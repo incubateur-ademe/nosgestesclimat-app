@@ -12,7 +12,7 @@ import {
 import {
   getFormFlow,
   getNamespace,
-  MINOR_QUESTION_SELECTION,
+  orderedTestCategories,
 } from '../../index.ts'
 
 describe('getFormFlow', () => {
@@ -244,10 +244,11 @@ describe('getFormFlow', () => {
     expect(reopened.flow.status).toBe('major_questions_result_seen')
   })
 
-  it('runs minor questions from 0% to 100%, blocks going back into major questions, and derives full_result_seen on completion', () => {
+  it('runs minor questions from 0% to 100%, blocks going back into locked steps, and derives full_result_seen on completion', () => {
     const minorSimulator = createTestSimulator({
       foldedSteps: [...baseQuestions],
-      questionSelection: MINOR_QUESTION_SELECTION,
+      lockedFoldedSteps: [...baseQuestions],
+      questionSelection: orderedTestCategories,
     })
     const state = createTestFlowController(minorSimulator, {
       status: 'answering_minor_questions',
@@ -282,5 +283,23 @@ describe('getFormFlow', () => {
     expect(endState.flow.status).toBe('answering_minor_questions')
     expect(endState.flow.goNext()).toEqual({ kind: 'end' })
     expect(endState.flow.status).toBe('full_result_seen')
+  })
+
+  it('asks an unlocked major question added after phase 1 and keeps it navigable via goPrev once folded', () => {
+    const addedMajor = baseQuestions[0]
+    const lockedSteps = baseQuestions.slice(1)
+    const simulator = createTestSimulator({
+      foldedSteps: [...lockedSteps],
+      lockedFoldedSteps: [...lockedSteps],
+      questionSelection: orderedTestCategories,
+    })
+    const state = createTestFlowController(simulator, {
+      status: 'answering_minor_questions',
+    })
+
+    expect(state.flow.remainingQuestions).toContain(addedMajor)
+    const first = state.flow.currentQuestion!
+    expect(state.flow.goNext().kind).toBe('question')
+    expect(state.flow.goPrev()).toEqual({ kind: 'question', question: first })
   })
 })

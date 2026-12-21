@@ -114,6 +114,7 @@ export const simulationFactory = SimulationFactory.define(
             data.computedResults as unknown as Prisma.InputJsonValue,
           situation: data.situation as unknown as Prisma.InputJsonValue,
           foldedSteps: data.foldedSteps as unknown as Prisma.InputJsonValue[],
+          lockedFoldedSteps: data.lockedFoldedSteps,
           userId: data.userId,
           createdAt: data.createdAt,
           updatedAt: data.updatedAt,
@@ -140,6 +141,7 @@ export const simulationFactory = SimulationFactory.define(
       },
       situation: {},
       foldedSteps: [],
+      lockedFoldedSteps: [],
       computedResults: computedResultsFactory.build(),
     }
   }

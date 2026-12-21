@@ -63,6 +63,7 @@ describe('getCurrentSimulation', () => {
       status: 'answering_major_questions',
       situation: {},
       foldedSteps: [],
+      lockedFoldedSteps: [],
       computedResults: computedResultsFactory.valid().build(),
       createdAt: latest.createdAt,
       updatedAt: latest.updatedAt,

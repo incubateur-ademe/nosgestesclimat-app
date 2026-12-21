@@ -10,6 +10,7 @@ import {
   HOUSING_TYPE,
   LIVING_PLACE,
   MEALS,
+  PUBLIC_TRANSPORT,
   SURFACE,
   TRAIN,
 } from '../../__tests__/questions.ts'
@@ -17,7 +18,7 @@ import { createTestSimulator } from '../../__tests__/testSimulator.ts'
 import {
   isSelectedQuestion,
   MAJOR_QUESTION_NAMESPACES,
-  MINOR_QUESTION_SELECTION,
+  orderedTestCategories,
 } from '../../index.ts'
 
 const TEXTILE_VOLUME = 'divers . textile . volume' satisfies DottedName
@@ -183,32 +184,27 @@ describe('getQuestions', () => {
     expect(simulator.getQuestion(CAR_USER)).toBe(afterFoldQuestion)
   })
 
-  it('selects only minor questions in test category order, excluding all major namespaces and profile', () => {
-    expect(isSelectedQuestion(HOT_DRINKS, MINOR_QUESTION_SELECTION)).toBe(true)
-    expect(isSelectedQuestion(TRAIN, MINOR_QUESTION_SELECTION)).toBe(true)
-    expect(isSelectedQuestion(HOUSING_TYPE, MINOR_QUESTION_SELECTION)).toBe(
-      false
-    )
-    expect(isSelectedQuestion(CAR_KM, MINOR_QUESTION_SELECTION)).toBe(false)
-    expect(isSelectedQuestion(AGE, MINOR_QUESTION_SELECTION)).toBe(false)
-    expect(isSelectedQuestion(LIVING_PLACE, MINOR_QUESTION_SELECTION)).toBe(
-      false
-    )
+  it('excludes lockedFoldedSteps from folded and remaining questions while keeping unlocked major questions askable', () => {
+    const lockedMajorSteps = createTestSimulator()
+      .getQuestions()
+      .remainingQuestions.filter((q) => q !== SURFACE)
 
     const simulator = createTestSimulator({
-      questionSelection: MINOR_QUESTION_SELECTION,
+      foldedSteps: [...lockedMajorSteps, HOT_DRINKS],
+      lockedFoldedSteps: lockedMajorSteps,
+      questionSelection: orderedTestCategories,
     })
-    const { remainingQuestions, questionsByCategories } =
+    const { foldedQuestions, remainingQuestions, questionsByCategories } =
       simulator.getQuestions()
 
-    expect(remainingQuestions.length).toBeGreaterThan(0)
-    expect(
-      remainingQuestions.every(
-        (question) =>
-          isSelectedQuestion(question, MINOR_QUESTION_SELECTION) &&
-          !isSelectedQuestion(question, MAJOR_QUESTION_NAMESPACES)
-      )
-    ).toBe(true)
+    expect(foldedQuestions).toEqual([HOT_DRINKS])
+    for (const locked of lockedMajorSteps) {
+      expect(remainingQuestions).not.toContain(locked)
+      expect(foldedQuestions).not.toContain(locked)
+    }
+    // A major question absent from lockedFoldedSteps (e.g. added by a model update) is asked.
+    expect(remainingQuestions).toContain(SURFACE)
+    expect(remainingQuestions).toContain(PUBLIC_TRANSPORT)
     expect(questionsByCategories.profil).toEqual([])
 
     const lastHousing = remainingQuestions.findLastIndex((q) =>

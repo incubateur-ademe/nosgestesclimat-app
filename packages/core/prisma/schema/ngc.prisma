@@ -421,6 +421,8 @@ model Simulation {
   actionChoices              Json                                 @default("{}")
   situation                  Json
   foldedSteps                Json[]
+  /// Steps frozen before entering a refinement pass (hidden from back-navigation and progression).
+  lockedFoldedSteps          String[]                             @default([])
   additionalQuestionsAnswers SimulationAdditionalQuestionAnswer[]
   polls                      SimulationPoll[]
   groups                     GroupParticipant[]

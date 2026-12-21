@@ -130,6 +130,7 @@ describe('importLegacyLocalSimulations', () => {
       status: 'answering_major_questions',
       situation,
       foldedSteps,
+      lockedFoldedSteps: [],
       computedResults,
       createdAt: expect.any(Date),
       updatedAt: expect.any(Date),

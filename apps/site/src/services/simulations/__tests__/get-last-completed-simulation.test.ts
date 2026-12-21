@@ -66,6 +66,7 @@ describe('getLastCompletedSimulation', () => {
       date: entity.date.toISOString(),
       situation: entity.situation,
       foldedSteps: entity.foldedSteps,
+      lockedFoldedSteps: entity.lockedFoldedSteps,
       computedResults: entity.computedResults,
       status: entity.status,
       model: serializeModel(entity.model),

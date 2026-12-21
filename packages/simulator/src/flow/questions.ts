@@ -39,17 +39,11 @@ export const MAJOR_QUESTION_NAMESPACES: readonly DottedName[] = [
   'profil . âge',
 ]
 
-/** Minor questions across test categories, excluding all major namespaces. */
-export const MINOR_QUESTION_SELECTION: QuestionSelection = {
-  namespaces: orderedTestCategories,
-  exclude: MAJOR_QUESTION_NAMESPACES,
-}
-
 /** Question selection matching the simulation's current answering phase. */
 export function getQuestionSelectionForStatus(
   status: SimulationStatus
 ): QuestionSelection {
   return status === 'answering_minor_questions'
-    ? MINOR_QUESTION_SELECTION
+    ? orderedTestCategories
     : MAJOR_QUESTION_NAMESPACES
 }

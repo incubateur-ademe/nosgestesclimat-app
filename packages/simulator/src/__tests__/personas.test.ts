@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import {
   isSelectedQuestion,
   MAJOR_QUESTION_NAMESPACES,
-  MINOR_QUESTION_SELECTION,
+  orderedTestCategories,
   type Answer,
   type QuestionSelection,
   type SimulationStatus,
@@ -70,6 +70,7 @@ function playPhase(
   situation: Persona['situation'],
   {
     initialState,
+    lockedFoldedSteps,
     questionSelection,
     status,
   }: {
@@ -77,12 +78,14 @@ function playPhase(
       situation: Simulator['situation']
       foldedSteps: Simulator['foldedSteps']
     }
+    lockedFoldedSteps?: readonly DottedName[]
     questionSelection: QuestionSelection
     status?: SimulationStatus
   }
 ) {
   const simulator = createTestSimulator({
     ...initialState,
+    lockedFoldedSteps,
     questionSelection,
   })
   const flowController = createTestFlowController(simulator, { status })
@@ -150,20 +153,21 @@ describe('personas', { timeout: 20_000 }, () => {
           situation: major.simulator.situation,
           foldedSteps: major.simulator.foldedSteps,
         },
-        questionSelection: MINOR_QUESTION_SELECTION,
+        lockedFoldedSteps: major.simulator.foldedSteps,
+        questionSelection: orderedTestCategories,
         status: 'answering_minor_questions',
       })
-      const reaskedMajor = [...minor.askedQuestions].filter((question) =>
-        isSelectedQuestion(question, MAJOR_QUESTION_NAMESPACES)
+      const reaskedFromPhase1 = [...minor.askedQuestions].filter((question) =>
+        major.simulator.foldedSteps.includes(question)
       )
-      expect(reaskedMajor).toEqual([])
+      expect(reaskedFromPhase1).toEqual([])
 
-      const uncoveredMinor = Object.keys(persona.situation).filter(
+      const uncovered = Object.keys(persona.situation).filter(
         (key) =>
-          isSelectedQuestion(key as DottedName, MINOR_QUESTION_SELECTION) &&
+          !major.askedQuestions.has(key as DottedName) &&
           !minor.askedQuestions.has(key as DottedName)
       )
-      expect(uncoveredMinor).toEqual([])
+      expect(uncovered).toEqual([])
       expect(minor.status).toBe('full_result_seen')
 
       await expect(serializeSnapshot(minor.simulator)).toMatchFileSnapshot(

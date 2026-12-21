@@ -16,11 +16,14 @@ describe('startMinorQuestions', () => {
     await emptyDatabase(prisma)
   })
 
-  it('transitions a major_questions_result_seen simulation to answering_minor_questions without altering its answers or footprint', async () => {
+  it('transitions a major_questions_result_seen simulation to answering_minor_questions and locks its folded steps without altering answers or footprint', async () => {
     const user = await userFactory.create()
     const simulation = await simulationFactory
       .withStatus('major_questions_result_seen')
-      .params({ userId: user.id })
+      .params({
+        userId: user.id,
+        foldedSteps: ['logement . type', 'transport . voiture . km'],
+      })
       .create()
 
     const result = await startMinorQuestions({
@@ -34,15 +37,20 @@ describe('startMinorQuestions', () => {
     ).toEqual({
       ...simulation,
       status: 'answering_minor_questions',
+      lockedFoldedSteps: ['logement . type', 'transport . voiture . km'],
       updatedAt: expect.any(Date),
     })
   })
 
-  it('is idempotent when the simulation is already answering minor questions', async () => {
+  it('is idempotent when the simulation is already answering minor questions and preserves existing lockedFoldedSteps', async () => {
     const user = await userFactory.create()
     const simulation = await simulationFactory
       .withStatus('answering_minor_questions')
-      .params({ userId: user.id })
+      .params({
+        userId: user.id,
+        foldedSteps: ['logement . type', 'alimentation . boisson . chaude'],
+        lockedFoldedSteps: ['logement . type'],
+      })
       .create()
 
     const result = await startMinorQuestions({

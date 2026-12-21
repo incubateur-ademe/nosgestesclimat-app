@@ -131,6 +131,7 @@
     "alimentation . local . consommation",
     "alimentation . de saison . consommation",
     "transport . vacances",
+    "transport . voiture . gabarit",
     "transport . vacances . caravane . distance",
     "transport . mobilité douce",
     "transport . transports commun",
@@ -140,6 +141,8 @@
     "divers . numérique . internet . durée journalière",
     "divers . animaux domestiques . empreinte",
     "divers . loisirs . culture",
-    "divers . loisirs . sports"
+    "divers . loisirs . sports",
+    "transport . voiture . thermique . consommation aux 100",
+    "transport . voiture . thermique . carburant"
   ]
 }

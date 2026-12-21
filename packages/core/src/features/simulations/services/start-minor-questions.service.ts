@@ -6,13 +6,15 @@ import {
   SimulationNotFoundError,
   type StartMinorQuestionsError,
 } from '../errors/simulations.error.ts'
-import { findSimulationProgressById } from '../repository/simulation-progress.repository.ts'
-import { updateSimulationStatus } from '../repository/simulation.repository.ts'
+import {
+  findSimulationById,
+  updateSimulationStatus,
+} from '../repository/simulation.repository.ts'
 
 /**
- * Transitions a major-completed simulation into `answering_minor_questions`.
- * Idempotent when already answering minor questions; refuses incomplete or
- * full-result simulations.
+ * Transitions a major-completed simulation into `answering_minor_questions` and
+ * locks its phase-1 `foldedSteps`. Idempotent when already answering minor
+ * questions; refuses incomplete or full-result simulations.
  */
 export const startMinorQuestions = async ({
   userId,
@@ -21,7 +23,7 @@ export const startMinorQuestions = async ({
   userId: string
   simulationId: string
 }): Promise<Result<void, StartMinorQuestionsError>> => {
-  const existing = await findSimulationProgressById({
+  const existing = await findSimulationById({
     id: simulationId,
     userId,
   })
@@ -46,5 +48,6 @@ export const startMinorQuestions = async ({
     id: simulationId,
     userId,
     status: 'answering_minor_questions',
+    lockedFoldedSteps: existing.foldedSteps,
   })
 }

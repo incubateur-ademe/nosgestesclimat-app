@@ -34,6 +34,7 @@ export default async function SimulationLayout({
           key={currentSimulation.id}
           rules={rules}
           initialState={currentSimulation}
+          lockedFoldedSteps={currentSimulation.lockedFoldedSteps}
           questionSelection={questionSelection}>
           {model && <LocalisationBanner model={model} />}
           <FormFlowProvider initialStatus={currentSimulation.status}>
