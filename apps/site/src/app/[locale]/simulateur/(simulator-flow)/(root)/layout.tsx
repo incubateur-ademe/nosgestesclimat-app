@@ -29,8 +29,7 @@ export default async function SimulationLayout({
       {/* Keyed by simulation id so starting a new simulation remounts simulator and flow state. */}
       <SimulationMetaProvider
         id={currentSimulation.id}
-        model={currentSimulation.model}
-        initialBilan={currentSimulation.computedResults.carbone.bilan}>
+        model={currentSimulation.model}>
         <SimulatorProvider
           key={currentSimulation.id}
           rules={rules}

@@ -9,10 +9,7 @@ import {
   type PropsWithChildren,
 } from 'react'
 
-export type SimulationMeta = Pick<Simulation, 'id' | 'model'> & {
-  /** Stored carbon footprint (`bilan`) when entering the simulator, used to record the pre-refinement delta. */
-  initialBilan?: number
-}
+export type SimulationMeta = Pick<Simulation, 'id' | 'model'>
 
 const SimulationMetaContext = createContext<SimulationMeta | undefined>(
   undefined
@@ -21,13 +18,9 @@ const SimulationMetaContext = createContext<SimulationMeta | undefined>(
 export function SimulationMetaProvider({
   id,
   model,
-  initialBilan,
   children,
 }: PropsWithChildren<SimulationMeta>) {
-  const value = useMemo(
-    () => ({ id, model, initialBilan }),
-    [id, model, initialBilan]
-  )
+  const value = useMemo(() => ({ id, model }), [id, model])
 
   return (
     <SimulationMetaContext.Provider value={value}>
