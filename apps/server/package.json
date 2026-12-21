@@ -59,7 +59,7 @@
     "yargs": "^18.2.1"
   },
   "devDependencies": {
-    "@electric-sql/pglite": "^0.6.2",
+    "@electric-sql/pglite": "^0.6.3",
     "@faker-js/faker": "^10.6.0",
     "@types/cors": "^2.8.19",
     "@types/express": "^4.17.25",
