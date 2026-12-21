@@ -6,11 +6,7 @@ import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import { useCallback, useEffect, useState } from 'react'
 
 import type { AirplaneTravels } from '../airplaneTravel/types'
-import {
-  getAirplaneTravelStorageKey,
-  readStoredTravels,
-  writeStoredTravels,
-} from './airplaneTravelStorage'
+import { readStoredTravels, writeStoredTravels } from './airplaneTravelStorage'
 import { useAirplaneTravelLengthSync } from './useAirplaneTravelLengthSync'
 
 export const AIRPLANE_TRAVEL_SYNC_DEBOUNCE_MS = 1000
@@ -18,13 +14,9 @@ export const AIRPLANE_TRAVEL_SYNC_DEBOUNCE_MS = 1000
 export function useAirplaneTravelQuestion(question: DottedName) {
   const { id: simulationId } = useOptionalSimulationMeta() ?? {}
 
-  const storageKey = simulationId
-    ? getAirplaneTravelStorageKey(simulationId, question)
-    : undefined
-
   const { syncTravels } = useAirplaneTravelLengthSync(question)
   const [travels, setTravels] = useState<AirplaneTravels>(() =>
-    readStoredTravels(storageKey)
+    readStoredTravels(simulationId, question)
   )
 
   const debouncedSyncTravels = useDebounce(
@@ -37,10 +29,10 @@ export function useAirplaneTravelQuestion(question: DottedName) {
   const handleChange = useCallback(
     (nextTravels: AirplaneTravels) => {
       setTravels(nextTravels)
-      writeStoredTravels(storageKey, nextTravels)
+      writeStoredTravels(simulationId, question, nextTravels)
       debouncedSyncTravels(nextTravels)
     },
-    [debouncedSyncTravels, storageKey]
+    [debouncedSyncTravels, simulationId, question]
   )
 
   return { travels, onChange: handleChange }

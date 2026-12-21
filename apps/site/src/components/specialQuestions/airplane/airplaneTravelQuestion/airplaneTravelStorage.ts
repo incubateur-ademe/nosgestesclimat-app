@@ -28,13 +28,26 @@ const parseStoredTravels = (stored: string | null): AirplaneTravels => {
   }
 }
 
-export const readStoredTravels = (key: string | undefined): AirplaneTravels =>
-  key ? parseStoredTravels(safeLocalStorage.getItem(key)) : []
+const resolveStorageKey = (
+  simulationId: string | undefined,
+  question: DottedName
+): string | undefined =>
+  simulationId ? getAirplaneTravelStorageKey(simulationId, question) : undefined
+
+export const readStoredTravels = (
+  simulationId: string | undefined,
+  question: DottedName
+): AirplaneTravels => {
+  const key = resolveStorageKey(simulationId, question)
+  return key ? parseStoredTravels(safeLocalStorage.getItem(key)) : []
+}
 
 export const writeStoredTravels = (
-  key: string | undefined,
+  simulationId: string | undefined,
+  question: DottedName,
   travels: AirplaneTravels
 ): void => {
+  const key = resolveStorageKey(simulationId, question)
   if (!key) return
   safeLocalStorage.setItem(key, JSON.stringify(travels))
 }
