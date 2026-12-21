@@ -33,7 +33,6 @@ export const testModel = createModel({
 export function createTestSimulator(
   initial?: Partial<SimulationState> & {
     questionSelection?: QuestionSelection
-    lockedFoldedSteps?: readonly DottedName[]
   }
 ): Simulator {
   return createSimulator({
@@ -44,7 +43,6 @@ export function createTestSimulator(
     },
     setState: () => {},
     questionSelection: initial?.questionSelection ?? MAJOR_QUESTION_NAMESPACES,
-    lockedFoldedSteps: initial?.lockedFoldedSteps,
   })
 }
 

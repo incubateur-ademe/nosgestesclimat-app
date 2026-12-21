@@ -70,7 +70,6 @@ function playPhase(
   situation: Persona['situation'],
   {
     initialState,
-    lockedFoldedSteps,
     questionSelection,
     status,
   }: {
@@ -78,14 +77,12 @@ function playPhase(
       situation: Simulator['situation']
       foldedSteps: Simulator['foldedSteps']
     }
-    lockedFoldedSteps?: readonly DottedName[]
     questionSelection: QuestionSelection
     status?: SimulationStatus
   }
 ) {
   const simulator = createTestSimulator({
     ...initialState,
-    lockedFoldedSteps,
     questionSelection,
   })
   const flowController = createTestFlowController(simulator, { status })
@@ -153,8 +150,10 @@ describe('personas', { timeout: 20_000 }, () => {
           situation: major.simulator.situation,
           foldedSteps: major.simulator.foldedSteps,
         },
-        lockedFoldedSteps: major.simulator.foldedSteps,
-        questionSelection: orderedTestCategories,
+        questionSelection: {
+          namespaces: orderedTestCategories,
+          exclude: major.simulator.foldedSteps,
+        },
         status: 'answering_minor_questions',
       })
       const reaskedFromPhase1 = [...minor.askedQuestions].filter((question) =>

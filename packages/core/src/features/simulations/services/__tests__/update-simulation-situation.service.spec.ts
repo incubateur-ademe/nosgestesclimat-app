@@ -273,7 +273,7 @@ describe('updateSimulationSituation', () => {
     ).toEqual(simulation)
   })
 
-  it('persists situation and foldedSteps during answering_minor_questions without altering computedResults', async () => {
+  it('persists situation and foldedSteps during answering_minor_questions', async () => {
     const user = await userFactory.create()
     const simulation = await simulationFactory
       .withModelRegion('FR')

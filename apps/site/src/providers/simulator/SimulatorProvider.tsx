@@ -57,7 +57,6 @@ interface Props {
   rules: Partial<NGCRules>
   targets?: readonly DottedName[]
   initialState?: Partial<SimulationState>
-  lockedFoldedSteps?: readonly DottedName[]
   questionSelection?: QuestionSelection
 }
 
@@ -65,7 +64,6 @@ export default function SimulatorProvider({
   rules,
   targets = NGC_TARGET_RULES,
   initialState,
-  lockedFoldedSteps,
   questionSelection = MAJOR_QUESTION_NAMESPACES,
   children,
 }: PropsWithChildren<Props>) {
@@ -87,9 +85,8 @@ export default function SimulatorProvider({
         state,
         setState,
         questionSelection,
-        lockedFoldedSteps,
       }),
-    [model, state, questionSelection, lockedFoldedSteps]
+    [model, state, questionSelection]
   )
 
   return (

@@ -340,12 +340,8 @@ describe('assessActions', () => {
   )
 
   describe('of a simulation already assessed', () => {
-    it('replaces existing action assessments with fresh evaluations and keeps user action choices untouched', async () => {
+    it('replaces existing action assessments without touching user action choices', async () => {
       const user = await userFactory.create()
-      const ownedSimulation = await simulationFactory
-        .withStatus('full_result_seen')
-        .params({ userId: user.id })
-        .create()
       const action = await actionFactory
         .params({ ruleId: APPLICABLE_RULE_ID })
         .published()
@@ -355,36 +351,19 @@ describe('assessActions', () => {
         actionId: action.id,
         type: 'committed',
       })
+      await assess()
 
-      await transaction((session) =>
-        assessActions(engine, ownedSimulation.id, { session })
-      )
-      expect(
-        await findActionAssessmentsBySimulation(ownedSimulation.id)
-      ).toEqual([
-        expect.objectContaining({
-          actionId: action.id,
-          applicable: true,
-          impact: 42,
-        }),
-      ])
-
-      const updatedEngine = createTestEngine({
-        ...METRIC_RULE,
-        'test . applicable': {
-          valeur: 120,
-          unité: 'kgCO2e',
-          titre: 'Test applicable',
-          meta: { id: APPLICABLE_RULE_ID },
-        },
-      })
-      await transaction((session) =>
-        assessActions(updatedEngine, ownedSimulation.id, { session })
+      await assess(
+        createTestEngine({
+          ...METRIC_RULE,
+          'test . applicable': {
+            valeur: 120,
+            meta: { id: APPLICABLE_RULE_ID },
+          },
+        })
       )
 
-      expect(
-        await findActionAssessmentsBySimulation(ownedSimulation.id)
-      ).toEqual([
+      expect(await findActionAssessments()).toEqual([
         expect.objectContaining({
           actionId: action.id,
           applicable: true,

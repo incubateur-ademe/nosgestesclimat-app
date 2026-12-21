@@ -184,25 +184,44 @@ describe('getQuestions', () => {
     expect(simulator.getQuestion(CAR_USER)).toBe(afterFoldQuestion)
   })
 
-  it('excludes lockedFoldedSteps from folded and remaining questions while keeping unlocked major questions askable', () => {
+  it('excludes exact question names in selection.exclude without excluding their descendants', () => {
     const lockedMajorSteps = createTestSimulator()
       .getQuestions()
       .remainingQuestions.filter((q) => q !== SURFACE)
 
+    const selection = {
+      namespaces: orderedTestCategories,
+      exclude: lockedMajorSteps,
+    }
+    expect(isSelectedQuestion(HOUSING_TYPE, selection)).toBe(false)
+    expect(isSelectedQuestion(SURFACE, selection)).toBe(true)
+    expect(
+      isSelectedQuestion(
+        'divers . numérique . appareils . renouvellement téléphone',
+        {
+          namespaces: orderedTestCategories,
+          exclude: ['divers . numérique . appareils'],
+        }
+      )
+    ).toBe(true)
+
     const simulator = createTestSimulator({
       foldedSteps: [...lockedMajorSteps, HOT_DRINKS],
-      lockedFoldedSteps: lockedMajorSteps,
-      questionSelection: orderedTestCategories,
+      questionSelection: selection,
     })
-    const { foldedQuestions, remainingQuestions, questionsByCategories } =
-      simulator.getQuestions()
+    const {
+      foldedQuestions,
+      remainingQuestions,
+      missingVariables,
+      questionsByCategories,
+    } = simulator.getQuestions()
 
     expect(foldedQuestions).toEqual([HOT_DRINKS])
     for (const locked of lockedMajorSteps) {
       expect(remainingQuestions).not.toContain(locked)
       expect(foldedQuestions).not.toContain(locked)
+      expect(missingVariables).not.toHaveProperty([locked])
     }
-    // A major question absent from lockedFoldedSteps (e.g. added by a model update) is asked.
     expect(remainingQuestions).toContain(SURFACE)
     expect(remainingQuestions).toContain(PUBLIC_TRANSPORT)
     expect(questionsByCategories.profil).toEqual([])

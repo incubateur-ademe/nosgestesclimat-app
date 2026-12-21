@@ -65,7 +65,9 @@ export function getMissingVariables({
       !isNaN(maxMissingVariableScoreInMosaic) &&
       maxMissingVariableScoreInMosaic > 0
     ) {
-      tempMissingVariables[mosaicParent] = maxMissingVariableScoreInMosaic
+      if (isSelectedQuestion(mosaicParent, questionSelection)) {
+        tempMissingVariables[mosaicParent] = maxMissingVariableScoreInMosaic
+      }
       mosaicChildren.forEach((mosaicChild) => {
         delete tempMissingVariables[mosaicChild]
       })
@@ -79,26 +81,22 @@ export function getRemainingQuestions({
   everyQuestions,
   everyMosaicChildrenWithParent,
   foldedSteps,
-  lockedFoldedSteps = [],
   missingVariables,
   questionSelection,
 }: {
   everyQuestions: DottedName[]
   everyMosaicChildrenWithParent: Record<DottedName, DottedName[]>
   foldedSteps: DottedName[]
-  lockedFoldedSteps?: readonly DottedName[]
   missingVariables: MissingVariables
   questionSelection: QuestionSelection
 }): DottedName[] {
   const mosaicChildren = new Set(
     Object.values(everyMosaicChildrenWithParent).flat()
   )
-  const locked = new Set(lockedFoldedSteps)
 
   const questionsToSort = everyQuestions
     .filter((question) => !mosaicChildren.has(question))
     .filter((question) => !foldedSteps.includes(question))
-    .filter((question) => !locked.has(question))
     .filter((question) => question in missingVariables)
     .filter((question) => isSelectedQuestion(question, questionSelection))
 
@@ -113,19 +111,15 @@ export function getRemainingQuestions({
 
 export function getFoldedQuestions({
   foldedSteps,
-  lockedFoldedSteps = [],
   everyQuestions,
   questionSelection,
 }: {
   foldedSteps: DottedName[]
-  lockedFoldedSteps?: readonly DottedName[]
   everyQuestions: DottedName[]
   questionSelection: QuestionSelection
 }): DottedName[] {
-  const locked = new Set(lockedFoldedSteps)
   return foldedSteps.filter(
     (foldedStep) =>
-      !locked.has(foldedStep) &&
       everyQuestions.includes(foldedStep) &&
       isSelectedQuestion(foldedStep, questionSelection)
   )

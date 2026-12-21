@@ -256,29 +256,31 @@ describe('completeSimulation', () => {
     expect(serviceMock.waitForSimulationComputation).not.toHaveBeenCalled()
   })
 
-  it('waits for computation, revalidates /fin and groups, and redirects directly to /fin when completing with full_result_seen', async () => {
-    vi.mocked(getUserSession).mockResolvedValue(aSession())
-    serviceMock.completeSimulation.mockResolvedValue({
-      success: true,
-      data: { groups: [{ id: randomUUID() }], polls: [] },
+  describe('when completing with full_result_seen', () => {
+    it('waits for computation, revalidates /fin and groups, and redirects directly to /fin', async () => {
+      vi.mocked(getUserSession).mockResolvedValue(aSession())
+      serviceMock.completeSimulation.mockResolvedValue({
+        success: true,
+        data: { groups: [{ id: randomUUID() }], polls: [] },
+      })
+      const payload = aPayload({ status: 'full_result_seen' })
+
+      await expect(completeSimulation(payload)).rejects.toThrow(
+        `REDIRECT:${END_PAGE_PATH}`
+      )
+
+      expect(serviceMock.waitForSimulationComputation).toHaveBeenCalledWith(
+        payload.id
+      )
+      expect(nextMock.revalidatePath).toHaveBeenCalledWith(
+        END_PAGE_PATH,
+        'layout'
+      )
+      expect(nextMock.revalidatePath).toHaveBeenCalledWith(
+        GROUP_RESULTS_ROUTE_PATTERN,
+        'page'
+      )
     })
-    const payload = aPayload({ status: 'full_result_seen' })
-
-    await expect(completeSimulation(payload)).rejects.toThrow(
-      `REDIRECT:${END_PAGE_PATH}`
-    )
-
-    expect(serviceMock.waitForSimulationComputation).toHaveBeenCalledWith(
-      payload.id
-    )
-    expect(nextMock.revalidatePath).toHaveBeenCalledWith(
-      END_PAGE_PATH,
-      'layout'
-    )
-    expect(nextMock.revalidatePath).toHaveBeenCalledWith(
-      GROUP_RESULTS_ROUTE_PATTERN,
-      'page'
-    )
   })
 })
 

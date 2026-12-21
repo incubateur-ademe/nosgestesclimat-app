@@ -23,8 +23,6 @@ export interface SimulatorOptions {
   state: SimulationState
   setState: (state: SimulationState) => void
   questionSelection: QuestionSelection
-  /** Folded steps frozen from a previous pass, hidden from navigation and progression. */
-  lockedFoldedSteps?: readonly DottedName[]
 }
 
 /**
@@ -34,16 +32,9 @@ export interface SimulatorOptions {
  * @param options.state - Simulation state read and updated by the simulator.
  * @param options.setState - Receives the next state after each effective commit.
  * @param options.questionSelection - Ordered namespaces defining which questions the simulator asks.
- * @param options.lockedFoldedSteps - Steps already folded before the current pass.
  */
 export function createSimulator(options: SimulatorOptions) {
-  const {
-    model,
-    state: initialState,
-    setState,
-    questionSelection,
-    lockedFoldedSteps,
-  } = options
+  const { model, state: initialState, setState, questionSelection } = options
   let state = initialState
   model.setSituation(state.situation)
 
@@ -81,7 +72,6 @@ export function createSimulator(options: SimulatorOptions) {
         model,
         situation: state.situation,
         foldedSteps: state.foldedSteps,
-        lockedFoldedSteps,
         questionSelection,
       }),
     /** Numeric value for `name` under `metric` (carbone by default), 0 when non-numeric. */

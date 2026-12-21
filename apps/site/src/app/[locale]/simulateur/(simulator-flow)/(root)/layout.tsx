@@ -16,7 +16,8 @@ export default async function SimulationLayout({
   const { user, currentSimulation, rules, model } =
     await getSimulationLayoutData(locale as Locale)
   const questionSelection = getQuestionSelectionForStatus(
-    currentSimulation.status
+    currentSimulation.status,
+    currentSimulation.lockedFoldedSteps
   )
 
   return (
@@ -34,7 +35,6 @@ export default async function SimulationLayout({
           key={currentSimulation.id}
           rules={rules}
           initialState={currentSimulation}
-          lockedFoldedSteps={currentSimulation.lockedFoldedSteps}
           questionSelection={questionSelection}>
           {model && <LocalisationBanner model={model} />}
           <FormFlowProvider initialStatus={currentSimulation.status}>

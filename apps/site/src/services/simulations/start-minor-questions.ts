@@ -31,10 +31,10 @@ export const startMinorQuestions = logger.withSpan(
 
     if (!result.success) {
       match(result.error.code)
-        .with(P.union('simulation_not_found', 'simulation_incomplete'), () =>
-          logger.error(result.error)
+        .with('simulation_not_found', () => logger.error(result.error))
+        .with(P.union('simulation_incomplete', 'simulation_completed'), () =>
+          logger.warn(result.error)
         )
-        .with('simulation_completed', () => logger.warn(result.error))
         .exhaustive()
       return result
     }
