@@ -1,12 +1,12 @@
 'use client'
 
-import { useOptionalSimulationMeta } from '@/providers/SimulationMetaProvider'
 import Trans from '@/components/translation/trans/TransClient'
 import { captureClickFormNav } from '@/constants/tracking/trackers'
 import Button from '@/design-system/buttons/Button'
 import { getSimulationMode } from '@/helpers/server/model/simulations'
 import { useClientTranslation } from '@/hooks/useClientTranslation'
 import { useFormFlow } from '@/providers/form/FormFlowProvider'
+import { useOptionalSimulationMeta } from '@/providers/SimulationMetaProvider'
 import { trackEvent } from '@/utils/analytics/trackEvent'
 import type { DottedName, NodeValue } from '@incubateur-ademe/nosgestesclimat'
 
@@ -14,9 +14,15 @@ interface Props {
   question: DottedName
   isMissing: boolean
   value: NodeValue
+  onBeforeSkip?: () => void
 }
 
-export default function DontKnowButton({ question, isMissing, value }: Props) {
+export default function DontKnowButton({
+  question,
+  isMissing,
+  value,
+  onBeforeSkip,
+}: Props) {
   const { t } = useClientTranslation()
   const { skip } = useFormFlow()
   const simulationMeta = useOptionalSimulationMeta()
@@ -35,6 +41,7 @@ export default function DontKnowButton({ question, isMissing, value }: Props) {
       })
     )
 
+    onBeforeSkip?.()
     skip()
   }
 
