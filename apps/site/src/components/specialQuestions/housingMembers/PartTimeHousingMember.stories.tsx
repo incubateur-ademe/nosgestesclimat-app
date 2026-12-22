@@ -8,6 +8,26 @@ import type {
   PartTimeHousingMemberFrequency,
 } from './types'
 
+const meta: Meta<typeof ControlledMember> = {
+  title: 'Special Questions/Housing Members/PartTimeHousingMember',
+  component: ControlledMember,
+  parameters: { layout: 'centered' },
+  tags: ['autodocs'],
+}
+
+export default meta
+type Story = StoryObj<typeof ControlledMember>
+
+export const Unselected: Story = {}
+
+export const Selected: Story = {
+  args: { initialFrequency: 'half' },
+}
+
+export const WithDisabledFrequency: Story = {
+  args: { disabledFrequencies: ['threeQuarters'] },
+}
+
 function ControlledMember({
   initialFrequency,
   disabledFrequencies,
@@ -31,24 +51,4 @@ function ControlledMember({
       />
     </div>
   )
-}
-
-const meta: Meta<typeof ControlledMember> = {
-  title: 'Special Questions/Housing Members/PartTimeHousingMember',
-  component: ControlledMember,
-  parameters: { layout: 'centered' },
-  tags: ['autodocs'],
-}
-
-export default meta
-type Story = StoryObj<typeof ControlledMember>
-
-export const Unselected: Story = {}
-
-export const Selected: Story = {
-  args: { initialFrequency: 'half' },
-}
-
-export const WithDisabledFrequency: Story = {
-  args: { disabledFrequencies: ['threeQuarters'] },
 }
