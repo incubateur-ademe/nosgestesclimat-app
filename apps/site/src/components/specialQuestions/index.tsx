@@ -2,6 +2,7 @@ import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import type { JSX } from 'react'
 import AirplaneTravelQuestion from './airplane/AirplaneTravelQuestion'
 import { AIRPLANE_TRAVEL_ANNUAL_QUESTION } from './airplane/airplaneTravelQuestion/constants'
+import HousingMembersABTest from './housingMembers/HousingMembersABTest'
 import HousingSurfaceABTest from './HousingSurface'
 import Plats from './Plats'
 import Voiture from './Voiture'
@@ -18,6 +19,7 @@ const MEAL_RULENAME: DottedName =
   'alimentation . déjeuner et dîner . par semaine'
 const CAR_RULENAME: DottedName = 'transport . voiture . km'
 const HOUSING_SURFACE_RULENAME: DottedName = 'logement . surface'
+const HOUSING_MEMBERS_RULENAME: DottedName = 'logement . habitants'
 
 const specialQuestions: Record<
   string,
@@ -33,6 +35,13 @@ const specialQuestions: Record<
     <HousingSurfaceABTest
       key={HOUSING_SURFACE_RULENAME}
       question={HOUSING_SURFACE_RULENAME}
+      {...props}
+    />
+  ),
+  [HOUSING_MEMBERS_RULENAME]: (props: Props) => (
+    <HousingMembersABTest
+      key={HOUSING_MEMBERS_RULENAME}
+      question={HOUSING_MEMBERS_RULENAME}
       {...props}
     />
   ),

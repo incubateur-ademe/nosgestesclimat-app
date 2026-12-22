@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   captureAuthCompletion,
   captureClickSubmitEmail,
+  captureHousingMembersPartTimeToggle,
   captureHousingSurfaceAnswer,
 } from '../trackers'
 
@@ -45,6 +46,23 @@ describe('captureHousingSurfaceAnswer', () => {
         question: 'logement . surface',
         answer: 45,
         inputMethod: 'slider',
+      },
+    })
+  })
+})
+
+describe('captureHousingMembersPartTimeToggle', () => {
+  it('records the question and disclosure state', () => {
+    expect(
+      captureHousingMembersPartTimeToggle({
+        question: 'logement . habitants',
+        state: 'opened',
+      })
+    ).toEqual({
+      eventName: 'housing members part-time toggled',
+      properties: {
+        question: 'logement . habitants',
+        state: 'opened',
       },
     })
   })
