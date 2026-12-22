@@ -4,16 +4,6 @@ import type { Meta, StoryObj } from '@storybook/nextjs'
 import { useState } from 'react'
 import NumberOfOtherHousingMembersInput from './NumberOfOtherHousingMembersInput'
 
-function ControlledInput({ initialValue }: { initialValue: number }) {
-  const [value, setValue] = useState(initialValue)
-
-  return (
-    <div className="w-xl max-w-full">
-      <NumberOfOtherHousingMembersInput value={value} onChange={setValue} />
-    </div>
-  )
-}
-
 const meta: Meta<typeof ControlledInput> = {
   title: 'Special Questions/Housing Members/NumberOfOtherHousingMembersInput',
   component: ControlledInput,
@@ -29,4 +19,14 @@ export const Default: Story = {}
 
 export const WithOtherMembers: Story = {
   args: { initialValue: 2 },
+}
+
+function ControlledInput({ initialValue }: { initialValue: number }) {
+  const [value, setValue] = useState(initialValue)
+
+  return (
+    <div className="w-xl max-w-full">
+      <NumberOfOtherHousingMembersInput value={value} onChange={setValue} />
+    </div>
+  )
 }
