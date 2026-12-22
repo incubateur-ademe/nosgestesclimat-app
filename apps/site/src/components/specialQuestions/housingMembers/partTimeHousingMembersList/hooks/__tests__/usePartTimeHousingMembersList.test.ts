@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest'
 import {
   createMember,
   usePartTimeHousingMembersList,
-} from '../partTimeHousingMembersList/usePartTimeHousingMembersList'
+} from '../usePartTimeHousingMembersList'
 
 describe('usePartTimeHousingMembersList', () => {
   it('creates the first available stable member id', () => {

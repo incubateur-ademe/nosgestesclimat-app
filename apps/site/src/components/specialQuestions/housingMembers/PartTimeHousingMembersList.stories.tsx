@@ -3,7 +3,7 @@
 import type { Meta, StoryObj } from '@storybook/nextjs'
 import { useState } from 'react'
 import PartTimeHousingMembersList from './PartTimeHousingMembersList'
-import type { PartTimeHousingMemberData } from './types'
+import type { PartTimeHousingMemberData } from './partTimeHousingMember/types'
 
 const meta: Meta<typeof ControlledList> = {
   title: 'Special Questions/Housing Members/PartTimeHousingMembersList',

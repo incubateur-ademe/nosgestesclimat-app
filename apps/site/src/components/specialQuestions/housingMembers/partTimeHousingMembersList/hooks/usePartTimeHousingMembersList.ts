@@ -1,7 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useRef } from 'react'
-import type { PartTimeHousingMemberData } from '../types'
+import type { PartTimeHousingMemberData } from '../../partTimeHousingMember/types'
 
 interface Options {
   members: PartTimeHousingMemberData[]

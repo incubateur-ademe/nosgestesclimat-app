@@ -5,11 +5,11 @@ import Button from '@/design-system/buttons/Button'
 import { cn } from 'cn'
 import { Plus } from 'lucide-react'
 import PartTimeHousingMember from './PartTimeHousingMember'
-import { usePartTimeHousingMembersList } from './partTimeHousingMembersList/usePartTimeHousingMembersList'
 import type {
   PartTimeHousingMemberData,
   PartTimeHousingMemberFrequency,
-} from './types'
+} from './partTimeHousingMember/types'
+import { usePartTimeHousingMembersList } from './partTimeHousingMembersList/hooks/usePartTimeHousingMembersList'
 
 interface Props {
   id?: string
