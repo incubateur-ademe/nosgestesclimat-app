@@ -99,6 +99,60 @@ describe('convertNotionRichTextToMd', () => {
   it('returns empty string for empty array', () => {
     expect(convertNotionRichTextToMd([])).toBe('')
   })
+
+  it('moves trailing whitespace outside bold markers', () => {
+    expect(
+      convertNotionRichTextToMd([textItem('réduire ', { bold: true })])
+    ).toBe('**réduire** ')
+  })
+
+  it('moves leading whitespace outside bold markers', () => {
+    expect(
+      convertNotionRichTextToMd([textItem(' d’un logement', { bold: true })])
+    ).toBe(' **d’un logement**')
+  })
+
+  it('keeps whitespace-only formatted items as plain text', () => {
+    expect(convertNotionRichTextToMd([textItem(' ', { bold: true })])).toBe(' ')
+  })
+
+  it('merges adjacent items with the same formatting', () => {
+    expect(
+      convertNotionRichTextToMd([
+        textItem('foo', { bold: true }),
+        textItem('bar', { bold: true }),
+      ])
+    ).toBe('**foobar**')
+  })
+
+  it('does not merge adjacent items with different links', () => {
+    expect(
+      convertNotionRichTextToMd([
+        textItem('les deux-tiers', { bold: true }, 'https://example.com'),
+        textItem(' d’un logement', { bold: true }),
+      ])
+    ).toBe('[**les deux-tiers**](https://example.com) **d’un logement**')
+  })
+
+  it('keeps bold link followed by bold text readable', () => {
+    expect(
+      convertNotionRichTextToMd([
+        textItem('réduire ', { bold: true }),
+        textItem('jusqu’à 15 %', { bold: true }, 'https://example.com'),
+      ])
+    ).toBe('**réduire** [**jusqu’à 15 %**](https://example.com)')
+  })
+
+  it('preserves a Markdown list item when its space is bold', () => {
+    expect(
+      convertNotionRichTextToMd([
+        textItem('-'),
+        textItem(' ', { bold: true }),
+        textItem('Le '),
+        textItem('train de nuit', { bold: true }),
+      ])
+    ).toBe('- Le **train de nuit**')
+  })
 })
 
 describe('convertNotionRichTextToPlainText', () => {
