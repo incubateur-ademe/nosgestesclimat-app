@@ -91,6 +91,8 @@ export function useTrackSimulator() {
         captureSimulationCompleted({
           bilanCarbone: getNumericValue('bilan'),
           bilanEau: getNumericValue('bilan', 'eau'),
+          // Lunches and dinners footprint, measured by the meals question A/B test
+          bilanRepas: getNumericValue('alimentation . déjeuner et dîner'),
           timeSpentOnSimulation,
           simulationId:
             cookieState.posthog === 'accepted' ? simulationId : undefined,

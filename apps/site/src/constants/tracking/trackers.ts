@@ -13,6 +13,7 @@ interface PosthogProps {
   timeSpentOnSimulation?: number
   bilanCarbone?: number
   bilanEau?: number
+  bilanRepas?: number
   actionType?: 'précédent' | 'suivant' | 'passer'
   state?: 'opened' | 'closed'
   locale?: string //should be Locale
@@ -133,6 +134,7 @@ export const captureSimulationStarted = ({ question }: PosthogProps) => {
 export const captureSimulationCompleted = ({
   bilanCarbone,
   bilanEau,
+  bilanRepas,
   timeSpentOnSimulation,
   simulationId,
   age,
@@ -143,6 +145,7 @@ export const captureSimulationCompleted = ({
     properties: {
       bilanCarbone,
       bilanEau,
+      bilanRepas,
       simulationId,
       timeSpentOnSimulation,
       age,
