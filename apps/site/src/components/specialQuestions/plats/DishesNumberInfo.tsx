@@ -7,22 +7,22 @@ import { useSimulator } from '@/providers/simulator/SimulatorProvider'
 export default function DishesNumberInfo() {
   const { getNumericValue } = useSimulator()
   const numberRepasVegetalien = getNumericValue(
-    'alimentation . déjeuner et dîner . végétalien . nombre'
+    'alimentation . déjeuner et dîner . végétalien . saisie nombre'
   )
   const numberRepasVegetarien = getNumericValue(
-    'alimentation . déjeuner et dîner . végétarien . nombre'
+    'alimentation . déjeuner et dîner . végétarien . saisie nombre'
   )
   const numberRepasViandeRouge = getNumericValue(
-    'alimentation . déjeuner et dîner . viande rouge . nombre'
+    'alimentation . déjeuner et dîner . viande rouge . saisie nombre'
   )
   const numberRepasViandeBlanche = getNumericValue(
-    'alimentation . déjeuner et dîner . viande blanche . nombre'
+    'alimentation . déjeuner et dîner . viande blanche . saisie nombre'
   )
   const numberRepasPoissonGras = getNumericValue(
-    'alimentation . déjeuner et dîner . poisson gras . nombre'
+    'alimentation . déjeuner et dîner . poisson gras . saisie nombre'
   )
   const numberRepasPoissonBlanc = getNumericValue(
-    'alimentation . déjeuner et dîner . poisson blanc . nombre'
+    'alimentation . déjeuner et dîner . poisson blanc . saisie nombre'
   )
 
   const totalNumberOfPlats =
