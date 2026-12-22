@@ -77,10 +77,7 @@ export class PublicRulesEvaluationError extends DomainError<'public_rules_evalua
 }
 
 export type UpdateSimulationSituationError =
-  | SimulationNotFoundError
-  | SimulationCompletedError
-  | ZeroFootprintError
-  | InvalidPayloadError
+  SimulationNotFoundError | SimulationCompletedError | InvalidPayloadError
 
 export type CompleteSimulationError =
   | SimulationIncompleteError

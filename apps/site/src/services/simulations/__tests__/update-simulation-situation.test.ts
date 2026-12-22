@@ -53,17 +53,13 @@ const aPayload = (
       .params({ foldedSteps: ['transport . voiture . km'] })
       .build()
   )
-  simulation.computedResults.carbone.bilan = 1000
-
-  const { id, model, situation, foldedSteps, status, computedResults } =
-    simulation
+  const { id, model, situation, foldedSteps, status } = simulation
   return {
     id,
     model,
     situation: situation as UpdateSimulationSituationPayload['situation'],
     foldedSteps,
     status,
-    computedResults,
     ...overrides,
   }
 }
@@ -95,7 +91,6 @@ describe('updateSimulationSituation', () => {
       situation: payload.situation,
       foldedSteps: payload.foldedSteps,
       status: 'answering_major_questions',
-      computedResults: payload.computedResults,
       model: 'FR-fr-1.2.3',
     })
     expect(result).toEqual({ success: true })
@@ -131,6 +126,22 @@ describe('updateSimulationSituation', () => {
   it('rejects a malformed payload without reaching the core service', async () => {
     mockAuthenticatedSession()
     const payload = aPayload({ id: 'not-a-uuid' })
+
+    const result = await updateSimulationSituation(payload)
+
+    expect(result).toMatchObject({
+      success: false,
+      error: { code: 'invalid_payload' },
+    })
+    expect(serviceMock.updateSimulationSituation).not.toHaveBeenCalled()
+  })
+
+  it('rejects a payload carrying computedResults', async () => {
+    mockAuthenticatedSession()
+    const payload = {
+      ...aPayload(),
+      computedResults: {},
+    } as UpdateSimulationSituationPayload
 
     const result = await updateSimulationSituation(payload)
 

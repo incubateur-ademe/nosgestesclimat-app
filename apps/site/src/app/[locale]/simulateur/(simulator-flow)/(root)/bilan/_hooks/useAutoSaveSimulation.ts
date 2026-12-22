@@ -5,7 +5,6 @@ import { useSimulator } from '@/providers/simulator/SimulatorProvider'
 import { updateSimulationSituation } from '@/services/simulations/update-simulation-situation'
 import type { UpdateSimulationSituationPayload } from '@/services/simulations/update-simulation-situation-payload.schema'
 import { useDebounce } from '@/utils/debounce'
-import { getComputedResults } from '@nosgestesclimat/core/features/simulations/helpers/get-computed-results'
 import { isSimulationCompleted } from '@nosgestesclimat/core/features/simulations/helpers/simulation-guards'
 import { useEffect } from 'react'
 
@@ -15,7 +14,7 @@ import { useEffect } from 'react'
  */
 export function useAutoSaveSimulation() {
   const { id, model } = useSimulationMeta()
-  const { situation, foldedSteps, status, engine } = useSimulator()
+  const { situation, foldedSteps, status } = useSimulator()
 
   const debouncedSave = useDebounce(
     async (payload: UpdateSimulationSituationPayload) => {
@@ -40,7 +39,6 @@ export function useAutoSaveSimulation() {
       situation: situation as UpdateSimulationSituationPayload['situation'],
       foldedSteps,
       status,
-      computedResults: getComputedResults(engine),
     })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [situation, foldedSteps])
