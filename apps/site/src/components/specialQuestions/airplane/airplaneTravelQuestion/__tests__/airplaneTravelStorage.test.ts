@@ -7,9 +7,12 @@ import {
   createAirplaneTravel,
 } from '@nosgestesclimat/core/features/airplane-travel/fixtures'
 import {
+  readSpecialQuestionStorage,
+  writeSpecialQuestionStorage,
+} from '../../../shared/specialQuestionStorage'
+import {
+  AirplaneTravelsStorageSchema,
   getAirplaneTravelStorageKey,
-  readStoredTravels,
-  writeStoredTravels,
 } from '../airplaneTravelStorage'
 import { AIRPLANE_TRAVEL_ANNUAL_QUESTION } from '../constants'
 
@@ -32,23 +35,43 @@ describe('airplaneTravelStorage', () => {
   })
 
   it('reads and writes travels under the simulation-scoped key', () => {
-    writeStoredTravels(SIMULATION_ID, QUESTION, [COMPLETE_TRAVEL])
+    writeSpecialQuestionStorage({
+      simulationId: SIMULATION_ID,
+      question: QUESTION,
+      value: [COMPLETE_TRAVEL],
+    })
 
     expect(safeLocalStorage.getItem(STORAGE_KEY)).toBe(
       JSON.stringify([COMPLETE_TRAVEL])
     )
-    expect(readStoredTravels(SIMULATION_ID, QUESTION)).toEqual([
-      COMPLETE_TRAVEL,
-    ])
+    expect(
+      readSpecialQuestionStorage({
+        simulationId: SIMULATION_ID,
+        question: QUESTION,
+        schema: AirplaneTravelsStorageSchema,
+        fallback: [],
+      })
+    ).toEqual([COMPLETE_TRAVEL])
   })
 
   it('returns an empty list and writes nothing when simulation id is absent', () => {
     safeLocalStorage.setItem(STORAGE_KEY, JSON.stringify([COMPLETE_TRAVEL]))
     const setItemSpy = vi.spyOn(safeLocalStorage, 'setItem')
 
-    expect(readStoredTravels(undefined, QUESTION)).toEqual([])
+    expect(
+      readSpecialQuestionStorage({
+        simulationId: undefined,
+        question: QUESTION,
+        schema: AirplaneTravelsStorageSchema,
+        fallback: [],
+      })
+    ).toEqual([])
 
-    writeStoredTravels(undefined, QUESTION, [COMPLETE_TRAVEL])
+    writeSpecialQuestionStorage({
+      simulationId: undefined,
+      question: QUESTION,
+      value: [COMPLETE_TRAVEL],
+    })
 
     expect(setItemSpy).not.toHaveBeenCalled()
   })
