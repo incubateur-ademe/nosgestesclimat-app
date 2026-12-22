@@ -59,6 +59,19 @@ export const captureClickSuggestion = ({
   }
 }
 
+export const captureHousingMembersPartTimeToggle = ({
+  question,
+  state,
+}: PosthogProps) => {
+  return {
+    eventName: 'housing members part-time toggled',
+    properties: {
+      question,
+      state,
+    },
+  }
+}
+
 export const captureHousingSurfaceAnswer = ({
   question,
   answer,
