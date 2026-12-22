@@ -59,6 +59,23 @@ export const captureClickSuggestion = ({
   }
 }
 
+export const captureClickPlatsDiet = ({
+  option,
+  checked,
+}: {
+  option: 'vegetarien' | 'vegetalien'
+  checked: boolean
+}) => {
+  return {
+    eventName: 'click plats diet option',
+    properties: {
+      question: 'alimentation . déjeuner et dîner . par semaine',
+      option,
+      checked,
+    },
+  }
+}
+
 export const captureHousingSurfaceAnswer = ({
   question,
   answer,

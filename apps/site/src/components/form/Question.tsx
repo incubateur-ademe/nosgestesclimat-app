@@ -34,6 +34,10 @@ interface Props {
   beforeInputsHelpText?: React.ReactNode | string | null
   inputOverride?: React.ReactNode
   hideDescription?: boolean
+  /** Replaces the model's question title (used by A/B tested special questions). */
+  labelOverride?: string
+  /** Hides the model's suggestions, when the custom input replaces them. */
+  hideSuggestions?: boolean
 }
 
 export default function Question({
@@ -44,10 +48,12 @@ export default function Question({
   beforeInputsHelpText,
   inputOverride,
   hideDescription,
+  labelOverride,
+  hideSuggestions,
 }: Props) {
   const {
     category,
-    label,
+    label: modelLabel,
     description,
     suggestions,
     unit,
@@ -56,6 +62,7 @@ export default function Question({
     choices,
     activeNotifications,
   } = useQuestion(question)
+  const label = labelOverride ?? modelLabel
   const answerDraft = useAnswerDraft(question)
 
   const { questionsByCategories } = useFormFlow()
@@ -91,7 +98,9 @@ export default function Question({
           id="question-label"
         />
 
-        <Suggestions question={question} suggestions={suggestions} />
+        {!hideSuggestions && (
+          <Suggestions question={question} suggestions={suggestions} />
+        )}
 
         {showInputsLabel ? (
           <Button

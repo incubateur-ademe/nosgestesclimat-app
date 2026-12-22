@@ -12,6 +12,7 @@ export const DEFAULT_FLAGS = {
   'abc-test-action-card': 'control',
   'ab-test-slider-housing-surface': 'control',
   'ab-test-nombre-postes': 'control',
+  'ab-test-question-plats': 'control',
 } satisfies DefaultFlagValues
 
 export async function createPage(browser: Browser): Promise<Page> {
