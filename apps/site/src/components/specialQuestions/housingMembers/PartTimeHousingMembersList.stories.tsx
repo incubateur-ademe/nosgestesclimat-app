@@ -5,26 +5,6 @@ import { useState } from 'react'
 import PartTimeHousingMembersList from './PartTimeHousingMembersList'
 import type { PartTimeHousingMemberData } from './types'
 
-function ControlledList({
-  initialMembers,
-  canAdd,
-}: {
-  initialMembers: PartTimeHousingMemberData[]
-  canAdd?: boolean
-}) {
-  const [members, setMembers] = useState(initialMembers)
-
-  return (
-    <div className="w-xl max-w-full">
-      <PartTimeHousingMembersList
-        members={members}
-        onChange={setMembers}
-        canAdd={canAdd}
-      />
-    </div>
-  )
-}
-
 const meta: Meta<typeof ControlledList> = {
   title: 'Special Questions/Housing Members/PartTimeHousingMembersList',
   component: ControlledList,
@@ -49,4 +29,24 @@ export const WithMembers: Story = {
 
 export const AdditionDisabled: Story = {
   args: { canAdd: false },
+}
+
+function ControlledList({
+  initialMembers,
+  canAdd,
+}: {
+  initialMembers: PartTimeHousingMemberData[]
+  canAdd?: boolean
+}) {
+  const [members, setMembers] = useState(initialMembers)
+
+  return (
+    <div className="w-xl max-w-full">
+      <PartTimeHousingMembersList
+        members={members}
+        onChange={setMembers}
+        canAdd={canAdd}
+      />
+    </div>
+  )
 }
