@@ -14,21 +14,25 @@ import SliderNumberInput from '../SliderNumberInput'
 
 const baseProps = {
   id: 'housing-surface-slider',
-  instructionLabel: 'Choisissez une surface',
+  instructionLabel:
+    'Déplacez le curseur pour indiquer la surface de votre logement :',
   value: 87,
   onValueChange: vi.fn(),
   onValueCommit: vi.fn(),
   min: 0,
   max: 300,
+  inputMax: 999,
   unit: 'm²',
   hint: 'environ un 3 pièces (2 chambres)',
   minLabel: '0 m²',
-  maxLabel: '300 m²',
-}
-
-const editorProps = {
+  maxLabel: '300 m² et +',
+  exactValueLabel: 'Surface exacte',
+  exactValueMention: 'Facultatif',
+  exactValueDescription:
+    'Votre logement fait plus de 300 m² ? Précisez sa surface pour un résultat plus juste.',
+  exactValuePlaceholder: 'Ex : 350',
   inputTestId: 'logement . surface',
-  inputError: 'Saisissez un nombre entier entre 0 et 300 m².',
+  inputError: 'Saisissez un nombre entier entre 301 et 999 m².',
 }
 
 describe('SliderNumberInput', () => {
@@ -41,6 +45,19 @@ describe('SliderNumberInput', () => {
         disconnect = vi.fn()
       }
     )
+    vi.stubGlobal(
+      'matchMedia',
+      vi.fn().mockImplementation(() => ({
+        matches: false,
+        media: '',
+        onchange: null,
+        addListener: vi.fn(),
+        removeListener: vi.fn(),
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+        dispatchEvent: vi.fn(),
+      }))
+    )
   })
 
   afterAll(() => {
@@ -51,26 +68,99 @@ describe('SliderNumberInput', () => {
     vi.clearAllMocks()
   })
 
-  it('always renders an editable text field with the current value', () => {
-    render(<SliderNumberInput {...baseProps} {...editorProps} />)
+  it('renders the slider and the current value without a text field below max', () => {
+    render(<SliderNumberInput {...baseProps} />)
 
-    const input = screen.getByRole('textbox')
+    expect(
+      screen.getByTestId('housing-surface-slider-value')
+    ).toHaveTextContent('87 m²')
+    expect(
+      screen.getByText('environ un 3 pièces (2 chambres)')
+    ).toBeInTheDocument()
+    expect(screen.getByText('0 m²')).toBeInTheDocument()
+    expect(screen.getByText('300 m² et +')).toBeInTheDocument()
+    expect(screen.queryByRole('textbox')).not.toBeInTheDocument()
+    expect(
+      screen.queryByTestId('housing-surface-slider-exact-value')
+    ).not.toBeInTheDocument()
+    expect(screen.getByRole('status')).toHaveTextContent('')
+  })
 
-    expect(input).toHaveValue('87')
-    expect(input).toHaveAttribute('data-testid', 'logement . surface')
-    expect(input).toHaveAttribute('inputmode', 'numeric')
-    expect(input).toHaveAttribute('aria-labelledby', 'question-label')
-    expect(input).toHaveAttribute(
+  it('exposes the slider accessible name, description and value text', () => {
+    render(<SliderNumberInput {...baseProps} />)
+
+    const slider = screen.getByRole('slider')
+    expect(slider).toHaveAttribute('aria-labelledby', 'question-label')
+    expect(slider).toHaveAttribute(
       'aria-describedby',
       'housing-surface-slider-instruction'
     )
-    expect(screen.queryByRole('button')).not.toBeInTheDocument()
+    expect(slider).toHaveAttribute(
+      'aria-valuetext',
+      '87 m², environ un 3 pièces (2 chambres)'
+    )
+    expect(slider).toHaveAttribute('aria-valuemin', '0')
+    expect(slider).toHaveAttribute('aria-valuemax', '300')
+    expect(slider).toHaveAttribute('aria-valuenow', '87')
   })
 
-  it('displays 0 when the value is null', () => {
-    render(<SliderNumberInput {...baseProps} {...editorProps} value={null} />)
+  it('displays the current value dynamically from the slider value', () => {
+    const { rerender } = render(
+      <SliderNumberInput {...baseProps} value={300} />
+    )
+    expect(
+      screen.getByTestId('housing-surface-slider-value')
+    ).toHaveTextContent('300 m²')
 
-    expect(screen.getByRole('textbox')).toHaveValue('0')
+    rerender(<SliderNumberInput {...baseProps} value={350} />)
+    expect(
+      screen.getByTestId('housing-surface-slider-value')
+    ).toHaveTextContent('350 m²')
+  })
+
+  it('does not display the exact value tile at 299 m² or when no value is set', () => {
+    const { rerender } = render(
+      <SliderNumberInput {...baseProps} value={299} />
+    )
+    expect(screen.queryByRole('textbox')).not.toBeInTheDocument()
+
+    rerender(<SliderNumberInput {...baseProps} value={null} />)
+    expect(screen.queryByRole('textbox')).not.toBeInTheDocument()
+    expect(
+      screen.getByTestId('housing-surface-slider-value')
+    ).toHaveTextContent('0 m²')
+  })
+
+  it('shows the exact value tile and an empty optional field at max', () => {
+    render(<SliderNumberInput {...baseProps} value={300} />)
+
+    const tile = screen.getByTestId('housing-surface-slider-exact-value')
+    expect(tile).toBeVisible()
+    expect(
+      screen.getByRole('textbox', { name: /Surface exacte Facultatif/ })
+    ).toHaveAttribute('placeholder', 'Ex : 350')
+    expect(screen.getByRole('textbox')).toHaveValue('')
+    expect(screen.getByRole('textbox')).not.toBeRequired()
+    expect(screen.getByRole('textbox')).not.toHaveAttribute('aria-invalid')
+    expect(
+      screen.getByText(
+        'Votre logement fait plus de 300 m² ? Précisez sa surface pour un résultat plus juste.'
+      )
+    ).toBeInTheDocument()
+    expect(screen.getByRole('status')).toHaveTextContent(
+      'Surface exacte. Votre logement fait plus de 300 m² ? Précisez sa surface pour un résultat plus juste.'
+    )
+  })
+
+  it('prefills the exact value tile when the current value is above max', () => {
+    render(<SliderNumberInput {...baseProps} value={350} />)
+
+    const input = screen.getByRole('textbox')
+    expect(input).toHaveValue('350')
+    expect(input).toHaveAttribute(
+      'aria-describedby',
+      'housing-surface-slider-exact-value-description housing-surface-slider-exact-value-unit'
+    )
   })
 
   it('does not update state while typing', async () => {
@@ -80,76 +170,37 @@ describe('SliderNumberInput', () => {
     render(
       <SliderNumberInput
         {...baseProps}
-        {...editorProps}
+        value={300}
         onValueChange={onValueChange}
         onValueCommit={onValueCommit}
       />
     )
 
     const input = screen.getByRole('textbox')
-    await user.clear(input)
-    await user.type(input, '120')
+    await user.type(input, '350')
 
-    expect(input).toHaveValue('120')
+    expect(input).toHaveValue('350')
     expect(onValueChange).not.toHaveBeenCalled()
     expect(onValueCommit).not.toHaveBeenCalled()
   })
 
-  it('commits on blur when the value changed', async () => {
+  it('commits on blur when the exact value changed', async () => {
     const user = userEvent.setup()
     const onValueCommit = vi.fn()
     render(
       <SliderNumberInput
         {...baseProps}
-        {...editorProps}
+        value={300}
         onValueCommit={onValueCommit}
       />
     )
 
     const input = screen.getByRole('textbox')
-    await user.clear(input)
-    await user.type(input, '120')
+    await user.type(input, '350')
     await user.tab()
 
-    expect(onValueCommit).toHaveBeenCalledWith(120)
+    expect(onValueCommit).toHaveBeenCalledWith(350)
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
-  })
-
-  it('does not commit on blur when the value is unchanged', async () => {
-    const user = userEvent.setup()
-    const onValueCommit = vi.fn()
-    render(
-      <SliderNumberInput
-        {...baseProps}
-        {...editorProps}
-        onValueCommit={onValueCommit}
-      />
-    )
-
-    const input = screen.getByRole('textbox')
-    await user.click(input)
-    await user.tab()
-
-    expect(onValueCommit).not.toHaveBeenCalled()
-  })
-
-  it('does not commit on blur when the value is null and the text input value draft is 0', async () => {
-    const user = userEvent.setup()
-    const onValueCommit = vi.fn()
-    render(
-      <SliderNumberInput
-        {...baseProps}
-        {...editorProps}
-        value={null}
-        onValueCommit={onValueCommit}
-      />
-    )
-
-    const input = screen.getByRole('textbox')
-    await user.click(input)
-    await user.tab()
-
-    expect(onValueCommit).not.toHaveBeenCalled()
   })
 
   it('commits on Enter and blurs the input', async () => {
@@ -158,65 +209,95 @@ describe('SliderNumberInput', () => {
     render(
       <SliderNumberInput
         {...baseProps}
-        {...editorProps}
+        value={300}
         onValueCommit={onValueCommit}
       />
     )
 
     const input = screen.getByRole('textbox')
-    await user.clear(input)
-    await user.type(input, '120')
+    await user.type(input, '350')
     await user.keyboard('{Enter}')
 
-    expect(onValueCommit).toHaveBeenCalledWith(120)
+    expect(onValueCommit).toHaveBeenCalledWith(350)
     await waitFor(() => expect(input).not.toHaveFocus())
   })
 
-  it('keeps focus and shows an error on Enter with an out-of-range value', async () => {
+  it('leaves an empty optional field without error and restores the committed value', async () => {
+    const user = userEvent.setup()
+    const onValueCommit = vi.fn()
+    const { rerender } = render(
+      <SliderNumberInput
+        {...baseProps}
+        value={300}
+        onValueCommit={onValueCommit}
+      />
+    )
+
+    const input = screen.getByRole('textbox')
+    await user.click(input)
+    await user.tab()
+
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    expect(onValueCommit).not.toHaveBeenCalled()
+    expect(input).toHaveValue('')
+
+    rerender(
+      <SliderNumberInput
+        {...baseProps}
+        value={350}
+        onValueCommit={onValueCommit}
+      />
+    )
+    await user.clear(input)
+    await user.tab()
+
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    expect(onValueCommit).not.toHaveBeenCalled()
+    expect(input).toHaveValue('350')
+  })
+
+  it('keeps focus and shows an error on Enter with a value below 301', async () => {
     const user = userEvent.setup()
     const onValueCommit = vi.fn()
     render(
       <SliderNumberInput
         {...baseProps}
-        {...editorProps}
+        value={300}
         onValueCommit={onValueCommit}
       />
     )
 
     const input = screen.getByRole('textbox')
-    await user.clear(input)
-    await user.type(input, '400')
+    await user.type(input, '250')
     await user.keyboard('{Enter}')
 
     expect(onValueCommit).not.toHaveBeenCalled()
-    expect(input).toHaveValue('400')
+    expect(input).toHaveValue('250')
     expect(input).toHaveAttribute('aria-invalid', 'true')
     expect(screen.getByRole('alert')).toHaveTextContent(
-      'Saisissez un nombre entier entre 0 et 300 m².'
+      'Saisissez un nombre entier entre 301 et 999 m².'
     )
     expect(input).toHaveFocus()
   })
 
-  it('keeps an out-of-range value on blur and does not commit', async () => {
+  it('rejects a value above inputMax', async () => {
     const user = userEvent.setup()
     const onValueCommit = vi.fn()
     render(
       <SliderNumberInput
         {...baseProps}
-        {...editorProps}
+        value={300}
         onValueCommit={onValueCommit}
       />
     )
 
     const input = screen.getByRole('textbox')
-    await user.clear(input)
-    await user.type(input, '301')
-    await user.tab()
+    await user.type(input, '1000')
+    await user.keyboard('{Enter}')
 
     expect(onValueCommit).not.toHaveBeenCalled()
-    expect(input).toHaveValue('301')
     expect(screen.getByRole('alert')).toHaveTextContent(
-      'Saisissez un nombre entier entre 0 et 300 m².'
+      'Saisissez un nombre entier entre 301 et 999 m².'
     )
   })
 
@@ -226,42 +307,19 @@ describe('SliderNumberInput', () => {
     render(
       <SliderNumberInput
         {...baseProps}
-        {...editorProps}
+        value={300}
         onValueCommit={onValueCommit}
       />
     )
 
     const input = screen.getByRole('textbox')
-    await user.clear(input)
-    await user.type(input, '12a3')
+    await user.type(input, '35a0')
     await user.keyboard('{Enter}')
 
     expect(onValueCommit).not.toHaveBeenCalled()
-    expect(input).toHaveValue('12a3')
+    expect(input).toHaveValue('35a0')
     expect(screen.getByRole('alert')).toHaveTextContent(
-      'Saisissez un nombre entier entre 0 et 300 m².'
-    )
-  })
-
-  it('does not commit an empty value and shows an error', async () => {
-    const user = userEvent.setup()
-    const onValueCommit = vi.fn()
-    render(
-      <SliderNumberInput
-        {...baseProps}
-        {...editorProps}
-        onValueCommit={onValueCommit}
-      />
-    )
-
-    const input = screen.getByRole('textbox')
-    await user.clear(input)
-    await user.keyboard('{Enter}')
-
-    expect(onValueCommit).not.toHaveBeenCalled()
-    expect(input).toHaveValue('')
-    expect(screen.getByRole('alert')).toHaveTextContent(
-      'Saisissez un nombre entier entre 0 et 300 m².'
+      'Saisissez un nombre entier entre 301 et 999 m².'
     )
   })
 
@@ -271,42 +329,41 @@ describe('SliderNumberInput', () => {
     render(
       <SliderNumberInput
         {...baseProps}
-        {...editorProps}
+        value={300}
         onValueCommit={onValueCommit}
       />
     )
 
     const input = screen.getByRole('textbox')
-    await user.clear(input)
-    await user.type(input, '400')
+    await user.type(input, '250')
     await user.keyboard('{Enter}')
 
     expect(screen.getByRole('alert')).toBeInTheDocument()
 
     await user.clear(input)
-    await user.type(input, '300')
+    await user.type(input, '350')
 
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
 
     await user.keyboard('{Enter}')
 
-    expect(onValueCommit).toHaveBeenCalledWith(300)
+    expect(onValueCommit).toHaveBeenCalledWith(350)
   })
 
   it('restores the committed value on Escape and keeps focus', async () => {
     const user = userEvent.setup()
-    render(<SliderNumberInput {...baseProps} {...editorProps} />)
+    render(<SliderNumberInput {...baseProps} value={350} />)
 
     const input = screen.getByRole('textbox')
     await user.clear(input)
-    await user.type(input, '400')
+    await user.type(input, '250')
     await user.keyboard('{Enter}')
 
     expect(screen.getByRole('alert')).toBeInTheDocument()
 
     await user.keyboard('{Escape}')
 
-    expect(input).toHaveValue('87')
+    expect(input).toHaveValue('350')
     expect(input).toHaveFocus()
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
@@ -314,31 +371,23 @@ describe('SliderNumberInput', () => {
   it('replaces an invalid text input value draft and clears the error when the value changes externally', async () => {
     const user = userEvent.setup()
     const { rerender } = render(
-      <SliderNumberInput {...baseProps} {...editorProps} />
+      <SliderNumberInput {...baseProps} value={300} />
     )
 
     const input = screen.getByRole('textbox')
-    await user.clear(input)
-    await user.type(input, '400')
+    await user.type(input, '250')
     await user.tab()
 
     expect(screen.getByRole('alert')).toBeInTheDocument()
 
-    rerender(<SliderNumberInput {...baseProps} {...editorProps} value={120} />)
+    rerender(<SliderNumberInput {...baseProps} value={350} />)
 
-    expect(input).toHaveValue('120')
+    expect(input).toHaveValue('350')
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 
-  it('pins the slider at max and prefixes the max label above max', () => {
-    render(
-      <SliderNumberInput
-        {...baseProps}
-        {...editorProps}
-        inputMax={999}
-        value={400}
-      />
-    )
+  it('pins the slider at max and uses the max label as provided above max', () => {
+    render(<SliderNumberInput {...baseProps} inputMax={999} value={400} />)
 
     const slider = screen.getByRole('slider')
 
@@ -348,14 +397,7 @@ describe('SliderNumberInput', () => {
       'aria-valuetext',
       '400 m², environ un 3 pièces (2 chambres)'
     )
-    expect(screen.getByText('+300 m²')).toBeInTheDocument()
-  })
-
-  it('does not prefix the max label when the value is exactly max', () => {
-    render(<SliderNumberInput {...baseProps} {...editorProps} value={300} />)
-
-    expect(screen.getByText('300 m²')).toBeInTheDocument()
-    expect(screen.queryByText('+300 m²')).not.toBeInTheDocument()
+    expect(screen.getByText('300 m² et +')).toBeInTheDocument()
   })
 
   it('accepts a text value up to inputMax', async () => {
@@ -364,40 +406,15 @@ describe('SliderNumberInput', () => {
     render(
       <SliderNumberInput
         {...baseProps}
-        inputTestId="logement . surface"
-        inputMax={999}
+        value={300}
         onValueCommit={onValueCommit}
       />
     )
 
     const input = screen.getByRole('textbox')
-    await user.clear(input)
     await user.type(input, '999')
     await user.keyboard('{Enter}')
 
     expect(onValueCommit).toHaveBeenCalledWith(999)
-  })
-
-  it('rejects a text value above inputMax', async () => {
-    const user = userEvent.setup()
-    const onValueCommit = vi.fn()
-    render(
-      <SliderNumberInput
-        {...baseProps}
-        inputTestId="logement . surface"
-        inputMax={999}
-        onValueCommit={onValueCommit}
-      />
-    )
-
-    const input = screen.getByRole('textbox')
-    await user.clear(input)
-    await user.type(input, '1000')
-    await user.keyboard('{Enter}')
-
-    expect(onValueCommit).not.toHaveBeenCalled()
-    expect(screen.getByRole('alert')).toHaveTextContent(
-      'Saisissez un nombre entier entre 0 et 999 m².'
-    )
   })
 })

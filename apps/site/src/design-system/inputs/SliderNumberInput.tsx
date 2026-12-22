@@ -1,11 +1,11 @@
 'use client'
 
 import { cn } from 'cn'
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { Slider } from '../shadcn/slider'
 import { useSliderNumberInputEditor } from './sliderNumberInput/useSliderNumberInputEditor'
 
 const DEFAULT_STEP = 1
-const LARGE_VALUE_THRESHOLD = 100
 
 interface SliderNumberInputProps {
   id: string
@@ -16,13 +16,17 @@ interface SliderNumberInputProps {
   min: number
   /** Maximum value of the slider. */
   max: number
-  /** Maximum value accepted by the text input. Defaults to `max`. */
+  /** Maximum value accepted by the exact value input. Defaults to `max`. */
   inputMax?: number
   step?: number
   unit?: string
   hint?: string
   minLabel?: string
   maxLabel?: string
+  exactValueLabel: string
+  exactValueMention?: string
+  exactValueDescription: string
+  exactValuePlaceholder?: string
   inputTestId?: string
   inputError?: string
 }
@@ -37,13 +41,26 @@ export default function SliderNumberInput(props: SliderNumberInputProps) {
     step = DEFAULT_STEP,
     unit,
     hint,
+    exactValueLabel,
+    exactValueMention,
+    exactValueDescription,
+    exactValuePlaceholder,
   } = props
 
+  const shouldReduceMotion = useReducedMotion() ?? false
   const displayedValue = props.value ?? 0
-  const isLarge = displayedValue > LARGE_VALUE_THRESHOLD
+  const exactInputMin = max + 1
+  const exactInputMax = inputMax ?? max
   const inputTestId = props.inputTestId ?? `${id}-input`
+  const exactInputId = `${id}-exact-value-input`
+  const instructionId = `${id}-instruction`
+  const exactDescriptionId = `${id}-exact-value-description`
+  const exactUnitId = `${id}-exact-value-unit`
+  const exactErrorId = `${id}-exact-value-error`
+  const showExactValue = displayedValue >= max
+
   const errorMessage =
-    props.inputError ?? formatDefaultError(min, inputMax ?? max, unit)
+    props.inputError ?? formatDefaultError(exactInputMin, exactInputMax, unit)
 
   const {
     textInputValueDraft,
@@ -54,17 +71,12 @@ export default function SliderNumberInput(props: SliderNumberInputProps) {
     handleKeyDown,
     commitOnBlur,
   } = useSliderNumberInputEditor({
-    value: props.value,
-    min,
-    inputMax: inputMax ?? max,
+    value: displayedValue > max ? displayedValue : null,
+    min: exactInputMin,
+    inputMax: exactInputMax,
     errorMessage,
-    onValueCommit: (nextValue) => props.onValueCommit(nextValue),
+    onValueCommit: props.onValueCommit,
   })
-
-  const valueBoxClassName = cn(
-    'h-12 rounded-md text-3xl leading-none font-bold md:text-4xl',
-    isLarge ? 'w-36' : 'w-28'
-  )
 
   const minBoundLabel = formatBoundLabel({
     label: props.minLabel,
@@ -77,49 +89,27 @@ export default function SliderNumberInput(props: SliderNumberInputProps) {
     unit,
   })
 
+  const valueDisplay = formatValue(displayedValue, unit)
+
+  const exactDescribedBy = [
+    exactDescriptionId,
+    unit ? exactUnitId : undefined,
+    error ? exactErrorId : undefined,
+  ]
+    .filter(Boolean)
+    .join(' ')
+
   return (
     <div className="w-xl max-w-full">
-      <p id={`${id}-instruction`} className="mb-2 text-base font-medium">
+      <p id={instructionId} className="mb-2 text-base font-medium">
         {instructionLabel}
       </p>
 
-      <div
-        className={cn(
-          'relative mb-6 flex flex-wrap items-baseline gap-x-3 gap-y-1',
-          isLarge && 'gap-x-2'
-        )}>
-        <span className="inline-flex items-baseline gap-x-1">
-          <input
-            ref={inputRef}
-            type="text"
-            inputMode="numeric"
-            pattern="[0-9]*"
-            autoComplete="off"
-            spellCheck={false}
-            value={textInputValueDraft}
-            onChange={handleTextInputValueDraftChange}
-            onFocus={handleFocus}
-            onKeyDown={handleKeyDown}
-            onBlur={commitOnBlur}
-            data-testid={inputTestId}
-            aria-labelledby="question-label"
-            aria-invalid={error ? true : undefined}
-            aria-describedby={
-              error
-                ? `${id}-instruction ${id}-input-error`
-                : `${id}-instruction`
-            }
-            className={cn(
-              'focus:border-primary-700 border-primary-200 -ml-0.5 rounded-none! border-b-2 bg-white px-1 py-0 text-left transition-colors focus:outline-hidden',
-              valueBoxClassName,
-              error && 'border-red-700'
-            )}
-          />
-          {unit ? (
-            <span aria-hidden="true" className="ml-1.5 text-lg font-semibold">
-              {unit}
-            </span>
-          ) : null}
+      <div className="relative mb-6 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+        <span
+          data-testid={`${id}-value`}
+          className="text-3xl leading-none font-bold md:text-4xl">
+          {valueDisplay}
         </span>
 
         {hint ? (
@@ -128,17 +118,6 @@ export default function SliderNumberInput(props: SliderNumberInputProps) {
           </span>
         ) : null}
       </div>
-
-      {error ? (
-        <div className="-mt-2 min-h-10">
-          <p
-            id={`${id}-input-error`}
-            role="alert"
-            className="text-sm text-red-700">
-            {error}
-          </p>
-        </div>
-      ) : null}
 
       <Slider
         value={[Math.min(props.value ?? min, max)]}
@@ -149,7 +128,7 @@ export default function SliderNumberInput(props: SliderNumberInputProps) {
         onValueCommit={(values) => props.onValueCommit(values[0])}
         thumbProps={{
           'aria-labelledby': 'question-label',
-          'aria-describedby': `${id}-instruction`,
+          'aria-describedby': instructionId,
           'aria-valuetext': [formatValue(displayedValue, unit), hint]
             .filter(Boolean)
             .join(', '),
@@ -159,10 +138,85 @@ export default function SliderNumberInput(props: SliderNumberInputProps) {
 
       <div className="text-primary-700 mt-2 flex justify-between text-sm md:text-base">
         <span>{minBoundLabel}</span>
-        <span>
-          {displayedValue > max ? `+${maxBoundLabel}` : maxBoundLabel}
-        </span>
+        <span>{maxBoundLabel}</span>
       </div>
+
+      <p role="status" aria-live="polite" className="sr-only">
+        {showExactValue ? `${exactValueLabel}. ${exactValueDescription}` : ''}
+      </p>
+
+      <AnimatePresence initial={false}>
+        {showExactValue ? (
+          <motion.div
+            key="exact-value"
+            data-testid={`${id}-exact-value`}
+            initial={shouldReduceMotion ? false : { opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={
+              shouldReduceMotion
+                ? { opacity: 0, transition: { duration: 0 } }
+                : { opacity: 0, y: -8 }
+            }
+            transition={
+              shouldReduceMotion
+                ? { duration: 0 }
+                : { duration: 0.2, ease: 'easeOut' }
+            }
+            className="bg-primary-100 mt-6 rounded-xl p-4 md:p-6">
+            <label
+              htmlFor={exactInputId}
+              className="mb-2 flex items-baseline justify-between gap-4 text-base font-bold">
+              <span>{exactValueLabel}</span>{' '}
+              {exactValueMention ? (
+                <span className="text-secondary-800">{exactValueMention}</span>
+              ) : null}
+            </label>
+
+            <p id={exactDescriptionId} className="mb-4 text-base">
+              {exactValueDescription}
+            </p>
+
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+              <input
+                ref={inputRef}
+                id={exactInputId}
+                type="text"
+                inputMode="numeric"
+                pattern="[0-9]*"
+                autoComplete="off"
+                spellCheck={false}
+                placeholder={exactValuePlaceholder}
+                value={textInputValueDraft}
+                onChange={handleTextInputValueDraftChange}
+                onFocus={handleFocus}
+                onKeyDown={handleKeyDown}
+                onBlur={commitOnBlur}
+                data-testid={inputTestId}
+                aria-invalid={error ? true : undefined}
+                aria-describedby={exactDescribedBy}
+                className={cn(
+                  'focus:ring-primary-700 h-12 w-40 rounded-md border border-slate-500 bg-white px-4 text-center text-base transition-colors placeholder:text-slate-500 focus:ring-2 focus:ring-offset-3 focus:outline-hidden',
+                  error && 'border-red-700! bg-red-50!'
+                )}
+              />
+              {unit ? (
+                <span id={exactUnitId} className="text-base font-semibold">
+                  {unit}
+                </span>
+              ) : null}
+            </div>
+
+            {error ? (
+              <p
+                id={exactErrorId}
+                role="alert"
+                className="mt-2 text-sm text-red-800">
+                {error}
+              </p>
+            ) : null}
+          </motion.div>
+        ) : null}
+      </AnimatePresence>
     </div>
   )
 }

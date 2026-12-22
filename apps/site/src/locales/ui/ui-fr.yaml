@@ -630,7 +630,13 @@ entries:
   copyInput.sharingInProgress: Partage en cours...
   cookieConsent.banner.title: Fenêtre modale de gestion des cookies
   cookieConsent.board.title: Panneau de gestion des cookies
-  simulator.customQuestions.housingSurface.instruction: 'Utilisez le curseur ou saisissez une valeur :'
+  simulator.customQuestions.housingSurface.instruction: 'Déplacez le curseur pour indiquer la surface de votre logement :'
+  simulator.customQuestions.housingSurface.maxLabel: '{{max}} m² et +'
+
+  simulator.customQuestions.housingSurface.exactValue.label: Surface exacte
+  simulator.customQuestions.housingSurface.exactValue.mention: Facultatif
+  simulator.customQuestions.housingSurface.exactValue.description: Votre logement fait plus de 300 m² ? Précisez sa surface pour un résultat plus juste.
+  simulator.customQuestions.housingSurface.exactValue.placeholder: 'Ex : 350'
   simulator.customQuestions.housingSurface.hint.studio: une pièce environ (studio)
   simulator.customQuestions.housingSurface.hint.twoRooms: environ un 2 pièces (1 chambre)
   simulator.customQuestions.housingSurface.hint.threeRooms: environ un 3 pièces (2 chambres)
