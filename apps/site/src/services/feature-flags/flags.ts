@@ -18,6 +18,10 @@ export const FLAGS = {
     kind: 'variant',
     variants: ['control', '5-postes'],
   },
+  'ab-test-housing-members': {
+    kind: 'variant',
+    variants: ['control', 'detailed'],
+  },
   'ab-test-airplane-travel': {
     kind: 'variant',
     variants: ['control', 'new-airplane-question'],
