@@ -24,9 +24,14 @@ const meta: Meta<typeof SliderNumberInput> = {
     unit: 'm²',
     hint: 'environ un 3 pièces (2 chambres)',
     minLabel: '0 m²',
-    maxLabel: '300 m²',
+    maxLabel: '300 m² et +',
+    exactValueLabel: 'Surface exacte',
+    exactValueMention: 'Facultatif',
+    exactValueDescription:
+      'Votre logement fait plus de 300 m² ? Précisez sa surface pour un résultat plus juste.',
+    exactValuePlaceholder: 'Ex : 350',
     inputTestId: 'logement . surface',
-    inputError: 'Saisissez un nombre entier entre 0 et 999 m².',
+    inputError: 'Saisissez un nombre entier entre 301 et 999 m².',
   },
 }
 
@@ -34,7 +39,7 @@ export default meta
 type Story = StoryObj<typeof SliderNumberInput>
 
 function SliderStory(args: ComponentProps<typeof SliderNumberInput>) {
-  const [value, setValue] = useState<number | null>(87)
+  const [value, setValue] = useState<number | null>(args.value ?? 87)
 
   return (
     <div className="w-xl max-w-full">
@@ -52,5 +57,12 @@ function SliderStory(args: ComponentProps<typeof SliderNumberInput>) {
 }
 
 export const Default: Story = {
+  render: (args) => <SliderStory {...args} />,
+}
+
+export const AboveMax: Story = {
+  args: {
+    value: 350,
+  },
   render: (args) => <SliderStory {...args} />,
 }

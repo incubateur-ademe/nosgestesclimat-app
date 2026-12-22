@@ -64,8 +64,9 @@ function Slider({
           className={cn(
             'border-primary-700 relative block size-8 cursor-pointer',
             'shrink-0 rounded-full border-[3px] bg-white transition-transform select-none',
-            'ring-primary-200 after:absolute after:-inset-2 hover:scale-115 hover:shadow-md',
-            'focus-visible:ring-2 focus-visible:outline-hidden active:ring-2',
+            'after:absolute after:-inset-2 hover:scale-115 hover:shadow-md motion-reduce:transition-none motion-reduce:hover:scale-100',
+            'focus-visible:ring-primary-700 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-hidden',
+            'active:ring-primary-700 active:ring-2 active:ring-offset-2',
             'disabled:pointer-events-none disabled:opacity-50'
           )}
         />

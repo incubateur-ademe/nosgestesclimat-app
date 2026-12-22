@@ -682,8 +682,19 @@ entries:
   cookieConsent.banner.title.lock: Fenêtre modale de gestion des cookies
   cookieConsent.board.title: Cookie management panel
   cookieConsent.board.title.lock: Panneau de gestion des cookies
-  simulator.customQuestions.housingSurface.instruction: 'Use the slider or enter a value:'
-  simulator.customQuestions.housingSurface.instruction.lock: 'Utilisez le curseur ou saisissez une valeur :'
+  simulator.customQuestions.housingSurface.instruction: "Drag the slider to indicate your home's surface area:"
+  simulator.customQuestions.housingSurface.instruction.lock: 'Déplacez le curseur pour indiquer la surface de votre logement :'
+  simulator.customQuestions.housingSurface.maxLabel: '{{max}} m² or more'
+  simulator.customQuestions.housingSurface.maxLabel.lock: '{{max}} m² et +'
+
+  simulator.customQuestions.housingSurface.exactValue.label: Exact surface area
+  simulator.customQuestions.housingSurface.exactValue.label.lock: Surface exacte
+  simulator.customQuestions.housingSurface.exactValue.mention: Optional
+  simulator.customQuestions.housingSurface.exactValue.mention.lock: Facultatif
+  simulator.customQuestions.housingSurface.exactValue.description: Is your home larger than 300 m²? Specify its surface area for a more accurate result.
+  simulator.customQuestions.housingSurface.exactValue.description.lock: Votre logement fait plus de 300 m² ? Précisez sa surface pour un résultat plus juste.
+  simulator.customQuestions.housingSurface.exactValue.placeholder: E.g. 350
+  simulator.customQuestions.housingSurface.exactValue.placeholder.lock: 'Ex : 350'
   simulator.customQuestions.housingSurface.hint.studio: about one room (studio)
   simulator.customQuestions.housingSurface.hint.studio.lock: une pièce environ (studio)
   simulator.customQuestions.housingSurface.hint.twoRooms: about a 2-room home (1 bedroom)

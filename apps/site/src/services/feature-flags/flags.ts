@@ -10,10 +10,7 @@ export const FLAGS = {
     kind: 'variant',
     variants: ['control', 'cta', 'teaser-cta'],
   },
-  'ab-test-slider-housing-surface': {
-    kind: 'variant',
-    variants: ['control', 'slider'],
-  },
+
   'ab-test-nombre-postes': {
     kind: 'variant',
     variants: ['control', '5-postes'],

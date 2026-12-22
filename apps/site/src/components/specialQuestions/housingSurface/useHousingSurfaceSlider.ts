@@ -1,11 +1,8 @@
 'use client'
 
-import { captureHousingSurfaceAnswer } from '@/constants/tracking/trackers'
-import type { SliderNumberInputSource } from '@/design-system/inputs/SliderNumberInput'
 import useAnswerDraft from '@/hooks/simulation/useAnswerDraft'
 import useQuestion from '@/hooks/simulation/useQuestion'
 import { useClientTranslation } from '@/hooks/useClientTranslation'
-import { trackEvent } from '@/utils/analytics/trackEvent'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import { useCallback, useState } from 'react'
 
@@ -39,20 +36,13 @@ export function useHousingSurfaceSlider(question: DottedName) {
   })
 
   const handleValueCommit = useCallback(
-    (nextSurface: number, source: SliderNumberInputSource) => {
+    (nextSurface: number) => {
       setSurface(nextSurface)
       if (answerDraft?.kind === 'number') {
         answerDraft.onChange(nextSurface)
       }
-      trackEvent(
-        captureHousingSurfaceAnswer({
-          question,
-          answer: nextSurface,
-          inputMethod: source,
-        })
-      )
     },
-    [answerDraft, question]
+    [answerDraft]
   )
 
   const hintLabels: Record<HintKey, string> = {
@@ -87,16 +77,37 @@ export function useHousingSurfaceSlider(question: DottedName) {
     unit: SURFACE_UNIT,
     instructionLabel: t(
       'simulator.customQuestions.housingSurface.instruction',
-      'Utilisez le curseur ou saisissez une valeur :'
+      'Déplacez le curseur pour indiquer la surface de votre logement :'
     ),
     hint: surface === null ? undefined : hintLabels[getHintKey(surface)],
     minLabel: `${SURFACE_SLIDER_MIN} ${SURFACE_UNIT}`,
-    maxLabel: `${SURFACE_SLIDER_MAX} ${SURFACE_UNIT}`,
+    maxLabel: t(
+      'simulator.customQuestions.housingSurface.maxLabel',
+      '{{max}} m² et +',
+      { max: SURFACE_SLIDER_MAX }
+    ),
+
+    exactValueLabel: t(
+      'simulator.customQuestions.housingSurface.exactValue.label',
+      'Surface exacte'
+    ),
+    exactValueMention: t(
+      'simulator.customQuestions.housingSurface.exactValue.mention',
+      'Facultatif'
+    ),
+    exactValueDescription: t(
+      'simulator.customQuestions.housingSurface.exactValue.description',
+      'Votre logement fait plus de 300 m² ? Précisez sa surface pour un résultat plus juste.'
+    ),
+    exactValuePlaceholder: t(
+      'simulator.customQuestions.housingSurface.exactValue.placeholder',
+      'Ex : 350'
+    ),
     inputTestId: question,
     inputError: t(
       'simulator.customQuestions.housingSurface.inputError',
       'Saisir un nombre entier entre {{min}} et {{max}} m²',
-      { min: SURFACE_SLIDER_MIN, max: SURFACE_INPUT_MAX }
+      { min: SURFACE_SLIDER_MAX + 1, max: SURFACE_INPUT_MAX }
     ),
     onValueChange: (value: number | null) => setSurface(value),
     onValueCommit: handleValueCommit,

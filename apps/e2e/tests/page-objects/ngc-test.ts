@@ -13,19 +13,10 @@ interface AnswerTestOptions {
   onAnswer?: (answer: AnsweredQuestion) => void | Promise<void>
 }
 
-interface NGCTestOptions {
-  /**
-   * Wait for the slider variant to replace a question's control input before
-   * answering it. The feature flag resolves in an effect, so the question's
-   * first render can still show the control input under the slider variant.
-   */
-  sliderQuestions?: boolean
-}
-
 /**
- * Questions whose standard input is replaced by a slider. The thumb's testid
- * signals that the variant is active; its editable input carries the standard
- * question testid so the generic input loop can fill it.
+ * Questions rendered with a slider. Above the slider maximum, the exact value
+ * input carries the standard question testid so the generic input loop can
+ * fill it, and commits on Enter or blur.
  */
 const SLIDER_QUESTIONS: Record<string, DottedName> = {
   'housing-surface-slider': 'logement . surface',
@@ -33,14 +24,9 @@ const SLIDER_QUESTIONS: Record<string, DottedName> = {
 
 export class NGCTest {
   public readonly tutorialPage: TutorialPage
-  private readonly sliderQuestions: boolean
 
-  constructor(
-    public readonly page: Page,
-    { sliderQuestions = false }: NGCTestOptions = {}
-  ) {
+  constructor(public readonly page: Page) {
     this.tutorialPage = new TutorialPage(page)
-    this.sliderQuestions = sliderQuestions
   }
 
   async start() {
@@ -54,10 +40,10 @@ export class NGCTest {
   private async answerQuestion(
     situation: Situation
   ): Promise<AnsweredQuestion[]> {
-    if (this.sliderQuestions) {
-      await this.prepareSliderQuestions(situation)
-    }
-    const answers: AnsweredQuestion[] = []
+    const answers = await this.answerSliderQuestions(situation)
+    const answeredSliderQuestions = new Set(
+      answers.map((answer) => answer.question)
+    )
 
     // Visible-only inputs: the question is remounted on each navigation
     // (key={currentQuestion}), but during a route transition the previous
@@ -92,6 +78,9 @@ export class NGCTest {
         continue
       }
       if (typeof value === 'number') {
+        if (answeredSliderQuestions.has(dottedName as DottedName)) {
+          continue
+        }
         // Check if there's a switch to select main unit (for questions with assistance)
         const mainUnitSwitch = this.page.getByTestId('switch-main-unit')
         if (await mainUnitSwitch.isVisible()) {
@@ -121,21 +110,84 @@ export class NGCTest {
   }
 
   /**
-   * Waits for the slider variant to replace the control input. The feature flag
-   * resolves in an effect, so the control input is rendered first. Questions
-   * that are not on screen are left untouched.
+   * Answers slider questions through the slider's keyboard controls. Reaching
+   * the slider maximum reveals the exact value input, which the generic input
+   * loop then fills.
    */
-  private async prepareSliderQuestions(situation: Situation) {
-    for (const [testId, question] of Object.entries(SLIDER_QUESTIONS)) {
+  private async answerSliderQuestions(
+    situation: Situation
+  ): Promise<AnsweredQuestion[]> {
+    const answers: AnsweredQuestion[] = []
+    for (const [sliderTestId, question] of Object.entries(SLIDER_QUESTIONS)) {
       if (!(question in situation)) {
         continue
       }
-      // The control input is rendered until the flag resolves: wait for the
-      // slider to replace it.
-      if (await this.page.getByTestId(question).isVisible()) {
-        await this.page.getByTestId(testId).waitFor()
+      const value = situation[question]
+      if (typeof value !== 'number') {
+        continue
       }
+      const slider = this.page.getByTestId(sliderTestId)
+      if (!(await slider.isVisible())) {
+        continue
+      }
+      if (await this.page.getByTestId(question).isVisible()) {
+        continue
+      }
+
+      const min = Number((await slider.getAttribute('aria-valuemin')) ?? 0)
+      const max = Number((await slider.getAttribute('aria-valuemax')) ?? 300)
+
+      await slider.focus()
+
+      if (value > max) {
+        await slider.press('End')
+        await this.page.getByTestId(`${sliderTestId}-exact-value`).waitFor()
+        continue
+      }
+
+      if (value === max) {
+        await slider.press('End')
+      } else if (value - min <= max - value) {
+        await slider.press('Home')
+        for (let i = min; i < value; i++) {
+          await slider.press('ArrowRight')
+        }
+      } else {
+        await slider.press('End')
+        for (let i = max; i > value; i--) {
+          await slider.press('ArrowLeft')
+        }
+      }
+
+      await this.page.waitForFunction(
+        ({ testId, expected }) => {
+          const element = document.querySelector<HTMLElement>(
+            `[data-testid="${testId}"]`
+          )
+          return element?.getAttribute('aria-valuenow') === String(expected)
+        },
+        { testId: sliderTestId, expected: value }
+      )
+      await this.waitForButtonEnabled('next-question-button')
+      answers.push({ question, value })
     }
+    return answers
+  }
+
+  private async waitForButtonEnabled(testId: string) {
+    await this.page.waitForFunction((id) => {
+      const elements = Array.from(
+        document.querySelectorAll<HTMLElement>(`[data-testid="${id}"]`)
+      )
+      return elements.some((el) => {
+        if (el.getClientRects().length === 0) return false
+        if (getComputedStyle(el).visibility === 'hidden') return false
+        const clickable = el.closest('button, a')
+        if (clickable?.hasAttribute('disabled')) return false
+        if (clickable?.getAttribute('aria-disabled') === 'true') return false
+        return true
+      })
+    }, testId)
   }
 
   skipButton() {
