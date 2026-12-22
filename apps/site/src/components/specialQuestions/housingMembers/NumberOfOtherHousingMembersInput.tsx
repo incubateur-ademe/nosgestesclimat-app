@@ -54,12 +54,12 @@ export default function NumberOfOtherHousingMembersInput({
         className
       )}>
       <div>
-        <label id={labelId} htmlFor={id} className="block font-bold">
+        <label id={labelId} htmlFor={id} className="block text-lg font-bold">
           <Trans i18nKey="housingMembers.otherMembers.label">
             Les autres personnes qui vivent chez vous
           </Trans>
         </label>
-        <p id={descriptionId} className="mt-1 text-sm text-slate-700">
+        <p id={descriptionId} className="text-base text-slate-700">
           <Trans i18nKey="housingMembers.otherMembers.description">
             Conjoint, enfants, colocataires…
           </Trans>
@@ -69,7 +69,6 @@ export default function NumberOfOtherHousingMembersInput({
       <div className="flex shrink-0 items-center gap-2">
         <Button
           type="button"
-          variant="outlined"
           size="sm"
           className="size-11 rounded-full p-0"
           disabled={!canDecrement}
