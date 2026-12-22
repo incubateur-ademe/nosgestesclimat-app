@@ -28,15 +28,16 @@ export type FrequencyRow = (typeof FREQUENCY_ROWS)[number]
 /**
  * Frequency buckets, in meals per week. `value` is what the model receives:
  * the middle of each bucket. The model then scales all dishes to 14 meals
- * (`nombre = 14 * saisie nombre / nombre repas saisis`).
+ * (`nombre = 14 * saisie nombre / nombre repas saisis`). `getBucketForValue`
+ * maps a stored value back to its bucket.
  */
 export const FREQUENCY_BUCKETS = [
-  { id: 'never', shortLabel: '0', min: 0, max: 0, value: 0 },
-  { id: 'rarely', shortLabel: '< 1', min: 0, max: 1, value: 0.5 },
-  { id: 'oneToTwo', shortLabel: '1-2', min: 1, max: 2, value: 1.5 },
-  { id: 'threeToFive', shortLabel: '3-5', min: 3, max: 5, value: 4 },
-  { id: 'sixToNine', shortLabel: '6-9', min: 6, max: 9, value: 7.5 },
-  { id: 'tenToFourteen', shortLabel: '10-14', min: 10, max: 14, value: 12 },
+  { id: 'never', shortLabel: '0', value: 0 },
+  { id: 'rarely', shortLabel: '< 1', value: 0.5 },
+  { id: 'oneToTwo', shortLabel: '1-2', value: 1.5 },
+  { id: 'threeToFive', shortLabel: '3-5', value: 4 },
+  { id: 'sixToNine', shortLabel: '6-9', value: 7.5 },
+  { id: 'tenToFourteen', shortLabel: '10-14', value: 12 },
 ] as const
 
 export type FrequencyBucketId = (typeof FREQUENCY_BUCKETS)[number]['id']
@@ -58,14 +59,11 @@ function getBucketValue(id: FrequencyBucketId): number {
   return FREQUENCY_BUCKETS.find((bucket) => bucket.id === id)?.value ?? 0
 }
 
-export function isSelectionComplete(selection: FrequencySelection): boolean {
-  return FREQUENCY_ROWS.every((row) => selection[row] !== null)
-}
-
 /**
- * Builds the meal mosaic children from the new question's answers.
- * Returns `undefined` while the answer is incomplete, so that the question
- * stays unanswered until every row is filled.
+ * Builds the meal mosaic children from the frequency answers.
+ * Rows left untouched count as zero meals, as in the model's mosaic inputs,
+ * but stay unselected on screen. While no row is picked, `undefined` is
+ * returned: nothing is written and the model's default values apply.
  */
 export function buildDishChildren(
   diet: Diet,
@@ -82,12 +80,14 @@ export function buildDishChildren(
     }
   }
 
-  if (!isSelectionComplete(selection)) return undefined
+  const picked = FREQUENCY_ROWS.filter((row) => selection[row] !== null)
+  if (picked.length === 0) return undefined
 
   const children: DishChildren = {}
   let meatAndFishMeals = 0
   for (const row of FREQUENCY_ROWS) {
-    const value = getBucketValue(selection[row]!)
+    const bucketId = selection[row]
+    const value = bucketId === null ? 0 : getBucketValue(bucketId)
     children[DISH_RULES[row]] = value
     meatAndFishMeals += value
   }
@@ -121,7 +121,10 @@ export function deriveStateFromChildren(children: DishChildren | undefined): {
   selection: FrequencySelection
 } {
   const values = children ?? {}
-  const hasAnswer = Object.keys(values).length > 0
+  // An untouched mosaic drafts every child as `undefined`: only a real value counts.
+  const hasAnswer = Object.values<number | undefined>(values).some(
+    (value) => value !== undefined
+  )
 
   if (!hasAnswer) return { diet: 'omnivore', selection: EMPTY_SELECTION }
 
@@ -141,7 +144,9 @@ export function deriveStateFromChildren(children: DishChildren | undefined): {
 
   const selection = { ...EMPTY_SELECTION }
   FREQUENCY_ROWS.forEach((row, index) => {
-    selection[row] = getBucketForValue(meatAndFish[index])
+    const value = meatAndFish[index]
+    // A row left at zero was never picked: it stays unselected on screen.
+    selection[row] = value > 0 ? getBucketForValue(value) : null
   })
 
   return { diet: 'omnivore', selection }

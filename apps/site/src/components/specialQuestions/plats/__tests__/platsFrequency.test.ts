@@ -12,14 +12,28 @@ const fullSelection: FrequencySelection = {
   viandeRouge: 'oneToTwo',
   viandeBlanche: 'threeToFive',
   poissonGras: 'rarely',
-  poissonBlanc: 'never',
+  poissonBlanc: 'oneToTwo',
 }
 
 describe('buildDishChildren', () => {
-  it('returns undefined while a row is missing', () => {
+  it('returns undefined while no row is picked', () => {
+    expect(buildDishChildren('omnivore', EMPTY_SELECTION)).toBeUndefined()
+  })
+
+  it('writes zero for the rows left untouched', () => {
     expect(
-      buildDishChildren('omnivore', { ...fullSelection, poissonBlanc: null })
-    ).toBeUndefined()
+      buildDishChildren('omnivore', {
+        ...EMPTY_SELECTION,
+        viandeRouge: 'threeToFive',
+      })
+    ).toEqual({
+      [DISH_RULES.viandeRouge]: 4,
+      [DISH_RULES.viandeBlanche]: 0,
+      [DISH_RULES.poissonGras]: 0,
+      [DISH_RULES.poissonBlanc]: 0,
+      [DISH_RULES.vegetarien]: 10,
+      [DISH_RULES.vegetalien]: 0,
+    })
   })
 
   it('writes the middle of each bucket and counts the remaining meals as vegetarian', () => {
@@ -27,8 +41,8 @@ describe('buildDishChildren', () => {
       [DISH_RULES.viandeRouge]: 1.5,
       [DISH_RULES.viandeBlanche]: 4,
       [DISH_RULES.poissonGras]: 0.5,
-      [DISH_RULES.poissonBlanc]: 0,
-      [DISH_RULES.vegetarien]: 8,
+      [DISH_RULES.poissonBlanc]: 1.5,
+      [DISH_RULES.vegetarien]: 6.5,
       [DISH_RULES.vegetalien]: 0,
     })
   })
@@ -82,10 +96,44 @@ describe('deriveStateFromChildren', () => {
     })
   })
 
+  it('starts empty when the mosaic only drafts its children', () => {
+    expect(
+      deriveStateFromChildren({
+        [DISH_RULES.viandeRouge]: undefined,
+        [DISH_RULES.viandeBlanche]: undefined,
+        [DISH_RULES.poissonGras]: undefined,
+        [DISH_RULES.poissonBlanc]: undefined,
+        [DISH_RULES.vegetarien]: undefined,
+        [DISH_RULES.vegetalien]: undefined,
+      })
+    ).toEqual({ diet: 'omnivore', selection: EMPTY_SELECTION })
+  })
+
   it('restores the rows from a saved answer', () => {
     expect(
       deriveStateFromChildren(buildDishChildren('omnivore', fullSelection))
     ).toEqual({ diet: 'omnivore', selection: fullSelection })
+  })
+
+  it('leaves the rows written as zero unselected', () => {
+    expect(
+      deriveStateFromChildren({
+        [DISH_RULES.viandeRouge]: 4,
+        [DISH_RULES.viandeBlanche]: 0,
+        [DISH_RULES.poissonGras]: 0,
+        [DISH_RULES.poissonBlanc]: 0,
+        [DISH_RULES.vegetarien]: 10,
+        [DISH_RULES.vegetalien]: 0,
+      })
+    ).toEqual({
+      diet: 'omnivore',
+      selection: {
+        viandeRouge: 'threeToFive',
+        viandeBlanche: null,
+        poissonGras: null,
+        poissonBlanc: null,
+      },
+    })
   })
 
   it('restores a vegan diet', () => {

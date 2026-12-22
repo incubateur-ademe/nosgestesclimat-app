@@ -23,6 +23,8 @@ interface PosthogProps {
   location?: string
   intent?: Intent
   inputMethod?: 'slider' | 'text'
+  dish?: string
+  checked?: boolean
 }
 
 // Form
