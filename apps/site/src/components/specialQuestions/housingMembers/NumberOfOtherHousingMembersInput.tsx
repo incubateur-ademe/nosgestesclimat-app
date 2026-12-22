@@ -6,7 +6,7 @@ import Button from '@/design-system/buttons/Button'
 import { useClientTranslation } from '@/hooks/useClientTranslation'
 import { cn } from 'cn'
 import { Minus, Plus } from 'lucide-react'
-import { useNumberOfOtherHousingMembersInput } from './numberOfOtherHousingMembersInput/useNumberOfOtherHousingMembersInput'
+import { useNumberOfOtherHousingMembersInput } from './numberOfOtherHousingMembersInput/hooks/useNumberOfOtherHousingMembersInput'
 
 interface Props {
   id?: string

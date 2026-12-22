@@ -1,6 +1,6 @@
 import { act, renderHook } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
-import { useNumberOfOtherHousingMembersInput } from '../numberOfOtherHousingMembersInput/useNumberOfOtherHousingMembersInput'
+import { useNumberOfOtherHousingMembersInput } from '../useNumberOfOtherHousingMembersInput'
 
 describe('useNumberOfOtherHousingMembersInput', () => {
   it('increments and decrements within the default bounds', () => {
