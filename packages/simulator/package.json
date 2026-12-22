@@ -34,6 +34,6 @@
     "@incubateur-ademe/nosgestesclimat": "5.5.0",
     "publicodes": "^1.10.4",
     "typescript": "6.0.3",
-    "vitest": "^5.1.1"
+    "vitest": "^5.1.2"
   }
 }

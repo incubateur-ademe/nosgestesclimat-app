@@ -1,5 +1,10 @@
 import { expect, test } from '../local/fixtures'
 
+const IPHONE_CHROME_IOS_18_UA =
+  'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/125.0.6422.51 Mobile/15E148 Safari/604.1'
+const IPHONE_CHROME_IOS_19_UA =
+  'Mozilla/5.0 (iPhone; CPU iPhone OS 19_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/125.0.6422.51 Mobile/15E148 Safari/604.1'
+
 test.describe('/demo-iframe-datashare.html', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('/demos/demo-iframeSimulation-datashare.html')
@@ -68,6 +73,36 @@ test.describe('/demo-iframe.html', () => {
     const iframe = page.frameLocator('iframe').first()
 
     await expect(iframe.getByTestId('main-cta').first()).toBeVisible()
+  })
+})
+
+test.describe('/demo-iframe.html on iOS 18', () => {
+  test.use({ userAgent: IPHONE_CHROME_IOS_18_UA })
+
+  test('displays the redirect banner inside the iframe', async ({ page }) => {
+    await page.goto('/demo-iframe.html')
+
+    const iframe = page.frameLocator('iframe').first()
+    const link = iframe.getByTestId('iframe-ios-redirect-link')
+
+    await expect(link).toBeVisible()
+    await expect(link).toHaveAttribute('target', '_blank')
+    await expect(link).not.toHaveAttribute('href', /[?&]iframe=/)
+  })
+})
+
+test.describe('/demo-iframe.html on iOS 19', () => {
+  test.use({ userAgent: IPHONE_CHROME_IOS_19_UA })
+
+  test('does not display the redirect banner inside the iframe', async ({
+    page,
+  }) => {
+    await page.goto('/demo-iframe.html')
+
+    const iframe = page.frameLocator('iframe').first()
+
+    await expect(iframe.getByTestId('main-cta').first()).toBeVisible()
+    await expect(iframe.getByTestId('iframe-ios-redirect-banner')).toBeHidden()
   })
 })
 

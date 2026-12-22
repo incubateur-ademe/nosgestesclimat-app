@@ -59,7 +59,7 @@
     "yargs": "^18.2.1"
   },
   "devDependencies": {
-    "@electric-sql/pglite": "^0.6.2",
+    "@electric-sql/pglite": "^0.6.3",
     "@faker-js/faker": "^10.6.0",
     "@types/cors": "^2.8.19",
     "@types/express": "^4.17.25",
@@ -74,7 +74,7 @@
     "msw": "^2.12.14",
     "redis-mock": "^0.56.3",
     "supertest": "^7.3.2",
-    "vitest": "^4.1.2"
+    "vitest": "^5.1.2"
   },
   "packageManager": "pnpm@10.27.0+sha512.72d699da16b1179c14ba9e64dc71c9a40988cbdc65c264cb0e489db7de917f20dcf4d64d8723625f2969ba52d4b7e2a1170682d9ac2a5dcaeaab732b7e16f04a"
 }
