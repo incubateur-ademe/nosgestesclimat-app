@@ -18,19 +18,6 @@ interface WriteStorageOptions<T> extends StorageKeyOptions {
   value: T
 }
 
-export const getSpecialQuestionStorageKey = (
-  simulationId: string,
-  question: DottedName
-): string => `${simulationId}::${question}`
-
-const resolveStorageKey = ({
-  simulationId,
-  question,
-}: StorageKeyOptions): string | undefined =>
-  simulationId
-    ? getSpecialQuestionStorageKey(simulationId, question)
-    : undefined
-
 export function readSpecialQuestionStorage<T>({
   simulationId,
   question,
@@ -73,4 +60,20 @@ export function clearSpecialQuestionStorage({
   if (!key) return
 
   safeLocalStorage.removeItem(key)
+}
+
+function resolveStorageKey({
+  simulationId,
+  question,
+}: StorageKeyOptions): string | undefined {
+  return simulationId
+    ? getSpecialQuestionStorageKey(simulationId, question)
+    : undefined
+}
+
+export function getSpecialQuestionStorageKey(
+  simulationId: string,
+  question: DottedName
+): string {
+  return `${simulationId}::${question}`
 }
