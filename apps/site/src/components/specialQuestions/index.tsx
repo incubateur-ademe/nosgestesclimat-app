@@ -2,7 +2,7 @@ import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import type { JSX } from 'react'
 import { AIRPLANE_TRAVEL_ANNUAL_QUESTION } from './airplane/airplaneTravelQuestion/constants'
 import AirplaneTravels from './AirplaneTravels'
-import HousingMembersABTest from './housingMembers/HousingMembersABTest'
+import HousingMembers from './HousingMembers'
 import HousingSurfaceABTest from './HousingSurface'
 import Plats from './Plats'
 import Voiture from './Voiture'
@@ -39,7 +39,7 @@ const specialQuestions: Record<
     />
   ),
   [HOUSING_MEMBERS_RULENAME]: (props: Props) => (
-    <HousingMembersABTest
+    <HousingMembers
       key={HOUSING_MEMBERS_RULENAME}
       question={HOUSING_MEMBERS_RULENAME}
       {...props}
