@@ -15,7 +15,7 @@ export const MUST_NOT_ASK_QUESTIONS = new Set<DottedName>([
 ])
 
 const PRIORITY_QUESTIONS_BASE_MODE = new Set<DottedName>([
-  'alimentation . déjeuner et dîner . par semaine',
+  'alimentation . petit déjeuner . par jour',
   'logement . type',
   'logement . propriétaire',
   'logement . lieu de vie',
