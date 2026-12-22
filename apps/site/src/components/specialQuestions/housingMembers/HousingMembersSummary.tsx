@@ -29,17 +29,17 @@ export default function HousingMembersSummary({ summary, className }: Props) {
         </p>
       ) : (
         <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:gap-3">
-          <strong className="text-primary-700">
+          <strong className="text-primary-700 text-xl">
             {summary.totalLabel}{' '}
             <Trans i18nKey="housingMembers.summary.total">
               personnes au total
             </Trans>
           </strong>
-          <span className="text-primary-700 text-sm">
+          <span className="text-default text-sm">
             <Trans i18nKey="housingMembers.summary.personalShare">
               Votre part personnelle du logement :
             </Trans>{' '}
-            {summary.personalShareLabel}
+            <strong>{summary.personalShareLabel}</strong>
           </span>
           {summary.status === 'inherited' ? (
             <span className="text-primary-600 text-xs sm:ml-auto">
