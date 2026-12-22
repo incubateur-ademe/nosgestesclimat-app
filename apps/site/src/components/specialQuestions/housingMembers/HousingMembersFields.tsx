@@ -56,7 +56,6 @@ export default function HousingMembersFields({
       <Button
         type="button"
         variant="link"
-        size="xs"
         onClick={onTogglePanel}
         aria-expanded={isPanelOpen}
         aria-controls="part-time-housing-panel">

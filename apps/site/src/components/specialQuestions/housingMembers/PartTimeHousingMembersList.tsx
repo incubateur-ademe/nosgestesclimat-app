@@ -52,12 +52,12 @@ export default function PartTimeHousingMembersList({
       )}>
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <h3 id={titleId} className="font-bold">
+          <h3 id={titleId} className="mb-2 font-bold">
             <Trans i18nKey="housingMembers.partTimeList.title">
               Personnes présentes une partie du temps
             </Trans>
           </h3>
-          <p id={descriptionId} className="mt-2 max-w-md text-sm">
+          <p id={descriptionId} className="mt-2 max-w-md">
             <Trans i18nKey="housingMembers.partTimeList.description">
               Enfant en garde alternée, étudiant qui rentre le week-end, proche
               hébergé quelques mois… Ne les comptez pas au-dessus.

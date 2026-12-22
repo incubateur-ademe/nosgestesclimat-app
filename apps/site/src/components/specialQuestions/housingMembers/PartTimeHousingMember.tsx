@@ -18,7 +18,7 @@ const FREQUENCY_LABELS: Record<
 > = {
   threeQuarters: {
     i18nKey: 'housingMembers.partTimeMember.frequencies.threeQuarters',
-    label: 'La plupart du temps ¾',
+    label: 'La plupart du temps, ¾',
   },
   half: {
     i18nKey: 'housingMembers.partTimeMember.frequencies.half',
@@ -26,7 +26,7 @@ const FREQUENCY_LABELS: Record<
   },
   quarter: {
     i18nKey: 'housingMembers.partTimeMember.frequencies.quarter',
-    label: 'Les week-ends ¼',
+    label: 'Les week-ends, ¼',
   },
   weeksPerYear: {
     i18nKey: 'housingMembers.partTimeMember.frequencies.weeksPerYear',
@@ -67,7 +67,7 @@ export default function PartTimeHousingMember({
   return (
     <fieldset
       className={cn(
-        'w-full rounded-2xl border border-slate-500 bg-white p-4',
+        'bg-primary-50 border-primary-700 w-full rounded-2xl border p-4',
         className
       )}>
       <legend className="sr-only">{title}</legend>
@@ -78,7 +78,7 @@ export default function PartTimeHousingMember({
         <Button
           type="button"
           variant="link"
-          size="xs"
+          className="py-0"
           disabled={disabled}
           onClick={() => onRemove(member.id)}
           aria-label={t(
