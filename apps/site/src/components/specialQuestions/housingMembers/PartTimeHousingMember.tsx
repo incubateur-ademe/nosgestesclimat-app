@@ -9,7 +9,7 @@ import {
   PART_TIME_HOUSING_MEMBER_FREQUENCIES,
   type PartTimeHousingMemberData,
   type PartTimeHousingMemberFrequency,
-} from './types'
+} from './partTimeHousingMember/types'
 
 const FREQUENCY_LABELS: Record<
   PartTimeHousingMemberFrequency,

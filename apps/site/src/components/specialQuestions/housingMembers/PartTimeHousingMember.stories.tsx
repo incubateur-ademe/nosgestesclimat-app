@@ -6,7 +6,7 @@ import PartTimeHousingMember from './PartTimeHousingMember'
 import type {
   PartTimeHousingMemberData,
   PartTimeHousingMemberFrequency,
-} from './types'
+} from './partTimeHousingMember/types'
 
 const meta: Meta<typeof ControlledMember> = {
   title: 'Special Questions/Housing Members/PartTimeHousingMember',
