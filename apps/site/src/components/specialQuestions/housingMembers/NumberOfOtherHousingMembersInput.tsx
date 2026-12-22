@@ -6,6 +6,7 @@ import Button from '@/design-system/buttons/Button'
 import { useClientTranslation } from '@/hooks/useClientTranslation'
 import { cn } from 'cn'
 import { Minus, Plus } from 'lucide-react'
+import { useNumberOfOtherHousingMembersInput } from './numberOfOtherHousingMembersInput/useNumberOfOtherHousingMembersInput'
 
 interface Props {
   id?: string
@@ -21,12 +22,28 @@ export default function NumberOfOtherHousingMembersInput({
   id = 'other-housing-members',
   value,
   onChange,
-  min = 0,
-  max = 29,
+  min,
+  max,
   disabled = false,
   className,
 }: Props) {
   const { t } = useClientTranslation()
+  const {
+    min: minimum,
+    max: maximum,
+    canDecrement,
+    canIncrement,
+    decrement,
+    increment,
+    isAllowedValue,
+    changeValue,
+  } = useNumberOfOtherHousingMembersInput({
+    value,
+    onChange,
+    min,
+    max,
+    disabled,
+  })
   const labelId = `${id}-label`
   const descriptionId = `${id}-description`
 
@@ -55,8 +72,8 @@ export default function NumberOfOtherHousingMembersInput({
           variant="outlined"
           size="sm"
           className="size-11 rounded-full p-0"
-          disabled={disabled || value <= min}
-          onClick={() => onChange(Math.max(min, value - 1))}
+          disabled={!canDecrement}
+          onClick={decrement}
           aria-label={t(
             'housingMembers.otherMembers.decrement',
             'Retirer une autre personne du foyer'
@@ -70,15 +87,10 @@ export default function NumberOfOtherHousingMembersInput({
           disabled={disabled}
           decimalScale={0}
           allowNegative={false}
-          min={min}
-          max={max}
-          isAllowed={({ floatValue }) =>
-            floatValue === undefined ||
-            (Number.isInteger(floatValue) &&
-              floatValue >= min &&
-              floatValue <= max)
-          }
-          onChange={({ floatValue }) => onChange(floatValue ?? min)}
+          min={minimum}
+          max={maximum}
+          isAllowed={({ floatValue }) => isAllowedValue(floatValue)}
+          onChange={({ floatValue }) => changeValue(floatValue)}
           aria-labelledby={labelId}
           aria-describedby={descriptionId}
           className="w-20 rounded-lg px-2 py-2 text-center"
@@ -87,8 +99,8 @@ export default function NumberOfOtherHousingMembersInput({
           type="button"
           size="sm"
           className="size-11 rounded-full p-0"
-          disabled={disabled || value >= max}
-          onClick={() => onChange(Math.min(max, value + 1))}
+          disabled={!canIncrement}
+          onClick={increment}
           aria-label={t(
             'housingMembers.otherMembers.increment',
             'Ajouter une autre personne au foyer'
