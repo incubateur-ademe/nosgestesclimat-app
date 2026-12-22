@@ -7,14 +7,12 @@ import { useSliderNumberInputEditor } from './sliderNumberInput/useSliderNumberI
 const DEFAULT_STEP = 1
 const LARGE_VALUE_THRESHOLD = 100
 
-export type SliderNumberInputSource = 'slider' | 'text'
-
 interface SliderNumberInputProps {
   id: string
   instructionLabel: string
   value: number | null
   onValueChange: (value: number | null) => void
-  onValueCommit: (value: number, source: SliderNumberInputSource) => void
+  onValueCommit: (value: number) => void
   min: number
   /** Maximum value of the slider. */
   max: number
@@ -60,7 +58,7 @@ export default function SliderNumberInput(props: SliderNumberInputProps) {
     min,
     inputMax: inputMax ?? max,
     errorMessage,
-    onValueCommit: (nextValue) => props.onValueCommit(nextValue, 'text'),
+    onValueCommit: (nextValue) => props.onValueCommit(nextValue),
   })
 
   const valueBoxClassName = cn(
@@ -148,7 +146,7 @@ export default function SliderNumberInput(props: SliderNumberInputProps) {
         max={max}
         step={step}
         onValueChange={(values) => props.onValueChange(values[0])}
-        onValueCommit={(values) => props.onValueCommit(values[0], 'slider')}
+        onValueCommit={(values) => props.onValueCommit(values[0])}
         thumbProps={{
           'aria-labelledby': 'question-label',
           'aria-describedby': `${id}-instruction`,

@@ -1,11 +1,8 @@
 'use client'
 
-import { captureHousingSurfaceAnswer } from '@/constants/tracking/trackers'
-import type { SliderNumberInputSource } from '@/design-system/inputs/SliderNumberInput'
 import useAnswerDraft from '@/hooks/simulation/useAnswerDraft'
 import useQuestion from '@/hooks/simulation/useQuestion'
 import { useClientTranslation } from '@/hooks/useClientTranslation'
-import { trackEvent } from '@/utils/analytics/trackEvent'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import { useCallback, useState } from 'react'
 
@@ -39,20 +36,13 @@ export function useHousingSurfaceSlider(question: DottedName) {
   })
 
   const handleValueCommit = useCallback(
-    (nextSurface: number, source: SliderNumberInputSource) => {
+    (nextSurface: number) => {
       setSurface(nextSurface)
       if (answerDraft?.kind === 'number') {
         answerDraft.onChange(nextSurface)
       }
-      trackEvent(
-        captureHousingSurfaceAnswer({
-          question,
-          answer: nextSurface,
-          inputMethod: source,
-        })
-      )
     },
-    [answerDraft, question]
+    [answerDraft]
   )
 
   const hintLabels: Record<HintKey, string> = {

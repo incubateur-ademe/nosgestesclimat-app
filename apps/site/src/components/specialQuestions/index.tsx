@@ -1,6 +1,6 @@
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import type { JSX } from 'react'
-import HousingSurfaceABTest from './HousingSurface'
+import HousingSurface from './HousingSurface'
 import Plats from './Plats'
 import Voiture from './Voiture'
 
@@ -28,7 +28,7 @@ const specialQuestions: Record<
     <Voiture key={CAR_RULENAME} question={CAR_RULENAME} {...props} />
   ),
   [HOUSING_SURFACE_RULENAME]: (props: Props) => (
-    <HousingSurfaceABTest
+    <HousingSurface
       key={HOUSING_SURFACE_RULENAME}
       question={HOUSING_SURFACE_RULENAME}
       {...props}

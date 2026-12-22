@@ -13,34 +13,18 @@ interface AnswerTestOptions {
   onAnswer?: (answer: AnsweredQuestion) => void | Promise<void>
 }
 
-interface NGCTestOptions {
-  /**
-   * Wait for the slider variant to replace a question's control input before
-   * answering it. The feature flag resolves in an effect, so the question's
-   * first render can still show the control input under the slider variant.
-   */
-  sliderQuestions?: boolean
-}
-
 /**
- * Questions whose standard input is replaced by a slider. The thumb's testid
- * signals that the variant is active; its editable input carries the standard
- * question testid so the generic input loop can fill it.
+ * Questions rendered with a slider. Its editable input carries the standard
+ * question testid so the generic input loop can fill it, and commits on Enter
+ * or blur.
  */
-const SLIDER_QUESTIONS: Record<string, DottedName> = {
-  'housing-surface-slider': 'logement . surface',
-}
+const SLIDER_QUESTIONS: DottedName[] = ['logement . surface']
 
 export class NGCTest {
   public readonly tutorialPage: TutorialPage
-  private readonly sliderQuestions: boolean
 
-  constructor(
-    public readonly page: Page,
-    { sliderQuestions = false }: NGCTestOptions = {}
-  ) {
+  constructor(public readonly page: Page) {
     this.tutorialPage = new TutorialPage(page)
-    this.sliderQuestions = sliderQuestions
   }
 
   async start() {
@@ -54,9 +38,6 @@ export class NGCTest {
   private async answerQuestion(
     situation: Situation
   ): Promise<AnsweredQuestion[]> {
-    if (this.sliderQuestions) {
-      await this.prepareSliderQuestions(situation)
-    }
     const answers: AnsweredQuestion[] = []
 
     // Visible-only inputs: the question is remounted on each navigation
@@ -117,25 +98,7 @@ export class NGCTest {
   }
 
   private isSliderQuestion(question: string): boolean {
-    return Object.values(SLIDER_QUESTIONS).includes(question as DottedName)
-  }
-
-  /**
-   * Waits for the slider variant to replace the control input. The feature flag
-   * resolves in an effect, so the control input is rendered first. Questions
-   * that are not on screen are left untouched.
-   */
-  private async prepareSliderQuestions(situation: Situation) {
-    for (const [testId, question] of Object.entries(SLIDER_QUESTIONS)) {
-      if (!(question in situation)) {
-        continue
-      }
-      // The control input is rendered until the flag resolves: wait for the
-      // slider to replace it.
-      if (await this.page.getByTestId(question).isVisible()) {
-        await this.page.getByTestId(testId).waitFor()
-      }
-    }
+    return SLIDER_QUESTIONS.includes(question as DottedName)
   }
 
   skipButton() {

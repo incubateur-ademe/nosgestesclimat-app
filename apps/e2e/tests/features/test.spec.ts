@@ -1,25 +1,18 @@
 import personas from '@incubateur-ademe/nosgestesclimat/public/personas-fr.json' with { type: 'json' }
 import type { Locator, Page } from '@playwright/test'
-import { DEFAULT_FLAGS } from '../fixtures'
 import { getCarbonFootprintElem } from '../helpers/carbon-footprint'
 import { expect, test } from '../local/fixtures'
 import { NGCTest } from '../page-objects/ngc-test'
 
 test.setTimeout(250_000)
 
-test.describe('With the housing surface slider variant', () => {
+test.describe('With the housing surface slider', () => {
   test(`It should let the user enter the surface with the slider's editable value`, async ({
     page,
-    featureFlags,
   }) => {
-    await featureFlags.set({
-      ...DEFAULT_FLAGS,
-      'ab-test-slider-housing-surface': 'slider',
-    })
-
     const persona = personas['personas . yoram']
     const surface = persona.situation['logement . surface']
-    const ngcTest = new NGCTest(page, { sliderQuestions: true })
+    const ngcTest = new NGCTest(page)
     let surfaceAnsweredWithInput = false
 
     await ngcTest.start()

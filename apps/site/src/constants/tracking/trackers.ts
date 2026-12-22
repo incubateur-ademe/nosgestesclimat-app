@@ -22,7 +22,6 @@ interface PosthogProps {
   age?: string
   location?: string
   intent?: Intent
-  inputMethod?: 'slider' | 'text'
 }
 
 // Form
@@ -55,21 +54,6 @@ export const captureClickSuggestion = ({
       question,
       answer: answer,
       suggestion: label,
-    },
-  }
-}
-
-export const captureHousingSurfaceAnswer = ({
-  question,
-  answer,
-  inputMethod,
-}: PosthogProps) => {
-  return {
-    eventName: 'housing surface answered',
-    properties: {
-      question,
-      answer,
-      inputMethod,
     },
   }
 }

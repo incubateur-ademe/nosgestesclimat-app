@@ -1,9 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import {
-  captureAuthCompletion,
-  captureClickSubmitEmail,
-  captureHousingSurfaceAnswer,
-} from '../trackers'
+import { captureAuthCompletion, captureClickSubmitEmail } from '../trackers'
 
 describe('captureAuthCompletion', () => {
   it('flags a first sign-up as a new user', () => {
@@ -27,25 +23,6 @@ describe('captureAuthCompletion', () => {
     ).toEqual({
       eventName: 'authentication completed',
       properties: { isNewUser: false, intent: 'create-account' },
-    })
-  })
-})
-
-describe('captureHousingSurfaceAnswer', () => {
-  it('carries the input method used to answer', () => {
-    expect(
-      captureHousingSurfaceAnswer({
-        question: 'logement . surface',
-        answer: 45,
-        inputMethod: 'slider',
-      })
-    ).toEqual({
-      eventName: 'housing surface answered',
-      properties: {
-        question: 'logement . surface',
-        answer: 45,
-        inputMethod: 'slider',
-      },
     })
   })
 })

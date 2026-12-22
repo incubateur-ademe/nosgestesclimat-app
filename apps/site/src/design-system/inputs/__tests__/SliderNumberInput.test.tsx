@@ -111,7 +111,7 @@ describe('SliderNumberInput', () => {
     await user.type(input, '120')
     await user.tab()
 
-    expect(onValueCommit).toHaveBeenCalledWith(120, 'text')
+    expect(onValueCommit).toHaveBeenCalledWith(120)
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 
@@ -168,7 +168,7 @@ describe('SliderNumberInput', () => {
     await user.type(input, '120')
     await user.keyboard('{Enter}')
 
-    expect(onValueCommit).toHaveBeenCalledWith(120, 'text')
+    expect(onValueCommit).toHaveBeenCalledWith(120)
     await waitFor(() => expect(input).not.toHaveFocus())
   })
 
@@ -290,7 +290,7 @@ describe('SliderNumberInput', () => {
 
     await user.keyboard('{Enter}')
 
-    expect(onValueCommit).toHaveBeenCalledWith(300, 'text')
+    expect(onValueCommit).toHaveBeenCalledWith(300)
   })
 
   it('restores the committed value on Escape and keeps focus', async () => {
@@ -375,7 +375,7 @@ describe('SliderNumberInput', () => {
     await user.type(input, '999')
     await user.keyboard('{Enter}')
 
-    expect(onValueCommit).toHaveBeenCalledWith(999, 'text')
+    expect(onValueCommit).toHaveBeenCalledWith(999)
   })
 
   it('rejects a text value above inputMax', async () => {
