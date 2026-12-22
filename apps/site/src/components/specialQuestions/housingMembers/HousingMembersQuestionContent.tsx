@@ -27,11 +27,6 @@ export default function HousingMembersQuestionContent({
     clearQuestion,
   } = useHousingMembersQuestion(question)
 
-  const handleTogglePanel = () => {
-    onPartTimeToggle?.(isPanelOpen ? 'closed' : 'opened')
-    togglePanel()
-  }
-
   return (
     <Question
       question={question}
@@ -54,4 +49,9 @@ export default function HousingMembersQuestionContent({
       }
     />
   )
+
+  function handleTogglePanel() {
+    onPartTimeToggle?.(isPanelOpen ? 'closed' : 'opened')
+    togglePanel()
+  }
 }

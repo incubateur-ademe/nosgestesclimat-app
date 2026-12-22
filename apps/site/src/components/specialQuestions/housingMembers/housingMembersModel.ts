@@ -147,14 +147,14 @@ export function formatHousingMembersPersonalShare(total: number): string {
   return `${Math.round(100 / total)} %`
 }
 
+function getReservedWeight(member: PartTimeHousingMemberData): number {
+  return getSelectedWeight(member) ?? MIN_PART_TIME_MEMBER_WEIGHT_IN_HUNDREDTHS
+}
+
 function getSelectedWeight(
   member: PartTimeHousingMemberData
 ): number | undefined {
   return member.frequency
     ? PART_TIME_FREQUENCY_WEIGHTS_IN_HUNDREDTHS[member.frequency]
     : undefined
-}
-
-function getReservedWeight(member: PartTimeHousingMemberData): number {
-  return getSelectedWeight(member) ?? MIN_PART_TIME_MEMBER_WEIGHT_IN_HUNDREDTHS
 }
