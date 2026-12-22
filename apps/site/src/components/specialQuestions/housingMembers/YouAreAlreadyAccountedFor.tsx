@@ -14,17 +14,19 @@ export default function YouAreAlreadyAccountedFor({ className }: Props) {
         className
       )}>
       <div className="flex items-center gap-3">
-        <UserRound
-          aria-hidden="true"
-          className="text-primary-700 size-6 shrink-0"
-        />
-        <span className="font-medium">
+        <span className="relative size-10 rounded-full bg-white">
+          <UserRound
+            aria-hidden="true"
+            className="text-primary-700 absolute top-1/2 left-1/2 size-6 shrink-0 -translate-1/2"
+          />
+        </span>
+        <span className="text-lg font-bold">
           <Trans i18nKey="housingMembers.youAreAlreadyAccountedFor.label">
             Vous êtes déjà compté
           </Trans>
         </span>
       </div>
-      <span className="border-primary-300 text-primary-700 flex shrink-0 items-center gap-1 rounded-full border bg-white px-3 py-1 text-sm font-medium">
+      <span className="border-primary-300 text-primary-700 flex shrink-0 items-center gap-1 rounded-full border bg-white px-4 py-1 text-base font-bold">
         <Check aria-hidden="true" className="size-4" />
         <Trans i18nKey="housingMembers.youAreAlreadyAccountedFor.value">
           1 personne
