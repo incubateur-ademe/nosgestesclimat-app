@@ -5,20 +5,6 @@ import { NGCTest } from '../page-objects/ngc-test'
 
 test.setTimeout(250_000)
 
-async function openHousingMembersQuestion(page: Page) {
-  const ngcTest = new NGCTest(page)
-  await ngcTest.start()
-  const url = new URL(page.url())
-  url.searchParams.set('question', 'logement.habitants')
-  await page.goto(url.toString())
-  await page
-    .getByTestId('logement . habitants')
-    .or(page.getByText('Vous êtes déjà compté'))
-    .first()
-    .waitFor()
-  return ngcTest
-}
-
 test.describe('With the detailed housing members variant', () => {
   test('calculates part-time members, restores the breakdown, and manages focus', async ({
     page,
@@ -114,3 +100,17 @@ test.describe('With the housing members control variant', () => {
     await expect(page.getByText('Vous êtes déjà compté')).toBeHidden()
   })
 })
+
+async function openHousingMembersQuestion(page: Page) {
+  const ngcTest = new NGCTest(page)
+  await ngcTest.start()
+  const url = new URL(page.url())
+  url.searchParams.set('question', 'logement.habitants')
+  await page.goto(url.toString())
+  await page
+    .getByTestId('logement . habitants')
+    .or(page.getByText('Vous êtes déjà compté'))
+    .first()
+    .waitFor()
+  return ngcTest
+}
