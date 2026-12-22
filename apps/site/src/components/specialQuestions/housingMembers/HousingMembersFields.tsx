@@ -7,11 +7,11 @@ import { cn } from 'cn'
 import type { HousingMembersSummaryData } from './housingMembersQuestion/useHousingMembersQuestion'
 import HousingMembersSummary from './HousingMembersSummary'
 import NumberOfOtherHousingMembersInput from './NumberOfOtherHousingMembersInput'
-import PartTimeHousingMembersList from './PartTimeHousingMembersList'
 import type {
   PartTimeHousingMemberData,
   PartTimeHousingMemberFrequency,
-} from './types'
+} from './partTimeHousingMember/types'
+import PartTimeHousingMembersList from './PartTimeHousingMembersList'
 import YouAreAlreadyAccountedFor from './YouAreAlreadyAccountedFor'
 
 interface Props {

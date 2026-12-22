@@ -2,18 +2,15 @@
 
 import Question from '@/components/form/Question'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
-import HousingMembersFields from './HousingMembersFields'
-import { useHousingMembersQuestion } from './housingMembersQuestion/useHousingMembersQuestion'
+import HousingMembersFields from './housingMembers/HousingMembersFields'
+import { useHousingMembersQuestion } from './housingMembers/housingMembersQuestion/useHousingMembersQuestion'
 
 interface Props {
   question: DottedName
   onPartTimeToggle?: (state: 'opened' | 'closed') => void
 }
 
-export default function HousingMembersQuestionContent({
-  question,
-  onPartTimeToggle,
-}: Props) {
+export default function HousingMembers({ question, onPartTimeToggle }: Props) {
   const {
     state,
     summary,

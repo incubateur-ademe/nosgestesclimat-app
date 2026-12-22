@@ -3,7 +3,7 @@ import {
   PART_TIME_HOUSING_MEMBER_FREQUENCIES,
   type PartTimeHousingMemberData,
   type PartTimeHousingMemberFrequency,
-} from './types'
+} from '../partTimeHousingMember/types'
 
 export const RESPONDENT_COUNT_IN_HUNDREDTHS = 100
 export const MAX_HOUSING_MEMBERS_IN_HUNDREDTHS = 3_000

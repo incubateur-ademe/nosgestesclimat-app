@@ -2,8 +2,8 @@ import { safeLocalStorage } from '@/utils/browser/safeLocalStorage'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import { act, renderHook } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { getSpecialQuestionStorageKey } from '../../shared/specialQuestionStorage'
-import { useHousingMembersQuestion } from '../housingMembersQuestion/useHousingMembersQuestion'
+import { getSpecialQuestionStorageKey } from '../../../shared/specialQuestionStorage'
+import { useHousingMembersQuestion } from '../useHousingMembersQuestion'
 
 const SIMULATION_ID = 'simulation-id'
 const QUESTION = 'logement . habitants' as DottedName

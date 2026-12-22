@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import {
   readSpecialQuestionStorage,
   writeSpecialQuestionStorage,
-} from '../../shared/specialQuestionStorage'
+} from '../../../shared/specialQuestionStorage'
 import { HousingMembersStorageSchema } from '../housingMembersStorage'
 
 const SIMULATION_ID = 'simulation-id'

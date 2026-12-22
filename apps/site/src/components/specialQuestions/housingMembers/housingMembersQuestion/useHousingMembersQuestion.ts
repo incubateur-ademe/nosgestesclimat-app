@@ -6,6 +6,10 @@ import { useSimulator } from '@/providers/simulator/SimulatorProvider'
 import type { DottedName } from '@incubateur-ademe/nosgestesclimat'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useSpecialQuestionStorage } from '../../shared/useSpecialQuestionStorage'
+import type {
+  PartTimeHousingMemberData,
+  PartTimeHousingMemberFrequency,
+} from '../partTimeHousingMember/types'
 import {
   calculateHousingMembers,
   canAddPartTimeMember as canAddPartTimeMemberModel,
@@ -17,12 +21,8 @@ import {
   isHousingMembersStateWithinCapacity,
   MAX_OTHER_FULL_TIME_MEMBERS,
   type HousingMembersState,
-} from '../housingMembersModel'
-import { HousingMembersStorageSchema } from '../housingMembersStorage'
-import type {
-  PartTimeHousingMemberData,
-  PartTimeHousingMemberFrequency,
-} from '../types'
+} from './housingMembersModel'
+import { HousingMembersStorageSchema } from './housingMembersStorage'
 
 export interface HousingMembersSummaryData {
   status: 'valid' | 'incomplete' | 'inherited'

@@ -1,7 +1,7 @@
 import * as v from 'valibot'
+import { PART_TIME_HOUSING_MEMBER_FREQUENCIES } from '../partTimeHousingMember/types'
 import type { HousingMembersState } from './housingMembersModel'
 import { isHousingMembersStateWithinCapacity } from './housingMembersModel'
-import { PART_TIME_HOUSING_MEMBER_FREQUENCIES } from './types'
 
 const HousingMembersDetailsSchema = v.strictObject({
   otherFullTimeMembers: v.pipe(
