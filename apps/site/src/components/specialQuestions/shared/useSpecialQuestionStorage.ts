@@ -22,14 +22,21 @@ export function useSpecialQuestionStorage<T>({
   getFallback,
 }: UseSpecialQuestionStorageOptions<T>) {
   const { id: simulationId } = useOptionalSimulationMeta() ?? {}
-  const [value, setValue] = useState<T>(() =>
-    readSpecialQuestionStorage({
+  const [{ value: initialValue, hasStoredValue }] = useState(() => {
+    const fallback = getFallback()
+    const storedValue = readSpecialQuestionStorage({
       simulationId,
       question,
       schema,
-      fallback: getFallback(),
+      fallback,
     })
-  )
+
+    return {
+      value: storedValue,
+      hasStoredValue: storedValue !== fallback,
+    }
+  })
+  const [value, setValue] = useState<T>(initialValue)
 
   const updateValue = useCallback(
     (nextValue: T) => {
@@ -43,5 +50,5 @@ export function useSpecialQuestionStorage<T>({
     clearSpecialQuestionStorage({ simulationId, question })
   }, [question, simulationId])
 
-  return { value, updateValue, clear, simulationId }
+  return { value, updateValue, clear, simulationId, hasStoredValue }
 }

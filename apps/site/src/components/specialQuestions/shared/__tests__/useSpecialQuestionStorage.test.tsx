@@ -43,16 +43,19 @@ describe('useSpecialQuestionStorage', () => {
     const { result } = renderStorageHook()
 
     expect(result.current.value).toEqual({ count: 2 })
+    expect(result.current.hasStoredValue).toBe(true)
   })
 
   it('uses the fallback for absent or invalid stored data', () => {
     const first = renderStorageHook()
     expect(first.result.current.value).toEqual({ count: 0 })
+    expect(first.result.current.hasStoredValue).toBe(false)
     first.unmount()
 
     safeLocalStorage.setItem(STORAGE_KEY, '{"count":"invalid"}')
     const second = renderStorageHook()
     expect(second.result.current.value).toEqual({ count: 0 })
+    expect(second.result.current.hasStoredValue).toBe(false)
   })
 
   it('updates state and writes immediately', () => {
