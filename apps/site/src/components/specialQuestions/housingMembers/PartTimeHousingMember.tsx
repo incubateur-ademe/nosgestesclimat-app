@@ -5,6 +5,7 @@ import Button from '@/design-system/buttons/Button'
 import { useClientTranslation } from '@/hooks/useClientTranslation'
 import { cn } from 'cn'
 import { Check } from 'lucide-react'
+import type { Ref } from 'react'
 import {
   PART_TIME_HOUSING_MEMBER_FREQUENCIES,
   type PartTimeHousingMemberData,
@@ -40,6 +41,7 @@ interface Props {
   onRemove: (id: string) => void
   disabledFrequencies?: readonly PartTimeHousingMemberFrequency[]
   disabled?: boolean
+  firstRadioRef?: Ref<HTMLInputElement>
   className?: string
 }
 
@@ -50,6 +52,7 @@ export default function PartTimeHousingMember({
   onRemove,
   disabledFrequencies = [],
   disabled = false,
+  firstRadioRef,
   className,
 }: Props) {
   const { t } = useClientTranslation()
@@ -88,7 +91,7 @@ export default function PartTimeHousingMember({
       </div>
 
       <div className="flex flex-wrap gap-2">
-        {PART_TIME_HOUSING_MEMBER_FREQUENCIES.map((frequency) => {
+        {PART_TIME_HOUSING_MEMBER_FREQUENCIES.map((frequency, index) => {
           const { i18nKey, label } = FREQUENCY_LABELS[frequency]
           const isChecked = member.frequency === frequency
           const isDisabled = disabled || disabledFrequencies.includes(frequency)
@@ -104,6 +107,7 @@ export default function PartTimeHousingMember({
                 isDisabled && 'cursor-not-allowed opacity-50'
               )}>
               <input
+                ref={index === 0 ? firstRadioRef : undefined}
                 type="radio"
                 name={`part-time-housing-member-${member.id}`}
                 value={frequency}
