@@ -36,6 +36,8 @@ interface Props {
   hideDescription?: boolean
   labelOverride?: string
   descriptionOverride?: string
+  hideSuggestions?: boolean
+  onBeforeSkip?: () => void
 }
 
 export default function Question({
@@ -48,6 +50,8 @@ export default function Question({
   hideDescription,
   labelOverride,
   descriptionOverride,
+  hideSuggestions = false,
+  onBeforeSkip,
 }: Props) {
   const {
     category,
@@ -98,7 +102,9 @@ export default function Question({
           id="question-label"
         />
 
-        <Suggestions question={question} suggestions={suggestions} />
+        {hideSuggestions ? null : (
+          <Suggestions question={question} suggestions={suggestions} />
+        )}
 
         {showInputsLabel ? (
           <Button
@@ -190,7 +196,12 @@ export default function Question({
           notification={activeNotifications[activeNotifications.length - 1]}
         />
       )}
-      <DontKnowButton question={question} isMissing={isMissing} value={value} />
+      <DontKnowButton
+        question={question}
+        isMissing={isMissing}
+        value={value}
+        onBeforeSkip={onBeforeSkip}
+      />
     </>
   )
 }
