@@ -22,6 +22,17 @@ describe('housingMembersModel', () => {
     })
   })
 
+  it('counts the respondent plus two full-time members as three people', () => {
+    expect(
+      calculateHousingMembers({ otherFullTimeMembers: 2, partTimeMembers: [] })
+    ).toEqual({
+      isComplete: true,
+      total: 3,
+      personalSharePercent: 33,
+      totalInHundredths: 300,
+    })
+  })
+
   it('adds full-time and weighted part-time members', () => {
     expect(
       calculateHousingMembers({
