@@ -29,10 +29,19 @@ export const evaluateModelRule = ({
   }
 
   try {
-    evaluation = engine.evaluate({
-      valeur: ruleName,
-      contexte: { métrique: `'${modelMetric(metric)}'` },
-    })
+    // The `{ valeur, contexte }` form triggers a publicodes 1.10.4 bug on
+    // rules with nested contexts and self-reference, evaluated cold: the
+    // rule's own context is replaced and dependent values collapse. The
+    // default (carbon) metric needs no context — the model defaults to
+    // `'carbone'` — so it is evaluated as a plain string, which the client
+    // also uses and which is never affected.
+    evaluation =
+      metric === 'water'
+        ? engine.evaluate({
+            valeur: ruleName,
+            contexte: { métrique: "'eau'" },
+          })
+        : engine.evaluate(ruleName)
   } catch (cause) {
     return failure(new RuleEvaluationThrewError({ ruleName, cause, metric }))
   }
@@ -45,10 +54,12 @@ export const evaluateModelRule = ({
     simulationId,
     createdAt,
     // A `par défaut` rule refers to itself: Publicodes lists it among its own
-    // missing variables, and the evaluation keeps it.
-    missingVariables: Object.entries(missingVariables).map(
-      ([name, weight]) => ({ name, weight })
-    ),
+    // missing variables, and the evaluation keeps it. The `métrique` rule is
+    // an internal mechanism, not a user question: evaluated without context
+    // it is reported as missing, but it always defaults to `'carbone'`.
+    missingVariables: Object.entries(missingVariables)
+      .filter(([name]) => name !== 'métrique')
+      .map(([name, weight]) => ({ name, weight })),
   }
 
   // A date is not a storable value: its nodeValue is only its text, named by its type.
@@ -94,7 +105,3 @@ export const evaluateModelRule = ({
     })
   )
 }
-
-/** The model's `métrique` value: 'eau' for the water metric, 'carbone' (the default) otherwise. */
-const modelMetric = (metric: Metric | null) =>
-  metric === 'water' ? 'eau' : 'carbone'
