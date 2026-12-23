@@ -2,9 +2,9 @@ import type { Prisma } from '../../../prisma/generated/client.ts'
 import type { ISOSupportedLanguage } from '../../geo/types/language.ts'
 import type {
   Action,
+  ActionAssessment,
   ActionChoice,
   ActionChoiceType,
-  ActionEvaluation,
   NewAction,
   PersonalizedAction,
   UpdatedAction,
@@ -19,8 +19,7 @@ import { mapSeoMetadata } from './seo-metadata.mapper.ts'
 interface DbActionIdentity {
   id: string
   trackingId: string
-  ruleId: string
-  ruleIdV2: number | null
+  ruleId: number
   targeted: boolean | null
   publishedAt: Date | null
   deletedAt: Date | null
@@ -52,7 +51,6 @@ export const mapAction = (
     emoji: theme.emoji,
   },
   ruleId: dbAction.ruleId,
-  ruleIdV2: dbAction.ruleIdV2,
   targeted: dbAction.targeted ?? undefined,
   media: translation.media
     ? (translation.media as unknown as Action['media'])
@@ -69,9 +67,7 @@ export const mapNewActionToPrisma = (
   action: NewAction
 ): Prisma.ActionCreateInput => ({
   trackingId: action.trackingId,
-  ruleId: action.ruleId,
-  rule:
-    action.ruleIdV2 === null ? undefined : { connect: { id: action.ruleIdV2 } },
+  rule: { connect: { id: action.ruleId } },
   themeId: action.themeId,
   targeted: action.targeted,
   publishedAt: action.publishedAt,
@@ -79,22 +75,13 @@ export const mapNewActionToPrisma = (
   translations: mapActionTranslationsToPrismaCreate(action.translations),
 })
 
-/** `undefined` keeps the action's rule, `null` unlinks it, an id links it. */
-const mapUpdatedActionRuleToPrisma = (
-  ruleIdV2: number | null | undefined
-): Prisma.ActionUpdateInput['rule'] => {
-  if (ruleIdV2 === undefined) return undefined
-  if (ruleIdV2 === null) return { disconnect: true }
-  return { connect: { id: ruleIdV2 } }
-}
-
 export const mapUpdatedActionToPrisma = (
   id: string,
   data: UpdatedAction
 ): Prisma.ActionUpdateInput => ({
   trackingId: data.trackingId,
-  ruleId: data.ruleId,
-  rule: mapUpdatedActionRuleToPrisma(data.ruleIdV2),
+  rule:
+    data.ruleId === undefined ? undefined : { connect: { id: data.ruleId } },
   themeId: data.themeId,
   targeted: data.targeted,
   publishedAt: data.publishedAt,
@@ -104,25 +91,41 @@ export const mapUpdatedActionToPrisma = (
 
 export const mapPersonalizedAction = ({
   action,
-  assessment,
+  ruleEvaluation,
   actionChoice,
 }: {
   action: Action
-  assessment: Prisma.ActionAssessmentModel | null
+  ruleEvaluation: Prisma.RuleEvaluationModel | null
   actionChoice: Prisma.ActionChoiceModel | null
 }): PersonalizedAction => ({
   ...action,
-  assessment: assessment ? mapAssessment(assessment) : null,
+  assessment: ruleEvaluation ? mapActionAssessment(ruleEvaluation) : null,
   choice: actionChoice ? mapActionChoice(actionChoice) : null,
 })
 
-const mapAssessment = (
-  dbAssessment: Prisma.ActionAssessmentModel
-): ActionEvaluation => {
-  if (dbAssessment.applicable === true) {
-    return { applicable: true, impact: dbAssessment.impact ?? undefined }
+/**
+ * What the evaluation of an action's rule says about the action: its number
+ * value is the impact. An applicable rule without a number value, or whose
+ * number value is 0, has no impact.
+ */
+const mapActionAssessment = (
+  dbRuleEvaluation: Prisma.RuleEvaluationModel
+): ActionAssessment => {
+  if (dbRuleEvaluation.applicable === true) {
+    const { valueNumber } = dbRuleEvaluation
+
+    return {
+      applicable: true,
+      impact:
+        valueNumber === null || valueNumber === 0 ? undefined : valueNumber,
+    }
   }
-  return { applicable: dbAssessment.applicable ?? undefined, impact: undefined }
+
+  if (dbRuleEvaluation.applicable === false) {
+    return { applicable: false, impact: undefined }
+  }
+
+  return { applicable: undefined, impact: undefined }
 }
 
 const mapActionChoice = (

@@ -56,11 +56,8 @@ const storeRules = (
 describe('evaluateSimulation', () => {
   let simulation: Simulation
 
-  /** PGlite has one connection: writes must go through the session. */
   const evaluate = (engine: Engine, publicRules: Rule[]) =>
-    transaction((session) =>
-      evaluateSimulation(engine, simulation.id, publicRules, { session })
-    )
+    evaluateSimulation(engine, simulation.id, publicRules)
 
   /** The simulation's evaluations sorted like `rules` (by name, then metric). */
   const findRuleEvaluations = async (
@@ -835,9 +832,7 @@ describe('evaluateSimulation', () => {
       const otherSimulation = await simulationFactory
         .withStatus('full_result_seen')
         .create()
-      const result = await transaction((session) =>
-        evaluateSimulation(engine, otherSimulation.id, rules, { session })
-      )
+      const result = await evaluateSimulation(engine, otherSimulation.id, rules)
       expect(result).toEqual(success())
 
       // One rule row, shared by both simulations.

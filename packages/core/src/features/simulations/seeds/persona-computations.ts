@@ -4,11 +4,6 @@ import rules from '@incubateur-ademe/nosgestesclimat/public/co2-model.FR-lang.fr
 import personas from '@incubateur-ademe/nosgestesclimat/public/personas-fr.json' with { type: 'json' }
 import type Engine from 'publicodes'
 import type { Situation } from 'publicodes'
-import {
-  buildRuleIdToDottedName,
-  evaluateAction,
-} from '../../actions/helpers/action-assessment.ts'
-import type { ActionEvaluation } from '../../actions/types/action.ts'
 import { createTestEngine } from '../../simulation-computation/factories/engine.factory.ts'
 import { getComputedResults } from '../../simulations/helpers/get-computed-results.ts'
 import type { ComputedResults } from '../../simulations/validators/computed-results.schema.ts'
@@ -27,117 +22,65 @@ export interface PersonaComputation {
   computedResults: ComputedResults
 }
 
-export interface PersonaActionAssessment {
-  ruleId: string
-  applicability: ActionEvaluation
-}
-
 /**
  * Computed once per persona and kept for the process' lifetime: a simulation is
  * only a copy of its persona's answers, so reading one twice is pure waste.
  */
 const computationCache = new Map<PersonaName, PersonaComputation>()
-const assessmentCache = new Map<PersonaName, PersonaActionAssessment[]>()
+const personaEnginesCache = new Map<PersonaName, Engine<DottedName>>()
 
 const readPersona = (name: PersonaName): Persona => personas[name] as Persona
 
-const computePersona = (
-  persona: Persona,
-  engine: Engine<DottedName>
-): PersonaComputation => {
-  engine.setSituation(persona.situation)
+let modelEngine: Engine<DottedName> | undefined
 
-  const computedResults = getComputedResults(engine)
-
-  return {
-    name: persona.nom,
-    situation: persona.situation,
-    computedResults,
-  }
-}
-
-/**
- * How the catalogue's actions apply to a persona's situation.
- */
-const computeActionAssessments = (
-  persona: Persona,
-  engine: Engine<DottedName>,
-  simulationId: string
-): PersonaActionAssessment[] => {
-  engine.setSituation(persona.situation)
-
-  const ruleIdToDottedName = buildRuleIdToDottedName(engine)
-  const createdAt = new Date()
-
-  return [...ruleIdToDottedName.entries()].map(([ruleId, ruleName]) => {
-    const evaluation = evaluateAction({
-      engine,
-      ruleName,
-      // The evaluation reports its missing variables against this simulation.
-      simulationId,
-      createdAt,
-    })
-
-    const applicability: ActionEvaluation = evaluation.success
-      ? evaluation.data
-      : // A failed evaluation is left unassessed: "applicability unknown".
-        { applicable: undefined, impact: undefined }
-
-    return { ruleId, applicability }
-  })
-}
-
-let engine: Engine<DottedName> | undefined
-
-const getEngine = (): Engine<DottedName> => {
-  engine ??= createTestEngine(
+/** The model's engine, parsed once: each persona's engine is a copy of it. */
+const getModelEngine = (): Engine<DottedName> => {
+  modelEngine ??= createTestEngine(
     rules as Parameters<typeof createTestEngine>[0]
   ) as unknown as Engine<DottedName>
 
-  return engine
+  return modelEngine
+}
+
+/**
+ * The model's engine, in the situation of the persona: what the persona's
+ * computation and simulations are evaluated with. Kept for the process'
+ * lifetime, it evaluates the model once per persona however many simulations
+ * are drawn from it.
+ */
+export const getPersonaEngine = (name: PersonaName): Engine<DottedName> => {
+  const cached = personaEnginesCache.get(name)
+  if (cached) return cached
+
+  const personaEngine = getModelEngine().shallowCopy()
+  personaEngine.setSituation(readPersona(name).situation)
+
+  personaEnginesCache.set(name, personaEngine)
+
+  return personaEngine
 }
 
 /**
  * The computation of a persona, computed on first ask and kept for the
- * process' lifetime: a simulation is only a copy of its persona's answers, so
- * reading one twice is pure waste.
+ * process' lifetime.
  */
 export const getPersonaComputation = (
-  name: PersonaName
+  name: PersonaName,
+  engine: Engine<DottedName>
 ): PersonaComputation => {
   const cached = computationCache.get(name)
-
   if (cached) return cached
 
-  const computation = computePersona(readPersona(name), getEngine())
+  const persona = readPersona(name)
+  const computation: PersonaComputation = {
+    name: persona.nom,
+    situation: persona.situation,
+    computedResults: getComputedResults(engine),
+  }
 
   computationCache.set(name, computation)
 
   return computation
-}
-
-/**
- * The action assessments of a persona, computed on first ask.
- */
-export const getPersonaActionAssessments = (
-  name: PersonaName,
-  simulationId: string
-): PersonaActionAssessment[] => {
-  const cached = assessmentCache.get(name)
-
-  // Assessments describe the persona's situation, not the simulation they were
-  // first computed for.
-  if (cached) return cached
-
-  const assessments = computeActionAssessments(
-    readPersona(name),
-    getEngine(),
-    simulationId
-  )
-
-  assessmentCache.set(name, assessments)
-
-  return assessments
 }
 
 /**

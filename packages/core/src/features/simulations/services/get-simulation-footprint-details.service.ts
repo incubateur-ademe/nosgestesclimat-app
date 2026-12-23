@@ -7,7 +7,9 @@ import type { ISOSupportedLanguage } from '../../geo/types/language.ts'
 import type { ImpactCo2Slug } from '../../impact-co2/data/slugs.ts'
 import type { ImpactCo2RequestFailedError } from '../../impact-co2/errors.ts'
 import type { Logger } from '../../logger/index.ts'
+import { findRulesByName } from '../../models/repositories/rules.repository.ts'
 import type { RuleEvaluation } from '../../models/types/rule-evaluation.ts'
+import type { Rule } from '../../models/types/rule.ts'
 import { findFootprintSources } from '../repository/footprint-sources.repository.ts'
 import { findCarbonRuleEvaluationsByUserSimulation } from '../repository/rule-evaluations.repository.ts'
 import type {
@@ -62,9 +64,7 @@ export function createGetSimulationFootprintDetails(
     locale: ISOSupportedLanguage
   }): Promise<FootprintSources | null> {
     const sourceDefinitions = await findFootprintSources(locale)
-    // Assessments are committed before rule evaluations: a simulation with
-    // evaluations has all its assessments.
-    const [evaluations, actions] = await Promise.all([
+    const [evaluations, actions, linkedActionRules] = await Promise.all([
       findCarbonRuleEvaluationsByUserSimulation({
         simulationId,
         userId,
@@ -79,6 +79,11 @@ export function createGetSimulationFootprintDetails(
         locale,
         fallbackToDefaultLocale: true,
       }),
+      findRulesByName(
+        sourceDefinitions.flatMap(
+          ({ solutions }) => solutions.linkedActionRuleNames
+        )
+      ),
     ])
 
     const logger = deps.logger.child({
@@ -124,7 +129,7 @@ export function createGetSimulationFootprintDetails(
           {
             source: toFootprintSource(definition),
             value,
-            ...toSolutions(definition, applicableActions),
+            ...toSolutions(definition, applicableActions, linkedActionRules),
             equivalence: toEquivalence(definition, ecvBySlug, { logger }),
           },
         ]
@@ -186,13 +191,20 @@ const toFootprintSource = ({
 
 /**
  * The source's linked actions among the applicable ones, in their order, and
- * the intro text they call for.
+ * the intro text they call for. An action is linked through its rule, one of
+ * `linkedActionRules` the source names.
  */
 const toSolutions = (
-  { solutions: { intro, linkedActionRuleIds } }: FootprintSourceDefinition,
-  applicableActions: PersonalizedAction[]
+  { solutions: { intro, linkedActionRuleNames } }: FootprintSourceDefinition,
+  applicableActions: PersonalizedAction[],
+  linkedActionRules: Rule[]
 ): { actions: PersonalizedAction[]; introText: string } => {
-  const linkedRuleIds = new Set(linkedActionRuleIds)
+  const linkedRuleNames = new Set<string>(linkedActionRuleNames)
+  const linkedRuleIds = new Set(
+    linkedActionRules
+      .filter(({ name }) => linkedRuleNames.has(name))
+      .map(({ id }) => id)
+  )
   const actions = applicableActions.filter(({ ruleId }) =>
     linkedRuleIds.has(ruleId)
   )

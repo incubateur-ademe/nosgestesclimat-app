@@ -1,5 +1,4 @@
 import type { RawPublicodes } from 'publicodes'
-import { transaction } from '../../../lib/transaction.ts'
 import { createTestLogger } from '../../../test-utils/logger.ts'
 import { createResolvePublicRules } from '../../models/services/resolve-public-rules.service.ts'
 import {
@@ -64,9 +63,7 @@ export const evaluateSimulationWith = async (
   const engine = createTestEngine({ ...METRIC_RULE, ...model })
   const publicRules = await createResolvePublicRules()(engine, simulation.model)
 
-  const evaluated = await transaction((session) =>
-    evaluateSimulation(engine, simulation.id, publicRules, { session })
-  )
+  const evaluated = await evaluateSimulation(engine, simulation.id, publicRules)
   if (!evaluated.success) {
     throw evaluated.error
   }

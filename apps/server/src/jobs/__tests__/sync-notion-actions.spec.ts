@@ -66,8 +66,7 @@ describe('syncNotionActions', () => {
           language: 'fr',
           longDescription: row.long_description_fr,
           theme: validTheme,
-          ruleId: row.rule_id,
-          ruleIdV2: defaultRule.id,
+          ruleId: defaultRule.id,
           targeted: row.targeted,
           metadata: {},
           publishedAt: null,
@@ -132,7 +131,6 @@ describe('syncNotionActions', () => {
     const row = buildNotionRow({
       slug: 'my-slug',
       tracking_id: 'updated_tracking_id',
-      rule_id: faker.string.uuid(),
       front_title_fr: 'Updated Title',
       short_description_fr: 'Updated short description',
       long_description_fr: 'Updated long description',
@@ -158,8 +156,7 @@ describe('syncNotionActions', () => {
         slug: 'my-slug',
         trackingId: row.tracking_id,
         theme: validTheme,
-        ruleId: row.rule_id,
-        ruleIdV2: defaultRule.id,
+        ruleId: defaultRule.id,
         targeted: row.targeted,
         title: row.front_title_fr,
         description: row.short_description_fr,
@@ -234,8 +231,7 @@ describe('syncNotionActions', () => {
         slug: 'my-slug',
         trackingId: row.tracking_id,
         theme: validTheme,
-        ruleId: row.rule_id,
-        ruleIdV2: defaultRule.id,
+        ruleId: defaultRule.id,
         targeted: row.targeted,
         title: row.front_title_fr,
         description: undefined,
@@ -324,8 +320,7 @@ describe('syncNotionActions', () => {
           // the row has no short description column at all, so the existing
           // one is left untouched
           longDescription: updatedRow.long_description_fr,
-          ruleId: updatedRow.rule_id,
-          ruleIdV2: defaultRule.id,
+          ruleId: defaultRule.id,
           targeted: updatedRow.targeted,
           theme: validTheme,
           publishedAt: null,
@@ -339,8 +334,7 @@ describe('syncNotionActions', () => {
           description: undefined,
           longDescription: createdRow.long_description_fr,
           theme: validTheme,
-          ruleId: createdRow.rule_id,
-          ruleIdV2: defaultRule.id,
+          ruleId: defaultRule.id,
           targeted: createdRow.targeted,
           media: undefined,
           tips: undefined,
@@ -380,8 +374,8 @@ describe('syncNotionActions', () => {
       expect(actions).toHaveLength(2)
       expect(actions).toEqual(
         expect.arrayContaining([
-          expect.objectContaining({ slug: 'my-slug', ruleIdV2: rule.id }),
-          expect.objectContaining({ slug: createdRow.slug, ruleIdV2: rule.id }),
+          expect.objectContaining({ slug: 'my-slug', ruleId: rule.id }),
+          expect.objectContaining({ slug: createdRow.slug, ruleId: rule.id }),
         ])
       )
     })
@@ -401,7 +395,7 @@ describe('syncNotionActions', () => {
       await syncNotionActions({ fetchAllPages, actionDatabaseId })
 
       expect(await findAllActions('fr')).toEqual([
-        expect.objectContaining({ slug: row.slug, ruleIdV2: defaultRow.id }),
+        expect.objectContaining({ slug: row.slug, ruleId: defaultRow.id }),
       ])
     })
 
@@ -473,6 +467,17 @@ describe('syncNotionActions', () => {
         }
       }
     )
+
+    it('ignores the former rule_id column', async () => {
+      const row = buildNotionRow({ rule_id: 'not-a-uuid' })
+      const fetchAllPages = vi.fn().mockResolvedValue([row])
+
+      await syncNotionActions({ fetchAllPages, actionDatabaseId })
+
+      expect(await findAllActions('fr')).toEqual([
+        expect.objectContaining({ slug: row.slug }),
+      ])
+    })
   })
 
   it('skips sync when Notion returns 0 rows to protect production data', async () => {
@@ -861,7 +866,7 @@ function buildNotionRow<T extends Partial<NotionRawRow> = Record<never, never>>(
 ): NotionRawRow & {
   ID: string
   theme: string
-  rule_id: string
+  rule_name: string
   targeted: boolean
   slug: string
   tracking_id: string
@@ -875,7 +880,6 @@ function buildNotionRow<T extends Partial<NotionRawRow> = Record<never, never>>(
   return {
     ID: '1',
     theme: 'Alimentation',
-    rule_id: faker.string.uuid(),
     rule_name: DEFAULT_RULE_NAME,
     targeted: faker.datatype.boolean(),
     slug,

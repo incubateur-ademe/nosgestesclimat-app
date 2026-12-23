@@ -1,4 +1,3 @@
-import { faker } from '@faker-js/faker'
 import * as v from 'valibot'
 import { describe, expect, it } from 'vitest'
 import type { NotionRawRow } from '../../sync-notion-actions.ts'
@@ -11,7 +10,6 @@ describe('NotionActionRowSchema', () => {
     ID: 123,
     theme: 'Alimentation',
     published_at: '2024-01-15',
-    rule_id: faker.string.uuid(),
     rule_name: 'alimentation . plats',
     slug: 'test-action',
     tracking_id: 'test_action',
@@ -36,7 +34,6 @@ describe('NotionActionRowSchema', () => {
     const minimalValidRow = {
       ID: '456',
       theme: 'Transport',
-      rule_id: faker.string.uuid(),
       rule_name: 'transport . voiture . voyageurs',
       slug: 'minimal-action',
       tracking_id: 'minimal_action',
@@ -161,63 +158,34 @@ describe('NotionActionRowSchema', () => {
     })
   })
 
-  describe('rule_id field', () => {
-    it('should validate UUID format', () => {
-      const row = generateValidRow()
-      const result = v.safeParse(NotionActionRowSchema, row)
-      expect.assert(result.success)
-    })
-
-    it('should fail if rule_id is not a valid UUID', () => {
-      const row = generateValidRow({ rule_id: 'not-a-uuid' })
-      const result = v.safeParse(NotionActionRowSchema, row)
-      expect(result.success).toBe(false)
-    })
-
-    it('should trim whitespace from rule_id', () => {
-      const uuid = faker.string.uuid()
-      const row = generateValidRow({
-        rule_id: ` ${uuid} `,
-      })
-      const result = v.safeParse(NotionActionRowSchema, row)
-      expect.assert(result.success)
-      expect(result.output.rule_id).toBe(uuid)
-    })
-
-    it('should accept uppercase UUID', () => {
-      const ruleId = faker.string.uuid()
-      const row = generateValidRow({
-        rule_id: ruleId.toUpperCase(),
-      })
-      const result = v.safeParse(NotionActionRowSchema, row)
-      expect.assert(result.success)
-      expect(result.output.rule_id).toBe(ruleId)
-    })
-  })
-
   describe('rule_name field', () => {
     it('should trim whitespace from rule_name', () => {
       const row = generateValidRow({
-        rule_name: '  alimentation . plats  ',
+        rule_name: ' transport . voiture . voyageurs ',
       })
       const result = v.safeParse(NotionActionRowSchema, row)
       expect.assert(result.success)
-      expect(result.output.rule_name).toBe('alimentation . plats')
+      expect(result.output.rule_name).toBe('transport . voiture . voyageurs')
     })
 
-    it('should fail if rule_name is missing', () => {
-      const row = generateValidRow()
-      const { rule_name: _, ...rowWithoutRuleName } = row
-      const result = v.safeParse(NotionActionRowSchema, rowWithoutRuleName)
+    it.each([
+      { description: 'missing', rule_name: undefined },
+      { description: 'null', rule_name: null },
+      { description: 'empty', rule_name: '' },
+      { description: 'blank', rule_name: '   ' },
+    ])('should fail if rule_name is $description', ({ rule_name }) => {
+      const row = generateValidRow({ rule_name })
+      const result = v.safeParse(NotionActionRowSchema, row)
       expect(result.success).toBe(false)
     })
+  })
 
-    it('should fail if rule_name is empty or whitespace-only', () => {
-      for (const rule_name of ['', '   ']) {
-        const row = generateValidRow({ rule_name })
-        const result = v.safeParse(NotionActionRowSchema, row)
-        expect(result.success).toBe(false)
-      }
+  describe('rule_id field', () => {
+    it('should be ignored', () => {
+      const row = generateValidRow({ rule_id: 'not-a-uuid' })
+      const result = v.safeParse(NotionActionRowSchema, row)
+      expect.assert(result.success)
+      expect(result.output).not.toHaveProperty('rule_id')
     })
   })
 
