@@ -2,7 +2,7 @@ import Trans from '@/components/translation/trans/TransClient'
 import { abandonActionCommitment } from '@/services/actions/abandon-action-commitment'
 import { commitToAction } from '@/services/actions/commit-to-action'
 import {
-  type ActionCommitFrom,
+  type ActionTrackingContext,
   captureUniqueSessionActionEvent,
 } from '@/utils/analytics/trackUniqueEvent'
 import type { PersonalizedAction } from '@nosgestesclimat/core/features/actions/types/action'
@@ -15,7 +15,7 @@ const TOAST_CLASSNAME = '-translate-y-18 lg:translate-none'
 
 export function useActionCommitment(
   action: PersonalizedAction,
-  from?: ActionCommitFrom
+  trackingContext: ActionTrackingContext
 ) {
   const [isPending, startTransition] = useTransition()
   const commitAndNotify = () => {
@@ -27,7 +27,7 @@ export function useActionCommitment(
         actionTrackingId: action.trackingId,
         co2PotentialInKg: action.assessment?.impact,
         eventName: 'action committed',
-        from,
+        ...trackingContext,
       })
 
       toast.success(
@@ -65,6 +65,7 @@ export function useActionCommitment(
         actionTrackingId: action.trackingId,
         co2PotentialInKg: action.assessment?.impact,
         eventName: 'action abandonned',
+        ...trackingContext,
       })
 
       toast(

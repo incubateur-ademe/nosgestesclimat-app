@@ -1,6 +1,7 @@
 import ButtonLinkServer from '@/design-system/buttons/ButtonLinkServer'
 import Link from '@/design-system/links/Link'
 import { getActionHref } from '@/helpers/actions/getActionHref'
+import type { ActionTrackingContext } from '@/utils/analytics/trackUniqueEvent'
 import type { MaybePersonalizedAction } from '@nosgestesclimat/core/features/actions/types/action'
 import { cn } from 'cn'
 import ArrowNarrowRightIcon from '../icons/ArrowNarrowRightIcon'
@@ -17,6 +18,7 @@ export interface HighlightedActionCardProps extends React.ComponentPropsWithoutR
   rank?: number
   from?: ActionFrom
   actionCatalogueContext: ActionCatalogueContext
+  trackingContext: ActionTrackingContext
 }
 
 export default async function HighlightedActionCard({
@@ -26,6 +28,7 @@ export default async function HighlightedActionCard({
   rank,
   from,
   actionCatalogueContext,
+  trackingContext,
   ...props
 }: HighlightedActionCardProps) {
   const classes = classesByTheme[action.theme.key]
@@ -45,7 +48,11 @@ export default async function HighlightedActionCard({
         classes.card,
         className
       )}>
-      <ActionTracker eventName="displayed" action={action} />
+      <ActionTracker
+        eventName="displayed"
+        action={action}
+        trackingContext={trackingContext}
+      />
 
       <RankTag rank={rank} />
 
@@ -96,7 +103,7 @@ export default async function HighlightedActionCard({
             <CommitToActionButton
               action={action}
               className="md:w-auto"
-              from="action_catalogue_page"
+              trackingContext={trackingContext}
             />
           )}
         </div>

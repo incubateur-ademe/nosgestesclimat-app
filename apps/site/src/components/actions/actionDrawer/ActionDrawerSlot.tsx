@@ -2,6 +2,7 @@ import { ActionDetails } from '@/components/actions/pages/actionDetails/ActionDe
 import { getLocale } from '@/helpers/getLocale'
 import { getPersonalizedActionDetails } from '@/services/actions/get-personalized-action-details'
 import type { DefaultPageProps } from '@/types'
+import type { ActionTrackingContext } from '@/utils/analytics/trackUniqueEvent'
 import { toSearchParams } from '@/utils/nextjs/toSearchParams'
 import CommitToActionButton from '../highlightedActionCard/CommitToActionButton'
 import type { ActionFrom } from '../types/actions'
@@ -13,9 +14,14 @@ interface Props {
   // stays prerendered and only the drawer is rendered at request time
   searchParams: DefaultPageProps['searchParams']
   from?: ActionFrom
+  trackingContext: ActionTrackingContext
 }
 
-export default async function ActionDrawerSlot({ searchParams, from }: Props) {
+export default async function ActionDrawerSlot({
+  searchParams,
+  from,
+  trackingContext,
+}: Props) {
   const slug = toSearchParams(await searchParams).get(
     ACTION_DRAWER_SEARCH_PARAM
   )
@@ -40,7 +46,7 @@ export default async function ActionDrawerSlot({ searchParams, from }: Props) {
         action.assessment ? (
           <CommitToActionButton
             action={action}
-            from="action_details_modal"
+            trackingContext={trackingContext}
             buttonVariant="filled"
             className="w-full sm:w-72"
           />
@@ -51,6 +57,7 @@ export default async function ActionDrawerSlot({ searchParams, from }: Props) {
         otherThemeActions={otherThemeActions}
         locale={locale}
         from={from}
+        trackingContext={trackingContext}
       />
     </ActionDrawer>
   )

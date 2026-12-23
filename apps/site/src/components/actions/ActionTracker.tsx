@@ -3,7 +3,10 @@
 import logger from '@/logger/logger.browser'
 import type { FeatureFlagName } from '@/services/feature-flags/flags'
 import { whenExperimentsResolved } from '@/utils/analytics/experimentExposure'
-import { captureUniqueSessionActionEvent } from '@/utils/analytics/trackUniqueEvent'
+import {
+  type ActionTrackingContext,
+  captureUniqueSessionActionEvent,
+} from '@/utils/analytics/trackUniqueEvent'
 import type { MaybePersonalizedAction } from '@nosgestesclimat/core/features/actions/types/action'
 import { toError } from '@nosgestesclimat/core/lib/to-error'
 import { useEffect } from 'react'
@@ -21,9 +24,11 @@ const ACTION_EXPERIMENTS: FeatureFlagName[] = [
 export default function ActionTracker({
   action,
   eventName,
+  trackingContext,
 }: {
   action: MaybePersonalizedAction
   eventName: 'consulted' | 'displayed'
+  trackingContext: ActionTrackingContext
 }) {
   useEffect(() => {
     void whenExperimentsResolved(ACTION_EXPERIMENTS)
@@ -33,16 +38,22 @@ export default function ActionTracker({
           actionTrackingId: action.trackingId,
           actionThemeTrackingId: action.theme.trackingId,
           co2PotentialInKg: action.assessment?.impact,
+          from: trackingContext.from,
+          displayMode: trackingContext.displayMode,
         })
       })
       .catch((error: unknown) =>
-        logger.error(toError(error), { scope: 'site.interaction.actionTracker' })
+        logger.error(toError(error), {
+          scope: 'site.interaction.actionTracker',
+        })
       )
   }, [
     action.trackingId,
     action.theme.trackingId,
     action.assessment?.impact,
     eventName,
+    trackingContext.from,
+    trackingContext.displayMode,
   ])
 
   return null

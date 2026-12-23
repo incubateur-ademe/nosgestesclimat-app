@@ -1,4 +1,5 @@
 import Trans from '@/components/translation/trans/TransServer'
+import type { ActionTrackingContext } from '@/utils/analytics/trackUniqueEvent'
 import type { AssessmentStatus } from '@nosgestesclimat/core/features/actions/services/get-personalized-actions-catalogue.service'
 import type {
   MaybePersonalizedAction,
@@ -9,6 +10,7 @@ interface Props {
   actions: MaybePersonalizedAction[]
   hasCommittedToActions: boolean
   assessmentStatus: AssessmentStatus
+  trackingContext: ActionTrackingContext
 }
 
 function hasChoice(
@@ -21,6 +23,7 @@ export default function ChosenActionsList({
   actions,
   hasCommittedToActions,
   assessmentStatus,
+  trackingContext,
 }: Props) {
   if (hasCommittedToActions) {
     const chosenActions = actions.filter((action) => hasChoice(action))
@@ -32,6 +35,7 @@ export default function ChosenActionsList({
             key={action.id}
             action={action}
             assessmentStatus={assessmentStatus}
+            trackingContext={trackingContext}
           />
         ))}
       </ul>

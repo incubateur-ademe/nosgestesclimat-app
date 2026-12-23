@@ -7,6 +7,7 @@ import Markdown from '@/design-system/utils/Markdown'
 import { formatFootprint } from '@/helpers/formatters/formatFootprint'
 import type { Locale } from '@/i18nConfig'
 import type { Theme } from '@/types/themes'
+import type { ActionTrackingContext } from '@/utils/analytics/trackUniqueEvent'
 import type { MaybePersonalizedAction } from '@nosgestesclimat/core/features/actions/types/action'
 import { cn } from 'cn'
 import { ActionMedia } from './ActionMedia'
@@ -22,6 +23,8 @@ interface Props {
   otherThemeActions: MaybePersonalizedAction[]
   locale: Locale
   from?: ActionFrom
+  /** Where and how the action is displayed, for tracking attribution */
+  trackingContext: ActionTrackingContext
   /** Rendered between the header and the sections, e.g. the commitment banner */
   afterHeader?: React.ReactNode
 }
@@ -34,6 +37,7 @@ export function ActionDetails({
   otherThemeActions,
   locale,
   from,
+  trackingContext,
   afterHeader,
 }: Props) {
   const themeClasses = classNames[action.theme.key]
@@ -48,7 +52,11 @@ export function ActionDetails({
 
   return (
     <>
-      <ActionTracker eventName="consulted" action={action} />
+      <ActionTracker
+        eventName="consulted"
+        action={action}
+        trackingContext={trackingContext}
+      />
       <header
         className={cn('mb-10 rounded-2xl border p-5', themeClasses.header)}>
         <p
@@ -140,6 +148,7 @@ export function ActionDetails({
             actions={otherThemeActions}
             from={from}
             trackingSource="cross-sell"
+            trackingContext={trackingContext}
             className="md:col-span-full"
             title={
               <Trans i18nKey="actions.detailPage.sections.otherThemeActions.title">

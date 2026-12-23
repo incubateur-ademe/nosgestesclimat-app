@@ -12,6 +12,7 @@ import { useClientTranslation } from '@/hooks/useClientTranslation'
 import { useFeatureFlag } from '@/hooks/useFeatureFlag'
 import type { Locale } from '@/i18nConfig'
 import { trackEvent } from '@/utils/analytics/trackEvent'
+import type { ActionTrackingContext } from '@/utils/analytics/trackUniqueEvent'
 import type { FootprintSources } from '@nosgestesclimat/core/features/simulations/types/footprint-source'
 import { cn } from 'cn'
 import { useRef, useState, type CSSProperties } from 'react'
@@ -39,12 +40,14 @@ interface Props {
   /** Each shown action's card, rendered on the server, by action id */
   actionCards: ActionCards
   locale: Locale
+  trackingContext: ActionTrackingContext
 }
 
 export default function FootprintSourcesSection({
   footprintSources,
   actionCards,
   locale,
+  trackingContext,
 }: Props) {
   const { t } = useClientTranslation()
 
@@ -245,6 +248,7 @@ export default function FootprintSourcesSection({
                   entry={footprintSources.sources[index]}
                   locale={locale}
                   actionCards={actionCards}
+                  trackingContext={trackingContext}
                 />
               </FootprintSourceAccordionItem>
             </li>

@@ -68,6 +68,7 @@ export default async function FinPage({
         tendency={result.tendency ?? undefined}
         hasPreviousSimulation={result.tendency !== null}
         group={result.group ? getGroupDisplayInfo(result.group) : null}
+        trackingContext={{ from: 'result_page', displayMode: 'page' }}
       />
 
       <IframeDataShareModal

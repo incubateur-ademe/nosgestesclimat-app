@@ -15,7 +15,7 @@ export function ActionCommitmentBanner({ action }: Props) {
         buttonVariant="filled"
         className="w-full sm:w-72"
         action={action}
-        from="action_details_page"
+        trackingContext={{ from: 'action_details_page', displayMode: 'page' }}
       />
     </BottomBannerWithCTA>
   )

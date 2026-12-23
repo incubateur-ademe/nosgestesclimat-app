@@ -123,6 +123,7 @@ export default async function ActionPage({ params, searchParams }: Props) {
         otherThemeActions={otherThemeActions}
         locale={locale}
         from={from}
+        trackingContext={{ from: 'action_details_page', displayMode: 'page' }}
         afterHeader={<ActionCommitmentBanner action={action} />}
       />
     </div>

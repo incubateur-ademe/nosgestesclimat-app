@@ -3,8 +3,10 @@ import { trackEvent } from '@/utils/analytics/trackEvent'
 import { safeLocalStorage } from '@/utils/browser/safeLocalStorage'
 import posthog from 'posthog-js'
 
+const TRACKING_KEY_SEPARATOR = '_'
+
 export const getTrackingKey = (...keys: string[]): string => {
-  return `ngc_tracking_${keys.join('_')}`
+  return `ngc_tracking_${keys.join(TRACKING_KEY_SEPARATOR)}`
 }
 
 export const getIsEventTracked = (...keys: string[]): boolean => {
@@ -19,8 +21,39 @@ export const markAsEventTracked = (...keys: string[]): void => {
 
 export type ActionEventSource = 'cross-sell'
 
-export type ActionCommitFrom =
-  'action_details_modal' | 'action_details_page' | 'action_catalogue_page'
+/**
+ * The page where the event happened.
+ *
+ * Page path is ambiguous with Next.js route interception and parallel routes.
+ * Next.js uses the detail page path when detail page is displayed within a
+ * dialog.
+ *
+ * Also used to deduplicate events so that events are triggered at least once per page.
+ */
+export type ActionEventFromPage =
+  | 'result_page'
+  | 'actions_catalogue_page'
+  | 'action_details_page'
+  | 'action_plan_page'
+
+/**
+ * How the action was displayed
+ *
+ * `modal` e.g. a dialog or a drawer
+ * `page` a list item or a full page
+ */
+export type ActionDisplayMode = 'modal' | 'page'
+
+/**
+ * Where and how an action is displayed, for event attribution.
+ *
+ * Declared by page-level components and passed down as a single prop, so
+ * shared components never hardcode page-specific values.
+ */
+export interface ActionTrackingContext {
+  from: ActionEventFromPage
+  displayMode: ActionDisplayMode
+}
 
 export const captureUniqueSessionActionEvent = ({
   actionTrackingId,
@@ -28,6 +61,7 @@ export const captureUniqueSessionActionEvent = ({
   co2PotentialInKg,
   eventName,
   from,
+  displayMode,
 }: {
   actionTrackingId: string
   actionThemeTrackingId: string
@@ -37,15 +71,23 @@ export const captureUniqueSessionActionEvent = ({
     | 'action consulted'
     | 'action committed'
     | 'action abandonned'
-  from?: ActionCommitFrom
+  from: ActionEventFromPage
+  displayMode: ActionDisplayMode
 }) => {
   // We deduplicate all action events, only one is processed per session
   const sessionId =
     APP_ENV === 'development' ? 'dev_session_id' : posthog.get_session_id()
 
-  const eventNameKey = eventName.replace(' ', '_')
+  // Event triggered maximum once per each item of the key
+  const eventNameKey = [
+    eventName.replace(' ', '_'),
+    actionTrackingId,
+    sessionId,
+    from,
+    displayMode,
+  ].join(TRACKING_KEY_SEPARATOR)
 
-  if (!getIsEventTracked(eventNameKey, actionTrackingId, sessionId)) {
+  if (!getIsEventTracked(eventNameKey)) {
     trackEvent({
       eventName,
       properties: {
@@ -53,9 +95,10 @@ export const captureUniqueSessionActionEvent = ({
         action_theme: actionThemeTrackingId,
         co2_potential_kg: co2PotentialInKg,
         from,
+        display_mode: displayMode,
       },
     })
 
-    markAsEventTracked(eventNameKey, actionTrackingId, sessionId)
+    markAsEventTracked(eventNameKey)
   }
 }
