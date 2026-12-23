@@ -189,6 +189,14 @@ export default {
           '0%': { opacity: '0', transform: 'translateY(20px)' },
           '100%': { opacity: '1', transform: 'translateY(0)' },
         },
+        'drawer-in-bottom': {
+          '0%': { transform: 'translateY(100%)' },
+          '100%': { transform: 'translateY(0)' },
+        },
+        'drawer-in-right': {
+          '0%': { transform: 'translateX(100%)' },
+          '100%': { transform: 'translateX(0)' },
+        },
         'fade-in-slide-from-top': {
           '0%': { opacity: '0', transform: 'translateY(-10px)' },
           '100%': { opacity: '1', transform: 'translateY(0)' },
@@ -266,6 +274,8 @@ export default {
         'bar-grow-horizontal': 'bar-grow-horizontal 0.8s ease-out forwards',
         'slide-in-from-bottom':
           'slide-in-from-bottom 0.4s cubic-bezier(0.25, 0.1, 0.25, 1) forwards',
+        'drawer-in-bottom': 'drawer-in-bottom 0.3s ease-out',
+        'drawer-in-right': 'drawer-in-right 0.3s ease-out',
         'fade-in-slide-from-top':
           'fade-in-slide-from-top 0.3s ease-out forwards',
         'button-lift':

@@ -2,7 +2,10 @@ import ArrowNarrowRightIcon from '@/components/icons/ArrowNarrowRightIcon'
 import Link from '@/components/Link'
 import { getActionHref } from '@/helpers/actions/getActionHref'
 import type { Theme } from '@/types/themes'
-import type { ActionEventSource } from '@/utils/analytics/trackUniqueEvent'
+import type {
+  ActionEventSource,
+  ActionTrackingContext,
+} from '@/utils/analytics/trackUniqueEvent'
 import type { AssessmentStatus } from '@nosgestesclimat/core/features/actions/services/get-personalized-actions-catalogue.service'
 import type { MaybePersonalizedAction } from '@nosgestesclimat/core/features/actions/types/action'
 import { cn } from 'cn'
@@ -33,6 +36,7 @@ export interface ActionCardProps extends React.ComponentPropsWithoutRef<'article
   rank?: number
   from?: ActionFrom
   source?: ActionEventSource
+  trackingContext: ActionTrackingContext
 }
 
 export default async function ActionCard({
@@ -43,6 +47,7 @@ export default async function ActionCard({
   rank,
   from,
   source,
+  trackingContext,
   ...props
 }: ActionCardProps) {
   const rankEmoji = rankToEmoji(rank)
@@ -64,7 +69,11 @@ export default async function ActionCard({
         className
       )}>
       {source !== 'cross-sell' ? (
-        <ActionTracker eventName="displayed" action={action} />
+        <ActionTracker
+          eventName="displayed"
+          action={action}
+          trackingContext={trackingContext}
+        />
       ) : null}
 
       <div className="flex grow flex-col gap-2 p-2">
@@ -104,6 +113,7 @@ export default async function ActionCard({
 
       <Link
         href={href}
+        data-action-slug={action.slug}
         className={cn(
           'focus-visible:inset-ring-primary-700 absolute -inset-px -top-2 z-10 rounded-lg',
           styles.actionLink
@@ -120,7 +130,11 @@ export default async function ActionCard({
 
       {action.assessment && (
         <div className="z-20 border-t border-slate-100 p-2">
-          <CommitToActionButton className="w-full md:w-full" action={action} />
+          <CommitToActionButton
+            className="w-full md:w-full"
+            action={action}
+            trackingContext={trackingContext}
+          />
         </div>
       )}
     </article>

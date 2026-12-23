@@ -1,6 +1,7 @@
 import ButtonLinkServer from '@/design-system/buttons/ButtonLinkServer'
 import Link from '@/design-system/links/Link'
 import { getActionHref } from '@/helpers/actions/getActionHref'
+import type { ActionTrackingContext } from '@/utils/analytics/trackUniqueEvent'
 import type { MaybePersonalizedAction } from '@nosgestesclimat/core/features/actions/types/action'
 import { cn } from 'cn'
 import ArrowNarrowRightIcon from '../icons/ArrowNarrowRightIcon'
@@ -17,6 +18,7 @@ export interface HighlightedActionCardProps extends React.ComponentPropsWithoutR
   rank?: number
   from?: ActionFrom
   actionCatalogueContext: ActionCatalogueContext
+  trackingContext: ActionTrackingContext
 }
 
 export default async function HighlightedActionCard({
@@ -26,6 +28,7 @@ export default async function HighlightedActionCard({
   rank,
   from,
   actionCatalogueContext,
+  trackingContext,
   ...props
 }: HighlightedActionCardProps) {
   const classes = classesByTheme[action.theme.key]
@@ -45,7 +48,11 @@ export default async function HighlightedActionCard({
         classes.card,
         className
       )}>
-      <ActionTracker eventName="displayed" action={action} />
+      <ActionTracker
+        eventName="displayed"
+        action={action}
+        trackingContext={trackingContext}
+      />
 
       <RankTag rank={rank} />
 
@@ -54,6 +61,7 @@ export default async function HighlightedActionCard({
           <h3 className="mb-0 text-base/snug font-bold">
             <Link
               href={href}
+              data-action-slug={action.slug}
               prefetch={true}
               className="text-inherit no-underline hover:underline">
               {action.title}
@@ -78,6 +86,7 @@ export default async function HighlightedActionCard({
         <div className="flex flex-row flex-wrap items-stretch gap-3 pt-1">
           <ButtonLinkServer
             href={href}
+            data-action-slug={action.slug}
             prefetch={true}
             size="sm"
             className="h-12 gap-2 px-6">
@@ -91,7 +100,11 @@ export default async function HighlightedActionCard({
           </ButtonLinkServer>
 
           {action.assessment && (
-            <CommitToActionButton action={action} className="md:w-auto" />
+            <CommitToActionButton
+              action={action}
+              className="md:w-auto"
+              trackingContext={trackingContext}
+            />
           )}
         </div>
       </div>

@@ -1,6 +1,9 @@
 import Carousel from '@/design-system/carousel/Carousel'
 import type { Theme } from '@/types/themes'
-import type { ActionEventSource } from '@/utils/analytics/trackUniqueEvent'
+import type {
+  ActionEventSource,
+  ActionTrackingContext,
+} from '@/utils/analytics/trackUniqueEvent'
 import type { AssessmentStatus } from '@nosgestesclimat/core/features/actions/services/get-personalized-actions-catalogue.service'
 import type { MaybePersonalizedAction } from '@nosgestesclimat/core/features/actions/types/action'
 import { cn } from 'cn'
@@ -17,6 +20,7 @@ interface Props {
   assessmentStatus?: AssessmentStatus | null
   from?: ActionFrom
   trackingSource?: ActionEventSource
+  trackingContext: ActionTrackingContext
   /** Defaults to the theme title */
   title?: React.ReactNode
   /** Defaults to the number of actions in the section */
@@ -28,6 +32,7 @@ export default function ThemeSection({
   theme,
   actions,
   trackingSource,
+  trackingContext,
   title,
   description,
   className,
@@ -74,6 +79,7 @@ export default function ThemeSection({
             className="h-full"
             source={trackingSource}
             from={from}
+            trackingContext={trackingContext}
           />
         ))}
       </Carousel>

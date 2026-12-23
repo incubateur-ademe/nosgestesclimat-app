@@ -2,7 +2,10 @@
 
 import { useClientTranslation } from '@/hooks/useClientTranslation'
 import type { Locale } from '@/i18nConfig'
-import { captureUniqueSessionActionEvent } from '@/utils/analytics/trackUniqueEvent'
+import {
+  captureUniqueSessionActionEvent,
+  type ActionTrackingContext,
+} from '@/utils/analytics/trackUniqueEvent'
 import type { PersonalizedAction } from '@nosgestesclimat/core/features/actions/types/action'
 import type { FootprintSources } from '@nosgestesclimat/core/features/simulations/types/footprint-source'
 import { cn } from 'cn'
@@ -20,6 +23,7 @@ interface Props {
   entry: FootprintSourceEntry
   locale: Locale
   actionCards: ActionCards
+  trackingContext: ActionTrackingContext
 }
 
 /** An opened footprint source: two columns on desktop, stacked on mobile */
@@ -27,11 +31,16 @@ export default function FootprintSourceDetail({
   entry,
   locale,
   actionCards,
+  trackingContext,
 }: Props) {
   return (
     <div className="grid gap-3 md:grid-cols-2 md:gap-6">
       <ImpactColumn entry={entry} locale={locale} />
-      <SolutionsColumn entry={entry} actionCards={actionCards} />
+      <SolutionsColumn
+        entry={entry}
+        actionCards={actionCards}
+        trackingContext={trackingContext}
+      />
     </div>
   )
 }
@@ -98,9 +107,11 @@ const DEFAULT_ACTIONS_COUNT = 2
 function SolutionsColumn({
   entry: { source, actions, introText },
   actionCards,
+  trackingContext,
 }: {
   entry: FootprintSourceEntry
   actionCards: ActionCards
+  trackingContext: ActionTrackingContext
 }) {
   const { t } = useClientTranslation()
 
@@ -135,7 +146,10 @@ function SolutionsColumn({
           className="flex flex-col gap-4">
           {shownActions.map((action) => (
             <li key={action.id}>
-              <ActionDisplayedTracker action={action} />
+              <ActionDisplayedTracker
+                action={action}
+                trackingContext={trackingContext}
+              />
               {actionCards[action.id]}
             </li>
           ))}
@@ -213,7 +227,13 @@ function ColumnTitle({
  * Sends `action displayed` once the card is rendered, without waiting for the
  * action pages experiments, which don't run on the results page.
  */
-function ActionDisplayedTracker({ action }: { action: PersonalizedAction }) {
+function ActionDisplayedTracker({
+  action,
+  trackingContext,
+}: {
+  action: PersonalizedAction
+  trackingContext: ActionTrackingContext
+}) {
   const {
     trackingId,
     theme: { trackingId: themeTrackingId },
@@ -226,8 +246,16 @@ function ActionDisplayedTracker({ action }: { action: PersonalizedAction }) {
       actionTrackingId: trackingId,
       actionThemeTrackingId: themeTrackingId,
       co2PotentialInKg: impact,
+      from: trackingContext.from,
+      displayMode: trackingContext.displayMode,
     })
-  }, [trackingId, themeTrackingId, impact])
+  }, [
+    trackingId,
+    themeTrackingId,
+    impact,
+    trackingContext.from,
+    trackingContext.displayMode,
+  ])
 
   return null
 }

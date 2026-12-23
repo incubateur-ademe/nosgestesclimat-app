@@ -1,3 +1,4 @@
+import type { ActionTrackingContext } from '@/utils/analytics/trackUniqueEvent'
 import type { MaybePersonalizedAction } from '@nosgestesclimat/core/features/actions/types/action'
 import { cn } from 'cn'
 import { useId } from 'react'
@@ -9,6 +10,7 @@ interface HighestImpactActionsSectionProps extends React.ComponentPropsWithoutRe
   actions: MaybePersonalizedAction[]
   from?: ActionFrom
   actionCatalogueContext: ActionCatalogueContext
+  trackingContext: ActionTrackingContext
 }
 
 export default function HighestImpactActionsSection({
@@ -16,6 +18,7 @@ export default function HighestImpactActionsSection({
   className,
   from,
   actionCatalogueContext,
+  trackingContext,
   ...props
 }: HighestImpactActionsSectionProps) {
   const headingId = useId()
@@ -24,9 +27,7 @@ export default function HighestImpactActionsSection({
       {...props}
       aria-labelledby={headingId}
       className={cn('flex flex-col gap-7', className)}>
-      <h2
-        id={headingId}
-        className="mb-0 text-lg leading-tight font-bold">
+      <h2 id={headingId} className="mb-0 text-lg leading-tight font-bold">
         <Trans i18nKey="actions.components.highestImpactActionsSection.testWhiteBackground.title">
           Vos 3 actions clés
         </Trans>
@@ -40,6 +41,7 @@ export default function HighestImpactActionsSection({
               rank={index + 1}
               from={from}
               actionCatalogueContext={actionCatalogueContext}
+              trackingContext={trackingContext}
             />
           </li>
         ))}

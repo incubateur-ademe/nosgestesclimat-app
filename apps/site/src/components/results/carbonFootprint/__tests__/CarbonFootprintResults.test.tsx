@@ -41,6 +41,7 @@ describe('CarbonFootprintResults', () => {
         computedResults={computedResults}
         footprintSources={null}
         locale="fr"
+        trackingContext={{ from: 'result_page', displayMode: 'page' }}
       />
     )
 
@@ -57,6 +58,7 @@ describe('CarbonFootprintResults', () => {
         footprintSources={null}
         locale="fr"
         group={group}
+        trackingContext={{ from: 'result_page', displayMode: 'page' }}
       />
     )
 

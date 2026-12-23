@@ -8,15 +8,23 @@ import {
   TooltipTrigger,
 } from '@/design-system/shadcn/tooltip'
 import { useClientTranslation } from '@/hooks/useClientTranslation'
+import type { ActionTrackingContext } from '@/utils/analytics/trackUniqueEvent'
 import type { PersonalizedAction } from '@nosgestesclimat/core/features/actions/types/action'
 import { useActionCommitment } from '../../../highlightedActionCard/commitToActionButton/useActionCommitment'
 
 interface Props {
   action: PersonalizedAction
+  trackingContext: ActionTrackingContext
 }
 
-export default function AbandonCommitmentButton({ action }: Props) {
-  const { abandonActionCommitment, isPending } = useActionCommitment(action)
+export default function AbandonCommitmentButton({
+  action,
+  trackingContext,
+}: Props) {
+  const { abandonActionCommitment, isPending } = useActionCommitment(
+    action,
+    trackingContext
+  )
 
   const { t } = useClientTranslation()
 

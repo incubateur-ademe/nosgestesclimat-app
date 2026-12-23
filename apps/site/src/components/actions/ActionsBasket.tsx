@@ -1,3 +1,4 @@
+import type { ActionTrackingContext } from '@/utils/analytics/trackUniqueEvent'
 import type { AssessmentStatus } from '@nosgestesclimat/core/features/actions/services/get-personalized-actions-catalogue.service'
 import type {
   ActionPlan,
@@ -13,12 +14,14 @@ interface Props {
   actions: MaybePersonalizedAction[]
   plan: ActionPlan
   assessmentStatus: AssessmentStatus
+  trackingContext: ActionTrackingContext
 }
 
 export default function ActionsBasket({
   actions,
   plan,
   assessmentStatus,
+  trackingContext,
 }: Props) {
   const titleId = useId()
 
@@ -69,6 +72,7 @@ export default function ActionsBasket({
           actions={actions}
           hasCommittedToActions={hasCommittedToActions}
           assessmentStatus={assessmentStatus}
+          trackingContext={trackingContext}
         />
 
         <DesktopSaveSelectionButtonSection

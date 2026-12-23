@@ -76,6 +76,7 @@ export default async function DetailledResultsPage({
             ? getGroupDisplayInfo(simulationResult.group)
             : null
         }
+        trackingContext={{ from: 'result_page', displayMode: 'page' }}
       />
     </>
   )

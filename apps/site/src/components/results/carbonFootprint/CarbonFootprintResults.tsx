@@ -2,6 +2,7 @@ import HideInIframe from '@/components/layout/HideInIframe'
 import type { GroupDisplayInfo } from '@/helpers/server/model/utils/getGroupDisplayInfo'
 import type { Locale } from '@/i18nConfig'
 import type { ComputedResults } from '@/types/simulation'
+import type { ActionTrackingContext } from '@/utils/analytics/trackUniqueEvent'
 import type { Tendency } from '@nosgestesclimat/core/features/simulations/services/get-simulation-result.service'
 import type { FootprintSources } from '@nosgestesclimat/core/features/simulations/types/footprint-source'
 import Trans from '../../translation/trans/TransServer'
@@ -23,6 +24,7 @@ interface Props {
   tendency?: Tendency
   hasPreviousSimulation?: boolean
   group?: GroupDisplayInfo | null
+  trackingContext: ActionTrackingContext
 }
 
 export default function CarbonFootprintResults({
@@ -33,6 +35,7 @@ export default function CarbonFootprintResults({
   tendency,
   hasPreviousSimulation = false,
   group,
+  trackingContext,
 }: Props) {
   return (
     <>
@@ -47,6 +50,7 @@ export default function CarbonFootprintResults({
           footprintSources={footprintSources}
           actionCards={getActionCards(footprintSources)}
           locale={locale}
+          trackingContext={trackingContext}
         />
       ) : (
         <FootprintDetail

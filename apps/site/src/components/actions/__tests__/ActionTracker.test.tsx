@@ -58,7 +58,16 @@ describe('ActionTracker', () => {
   // an already-settled one. The readiness rules themselves are covered in
   // `experimentExposure.test.ts`.
   it('captures the event only once the experiment has been read, so it counts towards it', async () => {
-    render(<ActionTracker eventName="displayed" action={action} />)
+    render(
+      <ActionTracker
+        eventName="displayed"
+        action={action}
+        trackingContext={{
+          from: 'actions_catalogue_page',
+          displayMode: 'page',
+        }}
+      />
+    )
 
     expect(posthogMock.capture).not.toHaveBeenCalled()
 
@@ -85,6 +94,10 @@ describe('ActionTracker', () => {
       <ActionTracker
         eventName="displayed"
         action={{ ...action, trackingId: 'alimentation' }}
+        trackingContext={{
+          from: 'actions_catalogue_page',
+          displayMode: 'page',
+        }}
       />
     )
     loadFlags()

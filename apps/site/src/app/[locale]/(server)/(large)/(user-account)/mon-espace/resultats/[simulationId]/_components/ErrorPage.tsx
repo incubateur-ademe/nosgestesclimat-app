@@ -51,6 +51,7 @@ export default function ErrorPage({
           footprintSources={null}
           locale={locale as Locale}
           hideSaveBlock
+          trackingContext={{ from: 'result_page', displayMode: 'page' }}
         />
       </div>
     </>

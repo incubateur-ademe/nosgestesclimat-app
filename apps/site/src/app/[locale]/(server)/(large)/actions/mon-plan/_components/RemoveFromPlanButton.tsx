@@ -20,7 +20,10 @@ interface Props {
 export default function RemoveFromPlanButton({ action }: Props) {
   const { t } = useClientTranslation()
 
-  const { abandonActionCommitment, isPending } = useActionCommitment(action)
+  const { abandonActionCommitment, isPending } = useActionCommitment(action, {
+    from: 'action_plan_page',
+    displayMode: 'page',
+  })
 
   return (
     <Tooltip>

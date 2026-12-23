@@ -1,3 +1,4 @@
+import type { ActionTrackingContext } from '@/utils/analytics/trackUniqueEvent'
 import type { AssessmentStatus } from '@nosgestesclimat/core/features/actions/services/get-personalized-actions-catalogue.service'
 import type { PersonalizedAction } from '@nosgestesclimat/core/features/actions/types/action'
 import { ImpactTag } from '../../ImpactTag'
@@ -7,9 +8,14 @@ import AbandonCommitmentButton from './chosen-action/AbandonCommitmentButton'
 interface Props {
   action: PersonalizedAction
   assessmentStatus: AssessmentStatus
+  trackingContext: ActionTrackingContext
 }
 
-export default function ChosenAction({ action, assessmentStatus }: Props) {
+export default function ChosenAction({
+  action,
+  assessmentStatus,
+  trackingContext,
+}: Props) {
   return (
     <article className="flex items-start gap-1 rounded-lg border border-slate-200 bg-slate-50 p-2">
       <div className="flex-1">
@@ -28,7 +34,10 @@ export default function ChosenAction({ action, assessmentStatus }: Props) {
         </div>
       </div>
 
-      <AbandonCommitmentButton action={action} />
+      <AbandonCommitmentButton
+        action={action}
+        trackingContext={trackingContext}
+      />
     </article>
   )
 }
