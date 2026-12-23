@@ -274,6 +274,54 @@ describe('evaluateModelRule', () => {
     })
   })
 
+  // Regression test for the publicodes 1.10.4 bug: a rule with a nested
+  // context that redefines a rule by self-reference, evaluated cold via
+  // `{ valeur, contexte }`, collapses dependent values to 0. The default
+  // (carbon) metric is evaluated as a plain string, which is never affected.
+  it('evaluates a rule with a nested context self-reference correctly when cold, without a metric context', () => {
+    const engine = engineWith({
+      'footprint . item': {
+        public: 'oui',
+        valeur: 'footprint . item . count * footprint . durability . index',
+      },
+      'footprint . item . count': { public: 'oui', valeur: 3 },
+      'footprint . durability . index': {
+        public: 'oui',
+        valeur: 10,
+      },
+      'footprint . reasoned': {
+        public: 'oui',
+        // Nested context redefining `index` by self-reference, the pattern
+        // that triggered the publicodes 1.10.4 bug via `{ valeur, contexte }`.
+        valeur: 'footprint . item',
+        contexte: {
+          'footprint . durability . index':
+            'footprint . durability . index * 2',
+        },
+      },
+    })
+
+    // Cold evaluation: the first evaluation of the rule on this engine.
+    // Via `{ valeur, contexte: { métrique } }` this returned 0 (the bug);
+    // as a plain string it returns the correct value.
+    expect(
+      evaluate({
+        engine,
+        ruleName: 'footprint . reasoned',
+      })
+    ).toEqual({
+      success: true,
+      data: {
+        ...base,
+        name: 'footprint . reasoned',
+        metric: null,
+        missingVariables: [],
+        applicable: true,
+        value: 60,
+      },
+    })
+  })
+
   it('reports the missing variables with their weights', () => {
     const engine = engineWith({
       'footprint . total': {

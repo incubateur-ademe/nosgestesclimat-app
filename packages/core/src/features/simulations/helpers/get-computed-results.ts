@@ -23,10 +23,17 @@ const valueForMetric = ({
   ruleName: DottedName
   metric: ComputedResultsMetric
 }): number => {
-  const value = engine.evaluate({
-    valeur: ruleName,
-    contexte: { métrique: `'${metric}'` },
-  }).nodeValue
+  // The `{ valeur, contexte }` form triggers a publicodes 1.10.4 bug on rules
+  // with nested contexts and self-reference, evaluated cold. The default
+  // (carbon) metric needs no context — the model defaults to `'carbone'` — so
+  // it is evaluated as a plain string.
+  const value =
+    metric === 'eau'
+      ? engine.evaluate({
+          valeur: ruleName,
+          contexte: { métrique: "'eau'" },
+        }).nodeValue
+      : engine.evaluate(ruleName).nodeValue
 
   return typeof value === 'number' ? value : 0
 }
