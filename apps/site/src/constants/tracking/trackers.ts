@@ -23,6 +23,8 @@ interface PosthogProps {
   location?: string
   intent?: Intent
   inputMethod?: 'slider' | 'text'
+  dish?: string
+  checked?: boolean
 }
 
 // Form
@@ -55,6 +57,23 @@ export const captureClickSuggestion = ({
       question,
       answer: answer,
       suggestion: label,
+    },
+  }
+}
+
+export const captureClickPlatsDiet = ({
+  option,
+  checked,
+}: {
+  option: 'vegetarien' | 'vegetalien'
+  checked: boolean
+}) => {
+  return {
+    eventName: 'click plats diet option',
+    properties: {
+      question: 'alimentation . déjeuner et dîner . par semaine',
+      option,
+      checked,
     },
   }
 }
