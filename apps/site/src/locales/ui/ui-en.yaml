@@ -1737,8 +1737,14 @@ entries:
   actions.detailPage.404.description.lock: L'action que vous cherchez n'existe pas ou a été supprimée.
   actions.detailPage.impact.title: Max reduction on your footprint
   actions.detailPage.impact.title.lock: Réduction max sur votre empreinte
-  actions.detailPage.impact.value: <0>{{formattedValue}}</0> {{unit}} <4>CO2e</4>/ year
-  actions.detailPage.impact.value.lock: <0>{{formattedValue}}</0> {{unit}} CO<4>2</4>e / an
+  actions.detailPage.impact.upTo: Up to <1>{{formattedValue}} {{unit}} CO₂e/year</1> on your footprint
+  actions.detailPage.impact.upTo.lock: Jusqu’à <1>{{formattedValue}} {{unit}} CO₂e/an</1> sur votre empreinte
+  actions.detailPage.impact.lessThan: Less than <1>{{formattedValue}} {{unit}} CO₂e/year</1> on your footprint
+  actions.detailPage.impact.lessThan.lock: Moins de <1>{{formattedValue}} {{unit}} CO₂e/an</1> sur votre empreinte
+  actions.detailPage.commitmentBar.ariaLabel: Add this action to my plan
+  actions.detailPage.commitmentBar.ariaLabel.lock: Ajouter cette action à mon plan
+  actions.detailPage.commitmentBar.impact: <0>{{formattedValue}}</0> {{unit}} CO₂e / year
+  actions.detailPage.commitmentBar.impact.lock: <0>{{formattedValue}}</0> {{unit}} CO₂e / an
   actions.detailPage.sections.act: Taking action
   actions.detailPage.sections.act.lock: J'agis
   actions.detailPage.404.title: Action not found

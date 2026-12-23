@@ -8,6 +8,9 @@ import { ActionsCatalogue } from '../page-objects/actions-catalogue'
 
 /** A formatted footprint, whatever its value: « -0,7 tonne CO2e / an », « -0,1 t CO2e / an »… */
 const FOOTPRINT_VALUE = /\d+(,\d+)? (t|tonnes?|kg) CO2e \/ an/
+// The header's impact line: « Jusqu'à 1,2 t CO₂e/an sur votre empreinte »
+const HEADER_IMPACT =
+  /Jusqu.à -?\d+(,\d+)? (t|tonnes?|kg) CO₂e\/an sur votre empreinte/
 
 test.describe('Public actions catalogue', () => {
   // The visitor owns a completed simulation, assessed by the seed
@@ -69,12 +72,9 @@ test.describe('Public actions catalogue', () => {
       await expect(actionDetail.header()).toContainText(viande.theme.title)
       await expect(actionDetail.understandSection()).toBeVisible()
 
-      // Applicable, with a numeric impact: the impact block and the
-      // commitment banner are shown.
-      await expect(actionDetail.header()).toContainText(
-        'Réduction max sur votre empreinte'
-      )
-      await expect(actionDetail.header()).toContainText(FOOTPRINT_VALUE)
+      // Applicable, with a numeric impact: the impact line and the
+      // commitment bar are shown.
+      await expect(actionDetail.header()).toContainText(HEADER_IMPACT)
       await expect(actionDetail.commitmentButton()).toBeVisible()
 
       // The other applicable actions of the theme, most impactful first,

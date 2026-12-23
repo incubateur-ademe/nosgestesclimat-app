@@ -35,11 +35,9 @@ test.describe('Personalized action detail', () => {
       actionDetail.understandSection().getByRole('heading', { level: 3 })
     ).not.toBeEmpty()
 
-    // No « Réduction max sur votre empreinte » block. As it applies to me, I
-    // can still commit to it, and I haven't yet.
-    await expect(actionDetail.header()).not.toContainText(
-      'Réduction max sur votre empreinte'
-    )
+    // No « Jusqu'à … sur votre empreinte » line. As it applies to me, I can
+    // still commit to it, and I haven't yet.
+    await expect(actionDetail.header()).not.toContainText('sur votre empreinte')
     await expect(actionDetail.commitmentButton()).toBeVisible()
     await expect(actionsCatalogue.addedButton(page)).toHaveCount(0)
 
@@ -76,7 +74,7 @@ test.describe('Personalized action detail', () => {
 
     await actionDetail.commitmentButton().click()
 
-    // The banner's button reads « Ajouté », and the commitment is notified
+    // The bar's button reads « Ajouté », and the commitment is notified
     await expect(
       actionsCatalogue.toast("Ajouté à votre plan d'action").first()
     ).toBeVisible()
