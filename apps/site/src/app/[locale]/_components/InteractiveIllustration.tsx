@@ -12,7 +12,7 @@ export default function InteractiveIllustration() {
       <Image
         src="/_static/cms/empreinte_carbone_eau_objets_du_quotidien_72c0224fcc.svg"
         alt={t(
-          "Une fille tapant sur son ordinateur, entouré d'objets aux empreintes carbone et eau variées."
+          "Une fille tapant sur son ordinateur, entouré d'objets aux empreintes carbone variées."
         )}
         width={580}
         height={580}
@@ -29,7 +29,6 @@ export default function InteractiveIllustration() {
           )}
           itemKey="computer"
           carbonScore={4}
-          waterScore={4}
           shouldDefaultDisplayFloatingInfo={true}
         />
 
@@ -42,7 +41,6 @@ export default function InteractiveIllustration() {
           )}
           itemKey="shirt"
           carbonScore={3}
-          waterScore={5}
           floatingInfoOrientation="left"
         />
 
@@ -52,7 +50,6 @@ export default function InteractiveIllustration() {
           itemTitle={t('common.interactiveIllustration.item.coffee', 'Café')}
           itemKey="coffee"
           carbonScore={4}
-          waterScore={3}
         />
 
         {/* Car */}

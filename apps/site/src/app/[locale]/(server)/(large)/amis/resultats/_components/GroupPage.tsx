@@ -1,7 +1,6 @@
 import { getCachedRules } from '@/helpers/modelFetching/getCachedRules'
 import type { Simulation } from '@/helpers/server/model/simulations'
 import type { Locale } from '@/i18nConfig'
-import type { Metric } from '@/types/simulation'
 import { getLastCompletedSimulation } from '@/services/simulations/get-last-completed-simulation'
 import type { Group } from '@/types/groups'
 import type { AppUser } from '@nosgestesclimat/core/features/auth/types/user-session'
@@ -15,7 +14,6 @@ interface Props {
   locale: Locale
   user: AppUser
   userSimulation: Simulation
-  metric: Metric
 }
 
 export default async function GroupPage({
@@ -23,7 +21,6 @@ export default async function GroupPage({
   locale,
   user,
   userSimulation,
-  metric,
 }: Props) {
   const rules = await getCachedRules({ locale })
 
@@ -51,7 +48,6 @@ export default async function GroupPage({
       <GroupResults
         group={group}
         user={user}
-        metric={metric}
         rules={rules}
         computedResults={userSimulation.computedResults}
       />

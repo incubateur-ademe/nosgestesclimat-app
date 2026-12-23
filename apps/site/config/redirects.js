@@ -40,6 +40,16 @@ const redirects = [
     permanent: true,
   },
   {
+    source: '/fin/eau',
+    destination: '/fin',
+    permanent: true,
+  },
+  {
+    source: '/mon-espace/resultats/:simulationId/eau',
+    destination: '/mon-espace/resultats/:simulationId',
+    permanent: true,
+  },
+  {
     source: '/mon-espace/actions',
     destination: '/actions/mes-suggestions',
     permanent: true,
@@ -512,6 +522,11 @@ const redirects = [
     source: '/empreinte',
     destination: '/',
     permanent: true,
+  },
+  {
+    source: '/empreinte-eau',
+    destination: '/',
+    statusCode: 301,
   },
   {
     source: '/partenaire',

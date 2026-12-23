@@ -57,7 +57,6 @@ const STATIC_PATHS = [
   'diffuser',
   'documentation',
   'empreinte-carbone',
-  'empreinte-eau',
   'international',
   'mentions-legales',
   'mentions-legales-base-empreinte',

@@ -45,7 +45,7 @@ export default async function International() {
             <p className="mb-8">
               {t(
                 'international.description',
-                'Où que vous viviez, calculez votre empreinte carbone et eau personnelle en tenant compte des spécificités de votre pays.'
+                'Où que vous viviez, calculez votre empreinte carbone personnelle en tenant compte des spécificités de votre pays.'
               )}
             </p>
             <div>

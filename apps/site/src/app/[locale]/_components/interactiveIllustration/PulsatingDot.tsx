@@ -8,7 +8,6 @@ import FloatingInfo from './pulsatingDot/FloatingInfo'
 export default function PulsatingDot({
   className,
   carbonScore,
-  waterScore,
   itemTitle,
   itemKey,
   floatingInfoOrientation,
@@ -16,7 +15,6 @@ export default function PulsatingDot({
 }: {
   className?: string
   carbonScore?: number
-  waterScore?: number
   itemTitle: string
   itemKey: string
   floatingInfoOrientation?: 'left' | 'right'
@@ -54,13 +52,18 @@ export default function PulsatingDot({
     setIsHovered(false)
   }
 
+  const label = t(
+    'homePage.interactiveIllustration.itemTitle',
+    '{{itemTitle}} : empreinte carbone notée {{carbonScore}} sur 5',
+    { itemTitle, carbonScore }
+  )
+
   return (
     <div className={cn('absolute', className)}>
       {isHovered && (
         <FloatingInfo
           title={itemTitle}
           carbonScore={carbonScore}
-          waterScore={waterScore}
           orientation={floatingInfoOrientation}
           className="animate-fade-in top-0 left-0 motion-reduce:animate-none"
           key={`${itemKey}-floating-info`}
@@ -78,36 +81,8 @@ export default function PulsatingDot({
         onBlur={handleLeave}
         role="button"
         onTouchStart={handleEnter}
-        title={`${t(
-          'homePage.interactiveIllustration.itemTitle',
-          '{{itemTitle}} : empreinte carbone notée {{carbonScore}} sur 5',
-          { itemTitle, carbonScore }
-        )}${
-          waterScore
-            ? t(
-                'homePage.interactiveIllustration.waterScore',
-                ' et empreinte eau notée {{waterScore}} sur 5',
-                {
-                  waterScore,
-                }
-              )
-            : ''
-        }`}
-        aria-label={`${t(
-          'homePage.interactiveIllustration.itemTitle',
-          '{{itemTitle}} : empreinte carbone notée {{carbonScore}} sur 5',
-          { itemTitle, carbonScore }
-        )}${
-          waterScore
-            ? t(
-                'homePage.interactiveIllustration.waterScore',
-                ' et empreinte eau notée {{waterScore}} sur 5',
-                {
-                  waterScore,
-                }
-              )
-            : ''
-        }`}>
+        title={label}
+        aria-label={label}>
         <div
           className={cn(
             'bg-secondary-600 absolute inset-0 scale-[0.15] rounded-full transition-all duration-500',

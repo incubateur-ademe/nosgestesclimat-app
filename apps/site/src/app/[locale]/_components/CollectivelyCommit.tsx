@@ -17,7 +17,7 @@ export default function CollectivelyCommit() {
               pour relever les défis environnementaux. Notre mission est de{' '}
               <strong className="text-primary-600">sensibiliser</strong> et
               d’accompagner chacun, citoyens, entreprises et collectivités, à
-              mieux comprendre son empreinte écologique, carbone ou eau,{' '}
+              mieux comprendre son empreinte carbone,{' '}
               <strong className="text-primary-600">
                 identifier les gestes
               </strong>{' '}

@@ -150,7 +150,6 @@ entries:
   Nosgestesclimat.fr n'est pas affilié au site {{ parent }}.: Nosgestesclimat.fr n'est pas affilié au site {{ parent }}.
   Partage de vos résultats à {{ parent }} ?: Partage de vos résultats à {{ parent }} ?
   Découvrir le calculateur: Découvrir le calculateur
-  Empreinte: Empreinte
   'Je ne trouve pas réponse à ma question ': 'Je ne trouve pas réponse à ma question '
   Les nouveautés: Les nouveautés
   Annuler: Annuler
@@ -236,6 +235,7 @@ entries:
   collectivités: collectivités
   écoles: écoles
   Entreprises: Entreprises
+  'Entreprises, collectivités, associations, écoles ou festivals : <2>engagez votre organisation dans une démarche durable</2> avec un test collectif Nos Gestes Climat. Sensibilisez vos parties prenantes à l’empreinte carbone <6>grâce à nos outils clés en main</6>.': 'Entreprises, collectivités, associations, écoles ou festivals : <2>engagez votre organisation dans une démarche durable</2> avec un test collectif Nos Gestes Climat. Sensibilisez vos parties prenantes à l’empreinte carbone <6>grâce à nos outils clés en main</6>.'
   Explorez, analysez et téléchargez des données anonymisées pour faire des choix éclairés et améliorer continuellement votre démarche écologique. Avec nos exports sur mesure, partagez vos réussites et vos challenges avec vos équipes et parties prenantes pour une stratégie de durabilité unifiée.: Explorez, analysez et téléchargez des données anonymisées pour faire des choix éclairés et améliorer continuellement votre démarche écologique. Avec nos exports sur mesure, partagez vos réussites et vos challenges avec vos équipes et parties prenantes pour une stratégie de durabilité unifiée.
   festivals: festivals
   Intégrez Nos Gestes Climat directement à vos services: Intégrez Nos Gestes Climat directement à vos services
@@ -255,6 +255,7 @@ entries:
   Sur cette documentation, vous avez accès en toute transparence à l'ensemble des variables du calcul. À lire tranquillement au coin du feu.: Sur cette documentation, vous avez accès en toute transparence à l'ensemble des variables du calcul. À lire tranquillement au coin du feu.
   Un femme lisant le journal au coin du feu avec un chien assoupi.: Un femme lisant le journal au coin du feu avec un chien assoupi.
   Une femme préparant un bon petit plat.: Une femme préparant un bon petit plat.
+  Une fille tapant sur son ordinateur, entouré d'objets aux empreintes carbone variées.: Une fille tapant sur son ordinateur, entouré d'objets aux empreintes carbone variées.
   à la moyenne du groupe: à la moyenne du groupe
   Levez la main, on répond à vos questions !: Levez la main, on répond à vos questions !
   moins: moins
@@ -271,16 +272,10 @@ entries:
   Rien à l'horizon ! <1></1>La page recherchée n'existe pas.: Rien à l'horizon ! <1></1>La page recherchée n'existe pas.
   Un bonhomme se demandant où il est: Un bonhomme se demandant où il est
   Vos informations ont bien été mises à jour.: Vos informations ont bien été mises à jour.
-  L’eau est une ressource planétaire précieuse. Comme le climat, <2>le cycle de l’eau est fortement impacté par les activités humaines.</2> Nous avons fait le choix d’ajouter l'empreinte eau à notre modèle de calcul afin de vous apporter des éléments de compréhension de cet impact.: L’eau est une ressource planétaire précieuse. Comme le climat, <2>le cycle de l’eau est fortement impacté par les activités humaines.</2> Nous avons fait le choix d’ajouter l'empreinte eau à notre modèle de calcul afin de vous apporter des éléments de compréhension de cet impact.
-  Les 3 réflexes à adopter pour une garde-robe économe en eau: Les 3 réflexes à adopter pour une garde-robe économe en eau
-  d'eau par jour: d'eau par jour
   de CO₂e par an: de CO₂e par an
   Liste des questions: Liste des questions
   '{{name}}, supprimer cette participation': '{{name}}, supprimer cette participation'
   Supprimer ce participant ? Cette opération est définitive.: Supprimer ce participant ? Cette opération est définitive.
-  Carbone: Carbone
-  Eau: Eau
-  Voici un aperçu du classement des participants en fonction de leur empreinte eau. Cette fonctionnalité est encore en cours de développement.: Voici un aperçu du classement des participants en fonction de leur empreinte eau. Cette fonctionnalité est encore en cours de développement.
   Oups ! Une erreur est survenue: Oups ! Une erreur est survenue
   Une erreur s'est produite ; veuillez recharger la page ou réessayer plus tard.: Une erreur s'est produite ; veuillez recharger la page ou réessayer plus tard.
   litres: litres
@@ -291,81 +286,46 @@ entries:
   La catégorie {{title}} représente {{formattedValue}} tonnes de CO₂e.: La catégorie {{title}} représente {{formattedValue}} tonnes de CO₂e.
   Vous souhaitez illustrer une quantité de CO₂e et diffuser les bons ordres de grandeur à votre communauté ? Le Comparateur carbone de l’ADEME est l’outil qu’il vous faut !: Vous souhaitez illustrer une quantité de CO₂e et diffuser les bons ordres de grandeur à votre communauté ? Le Comparateur carbone de l’ADEME est l’outil qu’il vous faut !
   CO₂e / an: CO₂e / an
+  Calculateur d’empreinte carbone - Nos Gestes Climat: Calculateur d’empreinte carbone - Nos Gestes Climat
   En cours: En cours
   organisations.accueil.titre: Nos Gestes Climat pour les organisations et les animateurs
-  / jour: / jour
   / an: / an
-  Comment calculer l’empreinte eau ?: Comment calculer l’empreinte eau ?
   Comprendre pour agir: Comprendre pour agir
-  Considérable, non ?: Considérable, non ?
-  De l’eau se cache derrière toutes nos consommations, dans des proportions que nous ne soupçonnons pas toujours !: De l’eau se cache derrière toutes nos consommations, dans des proportions que nous ne soupçonnons pas toujours !
-  'Il existe plusieurs distinctions, qui permettent de valoriser les différences qualitatives d’impact de l’humain sur le cycle de l’eau. La couleur de l’eau en est une majeure :': 'Il existe plusieurs distinctions, qui permettent de valoriser les différences qualitatives d’impact de l’humain sur le cycle de l’eau. La couleur de l’eau en est une majeure :'
-  Il faut 75 litres d’eau pour produire un oeuf.: Il faut 75 litres d’eau pour produire un oeuf.
-  Impressionnant, non ?: Impressionnant, non ?
-  "L'empreinte eau : pourquoi et comment avons-nous travaillé": "L'empreinte eau : pourquoi et comment avons-nous travaillé"
-  Le lexique pour tout comprendre à l'empreinte eau: Le lexique pour tout comprendre à l'empreinte eau
-  Lire l'article sur le lexique pour tout comprendre à l'empreinte eau, nouvelle page: Lire l'article sur le lexique pour tout comprendre à l'empreinte eau, nouvelle page
+  Comprendre votre empreinte carbone: Comprendre votre empreinte carbone
   Lire la suite: Lire la suite
-  'Pour aller plus loin : <2>Le lexique pour tout comprendre à l’empreinte eau</2>': 'Pour aller plus loin : <2>Le lexique pour tout comprendre à l’empreinte eau</2>'
   Passer le test: Passer le test
-  Pourquoi l'eau domestique n'est-elle pas incluse dans l'empreinte eau ?: Pourquoi l'eau domestique n'est-elle pas incluse dans l'empreinte eau ?
-  Qu'est-ce que l'eau verte, l'eau bleue et l'eau grise ?: Qu'est-ce que l'eau verte, l'eau bleue et l'eau grise ?
-  Quelle est l'empreinte eau moyenne d'un habitant français ?: Quelle est l'empreinte eau moyenne d'un habitant français ?
-  Quels sont les exemples d'empreinte eau de certains produits ?: Quels sont les exemples d'empreinte eau de certains produits ?
-  Sur le site Nos Gestes Climat, le calcul de l'empreinte eau se fait simultanément avec le calcul de l'empreinte carbone.: Sur le site Nos Gestes Climat, le calcul de l'empreinte eau se fait simultanément avec le calcul de l'empreinte carbone.
-  Vos questions sur l'empreinte eau: Vos questions sur l'empreinte eau
-  Calculez votre <2>empreinte eau</2> et découvrez <5>les litres qui se cachent</5> dans votre consommation du quotidien.: Calculez votre <2>empreinte eau</2> et découvrez <5>les litres qui se cachent</5> dans votre consommation du quotidien.
-  '<0>Un hamburger de bœuf</0> : environ 380 litres d’eau ;': '<0>Un hamburger de bœuf</0> : environ 380 litres d’eau ;'
-  '<0>Un jean</0> : environ 30 000 litres d’eau, principalement pour la culture du coton ;': '<0>Un jean</0> : environ 30 000 litres d’eau, principalement pour la culture du coton ;'
-  '<0>Un kilo de pommes de terre</0> : 330 litres d’eau ;': '<0>Un kilo de pommes de terre</0> : 330 litres d’eau ;'
-  '<0>Un kilo de riz</0> : 14 000 litres d’eau ;': '<0>Un kilo de riz</0> : 14 000 litres d’eau ;'
-  '<0>Un litre de lait</0> : environ 330 litres d’eau ;': '<0>Un litre de lait</0> : environ 330 litres d’eau ;'
-  '<0>Un œuf</0> : 75 litres d’eau ;': '<0>Un œuf</0> : 75 litres d’eau ;'
-  '<0>Une baguette de pain</0> : 40 litres d’eau.': '<0>Une baguette de pain</0> : 40 litres d’eau.'
-  '<0>Une tablette de chocolat (150g)</0> : 235 litres d’eau ;': '<0>Une tablette de chocolat (150g)</0> : 235 litres d’eau ;'
-  '<0>Une tasse de café</0> : 64 litres d’eau, de la culture à la transformation ;': '<0>Une tasse de café</0> : 64 litres d’eau, de la culture à la transformation ;'
   '{categoryName}': '{categoryName}'
-  Vêtements: Vêtements
   '{gesture}': '{gesture}'
   Cuisiner avec des produits locaux et de saison: Cuisiner avec des produits locaux et de saison
   Opter pour des vêtements durables: Opter pour des vêtements durables
   Préférer l'eau du robinet: Préférer l'eau du robinet
   Privilégier les produits d'occasion: Privilégier les produits d'occasion
   Réduire la consommation de viande: Réduire la consommation de viande
-  Empreinte eau: Empreinte eau
   <0>2 millions de personnes</0> ont déjà calculé leur empreinte !: <0>2 millions de personnes</0> ont déjà calculé leur empreinte !
   <0>L’empreinte carbone</0> représente la quantité de gaz à effet de serre émise par les activités humaines. Le calculateur d’empreinte carbone aide à <4>repérer les usages</4> qui contribuent le plus au changement climatique et à <8>choisir les actions</8> les plus efficaces pour réduire son impact.: <0>L’empreinte carbone</0> représente la quantité de gaz à effet de serre émise par les activités humaines. Le calculateur d’empreinte carbone aide à <4>repérer les usages</4> qui contribuent le plus au changement climatique et à <8>choisir les actions</8> les plus efficaces pour réduire son impact.
-  <0>L’empreinte eau</0> mesure la quantité totale d’eau utilisée pour produire les biens et services que nous consommons. Contrairement à l’eau domestique, <4>elle inclut l’eau invisible</4> nécessaire pour cultiver nos aliments, fabriquer nos vêtements et produire de l’énergie.: <0>L’empreinte eau</0> mesure la quantité totale d’eau utilisée pour produire les biens et services que nous consommons. Contrairement à l’eau domestique, <4>elle inclut l’eau invisible</4> nécessaire pour cultiver nos aliments, fabriquer nos vêtements et produire de l’énergie.
   Accélérons l’impact collectif avec Nos Gestes Climat !: Accélérons l’impact collectif avec Nos Gestes Climat !
   Basé sur les données de l’ADEME: Basé sur les données de l’ADEME
   CO₂e: CO₂e
   Connaissez-vous votre empreinte écologique ?: Connaissez-vous votre empreinte écologique ?
-  Considérable, non ?: Considérable, non ?
   Créer un groupe: Créer un groupe
   Découvrir la documentation: Découvrir la documentation
   Décryptez les défis environnementaux: Décryptez les défis environnementaux
   Défiez votre entourage: Défiez votre entourage
   Empreinte carbone: Empreinte carbone
   En savoir plus sur l'empreinte carbone: En savoir plus sur l'empreinte carbone
-  En savoir plus sur l'empreinte eau: En savoir plus sur l'empreinte eau
   Et la vôtre ?: Et la vôtre ?
   Impressionnant, non ?: Impressionnant, non ?
-  L'empreinte carbone: L'empreinte carbone
-  L'empreinte eau: L'empreinte eau
-  L'empreinte eau moyenne d'un français se compte <2>milliers de litres par jour</2>.: L'empreinte eau moyenne d'un français se compte <2>milliers de litres par jour</2>.
-  La production d'un jean nécessite près de <2>30 000 litres d'eau</2>.: La production d'un jean nécessite près de <2>30 000 litres d'eau</2>.
   Les lignes de code, les données et même une grande partie des réflexions méthodologiques derrière le calculateur sont toutes <2>accessibles</2>, ce qui permet à qui veut de <5>contribuer et améliorer l’outil</5>.: Les lignes de code, les données et même une grande partie des réflexions méthodologiques derrière le calculateur sont toutes <2>accessibles</2>, ce qui permet à qui veut de <5>contribuer et améliorer l’outil</5>.
   Mobilisez votre entourage pour la planète !: Mobilisez votre entourage pour la planète !
   S’engager collectivement autour des enjeux du climat: S’engager collectivement autour des enjeux du climat
   'Transports : les modes à fuir, ceux à chérir': 'Transports : les modes à fuir, ceux à chérir'
   Un aller-retour Paris-Athènes en avion représente <2>800 kg de CO2e</2>.: Un aller-retour Paris-Athènes en avion représente <2>800 kg de CO2e</2>.
-  Un calculateur, deux empreintes: Un calculateur, deux empreintes
   Un modèle de calcul fiable: Un modèle de calcul fiable
   Voir les nouveautés: Voir les nouveautés
   À l’échelle nationale, la France s’est fixée pour objectif d’atteindre la neutralité carbone d’ici 2050, ce qui implique de réduire drastiquement les émissions dans tous les secteurs.: À l’échelle nationale, la France s’est fixée pour objectif d’atteindre la neutralité carbone d’ici 2050, ce qui implique de réduire drastiquement les émissions dans tous les secteurs.
   Calculer son empreinte carbone: Calculer son empreinte carbone
   'Calculer son empreinte carbone consiste à additionner l’ensemble des gaz à effet de serre émis par ses activités quotidiennes, en tenant compte de plusieurs facteurs comme les déplacements, l’alimentation, le logement et la consommation de biens et services. ': 'Calculer son empreinte carbone consiste à additionner l’ensemble des gaz à effet de serre émis par ses activités quotidiennes, en tenant compte de plusieurs facteurs comme les déplacements, l’alimentation, le logement et la consommation de biens et services. '
-  Ces deux indicateurs permettent de mieux comprendre l’impact environnemental de vos choix pour agir de manière plus responsable.: Ces deux indicateurs permettent de mieux comprendre l’impact environnemental de vos choix pour agir de manière plus responsable.
+  Calculez votre <2>empreinte carbone</2> en <6>seulement 10 minutes</6>.: Calculez votre <2>empreinte carbone</2> en <6>seulement 10 minutes</6>.
   'Ces émissions bouleversent le climat, contribuant au réchauffement global et à ses conséquences dévastatrices : montée du niveau des océans, multiplication des catastrophes naturelles et extinction d’une partie du vivant.': 'Ces émissions bouleversent le climat, contribuant au réchauffement global et à ses conséquences dévastatrices : montée du niveau des océans, multiplication des catastrophes naturelles et extinction d’une partie du vivant.'
   Comment calculer son empreinte carbone ?: Comment calculer son empreinte carbone ?
   Comment définir l'empreinte carbone ?: Comment définir l'empreinte carbone ?
@@ -384,7 +344,6 @@ entries:
   Le carbone est un élément chimique nécessaire à la vie sur Terre. Il se trouve dans les végétaux, dans le sol, dans les océans et dans l’atmosphère principalement sous forme de dioxyde de carbone (CO2e).: Le carbone est un élément chimique nécessaire à la vie sur Terre. Il se trouve dans les végétaux, dans le sol, dans les océans et dans l’atmosphère principalement sous forme de dioxyde de carbone (CO2e).
   'Le carbone, CO2e, est le principal gaz à effet de serre, mais il y en a d’autres : méthane, protoxyde d’azote par exemple. C’est pourquoi on parle “d’équivalent carbone”.': 'Le carbone, CO2e, est le principal gaz à effet de serre, mais il y en a d’autres : méthane, protoxyde d’azote par exemple. C’est pourquoi on parle “d’équivalent carbone”.'
   Le consensus scientifique est formel, <2>cette augmentation est directement liée aux activités humaines</2>. Il est temps de réduire ou de remplacer ces activités émettrices !: Le consensus scientifique est formel, <2>cette augmentation est directement liée aux activités humaines</2>. Il est temps de réduire ou de remplacer ces activités émettrices !
-  Le simulateur en ligne Nos Gestes Climat permet d’estimer votre empreinte écologique, la fois votre empreinte carbone et <2>votre empreinte eau</2> en moins de 10 minutes.: Le simulateur en ligne Nos Gestes Climat permet d’estimer votre empreinte écologique, la fois votre empreinte carbone et <2>votre empreinte eau</2> en moins de 10 minutes.
   les données du Ministère de la Transition Écologique, nouvelle fenêtre: les données du Ministère de la Transition Écologique, nouvelle fenêtre
   'Les émissions de gaz à effet de serre proviennent de différents secteurs de l’activité humaine. Les principales sources sont :': 'Les émissions de gaz à effet de serre proviennent de différents secteurs de l’activité humaine. Les principales sources sont :'
   Qu’est-ce que le carbone et pourquoi est-il important ?: Qu’est-ce que le carbone et pourquoi est-il important ?
@@ -394,48 +353,15 @@ entries:
   Vos questions sur l'empreinte carbone: Vos questions sur l'empreinte carbone
   Allonger la vie de ses appareils et des meubles: Allonger la vie de ses appareils et des meubles
   Ces émissions proviennent de diverses activités humaines dont les moyens de transport, l’alimentation, le logement, la consommation courante de produits et de services, la production industrielle ainsi que le service public.: Ces émissions proviennent de diverses activités humaines dont les moyens de transport, l’alimentation, le logement, la consommation courante de produits et de services, la production industrielle ainsi que le service public.
+  Cet indicateur permet de mieux comprendre l’impact environnemental de vos choix pour agir de manière plus responsable.: Cet indicateur permet de mieux comprendre l’impact environnemental de vos choix pour agir de manière plus responsable.
   Éviter les trajets en avion: Éviter les trajets en avion
   Privilégier les mobilités douces: Privilégier les mobilités douces
   Privilégier les transports en commun, si possible: Privilégier les transports en commun, si possible
-  <0>Chaque geste compte</0> pour garantir un accès durable à l'eau pour tous.: <0>Chaque geste compte</0> pour garantir un accès durable à l'eau pour tous.
-  "<0>Eau bleue</0> : eau de surface et souterraine prélevée pour l’irrigation, la production industrielle ou l'énergie ;": "<0>Eau bleue</0> : eau de surface et souterraine prélevée pour l’irrigation, la production industrielle ou l'énergie ;"
-  '<0>Eau grise</0> : quantité d’eau nécessaire pour diluer les polluants générés par la production d’un bien ou service.': '<0>Eau grise</0> : quantité d’eau nécessaire pour diluer les polluants générés par la production d’un bien ou service.'
-  '<0>Eau verte</0> : eau de pluie absorbée par les sols, utilisée pour les cultures sans irrigation artificielle ;': '<0>Eau verte</0> : eau de pluie absorbée par les sols, utilisée pour les cultures sans irrigation artificielle ;'
-  <0>L’eau domestique</0>, celle qui sort de vos robinets pour la douche, la cuisine, le ménage... n'est pas incluse dans l'empreinte eau car elle est en grande majorité <3>restituée dans le même bassin versant</3> après traitement.: <0>L’eau domestique</0>, celle qui sort de vos robinets pour la douche, la cuisine, le ménage... n'est pas incluse dans l'empreinte eau car elle est en grande majorité <3>restituée dans le même bassin versant</3> après traitement.
   2 millions de personnes ont déjà calculé leur empreinte sur le climat avec le calculateur Nos Gestes Climat ! Et vous, qu'attendez-vous pour faire le test ?: 2 millions de personnes ont déjà calculé leur empreinte sur le climat avec le calculateur Nos Gestes Climat ! Et vous, qu'attendez-vous pour faire le test ?
-  À la différence de l’empreinte carbone, nous ne disposons pas encore de données consolidées à l’échelle de la France, ni d’objectifs à atteindre. Mais nous avons déjà une vision assez juste des conséquences de notre accaparement de cette précieuse ressource <2>pour l’ensemble du vivant</2>. Nous pouvons agir collectivement pour réduire notre empreinte eau.: À la différence de l’empreinte carbone, nous ne disposons pas encore de données consolidées à l’échelle de la France, ni d’objectifs à atteindre. Mais nous avons déjà une vision assez juste des conséquences de notre accaparement de cette précieuse ressource <2>pour l’ensemble du vivant</2>. Nous pouvons agir collectivement pour réduire notre empreinte eau.
-  Adopter <2>une alimentation moins gourmande en eau</2>, en consommant moins de viande et en privilégiant <5>les produits locaux et de saison</5>, a également un impact significatif. Enfin, en évitant <8>le gaspillage</8> et en achetant des produits fabriqués de manière durable, on peut contribuer à la préservation des ressources hydriques tout en limitant <11>notre empreinte environnementale</11>.: Adopter <2>une alimentation moins gourmande en eau</2>, en consommant moins de viande et en privilégiant <5>les produits locaux et de saison</5>, a également un impact significatif. Enfin, en évitant <8>le gaspillage</8> et en achetant des produits fabriqués de manière durable, on peut contribuer à la préservation des ressources hydriques tout en limitant <11>notre empreinte environnementale</11>.
-  Ainsi, en calculant votre empreinte carbone, vous obtenez également <2>une estimation de votre empreinte eau</2> pour une vision complète de votre impact.: Ainsi, en calculant votre empreinte carbone, vous obtenez également <2>une estimation de votre empreinte eau</2> pour une vision complète de votre impact.
-  Au travers <2>du calculateur Nos Gestes Climat</2>, nous calculons <5>la quantité d’eau consommée par chacun de vos usages</5> (achat d’un produit ou aliment, utilisation d’un service, consommations d’énergies).: Au travers <2>du calculateur Nos Gestes Climat</2>, nous calculons <5>la quantité d’eau consommée par chacun de vos usages</5> (achat d’un produit ou aliment, utilisation d’un service, consommations d’énergies).
-  Ce n’est pas parce qu’elle n’est pas incluse qu’elle n’est pas importante ! Régulièrement, de nombreux territoires français sont soumis à <2>des restrictions d’eau liées à des périodes de sécheresse</2>. Il est important de réduire sa consommation d'eau domestique pour mieux partager cette <5>ressource vitale</5> et limiter les pressions sur les réserves locales.: Ce n’est pas parce qu’elle n’est pas incluse qu’elle n’est pas importante ! Régulièrement, de nombreux territoires français sont soumis à <2>des restrictions d’eau liées à des périodes de sécheresse</2>. Il est important de réduire sa consommation d'eau domestique pour mieux partager cette <5>ressource vitale</5> et limiter les pressions sur les réserves locales.
-  'Chaque goutte compte : découvrez votre empreinte eau !': 'Chaque goutte compte : découvrez votre empreinte eau !'
-  Découvrez les litres d’eau cachés derrière chacun de vos repas, vêtements, appareils… Adoptez des actions concrètes pour réduire votre empreinte eau: Découvrez les litres d’eau cachés derrière chacun de vos repas, vêtements, appareils… Adoptez des actions concrètes pour réduire votre empreinte eau
   Informez-vous sur l’empreinte carbone, de sa définition aux actions les plus impactantes pour réduire ses émissions et enclencher sa transition écologique: Informez-vous sur l’empreinte carbone, de sa définition aux actions les plus impactantes pour réduire ses émissions et enclencher sa transition écologique
-  Il existe plusieurs méthodes pour calculer une empreinte eau. Chacune présente des avantages, et aucune à ce stade ne permet de saisir toute la complexité de la question des impacts de l’humain sur le cycle de l’eau. Notre choix s’est porté sur la méthode AWARE , qui permet de valoriser à sa juste mesure le stress hydrique des régions concernées par les consommations d’eau. C’est la méthode recommandée par la convention européenne, et plébiscitée par l’ADEME pour ses calculs d’ACV.: Il existe plusieurs méthodes pour calculer une empreinte eau. Chacune présente des avantages, et aucune à ce stade ne permet de saisir toute la complexité de la question des impacts de l’humain sur le cycle de l’eau. Notre choix s’est porté sur la méthode AWARE , qui permet de valoriser à sa juste mesure le stress hydrique des régions concernées par les consommations d’eau. C’est la méthode recommandée par la convention européenne, et plébiscitée par l’ADEME pour ses calculs d’ACV.
-  L’empreinte eau aboutit-elle aux mêmes conclusions que l’empreinte carbone ?: L’empreinte eau aboutit-elle aux mêmes conclusions que l’empreinte carbone ?
-  'L’empreinte eau d’un français est de plusieurs milliers de litres par jour : <2>entre 4 et 8000</2>, en moyenne.': 'L’empreinte eau d’un français est de plusieurs milliers de litres par jour : <2>entre 4 et 8000</2>, en moyenne.'
-  La méthodologie AWARE que nous utilisons pour calculer l’empreinte eau se concentre sur les prélèvements d’eau, à savoir <2>l’eau bleue</2>. Elle ne tient pas compte de l’eau grise.: La méthodologie AWARE que nous utilisons pour calculer l’empreinte eau se concentre sur les prélèvements d’eau, à savoir <2>l’eau bleue</2>. Elle ne tient pas compte de l’eau grise.
-  Par ailleurs, <2>l’empreinte humaine sur les sols</2> (artificialisation, cultures intensives, déforestation) a réduit fortement leur capacité à absorber et retenir les eaux pluviales. Elle s’évapore trop vite, et n’alimente plus autant les cours d’eau, lacs et nappes phréatiques, qui progressivement s’épuisent.: Par ailleurs, <2>l’empreinte humaine sur les sols</2> (artificialisation, cultures intensives, déforestation) a réduit fortement leur capacité à absorber et retenir les eaux pluviales. Elle s’évapore trop vite, et n’alimente plus autant les cours d’eau, lacs et nappes phréatiques, qui progressivement s’épuisent.
-  Pour réduire son empreinte eau, il est nécessaire de <2>changer nos habitudes quotidiennes</2>.: Pour réduire son empreinte eau, il est nécessaire de <2>changer nos habitudes quotidiennes</2>.
-  Une hausse de 1 degré de la température du globe entraîne <2>une hausse de 7% du taux d’humidité</2> dans l’atmosphère. L’eau s’évapore plus, plus vite, et les phénomènes climatiques violents s’intensifient. <6>Des régions s’assèchent, quand d’autres sont inondées.</6>: Une hausse de 1 degré de la température du globe entraîne <2>une hausse de 7% du taux d’humidité</2> dans l’atmosphère. L’eau s’évapore plus, plus vite, et les phénomènes climatiques violents s’intensifient. <6>Des régions s’assèchent, quand d’autres sont inondées.</6>
-  'Voici quelques exemples d’empreinte eau pour des <2>produits courants</2>:': 'Voici quelques exemples d’empreinte eau pour des <2>produits courants</2>:'
-  Un éclair, symbolisant la production d'électricité: Un éclair, symbolisant la production d'électricité
-  Un mouton, liant empreinte eau et élevage: Un mouton, liant empreinte eau et élevage
-  Un ordinateur, illustrant la consommation d'eau par le numérique: Un ordinateur, illustrant la consommation d'eau par le numérique
-  Un tee-shirt, symbolisant la consommation d'eau pour l'industrie textile: Un tee-shirt, symbolisant la consommation d'eau pour l'industrie textile
-  Une balance indiquant la quantité d'eau nécessaire pour produire un ordinateur: Une balance indiquant la quantité d'eau nécessaire pour produire un ordinateur
-  Une pomme, symbolisant le lien entre eau et agriculture: Une pomme, symbolisant le lien entre eau et agriculture
   Libre et documenté: Libre et documenté
-  L’empreinte eau d'un jean est de 30 000 litres d'eau.: L’empreinte eau d'un jean est de 30 000 litres d'eau.
-  La production d’un ordinateur nécessite 195 000 litres d’eau.: La production d’un ordinateur nécessite 195 000 litres d’eau.
-  Un épi de maïs et un avocat, illustrant le fait d'économiser l'eau dans l'alimentation: Un épi de maïs et un avocat, illustrant le fait d'économiser l'eau dans l'alimentation
-  Un homme dans un magasin réfléchissant à l'empreinte eau du tee-shirt qu'il tient: Un homme dans un magasin réfléchissant à l'empreinte eau du tee-shirt qu'il tient
-  Une fille dans un magasin hésitant entre un pull en coton et un pull en lin, illustrant le fait de réduire l'utilisation d'eau des vêtements: Une fille dans un magasin hésitant entre un pull en coton et un pull en lin, illustrant le fait de réduire l'utilisation d'eau des vêtements
-  'Privilégier les matériaux durables (lin, chanvre, laine, et si coton : recyclé)': 'Privilégier les matériaux durables (lin, chanvre, laine, et si coton : recyclé)'
-  Calculez votre <2>empreinte carbone</2> et votre <6>empreinte eau</6> en <9>seulement 10 minutes</9>.: Calculez votre <2>empreinte carbone</2> et votre <6>empreinte eau</6> en <9>seulement 10 minutes</9>.
-  Chez Nos Gestes Climat, nous croyons au pouvoir de <2>l’action collective</2> pour relever les défis environnementaux. Notre mission est de <6>sensibiliser</6> et d’accompagner chacun, citoyens, entreprises et collectivités, à mieux comprendre son empreinte écologique, carbone ou eau, <9>identifier les gestes</9> pour la réduire et <13>entraîner leur entourage</13> dans ce mouvement.: Chez Nos Gestes Climat, nous croyons au pouvoir de <2>l’action collective</2> pour relever les défis environnementaux. Notre mission est de <6>sensibiliser</6> et d’accompagner chacun, citoyens, entreprises et collectivités, à mieux comprendre son empreinte écologique, carbone ou eau, <9>identifier les gestes</9> pour la réduire et <13>entraîner leur entourage</13> dans ce mouvement.
-  Une fille tapant sur son ordinateur, entouré d'objets aux empreintes carbone et eau variées.: Une fille tapant sur son ordinateur, entouré d'objets aux empreintes carbone et eau variées.
   Calculez votre <2>empreinte carbone</2> en quelques minutes et découvrez les <6>actions</6> les plus efficaces pour <9>réduire vos émissions</9> de gaz à effet de serre.: Calculez votre <2>empreinte carbone</2> en quelques minutes et découvrez les <6>actions</6> les plus efficaces pour <9>réduire vos émissions</9> de gaz à effet de serre.
+  Calculez votre empreinte carbone avec Nos Gestes Climat: Calculez votre empreinte carbone avec Nos Gestes Climat
   Deux personnes accolées levant le bras en signe de succès, illustrant l'importance du collectif dans la réduction de nos empreintes carbone: Deux personnes accolées levant le bras en signe de succès, illustrant l'importance du collectif dans la réduction de nos empreintes carbone
   Une jeune femme cuisinant, illustrant l'importance de ses choix d'alimentation dans le calcul de son empreinte carbone: Une jeune femme cuisinant, illustrant l'importance de ses choix d'alimentation dans le calcul de son empreinte carbone
   Une jeune femme lisant un journal, illustrant l'empreinte carbone liée à son logement: Une jeune femme lisant un journal, illustrant l'empreinte carbone liée à son logement
@@ -443,7 +369,6 @@ entries:
   Une mère et son fils sur un vélo, illustrant la possibilité de réduire son empreinte carbone en privilégiant les transports doux: Une mère et son fils sur un vélo, illustrant la possibilité de réduire son empreinte carbone en privilégiant les transports doux
   'Le dioxyde de carbone, CO2, est le principal gaz à effet de serre, mais il y en a d’autres : méthane, protoxyde d’azote par exemple. C’est pourquoi on parle “d’équivalent carbone”.': 'Le dioxyde de carbone, CO2, est le principal gaz à effet de serre, mais il y en a d’autres : méthane, protoxyde d’azote par exemple. C’est pourquoi on parle “d’équivalent carbone”.'
   Privilégier les modes de chauffage peu émetteurs de CO2 (électricité, bois, biomasse): Privilégier les modes de chauffage peu émetteurs de CO2 (électricité, bois, biomasse)
-  Une fois utilisée, cette eau est <2>dépolluée</2> puis <5>renvoyée</5> dans les cours d'eau locaux.: Une fois utilisée, cette eau est <2>dépolluée</2> puis <5>renvoyée</5> dans les cours d'eau locaux.
   À la une !: À la une !
   Accueil Blog: Accueil Blog
   D'autres articles sur le même sujet: D'autres articles sur le même sujet
@@ -468,7 +393,6 @@ entries:
   'Avez-vous essayé <2>notre fonctionnalité “Groupes d’amis”</2> ? Elle vous permettra de vous comparer dans un classement : que celui ou celle ayant la plus faible empreinte gagne !': 'Avez-vous essayé <2>notre fonctionnalité “Groupes d’amis”</2> ? Elle vous permettra de vous comparer dans un classement : que celui ou celle ayant la plus faible empreinte gagne !'
   Coopérative: Coopérative
   Veuillez entrer un nombre positif: Veuillez entrer un nombre positif
-  Empreinte eau et empreinte carbone se répondent.: Empreinte eau et empreinte carbone se répondent.
   Options: Options
   Vous trouverez ici les réponses aux questions les plus fréquentes. S'il vous reste des interrogations ou si vous souhaitez nous proposer des améliorations, rendez-vous tout en bas. Bonne lecture !: Vous trouverez ici les réponses aux questions les plus fréquentes. S'il vous reste des interrogations ou si vous souhaitez nous proposer des améliorations, rendez-vous tout en bas. Bonne lecture !
   ': la combustion d’énergies fossiles (charbon, pétrole, gaz naturel) pour produire de l’électricité mais aussi pour alimenter les industries est la première cause d’émissions de CO₂ dans le monde ;': ': la combustion d’énergies fossiles (charbon, pétrole, gaz naturel) pour produire de l’électricité mais aussi pour alimenter les industries est la première cause d’émissions de CO₂ dans le monde ;'
@@ -501,6 +425,7 @@ entries:
   Pomme: Pomme
   Raisin: Raisin
   Chemin de navigation: Chemin de navigation
+  Chez Nos Gestes Climat, nous croyons au pouvoir de <2>l’action collective</2> pour relever les défis environnementaux. Notre mission est de <6>sensibiliser</6> et d’accompagner chacun, citoyens, entreprises et collectivités, à mieux comprendre son empreinte carbone, <9>identifier les gestes</9> pour la réduire et <13>entraîner leur entourage</13> dans ce mouvement.: Chez Nos Gestes Climat, nous croyons au pouvoir de <2>l’action collective</2> pour relever les défis environnementaux. Notre mission est de <6>sensibiliser</6> et d’accompagner chacun, citoyens, entreprises et collectivités, à mieux comprendre son empreinte carbone, <9>identifier les gestes</9> pour la réduire et <13>entraîner leur entourage</13> dans ce mouvement.
   Ouvrir: Ouvrir
   Page {{page}}: Page {{page}}
   Page précédente: Page précédente
@@ -509,7 +434,6 @@ entries:
   partagent Nos Gestes Climat via leur site ou des campagnes (mails, réseaux sociaux, affichage), nous permettant de sensibiliser près de 2 000 personnes chaque jour. Un grand merci à eux !: partagent Nos Gestes Climat via leur site ou des campagnes (mails, réseaux sociaux, affichage), nous permettant de sensibiliser près de 2 000 personnes chaque jour. Un grand merci à eux !
   Plusieurs milliers d’organisations: Plusieurs milliers d’organisations
   Vous relayez Nos Gestes Climat et souhaitez apparaître dans notre galerie ?: Vous relayez Nos Gestes Climat et souhaitez apparaître dans notre galerie ?
-  Calculateur d’empreinte carbone et eau - Nos Gestes Climat: Calculateur d’empreinte carbone et eau - Nos Gestes Climat
   Créer un groupe, étape 1 sur 2 - Nos Gestes Climat: Créer un groupe, étape 1 sur 2 - Nos Gestes Climat
   Créer un groupe, étape 2 sur 2 - Nos Gestes Climat: Créer un groupe, étape 2 sur 2 - Nos Gestes Climat
   Demander une démo de notre calculateur pour les organisations - Nos Gestes Climat: Demander une démo de notre calculateur pour les organisations - Nos Gestes Climat
@@ -517,7 +441,6 @@ entries:
   'Documentation, de la règle : {{ruleTitle}} - Nos Gestes Climat': 'Documentation, de la règle : {{ruleTitle}} - Nos Gestes Climat'
   Documentation, règle du calculateur - Nos Gestes Climat: Documentation, règle du calculateur - Nos Gestes Climat
   'Empreinte carbone : comprendre, mesurer, réduire son impact - Nos Gestes Climat': 'Empreinte carbone : comprendre, mesurer, réduire son impact - Nos Gestes Climat'
-  'Empreinte eau : comprendre, évaluer, économiser l’eau - Nos Gestes Climat': 'Empreinte eau : comprendre, évaluer, économiser l’eau - Nos Gestes Climat'
   International - Nos Gestes Climat: International - Nos Gestes Climat
   Le calculateur Nos Gestes Climat, pour les organisations: Le calculateur Nos Gestes Climat, pour les organisations
   Les nouveautés du calculateur - Nos Gestes Climat: Les nouveautés du calculateur - Nos Gestes Climat
@@ -541,7 +464,6 @@ entries:
   Linkedin: Linkedin
   Messenger: Messenger
   Partager le simulateur: Partager le simulateur
-  Voici mes empreintes carbone et eau ; tu connais les tiennes ?: Voici mes empreintes carbone et eau ; tu connais les tiennes ?
   Whatsapp: Whatsapp
   'Oups, la copie du lien a échoué, le voici :': 'Oups, la copie du lien a échoué, le voici :'
   avec une empreinte carbone de: avec une empreinte carbone de
@@ -583,16 +505,10 @@ entries:
   Chargement en cours...: Chargement en cours...
   Conditions d’utilisation des données « Base Empreinte »: Conditions d’utilisation des données « Base Empreinte »
   <0>L'empreinte carbone</0> mesure la quantité totale de gaz à effet de serre (GES) émis par nos activités sur une année.: <0>L'empreinte carbone</0> mesure la quantité totale de gaz à effet de serre (GES) émis par nos activités sur une année.
-  <0>L'empreinte eau</0> correspond à l'ensemble de l'eau douce utilisée pour produire, distribuer et traiter en fin de vie des produits, biens ou services, que nous consommons au quotidien.: <0>L'empreinte eau</0> correspond à l'ensemble de l'eau douce utilisée pour produire, distribuer et traiter en fin de vie des produits, biens ou services, que nous consommons au quotidien.
-  "Attention : l'empreinte eau ne tient pas compte de la consommation d'eau domestique (douche, toilettes, cuisine, arrosage) !": "Attention : l'empreinte eau ne tient pas compte de la consommation d'eau domestique (douche, toilettes, cuisine, arrosage) !"
   Avez-vous déjà entendu parler de maladaptation ?: Avez-vous déjà entendu parler de maladaptation ?
-  Cette consommation d'eau, pourtant très importante, est <2>invisible à l'œil nu</2> mais son impact est bien réel.: Cette consommation d'eau, pourtant très importante, est <2>invisible à l'œil nu</2> mais son impact est bien réel.
   "Depuis le siècle dernier, <2>la concentration du carbone dans l'atmosphère augmente</2>, si bien que le climat subit de graves bouleversements : montée des eaux, destruction du vivant, augmentation des températures, etc.": "Depuis le siècle dernier, <2>la concentration du carbone dans l'atmosphère augmente</2>, si bien que le climat subit de graves bouleversements : montée des eaux, destruction du vivant, augmentation des températures, etc."
-  Empreinte eau et <2>empreinte carbone</2> sont complémentaires, et les comprendre permet d'agir en faveur d'une gestion <6>plus durable des ressources naturelles</6> de la planète.: Empreinte eau et <2>empreinte carbone</2> sont complémentaires, et les comprendre permet d'agir en faveur d'une gestion <6>plus durable des ressources naturelles</6> de la planète.
-  L'empreinte eau, <2>calculée en milliers de litres par jour</2>, tient compte de <5>l'eau nécessaire</5> à la production, la distribution et au traitement des biens et services consommés. Ce calcul prend également en considération <8>le stress hydrique</8> et pondère les consommations d'eau en fonction de <12>la rareté de la ressource</12> dans les territoires concernés.: L'empreinte eau, <2>calculée en milliers de litres par jour</2>, tient compte de <5>l'eau nécessaire</5> à la production, la distribution et au traitement des biens et services consommés. Ce calcul prend également en considération <8>le stress hydrique</8> et pondère les consommations d'eau en fonction de <12>la rareté de la ressource</12> dans les territoires concernés.
   Le calculateur carbone permet de comprendre quels sont nos usages qui contribuent le plus au changement climatique et de saisir <2>les actions qui auraient le plus d'impact</2> pour le réduire.: Le calculateur carbone permet de comprendre quels sont nos usages qui contribuent le plus au changement climatique et de saisir <2>les actions qui auraient le plus d'impact</2> pour le réduire.
   Qu'est-ce que l'empreinte carbone ?: Qu'est-ce que l'empreinte carbone ?
-  Qu'est-ce que l'empreinte eau ?: Qu'est-ce que l'empreinte eau ?
   Réaliser des travaux d'isolation de son logement (pour les propriétaires): Réaliser des travaux d'isolation de son logement (pour les propriétaires)
   footer.thematicLandingPages.title: Pages thématiques
   cookies.banner.acceptAll: Tout accepter
@@ -610,7 +526,6 @@ entries:
   cookies.management.required.description: Notre site utilise des cookies indispensables à son bon fonctionnement (sécurité, choix de langue, authentification). Ils ne contiennent aucune donnée personnelle et ne peuvent pas être désactivés.
   cookies.management.required.title: Cookies obligatoires
   cookies.management.title: Gestion des cookies
-  Calculez votre empreinte carbone et eau avec Nos Gestes Climat: Calculez votre empreinte carbone et eau avec Nos Gestes Climat
   'Vous pouvez nous contacter via notre page de contact : <2></2>.': 'Vous pouvez nous contacter via notre page de contact : <2></2>.'
   Gestion des cookies: Gestion des cookies
   Télécharger le QR Code: Télécharger le QR Code
@@ -643,17 +558,15 @@ entries:
   simulator.customQuestions.voiture.summaryKmPerYear: km sont parcourus par an, avec en moyenne
   simulator.customQuestions.voiture.summaryPassengers: voyageurs, soit
   simulator.customQuestions.voiture.summaryStart: Au total
-  Carbone, évaluer la métrique carbone: Carbone, évaluer la métrique carbone
   Connexion: Connexion
-  Eau, évaluer la métrique eau: Eau, évaluer la métrique eau
   Page active: Page active
   Visiter cette page: Visiter cette page
+  Voici mon empreinte carbone ; tu connais la tienne ?: Voici mon empreinte carbone ; tu connais la tienne ?
   authorBlock.defaultAlt: Photo de l'auteur ou de l'autrice
   common.marianne.ariaLabel: République Française
   common.partners.abc.ariaLabel: Association pour la transition Bas Carbone
   Découvrez le calculateur, ouvrir dans une nouvelle fenêtre: Découvrez le calculateur, ouvrir dans une nouvelle fenêtre
   Découvrez les ateliers de l’ABC, ouvrir dans une nouvelle fenêtre: Découvrez les ateliers de l’ABC, ouvrir dans une nouvelle fenêtre
-  endPage.waterActions.lireArticle: Les 9 manières d'améliorer l'empreinte eau de mon assiette, ouvrir l'article dans une nouvelle fenêtre
   international.electricityMaps.ariaLabel: Visiter le site Electricity Maps (s'ouvre dans un nouvel onglet)
   organisations.ourTools.newTab: Ouvrir dans une nouvelle fenêtre
   Permettez à vos cibles (clients, étudiants, participants, habitants..) de calculer et réduire leur empreinte carbone directement depuis vos plateformes web et mobile, avec un lien dédié ou d'autres modes d'intégration prêts à l'emploi.: Permettez à vos cibles (clients, étudiants, participants, habitants..) de calculer et réduire leur empreinte carbone directement depuis vos plateformes web et mobile, avec un lien dédié ou d'autres modes d'intégration prêts à l'emploi.
@@ -697,7 +610,6 @@ entries:
   common.slider.play: Lecture
   common.slider.stop: Arrêter
   homePage.interactiveIllustration.itemTitle: '{{itemTitle}} : empreinte carbone notée {{carbonScore}} sur 5'
-  homePage.interactiveIllustration.waterScore: ' et empreinte eau notée {{waterScore}} sur 5'
   Lancer le défilement: Lancer le défilement
   common.category.alimentation: Alimentation
   common.category.divers: Consommation
@@ -739,11 +651,6 @@ entries:
   pollResults.radarChart.legend.average: Moyenne
   pollResults.radarChart.legend.userResults: Mes résultats
   pollResults.radarChart.title: Votre empreinte par rapport aux autres participants
-  pollResults.waterFootprint.title: Et à propos de l'empreinte eau ?
-  pollResults.waterFootprint.unit: litres / jour
-  pollResults.waterFootprint.averageLabel: empreinte eau moyenne des participants
-  pollResults.waterFootprint.body: C'est l'eau nécessaire pour produire et distribuer vos <2>biens et services</2>. En règle générale, les empreintes eau varient entre <4>3 000</4> et <7>9 000</7> litres par jour. L'eau dite "domestique" (douche, toilettes, cuisine...) n'est pas comptée.
-  pollResults.waterFootprint.learnMore: En savoir plus
   pollResults.funFacts.refreshNote: Les chiffres se mettent à jour toutes les {{duration}} environ
   common.category.alimentationShort: Alim.
   pollResults.footprintBarChart.targetLabelMobile: 'Objectif 2050 :'
@@ -784,7 +691,6 @@ entries:
   common.slider.slide.ariaLabel: Diapositive {{index}} sur {{length}}
   D'où vient mon empreinte ?: D'où vient mon empreinte ?
   Page {{page}} (page actuelle): Page {{page}} (page actuelle)
-  Pourquoi avons-nous ajouté l'empreinte eau ?: Pourquoi avons-nous ajouté l'empreinte eau ?
   Option sélectionnée: Option sélectionnée
   Sélectionné: Sélectionné
   Sélectionner cette option: Sélectionner cette option
@@ -909,32 +815,14 @@ entries:
   landing.carbon.motivation.items.collectiveEngagement: S'engager collectivement
   landing.carbon.motivation.items.collectiveEngagement.description: Les challenges entre amis ou la diffusion des outils en entreprise permettent de mobiliser votre entourage.
   landing.carbon.motivation.items.passTest: Passer le test
-  landing.carbon.motivation.items.passTest.description: Évaluer son empreinte écologique (carbone et eau) pour identifier les principaux leviers d'action.
-  landing.carbon.motivation.title: Économiser l'eau, un enjeu de développement durable
-  landing.water.dailyGestures.description.1: L'eau est <2>au cœur de nos vies</2> et de notre consommation quotidienne, bien <6>au-delà de ce que nous observons à la maison</6>. Chaque jour, des milliers de litres d'eau sont utilisés pour produire les aliments que nous mangeons, les vêtements que nous portons et l'énergie que nous consommons.
-  landing.water.dailyGestures.description.2: 'Voici quelques exemples de gestes qui auront un impact important sur votre consommation eau indirecte :'
-  landing.water.dailyGestures.title: Les gestes du quotidien pour préserver nos ressources en eau
-  landing.water.motivation.description: Avec les pressions croissantes exercées par les activités humaines et le changement climatique, la gestion durable de l'eau est devenue <2>un défi planétaire</2>. Que ce soit pour l'agriculture, l'industrie ou l'usage domestique, cette ressource limitée fait face à des menaces importantes. <5>Réduire notre consommation d'eau</5> et adopter des pratiques responsables est donc <9>nécessaire pour préserver les ressources</9> et répondre aux défis environnementaux mondiaux.
-  landing.water.motivation.items.access: Accès à l'eau
-  landing.water.motivation.items.access.description: Les activités humaines perturbent le cycle de l'eau et compromettent l'accès à l'eau potable, entraînant conflits, perte de biodiversité et déplacements de populations.
-  landing.water.motivation.items.limitedRessource: Ressources en eau douce limitées
-  landing.water.motivation.items.limitedRessource.description: Bien que l'eau soit abondante sur Terre, seule 1 % de l'eau est douce et accessible pour la consommation humaine.
-  landing.water.motivation.items.pollution: Pollution des eaux
-  landing.water.motivation.items.pollution.description: Les pratiques agricoles intensives et les rejets industriels contaminent les ressources en eau, menacent les écosystèmes et notre santé.
-  landing.water.understand.description: Mieux comprendre <2>notre impact sur les ressources en eau</2> est essentiel pour pouvoir agir efficacement. À travers une série d'articles, nous vous proposons des conseils pratiques, des idées inspirantes et des informations clés pour <6>réduire votre empreinte eau</6>.
-  landing.water.whatDoWeMeasure.items.agriculture: La production d'aliments pour les animaux d'élevage
-  landing.water.whatDoWeMeasure.items.digital: L'extraction des matériaux pour le numérique
-  landing.water.whatDoWeMeasure.items.electricity: La production d'électricité
-  landing.water.whatDoWeMeasure.items.fruitsLegumesCereales: La culture des fruits, légumes et céréales que nous mangeons
-  landing.water.whatDoWeMeasure.items.textile: La culture du coton de nos vêtements
-  landing.water.whatDoWeMeasure.title: Que calcule-t-on dans l'empreinte eau ?
+  landing.carbon.motivation.items.passTest.description: Évaluer son empreinte carbone pour identifier les principaux leviers d'action.
+  landing.carbon.motivation.title: Accélérons la transition écologique
   landing.carbon.understand.description: Réduire efficacement son empreinte sur l'environnement nécessite de <2>s'informer sur les enjeux du réchauffement climatique</2>, s'inspirer des bonnes pratiques et <5>passer à l'action</5>.
   landing.carbon.dailyGestures.description: "Pour un mode de vie plus durable, certaines actions <2>ont un impact plus fort que d'autres</2>. En intégrant ces gestes dans votre quotidien, vous pouvez fortement <5>réduire vos émissions de Co2</5>. Voici quelques idées :"
   landing.carbon.measure.energy: Vos consommations énergétiques
   landing.carbon.measure.food: Votre régime alimentaire
   landing.carbon.measure.modes: Vos modes de déplacement
   landing.carbon.measure.shopping: Vos achats
-  Créez un groupe avec vos proches et <2>lancez-vous dans un défi collectif</2> pour réduire votre empreinte. Suivez vos progrès et voyez qui parvient à réduire le plus ses émissions de carbone ou sa consommation d’eau.: Créez un groupe avec vos proches et <2>lancez-vous dans un défi collectif</2> pour réduire votre empreinte. Suivez vos progrès et voyez qui parvient à réduire le plus ses émissions de carbone ou sa consommation d’eau.
   Invitez vos proches à passer le test: Invitez vos proches à passer le test
   Mobilisez votre entourage: Mobilisez votre entourage
   header.monEspace.openMenuButton.close.title: Mon espace ({{email}}), fermer le menu
@@ -947,7 +835,7 @@ entries:
   Recevoir ponctuellement par e-mail les nouveaux services Nos Gestes Climat aux organisations: Recevoir ponctuellement par e-mail les nouveaux services Nos Gestes Climat aux organisations
   auth.verifyemail: Vérifier mon adresse email
   international.comment.3: Nous l’enrichissons progressivement pour élargir la couverture internationale.
-  international.description: Où que vous viviez, calculez votre empreinte carbone et eau personnelle en tenant compte des spécificités de votre pays.
+  international.description: Où que vous viviez, calculez votre empreinte carbone personnelle en tenant compte des spécificités de votre pays.
   international.ensuite.2: Nous ajoutons de nouveaux pays au fil du temps, avec le plus grand soin pour refléter leurs spécificités.
   Qui sommes-nous - Nouvelle fenêtre: Qui sommes-nous - Nouvelle fenêtre
   Commencer le test: Commencer le test
@@ -1037,43 +925,11 @@ entries:
   results.groups.invite.first: Vous êtes le premier <1>🥳</1> mais vous êtes seul·e… <3>🥲</3>
   faq.doTheTest.notStarted: Vous n'avez pas encore débuté votre test, <2><0>lancez-vous !</0></2>
   faq.doTheTest.started: Vous avez commencé votre test, <2><0>cliquez ici pour le reprendre !</0></2>
-  tutoriel.title: <0>10 minutes</0> chrono pour calculer votre empreinte carbone et eau
+  tutoriel.title: <0>10 minutes</0> chrono pour calculer votre empreinte carbone
   nos-relais.title: Ils relaient <2>Nos Gestes Climat</2>
   Découvrez des conseils pratiques pour réduire votre empreinte écologique.: Découvrez des conseils pratiques pour réduire votre empreinte écologique.
   Landing page thématique - Nos Gestes Climat: Landing page thématique - Nos Gestes Climat
-  common.carbonFootprint: Empreinte carbone
-  common.waterFootprint: Empreinte eau
-  eau.resultats.isItALot.text1: En règle générale, les valeurs d'empreinte eau varient entre <2>3 000 et 9 000 litres</2> par jour. Contrairement au carbone, il n'existe pas d'objectif chiffré pour l'empreinte eau.
-  eau.resultats.isItALot.text2: Nous n'affichons pas la valeur par défaut en début de test. En effet, notre modèle eau étant le premier du genre en France, nous ne voulons pas qu'elle soit perçue comme la valeur moyenne nationale.
-  eau.resultats.isItALot.title: Est-ce que c'est beaucoup ?
   endpage.meta.title.carbon: Mon empreinte carbone - Nos Gestes Climat
-  endPage.waterActions.article1Title: Les 4 réflexes à adopter pour une garde-robe économe en eau
-  endPage.waterActions.article2Title: Les 9 manières d'améliorer l'empreinte eau de mon assiette
-  endPage.waterActions.description1: <0>La majeure partie de l'empreinte eau concerne la pousse des végétaux,</0> que ce soit pour nous alimenter, pour nourrir le bétail, ou pour obtenir la matière première de nombre de nos vêtements.
-  endPage.waterActions.description2: 'Retrouvez nos conseils dans ces articles :'
-  endPage.waterActions.readArticle: Lire l'article
-  endPage.waterActions.title: Comment agir ?
-  simulation.eau.climateAndWater.description1: Les activités humaines menacent les équilibres naturels de notre planète.
-  simulation.eau.climateAndWater.description2: "Comme le climat, <2>le cycle de l'eau est fortement impacté partout dans le monde</2> : accès à l'eau potable, disparition et migration d'espèces (animales et végétales), déplacement de populations."
-  simulation.eau.climateAndWater.title: Eau, climat, même combat ?
-  simulation.eau.documentation.description: Notre calculateur repose sur un modèle de données, dont l'intégralité des calculs est documentée ; les données affichées sont directement associées à votre test.
-  simulation.eau.documentation.link: Comprendre le calcul
-  simulation.eau.documentation.title: Comment est calculée votre empreinte ?
-  simulation.eau.title: L'empreinte eau qui sert à produire ce que vous consommez
-  simulation.eau.whatIsWaterFootprint.description: "L'empreinte eau, c'est <2>l'ensemble de l'eau consommée</2> pour <5>produire</5>et <7>distribuer</7> les biens et services de votre quotidien. Par exemple il faut de l'eau pour :"
-  simulation.eau.whatIsWaterFootprint.list.animals: l'alimentation des <1>animaux</1> que vous consommez
-  simulation.eau.whatIsWaterFootprint.list.cotton: la culture du <1>coton</1> que vous portez
-  simulation.eau.whatIsWaterFootprint.list.digitalDevices: l'extraction des matériaux de vos <2>appareils numériques</2>
-  simulation.eau.whatIsWaterFootprint.list.domesticWater: "<0>attention</0> : l'eau domestique (par exemple l'eau de vos douches) ne fait pas partie de l'empreinte eau"
-  simulation.eau.whatIsWaterFootprint.list.electricity: la production de votre <1>électricité</1>
-  simulation.eau.whatIsWaterFootprint.list.fruitsAndVegetables: les <1>fruits, légumes</1> et <4>céréales</4> que vous mangez
-  simulation.eau.whatIsWaterFootprint.showerWater.average: La moyenne française est de <2>{{average}} litres par jour</2>
-  simulation.eau.whatIsWaterFootprint.showerWater.description1: L’eau domestique, à savoir, celle qui sort de vos robinets n'est pas comprise dans votre empreinte eau, puisqu’elle est restituée. Par exemple, l’eau de votre douche, après dépollution, est rendue aux cours d’eau de votre territoire.
-  simulation.eau.whatIsWaterFootprint.showerWater.description2: L’eau domestique peut avoir <1>un impact très fort</1> selon la <4>saison</4> et la <6>localisation</6>.
-  simulation.eau.whatIsWaterFootprint.showerWater.title: Et l'eau de ma douche dans tout ça ?
-  simulation.eau.whatIsWaterFootprint.vigieEau: Rendez-vous sur VigiEau pour en savoir plus.
-  simulation.eau.whatIsWaterFootprint.titleInsec: L'empreinte eau, c'est quoi ?
-  results.footprintsLinks.ariaLabel: Sélecteur de type d'empreinte
   carbonResults.objective.description: <0>Vous avez votre rôle à jouer.</0> Nous sommes là pour vous aider.
   common.alimentation: Alimentation
   common.housing: Logement
@@ -1108,7 +964,6 @@ entries:
   results.footprintSources.solutions.hideActions: Masquer
   carbonResults.tendency.decrease: En baisse depuis votre dernier résultat
   carbonResults.tendency.increase: En hausse depuis votre dernier résultat
-  mon-espace.resultsDetail.breadcrumb.waterFootprint: Empreinte eau
   results.saveResults.title: 'Retrouvez facilement vos résultats '
   pages.result.notfound: <0>Impossible de retrouver ces résultats</0><1>Cela signifie qu'ils n'existent pas, ou qu'ils ne sont pas reliés à votre e-mail.</1><2>Dans ce dernier cas, vous pouvez essayer de vous re-connecter avec d'autres identifiants.</2><3>Retour à mon espace</3>
   pages.result.unauthorized: <0>Ces résultats sont protégés</0><1>Pour y accéder, vous devez vous connecter avec le même e-mail que celui utilisé lors de leur sauvegarde.</1><2>Me connecter</2>
@@ -1150,8 +1005,8 @@ entries:
   Créer mon premier test collectif: Créer mon premier test collectif
   Créer un test collectif: Créer un test collectif
   Créer un test collectif - Nos Gestes Climat: Créer un test collectif - Nos Gestes Climat
+  Créez un groupe avec vos proches et <2>lancez-vous dans un défi collectif</2> pour réduire votre empreinte. Suivez vos progrès et voyez qui parvient à réduire le plus ses émissions de carbone.: Créez un groupe avec vos proches et <2>lancez-vous dans un défi collectif</2> pour réduire votre empreinte. Suivez vos progrès et voyez qui parvient à réduire le plus ses émissions de carbone.
   Créez un test collectif Nos Gestes Climat personnalisé au sein de votre organisation et accédez à un kit clé en main pour sensibiliser vos partenaires au sein de votre organisation.: Créez un test collectif Nos Gestes Climat personnalisé au sein de votre organisation et accédez à un kit clé en main pour sensibiliser vos partenaires au sein de votre organisation.
-  'Entreprises, collectivités, associations, écoles ou festivals : <2>engagez votre organisation dans une démarche durable</2> avec un test collectif Nos Gestes Climat. Sensibilisez vos parties prenantes à l’empreinte carbone et à l’empreinte eau <6>grâce à nos outils clés en main</6>.': 'Entreprises, collectivités, associations, écoles ou festivals : <2>engagez votre organisation dans une démarche durable</2> avec un test collectif Nos Gestes Climat. Sensibilisez vos parties prenantes à l’empreinte carbone et à l’empreinte eau <6>grâce à nos outils clés en main</6>.'
   Lancez un test collectif dans votre organisation: Lancez un test collectif dans votre organisation
   Lancez un test collectif Nos Gestes Climat personnalisé: Lancez un test collectif Nos Gestes Climat personnalisé
   Masquer les autres tests collectifs: Masquer les autres tests collectifs
@@ -1205,11 +1060,7 @@ entries:
   youthTutorial.subtitle: Un test rapide pour comprendre ton empreinte carbone et agir !
   youthTutorial.title: Découvre ton impact <2>sur la planète</2>
   '{group.administrator.name} vous a invité à rejoindre le groupe <3>{group.name}</3>': '{group.administrator.name} vous a invité à rejoindre le groupe <3>{group.name}</3>'
-  common.previous: Précédent
   Créez une organisation afin de diffuser un ou plusieurs liens de test collectif: Créez une organisation afin de diffuser un ou plusieurs liens de test collectif
-  common.previousExtended: Précédent, revenir à la page précédente
-  common.consommation: consommation
-  common.logement: logement
   common.authentication.verifyEmail: Vérifier mon adresse e-mail
   common.optional: facultatif
   common.skip: Passer
@@ -1228,7 +1079,6 @@ entries:
   components.carousel.paginationBulletMessage: Aller à la diapo {{index}}
   components.carousel.itemRoleDescriptionMessage: Diapo
   components.carousel.roleDescription: Carrousel
-  common.byDay: / jour
   simulator.tutorial.letsGoButton.label: C'est parti !
   L'empreinte moyenne d'un Français est de <2>8,2 tonnes de CO2e par an</2> (source SDES).: L'empreinte moyenne d'un Français est de <2>8,2 tonnes de CO2e par an</2> (source SDES).
   iframe.ios.openInBrowser: Ouvrir Nos Gestes Climat dans le navigateur
@@ -1502,12 +1352,13 @@ entries:
   stats.impact_matrix.title: Matrice d'impact
   stats.title: Statistiques
   Le saviez-vous ?: Le saviez-vous ?
+  Le simulateur en ligne Nos Gestes Climat permet d’estimer votre empreinte carbone en moins de 10 minutes.: Le simulateur en ligne Nos Gestes Climat permet d’estimer votre empreinte carbone en moins de 10 minutes.
   results.groupThankYou.title.friends: Où vous situez-vous dans le groupe <2></2><3>« {{groupName}} »</3> ?
   results.groupThankYou.title.organisation: Où vous situez-vous parmi les participants de <2></2><3>« {{groupName}} »</3> ?
+  actions.components.actionCard.highlighted.shortLink: Voir
   actions.components.actionCard.highlighted.rank.first: 1re action
   actions.components.actionCard.highlighted.rank.second: 2e action
   actions.components.actionCard.highlighted.rank.third: 3e action
-  actions.components.actionCard.highlighted.shortLink: Voir
   '{1}': 1re action
   '{2}': 2e action
   '{3}': 3e action

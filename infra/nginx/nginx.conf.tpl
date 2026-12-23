@@ -439,7 +439,7 @@ server {
     # créée ni rafraîchie.
     #
     # Exact-match : accueil, simulateur/tutoriel, empreinte-carbone,
-    # empreinte-eau, cgu, mentions-legales,
+    # cgu, mentions-legales,
     # mentions-legales-base-empreinte, politique-de-confidentialite,
     # accessibilite, contact, diffuser, nos-relais, plan-du-site,
     # budget, international, gestion-infolettres,
@@ -453,7 +453,7 @@ server {
     # donc exclus volontairement de la regex. /en/* n'est pas listé : les pages
     # anglaises (trafic minime) tombent dans le catch-all, le middleware Next
     # gère la langue côté app.
-    location ~ ^/($|simulateur/tutoriel|empreinte-carbone|empreinte-eau|cgu|mentions-legales|mentions-legales-base-empreinte|politique-de-confidentialite|accessibilite|contact|diffuser|nos-relais|plan-du-site|budget|international|gestion-infolettres|newsletter-confirmation|partenaire|questions-frequentes|stats|blog($|/.*)|documentation($|/.*)|nouveautes($|/.*)|guide($|/.*)|themes($|/.*)|campagne-partenaire($|/.*)|evenement($|/.*))$ {
+    location ~ ^/($|simulateur/tutoriel|empreinte-carbone|cgu|mentions-legales|mentions-legales-base-empreinte|politique-de-confidentialite|accessibilite|contact|diffuser|nos-relais|plan-du-site|budget|international|gestion-infolettres|newsletter-confirmation|partenaire|questions-frequentes|stats|blog($|/.*)|documentation($|/.*)|nouveautes($|/.*)|guide($|/.*)|themes($|/.*)|campagne-partenaire($|/.*)|evenement($|/.*))$ {
         # Le défaut du module est le nom de la location, soit ce motif : le chemin
         # demandé est plus court et plus parlant.
         otel_span_name "$request_method $uri";

@@ -22,9 +22,7 @@ export function useUpdatePageTitle({
       typeof document !== 'undefined' &&
       isOnSimulationPath
     ) {
-      document.title = t(
-        'Calculateur d’empreinte carbone et eau - Nos Gestes Climat'
-      )
+      document.title = t('Calculateur d’empreinte carbone - Nos Gestes Climat')
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])

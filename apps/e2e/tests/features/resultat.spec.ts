@@ -39,9 +39,8 @@ base('Should redirect to the home if no simulation', async ({ page }) => {
 base.describe('Given a user that completed a test without an account', () => {
   /**
    * An anonymous (unverified) user with one completed simulation — a carbon
-   * footprint displayed as « 8,4 tonnes » and a water footprint as
-   * « 5 479 litres » per day — signed in with an anonymous session (no
-   * email, hence no tendency on /fin).
+   * footprint displayed as « 8,4 tonnes » — signed in with an anonymous
+   * session (no email, hence no tendency on /fin).
    *
    * Auto fixture: the seeding must be done before the file-level beforeEach
    * navigates to /fin, and fixtures requested only by the test body are set
@@ -88,18 +87,11 @@ base.describe('Given a user that completed a test without an account', () => {
     expect(carbonFootprintResult).toBeGreaterThan(7)
   })
 
-  test('should display the water footprint on water page', async ({ page }) => {
+  test('should redirect the former water footprint page to the carbon results', async ({
+    page,
+  }) => {
     await page.goto('/fin/eau')
-    const waterFootprintElem = page
-      .getByText(/[\d]+[\s]?litres/)
-      .filter({ visible: true })
-      .first()
-    await expect(waterFootprintElem).toBeInViewport()
-
-    const waterFootprintResult = parseInt(
-      (await waterFootprintElem.innerText()).replace(/[\s]/, '')
-    )
-    expect(waterFootprintResult).toBeGreaterThan(5000)
+    await expect(page).toHaveURL(/\/fin$/)
   })
 
   test('should not display a tendency indicator on the first simulation', async ({

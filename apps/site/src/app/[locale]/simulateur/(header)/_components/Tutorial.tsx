@@ -18,7 +18,7 @@ export default function Tutorial({
         <Title data-testid="tutoriel-title" className="text-lg md:text-2xl">
           <Trans i18nKey="tutoriel.title">
             <span className="text-secondary-700 inline">10 minutes</span> chrono
-            pour calculer votre empreinte carbone et eau
+            pour calculer votre empreinte carbone
           </Trans>
         </Title>
 

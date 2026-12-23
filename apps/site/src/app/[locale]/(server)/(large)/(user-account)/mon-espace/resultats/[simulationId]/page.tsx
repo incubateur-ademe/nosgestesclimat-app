@@ -1,5 +1,4 @@
 import CarbonFootprintResults from '@/components/results/carbonFootprint/CarbonFootprintResults'
-import FootprintsLinks from '@/components/results/FootprintsLinks'
 import {
   MON_ESPACE_RESULTS_DETAIL_PATH,
   MON_ESPACE_RESULTS_PATH,
@@ -59,11 +58,6 @@ export default async function DetailledResultsPage({
             isActive: true,
           },
         ]}
-      />
-
-      <FootprintsLinks
-        currentPage="carbone"
-        basePathname={`${MON_ESPACE_RESULTS_PATH}/resultats/${simulationId}`}
       />
 
       <CarbonFootprintResults

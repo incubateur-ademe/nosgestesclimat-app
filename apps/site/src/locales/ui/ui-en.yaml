@@ -175,7 +175,6 @@ entries:
   Découvrir le calculateur: Discover the simulator
   'Je ne trouve pas réponse à ma question ': "I can't find the answer to my question "
   Les nouveautés: What's new?
-  Empreinte: Footprint
   Annuler: Cancel
   Supprimer le groupe: Delete group
   Invitez d'autres personnes à rejoindre votre groupe: Invite other people to join your group
@@ -258,6 +257,7 @@ entries:
   Nom (A > Z): Name (A > Z)
   Nom (Z > A): Name (Z &gt; A)
   Entreprises: Companies
+  'Entreprises, collectivités, associations, écoles ou festivals : <2>engagez votre organisation dans une démarche durable</2> avec un test collectif Nos Gestes Climat. Sensibilisez vos parties prenantes à l’empreinte carbone <6>grâce à nos outils clés en main</6>.': "Businesses, local authorities, associations, schools or festivals: <2>get your organisation involved in a sustainable approach</2> with a Nos Gestes Climat collective test. Raise your stakeholders' awareness of their carbon footprint <6>using our tools</6>."
   collectivités: local authorities
   associations: associations
   écoles: schools
@@ -278,6 +278,7 @@ entries:
   Un grand-père et sa petite-fille au cinéma, mangeant du pop-corn.: A grandfather and his granddaughter at the cinema, eating popcorn.
   Des enfants sortant de l'école en se tenant la main.: Children leaving school holding hands.
   Une femme préparant un bon petit plat.: A woman preparing a tasty dish.
+  Une fille tapant sur son ordinateur, entouré d'objets aux empreintes carbone variées.: A girl typing on her computer, surrounded by objects with varying carbon footprints.
   Un femme lisant le journal au coin du feu avec un chien assoupi.: A woman reading the newspaper by the fire with a dozing dog.
   Nous améliorons le site en continu à partir de <2>vos retours</2>. Découvrez la tambouille interne de Nos Gestes Climat.: We're constantly improving the site based on <2>your feedback</2>. Get a peek behind the scenes at Nos Gestes Climat.
   Le calculateur Nos Gestes Climat est basé sur le modèle de calcul du même nom, composé d'un ensemble de briques.: The Nos Gestes Climat simulator is based on the calculation model of the same name, made up of a set of building blocks.
@@ -298,16 +299,10 @@ entries:
   Un bonhomme se demandant où il est: A man wondering where he is
   Rien à l'horizon ! <1></1>La page recherchée n'existe pas.: Nothing on the horizon! <1></1>The page you are looking for does not exist.
   Vos informations ont bien été mises à jour.: Your information has been updated.
-  Les 3 réflexes à adopter pour une garde-robe économe en eau: 3 tips for a water-efficient wardrobe
-  L’eau est une ressource planétaire précieuse. Comme le climat, <2>le cycle de l’eau est fortement impacté par les activités humaines.</2> Nous avons fait le choix d’ajouter l'empreinte eau à notre modèle de calcul afin de vous apporter des éléments de compréhension de cet impact.: Water is a precious global resource. Like the climate, <2>the water cycle is heavily impacted by human activities.</2> We have decided to add the water footprint to our calculation model to help you understand this impact.
-  d'eau par jour: of water per day
   de CO₂e par an: of CO₂e per year
   Liste des questions: List of questions
   '{{name}}, supprimer cette participation': '{{name}}, cancel this participation'
   Supprimer ce participant ? Cette opération est définitive.: Delete this participant? This operation is definitive.
-  Carbone: Carbon
-  Voici un aperçu du classement des participants en fonction de leur empreinte eau. Cette fonctionnalité est encore en cours de développement.: Here's an overview of the ranking of participants according to their water footprint. This feature is still under development.
-  Eau: Water
   Une erreur s'est produite ; veuillez recharger la page ou réessayer plus tard.: An error has occurred; please reload the page or try again later.
   Oups ! Une erreur est survenue: Oops! An error has occurred
   litres: liters
@@ -320,67 +315,32 @@ entries:
   Vous souhaitez illustrer une quantité de CO₂e et diffuser les bons ordres de grandeur à votre communauté ? Le Comparateur carbone de l’ADEME est l’outil qu’il vous faut !: Would you like to illustrate a quantity of CO₂e and disseminate the right orders of magnitude to your community? ADEME's Carbon Comparator is the tool for you!
   En cours: In progress
   CO₂e / an: CO₂e / year
+  Calculateur d’empreinte carbone - Nos Gestes Climat: Carbon footprint calculator - Nos Gestes Climat
   organisations.accueil.titre: Nos Gestes Climat for organisations and facilitators
   organisations.accueil.titre.lock: Nos Gestes Climat pour les organisations et les animateurs
-  / jour: / day
   / an: / year
-  Comment calculer l’empreinte eau ?: How do you calculate your water footprint?
   Passer le test: Take the test
-  'Pour aller plus loin : <2>Le lexique pour tout comprendre à l’empreinte eau</2>': 'Further information: <2>A glossary of terms to help you understand the water footprint</2>'
-  Lire l'article sur le lexique pour tout comprendre à l'empreinte eau, nouvelle page: Read the article on the glossary to understand the water footprint, new page
   Lire la suite: Read more
-  Le lexique pour tout comprendre à l'empreinte eau: A glossary to help you understand the water footprint
-  Quelle est l'empreinte eau moyenne d'un habitant français ?: What is the average water footprint of a French person?
-  Considérable, non ?: Considerable, isn't it?
-  Impressionnant, non ?: Impressive, isn't it?
-  Il faut 75 litres d’eau pour produire un oeuf.: It takes 75 litres of water to produce one egg.
-  "L'empreinte eau : pourquoi et comment avons-nous travaillé": 'The water footprint: why and how we worked'
-  Pourquoi l'eau domestique n'est-elle pas incluse dans l'empreinte eau ?: Why is domestic water not included in the water footprint?
-  Vos questions sur l'empreinte eau: Your questions about the water footprint
-  Quels sont les exemples d'empreinte eau de certains produits ?: What are some examples of the water footprint of certain products?
   Comprendre pour agir: Understand to act
-  Qu'est-ce que l'eau verte, l'eau bleue et l'eau grise ?: What is green water, blue water and grey water?
-  'Il existe plusieurs distinctions, qui permettent de valoriser les différences qualitatives d’impact de l’humain sur le cycle de l’eau. La couleur de l’eau en est une majeure :': 'There are several distinctions that highlight the qualitative differences in human impact on the water cycle. The colour of the water is a major one:'
-  Sur le site Nos Gestes Climat, le calcul de l'empreinte eau se fait simultanément avec le calcul de l'empreinte carbone.: On the Nos Gestes Climat website, the water footprint is calculated at the same time as the carbon footprint.
-  De l’eau se cache derrière toutes nos consommations, dans des proportions que nous ne soupçonnons pas toujours !: Water is hidden behind everything we consume, in proportions we don't always realise!
-  Calculez votre <2>empreinte eau</2> et découvrez <5>les litres qui se cachent</5> dans votre consommation du quotidien.: Calculate your <2>water footprint</2> and discover <5>the litres hidden</5> in your daily consumption.
-  '<0>Un kilo de riz</0> : 14 000 litres d’eau ;': '<0>One kilo of rice</0>: 14,000 litres of water;'
-  '<0>Un hamburger de bœuf</0> : environ 380 litres d’eau ;': '<0>A beef hamburger</0>: approximately 380 litres of water ;'
-  '<0>Un kilo de pommes de terre</0> : 330 litres d’eau ;': '<0>One kilo of potatoes</0>: 330 litres of water;'
-  '<0>Un jean</0> : environ 30 000 litres d’eau, principalement pour la culture du coton ;': <0>A pair of jeans</0> uses around 30,000 litres of water, mainly for growing cotton;
-  '<0>Une baguette de pain</0> : 40 litres d’eau.': '<0>A loaf of bread</0>: 40 litres of water.'
-  '<0>Un litre de lait</0> : environ 330 litres d’eau ;': '<0>One litre of milk</0>: about 330 litres of water;'
-  '<0>Une tasse de café</0> : 64 litres d’eau, de la culture à la transformation ;': '<0>A cup of coffee</0>: 64 litres of water, from cultivation to processing ;'
-  '<0>Un œuf</0> : 75 litres d’eau ;': '<0>One egg</0>: 75 litres of water ;'
-  '<0>Une tablette de chocolat (150g)</0> : 235 litres d’eau ;': '<0>A bar of chocolate (150g)</0>: 235 litres of water ;'
-  Vêtements: Clothing
+  Comprendre votre empreinte carbone: Understand your carbon footprint
   Préférer l'eau du robinet: Prefer tap water
   Cuisiner avec des produits locaux et de saison: Cooking with local, seasonal produce
   Opter pour des vêtements durables: Opt for sustainable clothing
   Réduire la consommation de viande: Reducing meat consumption
   Privilégier les produits d'occasion: Favour second-hand products
-  Empreinte eau: Water footprint
   Basé sur les données de l’ADEME: Based on ADEME data
   Découvrir la documentation: Discover the documentation
   Connaissez-vous votre empreinte écologique ?: Do you know your ecological footprint?
   Décryptez les défis environnementaux: Decode environmental challenges
-  L'empreinte eau: Water footprint
-  L'empreinte carbone: Carbon footprint
-  L'empreinte eau moyenne d'un français se compte <2>milliers de litres par jour</2>.: The average French person's water footprint is <2>thousands of litres a day</2>.
-  <0>L’empreinte eau</0> mesure la quantité totale d’eau utilisée pour produire les biens et services que nous consommons. Contrairement à l’eau domestique, <4>elle inclut l’eau invisible</4> nécessaire pour cultiver nos aliments, fabriquer nos vêtements et produire de l’énergie.: <0>The water footprint</0> measures the total amount of water used to produce the goods and services we consume. Unlike domestic water, <4>it includes the invisible water</4> needed to grow our food, make our clothes and produce energy.
   Défiez votre entourage: Challenge the people around you
   <0>L’empreinte carbone</0> représente la quantité de gaz à effet de serre émise par les activités humaines. Le calculateur d’empreinte carbone aide à <4>repérer les usages</4> qui contribuent le plus au changement climatique et à <8>choisir les actions</8> les plus efficaces pour réduire son impact.: <0>The carbon footprint</0> represents the quantity of greenhouse gases emitted by human activities. The carbon footprint calculator helps you to <4>identify the uses</4> that contribute most to climate change and to <8>choose the</8> most effective <8>actions</8> to reduce your impact.
   En savoir plus sur l'empreinte carbone: Learn more about the carbon footprint
-  Considérable, non ?: Considerable, isn't it?
   Les lignes de code, les données et même une grande partie des réflexions méthodologiques derrière le calculateur sont toutes <2>accessibles</2>, ce qui permet à qui veut de <5>contribuer et améliorer l’outil</5>.: The lines of code, the data and even much of the methodological thinking behind the calculator are all <2>accessible</2>, allowing anyone to <5>contribute and improve the tool</5>.
   <0>2 millions de personnes</0> ont déjà calculé leur empreinte !: <0>2 million people</0> have already calculated their footprint!
-  La production d'un jean nécessite près de <2>30 000 litres d'eau</2>.: It takes almost <2>30,000 litres of water</2> to produce one pair of jeans.
   Accélérons l’impact collectif avec Nos Gestes Climat !: Accelerate your collective impact with Nos Gestes Climat!
   Mobilisez votre entourage pour la planète !: Get your friends and family involved in helping the planet!
-  En savoir plus sur l'empreinte eau: Learn more about the water footprint
   'Transports : les modes à fuir, ceux à chérir': 'Transport: modes to avoid, those to cherish'
   Un modèle de calcul fiable: A reliable calculation model
-  Un calculateur, deux empreintes: One calculator, two footprints
   Voir les nouveautés: See what's new
   Impressionnant, non ?: Impressive, isn't it?
   S’engager collectivement autour des enjeux du climat: Making a collective commitment to climate issues
@@ -407,7 +367,7 @@ entries:
   La France représente environ 1% des émissions globales mais une partie majeure de son impact est indirecte et liée aux importations de produits fabriqués massivement à l’étranger.: France accounts for around 1% of global emissions, but a major part of its impact is indirect, linked to imports of products manufactured on a massive scale abroad.
   Quels pays émettent le plus de gaz à effet de serre ?: Which countries emit the most greenhouse gases?
   'Calculer son empreinte carbone consiste à additionner l’ensemble des gaz à effet de serre émis par ses activités quotidiennes, en tenant compte de plusieurs facteurs comme les déplacements, l’alimentation, le logement et la consommation de biens et services. ': 'Calculating our carbon footprint involves adding up all the greenhouse gases emitted by our daily activities, taking into account a number of factors such as travel, food, housing and the consumption of goods and services. '
-  Ces deux indicateurs permettent de mieux comprendre l’impact environnemental de vos choix pour agir de manière plus responsable.: These two indicators give you a better understanding of the environmental impact of your choices, so that you can act more responsibly.
+  Calculez votre <2>empreinte carbone</2> en <6>seulement 10 minutes</6>.: Calculate your <2>carbon footprint</2> in <6>just 10 minutes</6>.
   En quantifiant l’ensemble de ces émissions, l’empreinte carbone permet de mesurer l’impact sur le climat et de mettre en place des stratégies pour réduire ces émissions.: By quantifying all these emissions, the carbon footprint makes it possible to measure the impact on the climate and to implement strategies to reduce these emissions.
   'Quelle est l’empreinte carbone moyenne d’un Français et celle de la France ? ': 'What is the average carbon footprint of a French person and that of France as a whole? '
   L’empreinte carbone de la France s’élève 623 millions de tonnes équivalent CO2e par an, selon <2>les données du Ministère de la Transition Écologique</2>.: France's carbon footprint amounts to 623 million tonnes of CO2e per year, according to <2>figures from the French Ministry for Ecological Transition</2>.
@@ -415,56 +375,21 @@ entries:
   L’empreinte carbone désigne la quantité totale de gaz à effet de serre (GES) émis directement et indirectement par une personne par ses activités sur une année.: The carbon footprint is the total quantity of greenhouse gases (GHGs) emitted directly and indirectly by a person's activities over the course of a year.
   La Chine et les États-Unis sont les deux plus grands émetteurs de gaz à effet de serre en raison de leur forte dépendance aux énergies fossiles (charbon, pétrole, gaz), de leurs industries énergivores ainsi que de la croissance rapide de leurs secteurs de transport et de production manufacturière.: China and the United States are the two biggest emitters of greenhouse gases, due to their heavy reliance on fossil fuels (coal, oil and gas), their energy-intensive industries and the rapid growth of their transport and manufacturing sectors.
   La méthodologie du bilan carbone a été développée par l’ADEME (Agence de la transition écologique).: The carbon footprint methodology was developed by ADEME (French Environment and Energy Management Agency).
-  Le simulateur en ligne Nos Gestes Climat permet d’estimer votre empreinte écologique, la fois votre empreinte carbone et <2>votre empreinte eau</2> en moins de 10 minutes.: The Nos Gestes Climat online simulator allows you to estimate your ecological footprint, both your carbon footprint and <2>your water footprint</2>, in less than 10 minutes.
   Privilégier les mobilités douces: Favour active and low-carbon travel
   Allonger la vie de ses appareils et des meubles: Extend the lifespan of your appliances and furniture
   Éviter les trajets en avion: Avoid air travel
   Privilégier les transports en commun, si possible: Use public transport whenever possible
   Ces émissions proviennent de diverses activités humaines dont les moyens de transport, l’alimentation, le logement, la consommation courante de produits et de services, la production industrielle ainsi que le service public.: These emissions come from a variety of human activities, including transport, food, housing, everyday consumption of goods and services, industrial production and public services.
-  'Chaque goutte compte : découvrez votre empreinte eau !': 'Every drop counts: discover your water footprint!'
-  <0>Chaque geste compte</0> pour garantir un accès durable à l'eau pour tous.: <0>Every gesture counts</0> in guaranteeing sustainable access to water for all.
-  'Voici quelques exemples d’empreinte eau pour des <2>produits courants</2>:': 'Here are some examples of water footprints for <2>common products</2>:'
-  L’empreinte eau aboutit-elle aux mêmes conclusions que l’empreinte carbone ?: Does the water footprint lead to the same conclusions as the carbon footprint?
-  Pour réduire son empreinte eau, il est nécessaire de <2>changer nos habitudes quotidiennes</2>.: To reduce our water footprint, we need to <2>change our daily habits</2>.
-  '<0>Eau verte</0> : eau de pluie absorbée par les sols, utilisée pour les cultures sans irrigation artificielle ;': '<0>Green water</0>: rainwater absorbed by the soil and used to grow crops without artificial irrigation;'
-  "<0>Eau bleue</0> : eau de surface et souterraine prélevée pour l’irrigation, la production industrielle ou l'énergie ;": '<0>Blue water</0>: surface and groundwater withdrawn for irrigation, industrial production or energy;'
-  Une fois utilisée, cette eau est <2>dépolluée</2> puis <5>renvoyée</5> dans les cours d'eau locaux.: Once it has been used, the water is <2>cleaned</2> and <5>returned to</5> local watercourses.
+  Cet indicateur permet de mieux comprendre l’impact environnemental de vos choix pour agir de manière plus responsable.: This indicator helps you better understand the environmental impact of your choices so you can act more responsibly.
   2 millions de personnes ont déjà calculé leur empreinte sur le climat avec le calculateur Nos Gestes Climat ! Et vous, qu'attendez-vous pour faire le test ?: 2 million people have already calculated their climate footprint using the Nos Gestes Climat calculator! What about you? What are you waiting for?
-  '<0>Eau grise</0> : quantité d’eau nécessaire pour diluer les polluants générés par la production d’un bien ou service.': '<0>Grey water</0>: quantity of water needed to dilute the pollutants generated by the production of a good or service.'
-  'L’empreinte eau d’un français est de plusieurs milliers de litres par jour : <2>entre 4 et 8000</2>, en moyenne.': 'The water footprint of a French person is several thousand litres a day: <2>between 4 and 8,000</2> on average.'
-  À la différence de l’empreinte carbone, nous ne disposons pas encore de données consolidées à l’échelle de la France, ni d’objectifs à atteindre. Mais nous avons déjà une vision assez juste des conséquences de notre accaparement de cette précieuse ressource <2>pour l’ensemble du vivant</2>. Nous pouvons agir collectivement pour réduire notre empreinte eau.: Unlike the carbon footprint, we do not yet have consolidated data for France, or targets to aim for. But we already have a fairly accurate picture of the consequences of our monopolisation of this precious resource <2>for all living things</2>. We can act collectively to reduce our water footprint.
-  Une hausse de 1 degré de la température du globe entraîne <2>une hausse de 7% du taux d’humidité</2> dans l’atmosphère. L’eau s’évapore plus, plus vite, et les phénomènes climatiques violents s’intensifient. <6>Des régions s’assèchent, quand d’autres sont inondées.</6>: A rise of 1 degree in global temperature leads to <2>a 7% increase in</2> atmospheric <2>humidity</2>. Water evaporates more, faster, and violent climatic phenomena intensify. <6>Some regions dry up, while others are flooded.</6>
-  Par ailleurs, <2>l’empreinte humaine sur les sols</2> (artificialisation, cultures intensives, déforestation) a réduit fortement leur capacité à absorber et retenir les eaux pluviales. Elle s’évapore trop vite, et n’alimente plus autant les cours d’eau, lacs et nappes phréatiques, qui progressivement s’épuisent.: In addition, <2>the human footprint on soils</2> (artificialization, intensive farming, deforestation) has greatly reduced their capacity to absorb and retain rainwater. It evaporates too quickly, and no longer feeds rivers, lakes and groundwater to the same extent, which is gradually running out.
-  Adopter <2>une alimentation moins gourmande en eau</2>, en consommant moins de viande et en privilégiant <5>les produits locaux et de saison</5>, a également un impact significatif. Enfin, en évitant <8>le gaspillage</8> et en achetant des produits fabriqués de manière durable, on peut contribuer à la préservation des ressources hydriques tout en limitant <11>notre empreinte environnementale</11>.: Adopting <2>a less water-intensive diet</2>, by eating less meat and favouring <5>local and seasonal produce</5>, also has a significant impact. Finally, by avoiding <8>waste</8> and buying sustainably produced products, we can help preserve water resources while limiting <11>our environmental footprint</11>.
-  Ainsi, en calculant votre empreinte carbone, vous obtenez également <2>une estimation de votre empreinte eau</2> pour une vision complète de votre impact.: So by calculating your carbon footprint, you also get <2>an estimate of your water footprint</2> for a complete picture of your impact.
   Informez-vous sur l’empreinte carbone, de sa définition aux actions les plus impactantes pour réduire ses émissions et enclencher sa transition écologique: Find out more about the carbon footprint, from its definition to the most impactful actions to reduce emissions and kick-start your ecological transition
-  Ce n’est pas parce qu’elle n’est pas incluse qu’elle n’est pas importante ! Régulièrement, de nombreux territoires français sont soumis à <2>des restrictions d’eau liées à des périodes de sécheresse</2>. Il est important de réduire sa consommation d'eau domestique pour mieux partager cette <5>ressource vitale</5> et limiter les pressions sur les réserves locales.: Just because it's not included doesn't mean it's not important! Many areas of France are regularly subject to <2>water restrictions due to periods of drought</2>. It's important to reduce domestic water consumption to share this <5>vital resource</5> more effectively and limit the pressure on local reserves.
-  Découvrez les litres d’eau cachés derrière chacun de vos repas, vêtements, appareils… Adoptez des actions concrètes pour réduire votre empreinte eau: Discover the litres of water hidden behind each of your meals, clothes, appliances, etc. Take concrete action to reduce your water footprint
-  Au travers <2>du calculateur Nos Gestes Climat</2>, nous calculons <5>la quantité d’eau consommée par chacun de vos usages</5> (achat d’un produit ou aliment, utilisation d’un service, consommations d’énergies).: Using <2>the Nos Gestes Climat calculator</2>, we calculate <5>the amount of water consumed by each of your uses</5> (purchase of a product or food, use of a service, energy consumption).
-  <0>L’eau domestique</0>, celle qui sort de vos robinets pour la douche, la cuisine, le ménage... n'est pas incluse dans l'empreinte eau car elle est en grande majorité <3>restituée dans le même bassin versant</3> après traitement.: <0>Domestic water</0>, the water that comes out of your taps for showering, cooking, cleaning... is not included in the water footprint because most of it is <3>returned to the same catchment area</3> after treatment.
-  La méthodologie AWARE que nous utilisons pour calculer l’empreinte eau se concentre sur les prélèvements d’eau, à savoir <2>l’eau bleue</2>. Elle ne tient pas compte de l’eau grise.: The AWARE methodology we use to calculate the water footprint focuses on water withdrawals, i.e. <2>blue water</2>. It does not take grey water into account.
-  Il existe plusieurs méthodes pour calculer une empreinte eau. Chacune présente des avantages, et aucune à ce stade ne permet de saisir toute la complexité de la question des impacts de l’humain sur le cycle de l’eau. Notre choix s’est porté sur la méthode AWARE , qui permet de valoriser à sa juste mesure le stress hydrique des régions concernées par les consommations d’eau. C’est la méthode recommandée par la convention européenne, et plébiscitée par l’ADEME pour ses calculs d’ACV.: There are several methods for calculating a water footprint. Each has its advantages, but none at this stage captures the full complexity of the issue of human impacts on the water cycle. We have chosen the AWARE method, which gives a fair assessment of the water stress in the regions affected by water consumption. It is the method recommended by the European Convention, and is widely used by ADEME for its LCA calculations.
-  Un ordinateur, illustrant la consommation d'eau par le numérique: A computer, illustrating digital water consumption
-  Un tee-shirt, symbolisant la consommation d'eau pour l'industrie textile: A T-shirt symbolising water consumption in the textile industry
-  Un éclair, symbolisant la production d'électricité: A lightning bolt, symbolising the production of electricity
-  Une pomme, symbolisant le lien entre eau et agriculture: An apple, symbolising the link between water and agriculture
-  Une balance indiquant la quantité d'eau nécessaire pour produire un ordinateur: A scale showing the amount of water needed to produce a computer
-  Un mouton, liant empreinte eau et élevage: A sheep, linking water footprint and livestock farming
   Libre et documenté: Free and documented
-  L’empreinte eau d'un jean est de 30 000 litres d'eau.: The water footprint of a pair of jeans is 30,000 litres of water.
-  La production d’un ordinateur nécessite 195 000 litres d’eau.: It takes 195,000 litres of water to produce one computer.
-  Un homme dans un magasin réfléchissant à l'empreinte eau du tee-shirt qu'il tient: A man in a shop thinking about the water footprint of the T-shirt he is holding
-  Un épi de maïs et un avocat, illustrant le fait d'économiser l'eau dans l'alimentation: A cob of corn and an avocado, illustrating the importance of saving water in the diet
-  Une fille dans un magasin hésitant entre un pull en coton et un pull en lin, illustrant le fait de réduire l'utilisation d'eau des vêtements: A girl in a shop hesitating between a cotton jumper and a linen jumper, illustrating how to reduce the use of water in clothing
-  'Privilégier les matériaux durables (lin, chanvre, laine, et si coton : recyclé)': 'Favour sustainable materials (linen, hemp, wool, and if cotton: recycled)'
-  Calculez votre <2>empreinte carbone</2> et votre <6>empreinte eau</6> en <9>seulement 10 minutes</9>.: Calculate your <2>carbon</2> and <6>water</6> <2>footprints</2> in <9>just 10 minutes</9>.
-  Chez Nos Gestes Climat, nous croyons au pouvoir de <2>l’action collective</2> pour relever les défis environnementaux. Notre mission est de <6>sensibiliser</6> et d’accompagner chacun, citoyens, entreprises et collectivités, à mieux comprendre son empreinte écologique, carbone ou eau, <9>identifier les gestes</9> pour la réduire et <13>entraîner leur entourage</13> dans ce mouvement.: At Nos Gestes Climat, we believe in the power of <2>collective action</2> to meet environmental challenges. Our mission is to <6>raise awareness</6> and help everyone - citizens, businesses and local authorities - to better understand their ecological, carbon and water footprints, to <9>identify the steps</9> they can take to reduce them and to <13>involve those around them</13> in this movement.
-  Une fille tapant sur son ordinateur, entouré d'objets aux empreintes carbone et eau variées.: A girl typing on her computer, surrounded by objects with various carbon and water footprints.
   Une jeune femme lisant un journal, illustrant l'empreinte carbone liée à son logement: A young woman reading a newspaper, illustrating the carbon footprint of her home
   Une jeune femme cuisinant, illustrant l'importance de ses choix d'alimentation dans le calcul de son empreinte carbone: A young woman cooking, illustrating the importance of her food choices in calculating her carbon footprint
   Une mère et son fils sur un vélo, illustrant la possibilité de réduire son empreinte carbone en privilégiant les transports doux: A mother and her son on a bicycle, illustrating how you can reduce your carbon footprint by using environmentally-friendly transport
   Une jeune femme réfléchissant à ses choix de consommation, illustrant l'importance de ses achats dans le calcul de son empreinte carbone: A young woman reflecting on her consumer choices, illustrating the importance of her purchases in calculating her carbon footprint
   Calculez votre <2>empreinte carbone</2> en quelques minutes et découvrez les <6>actions</6> les plus efficaces pour <9>réduire vos émissions</9> de gaz à effet de serre.: Calculate your <2>carbon footprint</2> in just a few minutes and discover the most effective <6>ways</6> of <9>reducing your</9> greenhouse gas <9>emissions</9>.
+  Calculez votre empreinte carbone avec Nos Gestes Climat: Calculate your carbon footprint with Nos Gestes Climat
   Deux personnes accolées levant le bras en signe de succès, illustrant l'importance du collectif dans la réduction de nos empreintes carbone: Two people standing side by side, raising their arms in a sign of success, illustrating the importance of working together to reduce our carbon footprint
   Privilégier les modes de chauffage peu émetteurs de CO2 (électricité, bois, biomasse): Favour heating methods that emit little CO2 (electricity, wood, biomass)
   'Le dioxyde de carbone, CO2, est le principal gaz à effet de serre, mais il y en a d’autres : méthane, protoxyde d’azote par exemple. C’est pourquoi on parle “d’équivalent carbone”.': 'Carbon dioxide, CO2, is the main greenhouse gas, but there are others: methane and nitrous oxide, for example. That''s why we talk about "carbon equivalents".'
@@ -490,7 +415,6 @@ entries:
   Veuillez entrer un nombre positif: Please enter a positive number
   Options: Options
   Vous trouverez ici les réponses aux questions les plus fréquentes. S'il vous reste des interrogations ou si vous souhaitez nous proposer des améliorations, rendez-vous tout en bas. Bonne lecture !: Here you'll find answers to the most frequently asked questions. If you still have questions or would like to suggest improvements, please go to the bottom of the page. We hope you enjoy reading!
-  Empreinte eau et empreinte carbone se répondent.: Water footprint and carbon footprint go hand in hand.
   Contactez-nous: Contact us
   'logement et consommation énergétique ': 'housing and energy consumption '
   énergie et production industrielle: energy and industrial production
@@ -522,6 +446,7 @@ entries:
   Poire: Pear
   Page précédente: Previous page
   Chemin de navigation: Navigation path
+  Chez Nos Gestes Climat, nous croyons au pouvoir de <2>l’action collective</2> pour relever les défis environnementaux. Notre mission est de <6>sensibiliser</6> et d’accompagner chacun, citoyens, entreprises et collectivités, à mieux comprendre son empreinte carbone, <9>identifier les gestes</9> pour la réduire et <13>entraîner leur entourage</13> dans ce mouvement.: At Nos Gestes Climat, we believe in the power of <2>collective action</2> to meet environmental challenges. Our mission is to <6>raise awareness</6> and help everyone - citizens, businesses and local authorities - to better understand their carbon footprint, to <9>identify the steps</9> they can take to reduce it and to <13>involve those around them</13> in this movement.
   Page {{page}}: Page {{page}}
   Page suivante: Next page
   Ouvrir: Open
@@ -529,14 +454,12 @@ entries:
   Vous relayez Nos Gestes Climat et souhaitez apparaître dans notre galerie ?: Do you relay Nos Gestes Climat and want to appear in our gallery?
   Envoyez-nous votre logo via notre page de contact: Send us your logo via our contact page
   partagent Nos Gestes Climat via leur site ou des campagnes (mails, réseaux sociaux, affichage), nous permettant de sensibiliser près de 2 000 personnes chaque jour. Un grand merci à eux !: share Nos Gestes Climat via their website or campaigns (email, social networks, posters), enabling us to raise awareness among almost 2,000 people every day. Many thanks to them!
-  Calculateur d’empreinte carbone et eau - Nos Gestes Climat: Carbon and water footprint calculator - Nos Gestes Climat
   Demander une démo de notre calculateur pour les organisations - Nos Gestes Climat: Request a demo of our calculator for organisations - Nos Gestes Climat
   Créer un groupe, étape 2 sur 2 - Nos Gestes Climat: Creating a group, step 2 of 2 - Nos Gestes Climat
   Documentation de notre calculateur d'empreinte climatique - Nos Gestes Climat: Documentation of our climate footprint calculator - Nos Gestes Climat
   Créer un groupe, étape 1 sur 2 - Nos Gestes Climat: Creating a group, step 1 of 2 - Nos Gestes Climat
   'Empreinte carbone : comprendre, mesurer, réduire son impact - Nos Gestes Climat': 'Carbon footprint: understand, measure and reduce your impact - Nos Gestes Climat'
   Liste des questions du calculateur - Nos Gestes Climat: Calculator questions - Nos Gestes Climat
-  'Empreinte eau : comprendre, évaluer, économiser l’eau - Nos Gestes Climat': 'Water footprint: understanding, assessing and saving water - Nos Gestes Climat'
   'Documentation, de la règle : {{ruleTitle}} - Nos Gestes Climat': 'Documentation, from the rule: {{ruleTitle}} - Nos Gestes Climat'
   Documentation, règle du calculateur - Nos Gestes Climat: Documentation, calculator rules - Nos Gestes Climat
   International - Nos Gestes Climat: International - Nos Gestes Climat
@@ -562,7 +485,6 @@ entries:
   Lien copié !: Link copied!
   Envoyer par e-mail: Send by email
   Partager le simulateur: Share the simulator
-  Voici mes empreintes carbone et eau ; tu connais les tiennes ?: Here are my carbon and water footprints; do you know what yours are?
   Envoyez le simulateur à vos proches et faites votre 1ère bonne action !: Share the simulator with your friends and family – make your first good deed!
   'Oups, la copie du lien a échoué, le voici :': 'Oops, copying the link failed, here it is:'
   Participation mise à jour: Updated participation
@@ -605,17 +527,11 @@ entries:
   Conditions d’utilisation des données « Base Empreinte »: Conditions of use of "Base Empreinte" data
   footer.thematicLandingPages.title: Thematic pages
   footer.thematicLandingPages.title.lock: Pages thématiques
-  Cette consommation d'eau, pourtant très importante, est <2>invisible à l'œil nu</2> mais son impact est bien réel.: This very high water consumption is <2>invisible to the naked eye</2>, but its impact is very real.
   Qu'est-ce que l'empreinte carbone ?: What is the carbon footprint?
-  Qu'est-ce que l'empreinte eau ?: What is the water footprint?
   Avez-vous déjà entendu parler de maladaptation ?: Have you ever heard of maladaptation?
   Réaliser des travaux d'isolation de son logement (pour les propriétaires): Insulating your home (for homeowners)
-  Empreinte eau et <2>empreinte carbone</2> sont complémentaires, et les comprendre permet d'agir en faveur d'une gestion <6>plus durable des ressources naturelles</6> de la planète.: Water footprint and <2>carbon footprint</2> are complementary, and understanding them enables us to act in favour of <6>more sustainable</6> management of the planet's <6>natural resources</6>.
   Le calculateur carbone permet de comprendre quels sont nos usages qui contribuent le plus au changement climatique et de saisir <2>les actions qui auraient le plus d'impact</2> pour le réduire.: The carbon calculator enables us to understand which of our uses contribute most to climate change and to identify <2>the actions that would have the greatest impact</2> in reducing it.
   <0>L'empreinte carbone</0> mesure la quantité totale de gaz à effet de serre (GES) émis par nos activités sur une année.: <0>The carbon footprint</0> measures the total quantity of greenhouse gases (GHGs) emitted by our activities over one year.
-  "Attention : l'empreinte eau ne tient pas compte de la consommation d'eau domestique (douche, toilettes, cuisine, arrosage) !": 'Please note: the water footprint does not take into account domestic water consumption (showers, toilets, cooking, watering)!'
-  <0>L'empreinte eau</0> correspond à l'ensemble de l'eau douce utilisée pour produire, distribuer et traiter en fin de vie des produits, biens ou services, que nous consommons au quotidien.: <0>The water footprint</0> is the total amount of freshwater used to produce, distribute and end-of-life treat the products, goods and services we consume every day.
-  L'empreinte eau, <2>calculée en milliers de litres par jour</2>, tient compte de <5>l'eau nécessaire</5> à la production, la distribution et au traitement des biens et services consommés. Ce calcul prend également en considération <8>le stress hydrique</8> et pondère les consommations d'eau en fonction de <12>la rareté de la ressource</12> dans les territoires concernés.: The water footprint, <2>calculated in thousands of litres per day</2>, takes into account the <5>water needed</5> to produce, distribute and process the goods and services consumed. This calculation also takes into account <8>water stress</8> and weights water consumption according to <12>the scarcity of the resource</12> in the areas concerned.
   "Depuis le siècle dernier, <2>la concentration du carbone dans l'atmosphère augmente</2>, si bien que le climat subit de graves bouleversements : montée des eaux, destruction du vivant, augmentation des températures, etc.": 'Since the last century, <2>the concentration of carbon in the atmosphere has been rising</2>, causing serious upheavals in the climate: rising sea levels, destruction of living organisms, rising temperatures, and so on.'
   cookies.banner.rejectAll: Refuse everything
   cookies.banner.rejectAll.lock: Tout refuser
@@ -648,7 +564,6 @@ entries:
   cookies.management.title: Cookie management
   cookies.management.title.lock: Gestion des cookies
   'Vous pouvez nous contacter via notre page de contact : <2></2>.': 'You can contact us via our contact page: <2></2>.'
-  Calculez votre empreinte carbone et eau avec Nos Gestes Climat: Calculate your carbon and water footprint with Nos Gestes Climat
   Gestion des cookies: Cookie management
   Télécharger le QR Code: Download the QR Code
   Comme 2 millions de personnes, mesurez votre empreinte écologique en 10 minutes. Un outil gratuit pour faire le bilan et réduire vos émissions de CO2.: Like 2 million other people, measure your ecological footprint in 10 minutes. A free tool to take stock and reduce your CO2 emissions.
@@ -709,12 +624,9 @@ entries:
   simulator.customQuestions.voiture.summaryKmPerPerson: km per person
   simulator.customQuestions.voiture.summaryKmPerPerson.lock: km par personne
   Page active: Active page
-  Eau, évaluer la métrique eau: Water, assess the water metric
-  Carbone, évaluer la métrique carbone: Carbon, assessing the carbon metric
   Connexion: Sign in
   Visiter cette page: Visit this page
-  endPage.waterActions.lireArticle: 9 ways to improve the water footprint of my food, open article in new window
-  endPage.waterActions.lireArticle.lock: Les 9 manières d'améliorer l'empreinte eau de mon assiette, ouvrir l'article dans une nouvelle fenêtre
+  Voici mon empreinte carbone ; tu connais la tienne ?: Here is my carbon footprint; do you know yours?
   organisations.ourTools.newTab: Open in a new window
   organisations.ourTools.newTab.lock: Ouvrir dans une nouvelle fenêtre
   common.partners.abc.ariaLabel: Association for the Low Carbon Transition
@@ -800,8 +712,6 @@ entries:
   common.slider.play.lock: Lecture
   Accès rapide: Quick access
   Arrêter le défilement: Stop scrolling
-  homePage.interactiveIllustration.waterScore: ' and water footprint rated {{waterScore}} out of 5'
-  homePage.interactiveIllustration.waterScore.lock: ' et empreinte eau notée {{waterScore}} sur 5'
   Lancer le défilement: Start scrolling
   common.slider.stop: Stop
   common.slider.stop.lock: Arrêter
@@ -884,16 +794,6 @@ entries:
   copyButton.copiedAriaLabel.lock: Lien copié dans le presse-papiers
   pollResults.radarChart.title: Your footprint in relation to other participants
   pollResults.radarChart.title.lock: Votre empreinte par rapport aux autres participants
-  pollResults.waterFootprint.title: And what about water footprint?
-  pollResults.waterFootprint.title.lock: Et à propos de l'empreinte eau ?
-  pollResults.waterFootprint.unit: litres / day
-  pollResults.waterFootprint.unit.lock: litres / jour
-  pollResults.waterFootprint.averageLabel: average water footprint of participants
-  pollResults.waterFootprint.averageLabel.lock: empreinte eau moyenne des participants
-  pollResults.waterFootprint.body: It's the water needed to produce and distribute your <2>goods and services</2>. Generally, water footprints range from <4>3,000</4> to <7>9,000</7> litres per day. Domestic water (shower, toilets, kitchen…) is not counted.
-  pollResults.waterFootprint.body.lock: C'est l'eau nécessaire pour produire et distribuer vos <2>biens et services</2>. En règle générale, les empreintes eau varient entre <4>3 000</4> et <7>9 000</7> litres par jour. L'eau dite "domestique" (douche, toilettes, cuisine...) n'est pas comptée.
-  pollResults.waterFootprint.learnMore: Learn more
-  pollResults.waterFootprint.learnMore.lock: En savoir plus
   pollResults.funFacts.refreshNote: 'The figures are updated approximately every {{duration}} '
   pollResults.footprintBarChart.targetLabelMobile: 'Target 2050:'
   pollResults.footprintBarChart.targetLabelMobile.lock: 'Objectif 2050 :'
@@ -913,7 +813,6 @@ entries:
   (page actuelle): (current page)
   Comment on la mesure ?: How is it measured?
   Page {{page}} (page actuelle): Page {{page}} (current page)
-  Pourquoi avons-nous ajouté l'empreinte eau ?: Why have we added the water footprint?
   D'où vient mon empreinte ?: Where does my footprint come from?
   Cliquez pour ouvrir la liste des régions disponibles: Click to open the list of available regions
   Option sélectionnée: Selected option
@@ -1144,25 +1043,8 @@ entries:
   landing.carbon.motivation.items.collectiveEngagement: Making a collective commitment
   landing.carbon.motivation.items.collectiveEngagement.description: Challenges between friends or the distribution of tools within the company can mobilise your entourage.
   landing.carbon.motivation.items.passTest: Taking the test
-  landing.carbon.motivation.items.passTest.description: Assess your ecological footprint (carbon and water) to identify the main levers for action.
-  landing.carbon.motivation.title: Why reducing your carbon footprint matters
-  landing.water.dailyGestures.description.1: Water is <2>at the heart of our lives</2> and our daily consumption, far <6>beyond what we see at home</6>. Every day, thousands of litres of water are used to produce the food we eat, the clothes we wear and the energy we consume.
-  landing.water.dailyGestures.description.2: 'Here are a few examples of actions that will have a significant impact on your indirect water consumption:'
-  landing.water.dailyGestures.title: Everyday actions to preserve our water resources
-  landing.water.motivation.description: With increasing pressure from human activities and climate change, sustainable water management has become <2>a global challenge</2>. Whether for agriculture, industry or domestic use, this limited resource is facing major threats. <5>Reducing our water consumption</5> and adopting responsible practices is therefore <9>necessary to preserve resources</9> and meet global environmental challenges.
-  landing.water.motivation.items.access: Access to water
-  landing.water.motivation.items.access.description: Human activities are disrupting the water cycle and compromising access to drinking water, leading to conflict, loss of biodiversity and displacement of populations.
-  landing.water.motivation.items.limitedRessource: Limited freshwater resources
-  landing.water.motivation.items.limitedRessource.description: Although water is abundant on Earth, only 1% of it is fresh and accessible for human consumption.
-  landing.water.motivation.items.pollution: Water pollution
-  landing.water.motivation.items.pollution.description: Intensive farming practices and industrial waste are contaminating water resources, threatening ecosystems and our health.
-  landing.water.understand.description: Understanding <2>our impact on water resources</2> is essential if we are to take effective action. Through a series of articles, we offer practical advice, inspiring ideas and key information to help you <6>reduce your water footprint</6>.
-  landing.water.whatDoWeMeasure.items.agriculture: Production of feed for farm animals
-  landing.water.whatDoWeMeasure.items.digital: Extracting materials for digital applications
-  landing.water.whatDoWeMeasure.items.electricity: Electricity generation
-  landing.water.whatDoWeMeasure.items.fruitsLegumesCereales: Growing the fruit, vegetables and cereals we eat
-  landing.water.whatDoWeMeasure.items.textile: Growing the cotton used in our clothes
-  landing.water.whatDoWeMeasure.title: What is calculated in the water footprint?
+  landing.carbon.motivation.items.passTest.description: Assess your carbon footprint to identify the main levers for action.
+  landing.carbon.motivation.title: Let's accelerate the ecological transition
   landing.carbon.understand.description: To reduce your environmental footprint effectively, you need to <2>be informed about the challenges of global warming</2>, be inspired by good practice and <5>take action</5>.
   landing.carbon.measure.energy: Your energy consumption
   landing.carbon.measure.food: Your diet
@@ -1170,39 +1052,21 @@ entries:
   landing.carbon.measure.shopping: Your purchases
   landing.carbon.motivation.items.collectiveEngagement.lock: S'engager collectivement
   landing.carbon.motivation.items.passTest.lock: Passer le test
-  landing.water.dailyGestures.title.lock: Les gestes du quotidien pour préserver nos ressources en eau
   landing.carbon.dailyGestures.title.lock: Les actions pour réduire son empreinte carbone
   landing.carbon.motivation.items.actDaily.lock: Agir au quotidien
-  landing.carbon.motivation.title.lock: Économiser l'eau, un enjeu de développement durable
-  landing.water.motivation.items.access.lock: Accès à l'eau
+  landing.carbon.motivation.title.lock: Accélérons la transition écologique
   landing.carbon.motivation.items.actDaily.description.lock: Découvrir quelles actions ont le plus d'impact pour réduire son empreinte carbone.
-  landing.water.motivation.items.limitedRessource.lock: Ressources en eau douce limitées
   landing.carbon.motivation.items.collectiveEngagement.description.lock: Les challenges entre amis ou la diffusion des outils en entreprise permettent de mobiliser votre entourage.
-  landing.water.dailyGestures.description.2.lock: 'Voici quelques exemples de gestes qui auront un impact important sur votre consommation eau indirecte :'
-  landing.carbon.motivation.items.passTest.description.lock: Évaluer son empreinte écologique (carbone et eau) pour identifier les principaux leviers d'action.
-  landing.water.motivation.items.pollution.lock: Pollution des eaux
-  landing.water.whatDoWeMeasure.items.electricity.lock: La production d'électricité
-  landing.water.whatDoWeMeasure.items.digital.lock: L'extraction des matériaux pour le numérique
-  landing.water.motivation.description.lock: Avec les pressions croissantes exercées par les activités humaines et le changement climatique, la gestion durable de l'eau est devenue <2>un défi planétaire</2>. Que ce soit pour l'agriculture, l'industrie ou l'usage domestique, cette ressource limitée fait face à des menaces importantes. <5>Réduire notre consommation d'eau</5> et adopter des pratiques responsables est donc <9>nécessaire pour préserver les ressources</9> et répondre aux défis environnementaux mondiaux.
-  landing.water.dailyGestures.description.1.lock: L'eau est <2>au cœur de nos vies</2> et de notre consommation quotidienne, bien <6>au-delà de ce que nous observons à la maison</6>. Chaque jour, des milliers de litres d'eau sont utilisés pour produire les aliments que nous mangeons, les vêtements que nous portons et l'énergie que nous consommons.
-  landing.water.whatDoWeMeasure.items.agriculture.lock: La production d'aliments pour les animaux d'élevage
-  landing.water.motivation.items.limitedRessource.description.lock: Bien que l'eau soit abondante sur Terre, seule 1 % de l'eau est douce et accessible pour la consommation humaine.
+  landing.carbon.motivation.items.passTest.description.lock: Évaluer son empreinte carbone pour identifier les principaux leviers d'action.
   landing.carbon.measure.modes.lock: Vos modes de déplacement
   landing.carbon.motivation.description.lock: "Il est urgent de réduire nos émissions de gaz à effet de serre et d'opérer une transition vers des modes de vie bas-carbone. Individus et organisations, il est temps d'agir : <2>mesurer son empreinte carbone est la première étape !</2>"
-  landing.water.whatDoWeMeasure.items.fruitsLegumesCereales.lock: La culture des fruits, légumes et céréales que nous mangeons
   landing.carbon.measure.energy.lock: Vos consommations énergétiques
-  landing.water.motivation.items.pollution.description.lock: Les pratiques agricoles intensives et les rejets industriels contaminent les ressources en eau, menacent les écosystèmes et notre santé.
-  landing.water.whatDoWeMeasure.items.textile.lock: La culture du coton de nos vêtements
-  landing.water.motivation.items.access.description.lock: Les activités humaines perturbent le cycle de l'eau et compromettent l'accès à l'eau potable, entraînant conflits, perte de biodiversité et déplacements de populations.
   landing.carbon.measure.food.lock: Votre régime alimentaire
-  landing.water.whatDoWeMeasure.title.lock: Que calcule-t-on dans l'empreinte eau ?
   landing.carbon.measure.shopping.lock: Vos achats
-  landing.water.understand.description.lock: Mieux comprendre <2>notre impact sur les ressources en eau</2> est essentiel pour pouvoir agir efficacement. À travers une série d'articles, nous vous proposons des conseils pratiques, des idées inspirantes et des informations clés pour <6>réduire votre empreinte eau</6>.
   landing.carbon.dailyGestures.description.lock: "Pour un mode de vie plus durable, certaines actions <2>ont un impact plus fort que d'autres</2>. En intégrant ces gestes dans votre quotidien, vous pouvez fortement <5>réduire vos émissions de Co2</5>. Voici quelques idées :"
   landing.carbon.understand.description.lock: Réduire efficacement son empreinte sur l'environnement nécessite de <2>s'informer sur les enjeux du réchauffement climatique</2>, s'inspirer des bonnes pratiques et <5>passer à l'action</5>.
   Mobilisez votre entourage: Involve those around you
   Invitez vos proches à passer le test: Invite your friends and family to take the test
-  Créez un groupe avec vos proches et <2>lancez-vous dans un défi collectif</2> pour réduire votre empreinte. Suivez vos progrès et voyez qui parvient à réduire le plus ses émissions de carbone ou sa consommation d’eau.: Create a group with friends and family and <2>embark on a collective challenge</2> to reduce your footprint. Track your progress and see who manages to reduce their carbon emissions or water consumption the most.
   mon-espace.groups.organisation.create.button: Create my organisation
   mon-espace.groups.organisation.create.button.lock: Créer mon organisation
   mon-espace.groups.organisation.create.title: Mobilising my organisation
@@ -1222,8 +1086,8 @@ entries:
   international.comment.3.lock: Nous l’enrichissons progressivement pour élargir la couverture internationale.
   international.ensuite.2: We add new countries over time, taking great care to reflect their specific characteristics.
   international.ensuite.2.lock: Nous ajoutons de nouveaux pays au fil du temps, avec le plus grand soin pour refléter leurs spécificités.
-  international.description: Wherever you live, calculate your personal carbon and water footprint, taking into account the specific characteristics of your country.
-  international.description.lock: Où que vous viviez, calculez votre empreinte carbone et eau personnelle en tenant compte des spécificités de votre pays.
+  international.description: Wherever you live, calculate your personal carbon footprint, taking into account the specific characteristics of your country.
+  international.description.lock: Où que vous viviez, calculez votre empreinte carbone personnelle en tenant compte des spécificités de votre pays.
   Commencer le test: Start the test
   Découvrez votre empreinte carbone: Discover your carbon footprint
   mon-espace.settings.userInfos.editLabel: Modify
@@ -1382,8 +1246,8 @@ entries:
   faq.doTheTest.notStarted.lock: Vous n'avez pas encore débuté votre test, <2><0>lancez-vous !</0></2>
   faq.doTheTest.started: You've started your test, <2><0>click here to start again!</0></2>
   faq.doTheTest.started.lock: Vous avez commencé votre test, <2><0>cliquez ici pour le reprendre !</0></2>
-  tutoriel.title: <0>10 minutes</0> to calculate your carbon and water footprint
-  tutoriel.title.lock: <0>10 minutes</0> chrono pour calculer votre empreinte carbone et eau
+  tutoriel.title: <0>10 minutes</0> to calculate your carbon footprint
+  tutoriel.title.lock: <0>10 minutes</0> chrono pour calculer votre empreinte carbone
   nos-relais.title: They relay <2>Our Gestes Climat</2>
   nos-relais.title.lock: Ils relaient <2>Nos Gestes Climat</2>
   Landing page thématique - Nos Gestes Climat: Thematic landing page - Nos Gestes Climat
@@ -1392,72 +1256,8 @@ entries:
   cookies.management.required.detail.title.lock: Voir le détail des cookies
   cookies.management.required.detail.description3: Local backup of simulation data
   cookies.management.required.detail.description3.lock: Sauvegarde des données de simulation en local
-  common.carbonFootprint: Carbon footprint
-  common.carbonFootprint.lock: Empreinte carbone
-  simulation.eau.whatIsWaterFootprint.list.animals: the feed of the <1>animals</1> you eat
-  simulation.eau.whatIsWaterFootprint.list.animals.lock: l'alimentation des <1>animaux</1> que vous consommez
-  endPage.waterActions.description2: 'Read our advice in these articles:'
-  endPage.waterActions.description2.lock: 'Retrouvez nos conseils dans ces articles :'
-  simulation.eau.whatIsWaterFootprint.showerWater.title: What about the water in my shower?
-  simulation.eau.whatIsWaterFootprint.showerWater.title.lock: Et l'eau de ma douche dans tout ça ?
-  simulation.eau.whatIsWaterFootprint.showerWater.description2: Domestic water can have <1>a very strong impact</1> depending on the <4>season</4> and <6>location</6>.
-  simulation.eau.whatIsWaterFootprint.showerWater.description2.lock: L’eau domestique peut avoir <1>un impact très fort</1> selon la <4>saison</4> et la <6>localisation</6>.
-  endPage.waterActions.readArticle: Read the article
-  endPage.waterActions.readArticle.lock: Lire l'article
-  common.waterFootprint: Water footprint
-  common.waterFootprint.lock: Empreinte eau
-  simulation.eau.whatIsWaterFootprint.list.fruitsAndVegetables: the <1>fruit, vegetables</1> and <4>cereals</4> you eat
-  simulation.eau.whatIsWaterFootprint.list.fruitsAndVegetables.lock: les <1>fruits, légumes</1> et <4>céréales</4> que vous mangez
-  simulation.eau.documentation.link: Understanding calculations
-  simulation.eau.documentation.link.lock: Comprendre le calcul
-  simulation.eau.whatIsWaterFootprint.list.digitalDevices: extracting materials from your <2>digital devices</2>
-  simulation.eau.whatIsWaterFootprint.list.digitalDevices.lock: l'extraction des matériaux de vos <2>appareils numériques</2>
-  endPage.waterActions.article1Title: 4 steps to take for a water-efficient wardrobe
-  endPage.waterActions.article1Title.lock: Les 4 réflexes à adopter pour une garde-robe économe en eau
-  simulation.eau.whatIsWaterFootprint.list.electricity: the production of your <1>electricity</1>
-  simulation.eau.whatIsWaterFootprint.list.electricity.lock: la production de votre <1>électricité</1>
-  simulation.eau.whatIsWaterFootprint.showerWater.average: The French average consumption is <2>{{average}} litres per day</2>
-  simulation.eau.whatIsWaterFootprint.showerWater.average.lock: La moyenne française est de <2>{{average}} litres par jour</2>
-  eau.resultats.isItALot.title: Is it a lot?
-  eau.resultats.isItALot.title.lock: Est-ce que c'est beaucoup ?
-  endPage.waterActions.title: What can we do?
-  endPage.waterActions.title.lock: Comment agir ?
-  simulation.eau.climateAndWater.title: Water, climate, same battle?
-  simulation.eau.climateAndWater.title.lock: Eau, climat, même combat ?
   endpage.meta.title.carbon: My carbon footprint - Nos Gestes Climat
   endpage.meta.title.carbon.lock: Mon empreinte carbone - Nos Gestes Climat
-  simulation.eau.title: The water footprint involved in producing what you consume
-  simulation.eau.title.lock: L'empreinte eau qui sert à produire ce que vous consommez
-  simulation.eau.whatIsWaterFootprint.vigieEau: Visit VigiEau to find out more.
-  simulation.eau.whatIsWaterFootprint.vigieEau.lock: Rendez-vous sur VigiEau pour en savoir plus.
-  simulation.eau.documentation.title: How is your footprint calculated?
-  simulation.eau.documentation.title.lock: Comment est calculée votre empreinte ?
-  simulation.eau.whatIsWaterFootprint.list.cotton: the <1>cotton</1> you wear
-  simulation.eau.whatIsWaterFootprint.list.cotton.lock: la culture du <1>coton</1> que vous portez
-  simulation.eau.climateAndWater.description1: Human activities are threatening the natural balance of our planet.
-  simulation.eau.climateAndWater.description1.lock: Les activités humaines menacent les équilibres naturels de notre planète.
-  endPage.waterActions.article2Title: 9 ways to improve the water footprint of my food
-  endPage.waterActions.article2Title.lock: Les 9 manières d'améliorer l'empreinte eau de mon assiette
-  eau.resultats.isItALot.text1: As a general rule, water footprint values vary between <2>3,000 and 9,000 litres</2> per day. Unlike carbon, there is no quantified target for the water footprint.
-  eau.resultats.isItALot.text1.lock: En règle générale, les valeurs d'empreinte eau varient entre <2>3 000 et 9 000 litres</2> par jour. Contrairement au carbone, il n'existe pas d'objectif chiffré pour l'empreinte eau.
-  simulation.eau.documentation.description: Our calculator is based on a data model, with all calculations documented; the data displayed is directly associated with your test.
-  simulation.eau.documentation.description.lock: Notre calculateur repose sur un modèle de données, dont l'intégralité des calculs est documentée ; les données affichées sont directement associées à votre test.
-  simulation.eau.whatIsWaterFootprint.description: 'The water footprint is <2>the total amount of water consumed</2> to <5>produce and</5> <7>distribute</7> the goods and services you use every day. For example, it takes water to :'
-  simulation.eau.whatIsWaterFootprint.description.lock: "L'empreinte eau, c'est <2>l'ensemble de l'eau consommée</2> pour <5>produire</5>et <7>distribuer</7> les biens et services de votre quotidien. Par exemple il faut de l'eau pour :"
-  endPage.waterActions.description1: <0>Most of our water footprint is generated by growing plants,</0> whether to feed ourselves or our livestock, or to provide the raw material for many of our clothes.
-  endPage.waterActions.description1.lock: <0>La majeure partie de l'empreinte eau concerne la pousse des végétaux,</0> que ce soit pour nous alimenter, pour nourrir le bétail, ou pour obtenir la matière première de nombre de nos vêtements.
-  simulation.eau.whatIsWaterFootprint.list.domesticWater: '<0>please note</0>: domestic water (e.g. the water from your showers) is not included in the water footprint'
-  simulation.eau.whatIsWaterFootprint.list.domesticWater.lock: "<0>attention</0> : l'eau domestique (par exemple l'eau de vos douches) ne fait pas partie de l'empreinte eau"
-  eau.resultats.isItALot.text2: We do not display the default value at the start of the test. As our water model is the first of its kind in France, we don't want it to be perceived as the national average.
-  eau.resultats.isItALot.text2.lock: Nous n'affichons pas la valeur par défaut en début de test. En effet, notre modèle eau étant le premier du genre en France, nous ne voulons pas qu'elle soit perçue comme la valeur moyenne nationale.
-  simulation.eau.climateAndWater.description2: 'Like the climate, <2>the water cycle is having a major impact throughout the world</2>: access to drinking water, disappearance and migration of species (animal and plant), displacement of populations.'
-  simulation.eau.climateAndWater.description2.lock: "Comme le climat, <2>le cycle de l'eau est fortement impacté partout dans le monde</2> : accès à l'eau potable, disparition et migration d'espèces (animales et végétales), déplacement de populations."
-  simulation.eau.whatIsWaterFootprint.showerWater.description1: Domestic water, i.e. the water that comes out of your taps, is not included in your water footprint, as it is returned to the environment. For example, the water from your shower, once it has been treated, is returned to the watercourses in your area.
-  simulation.eau.whatIsWaterFootprint.showerWater.description1.lock: L’eau domestique, à savoir, celle qui sort de vos robinets n'est pas comprise dans votre empreinte eau, puisqu’elle est restituée. Par exemple, l’eau de votre douche, après dépollution, est rendue aux cours d’eau de votre territoire.
-  simulation.eau.whatIsWaterFootprint.titleInsec: What is the water footprint?
-  simulation.eau.whatIsWaterFootprint.titleInsec.lock: L'empreinte eau, c'est quoi ?
-  results.footprintsLinks.ariaLabel: Impression type selector
-  results.footprintsLinks.ariaLabel.lock: Sélecteur de type d'empreinte
   results.actions.title: Your action plan
   results.actions.title.lock: Votre plan d'action
   results.actions.subtitle: Discover practical steps to get there
@@ -1526,8 +1326,6 @@ entries:
   carbonResults.tendency.decrease.lock: En baisse depuis votre dernier résultat
   carbonResults.tendency.increase: Up since your last result
   carbonResults.tendency.increase.lock: En hausse depuis votre dernier résultat
-  mon-espace.resultsDetail.breadcrumb.waterFootprint: Water footprint
-  mon-espace.resultsDetail.breadcrumb.waterFootprint.lock: Empreinte eau
   results.saveResults.title: Access your results anytime
   results.saveResults.title.lock: 'Retrouvez facilement vos résultats '
   results.year: year
@@ -1617,6 +1415,7 @@ entries:
   Précisez le nombre de participants attendus: Specify the number of participants expected
   Votre e-mail, rejoindre un test collectif - Nos Gestes Climat: Your e-mail, join a collective test - Nos Gestes Climat
   Créer un test collectif - Nos Gestes Climat: Create a collective test - Nos Gestes Climat
+  Créez un groupe avec vos proches et <2>lancez-vous dans un défi collectif</2> pour réduire votre empreinte. Suivez vos progrès et voyez qui parvient à réduire le plus ses émissions de carbone.: Create a group with friends and family and <2>embark on a collective challenge</2> to reduce your footprint. Track your progress and see who manages to reduce their carbon emissions the most.
   organisations.inscription.breadcrumb: Registration
   organisations.inscription.breadcrumb.lock: Inscription
   collectiveTest.form.name.placeholder: 'e.g.: HR team climate challenge, Class 5 A..'
@@ -1640,7 +1439,6 @@ entries:
   organisations.connexion.subtitle.lock: Pour diffuser un test collectif à vos élèves, vos étudiants, vos collègues ou encore vos clients, il vous suffit de vous connecter à votre espace personnel.
   Oups, nous n'avons pas trouvé les résultats de ce test collectif: Oops, we couldn't find the results of this collective test
   Créez un test collectif Nos Gestes Climat personnalisé au sein de votre organisation et accédez à un kit clé en main pour sensibiliser vos partenaires au sein de votre organisation.: Create a personalised Nos Gestes Climat collective test within your organisation and access a turnkey kit to raise awareness among your partners.
-  'Entreprises, collectivités, associations, écoles ou festivals : <2>engagez votre organisation dans une démarche durable</2> avec un test collectif Nos Gestes Climat. Sensibilisez vos parties prenantes à l’empreinte carbone et à l’empreinte eau <6>grâce à nos outils clés en main</6>.': "Businesses, local authorities, associations, schools or festivals: <2>get your organisation involved in a sustainable approach</2> with a Nos Gestes Climat collective test. Raise your stakeholders' awareness of your carbon and water footprints <6>using our tools</6>."
   groups.results.rankingMember.anonymous: Anonymous user
   groups.results.rankingMember.anonymous.lock: Utilisateur anonyme
   mon-espace.resultsList.hasMigratedSimulations: We have found simulations on this browser and added them to your space. You can delete them at any time.
@@ -1687,18 +1485,10 @@ entries:
   youthTutorial.list.time.lock: Rapide
   youthTutorial.title: Discover your impact <2>on the planet</2>
   youthTutorial.title.lock: Découvre ton impact <2>sur la planète</2>
-  common.previous: Previous
-  common.previous.lock: Précédent
   '{group.administrator.name} vous a invité à rejoindre le groupe <3>{group.name}</3>': '{group.administrator.name} has invited you to join the group <3>{group.name}</3>'
   '{group.administrator.name} vous a invité à rejoindre le groupe <3>{group.name}</3>.lock': '{group.administrator.name} vous a invité à rejoindre le groupe <3>{group.name}</3>'
   Créez une organisation afin de diffuser un ou plusieurs liens de test collectif: Create an organisation to distribute one or more group test links
-  common.previousExtended: Back, return to the previous page
-  common.previousExtended.lock: Précédent, revenir à la page précédente
   Calculez votre empreinte sur le climat<1> en 10 minutes </1>top chrono.: Calculate your climate footprint in just<1> 10 minutes </1>.
-  common.logement: housing
-  common.logement.lock: logement
-  common.consommation: consumption
-  common.consommation.lock: consommation
   common.skip: Skip
   common.skip.lock: Passer
   tutorial.email.title.youth: Your email address
@@ -1729,8 +1519,6 @@ entries:
   components.carousel.itemRoleDescriptionMessage.lock: Diapo
   components.carousel.roleDescription: Carousel
   components.carousel.roleDescription.lock: Carrousel
-  common.byDay: / day
-  common.byDay.lock: / jour
   actions.components.themeSection.description: '{{count}} recommended actions'
   actions.components.themeSection.description.lock: '{{count}} actions recommandées'
   actions.detailPage.404.description: The action you are looking for does not exist or has been deleted.
@@ -1764,13 +1552,13 @@ entries:
   actions.components.actionCard.highlighted.link: View the action
   actions.components.actionCard.highlighted.link.lock: Voir l'action
   actions.components.actionCard.highlighted.shortLink: View
-  actions.components.actionCard.highlighted.shortLink.lock: Voir
-  actions.components.actionCard.highlighted.rank.first: 1st action
   actions.components.actionCard.highlighted.rank.first.lock: 1re action
-  actions.components.actionCard.highlighted.rank.second: 2nd action
+  actions.components.actionCard.highlighted.rank.first: 1st action
   actions.components.actionCard.highlighted.rank.second.lock: 2e action
-  actions.components.actionCard.highlighted.rank.third: 3rd action
+  actions.components.actionCard.highlighted.rank.second: 2nd action
   actions.components.actionCard.highlighted.rank.third.lock: 3e action
+  actions.components.actionCard.highlighted.rank.third: 3rd action
+  actions.components.actionCard.highlighted.shortLink.lock: Voir
   actions.components.actionCard.highlighted.potentialImpact: Potential impact
   actions.components.actionCard.highlighted.potentialImpact.lock: Impact potentiel
   actions.components.actionCard.highlighted.footprintShare: that is {{percentage}} % of your total footprint
@@ -2323,6 +2111,7 @@ entries:
   stats.impact_matrix.description: Please refer to our <2>impact matrix</2> to find out about <5>our usage and impact indicators</5>.
   stats.impact_matrix.description.lock: Consultez notre <2>matrice d'impact</2> afin de prendre connaissance de <5>nos indicateurs d’usage et d’impact</5>.
   Le saviez-vous ?: Did you know?
+  Le simulateur en ligne Nos Gestes Climat permet d’estimer votre empreinte carbone en moins de 10 minutes.: The Nos Gestes Climat online simulator allows you to estimate your carbon footprint in less than 10 minutes.
   iframe.ios.openInBrowser.cta: Open ‘Nos Gestes Climat’ in your browser
   iframe.ios.openInBrowser.cta.lock: Ouvrir Nos Gestes Climat dans le navigateur
   iframe.ios.openInBrowser.desc: Are you having trouble with the integrated version of Nos Gestes Climat?

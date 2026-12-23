@@ -1,6 +1,4 @@
 import type { Participant } from '@/types/groups'
-import type { Metric } from '@/types/simulation'
-import type { Metrics } from '@incubateur-ademe/nosgestesclimat'
 import { isSimulationCompleted } from '@nosgestesclimat/core/features/simulations/helpers/simulation-guards'
 import { getParticipantFootprint } from './getParticipantFootprint'
 import { sortParticipantsByFootprint } from './sortParticipantsByFootprint'
@@ -8,23 +6,18 @@ import { sortParticipantsByFootprint } from './sortParticipantsByFootprint'
 function isInTopThree({
   topThreeMembers,
   currentMember,
-  metric,
 }: {
   topThreeMembers: Participant[]
   currentMember: Participant
-  metric: Metric
 }) {
   return (
     topThreeMembers.length < 3 &&
-    getParticipantFootprint(currentMember, metric) !== undefined
+    getParticipantFootprint(currentMember) !== undefined
   )
 }
 
-export const getTopThreeAndRestMembers = (
-  members: Participant[] = [],
-  metric: Metrics
-) =>
-  sortParticipantsByFootprint(members, metric).reduce<{
+export const getTopThreeAndRestMembers = (members: Participant[] = []) =>
+  sortParticipantsByFootprint(members).reduce<{
     topThreeMembers: Participant[]
     restOfMembers: Participant[]
     membersWithUncompletedSimulations: Participant[]
@@ -39,7 +32,6 @@ export const getTopThreeAndRestMembers = (
         isInTopThree({
           topThreeMembers: acc.topThreeMembers,
           currentMember: member,
-          metric,
         })
       ) {
         acc.topThreeMembers.push(member)
