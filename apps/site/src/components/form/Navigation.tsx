@@ -9,6 +9,7 @@ import { captureClickFormNav } from '@/constants/tracking/trackers'
 import Button from '@/design-system/buttons/Button'
 import Loader from '@/design-system/layout/Loader'
 import { useClientTranslation } from '@/hooks/useClientTranslation'
+import { useElectricitySurvey } from '@/hooks/useElectricitySurvey'
 import { useIframe } from '@/hooks/useIframe'
 import { useMagicKey } from '@/hooks/useMagicKey'
 import { useMealsSurvey } from '@/hooks/useMealsSurvey'
@@ -98,6 +99,9 @@ export default function Navigation({
   // Temporary hook to remove after meals Posthog survey is closed
   const { captureMealsSurvey } = useMealsSurvey(question)
 
+  // Temporary hook to remove after electricity Posthog survey is closed
+  const { captureElectricitySurvey } = useElectricitySurvey()
+
   const hasForgottenQuestionsOnLastQuestion =
     isLastQuestion && forgottenQuestions.length > 0
 
@@ -180,6 +184,8 @@ export default function Navigation({
 
       captureMealsSurvey()
 
+      captureElectricitySurvey()
+
       trackNextNavigation(timeSpentOnQuestion)
 
       handleMoveFocus()
@@ -188,7 +194,13 @@ export default function Navigation({
         onComplete()
       }
     },
-    [captureMealsSurvey, trackNextNavigation, goNext, onComplete]
+    [
+      captureMealsSurvey,
+      captureElectricitySurvey,
+      trackNextNavigation,
+      goNext,
+      onComplete,
+    ]
   )
 
   const handleGoToPrevQuestion = useCallback(
