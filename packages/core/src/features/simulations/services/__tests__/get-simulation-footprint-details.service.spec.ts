@@ -1,19 +1,14 @@
-import type { Rule } from 'publicodes'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { success } from '../../../../lib/result.ts'
-import { transaction } from '../../../../lib/transaction.ts'
 import { prisma } from '../../../../prisma/client.ts'
 import { emptyDatabase } from '../../../../test-utils/empty-database.ts'
 import { createTestLogger } from '../../../../test-utils/logger.ts'
 import { actionFactory } from '../../../actions/factories/action.factory.ts'
-import { createAssessActions } from '../../../actions/services/assess-actions.service.ts'
 import type { ImpactCo2Slug } from '../../../impact-co2/data/slugs.ts'
 import { ImpactCo2RequestFailedError } from '../../../impact-co2/errors.ts'
-import {
-  createTestEngine,
-  METRIC_RULE,
-} from '../../../simulation-computation/factories/engine.factory.ts'
+import { ruleFactory } from '../../../models/factories/rule.factory.ts'
 import { userFactory } from '../../../users/factories/user.factory.ts'
+import { ruleEvaluationFactory } from '../../factories/rule-evaluation.factory.ts'
 import { simulationFactory } from '../../factories/simulation.factory.ts'
 import { findFootprintSources } from '../../repository/footprint-sources.repository.ts'
 import {
@@ -448,15 +443,15 @@ describe('getSimulationFootprintDetails', () => {
   )
 
   describe('solutions', () => {
-    // Rule ids linked to the car in the catalogue
-    const ECO_DRIVING = '14f89d9a-36b4-4047-8b92-0f829a544512' // targeted
-    const DAILY_CARPOOLING = '4ff71cbb-c342-4e2f-a153-400598678858' // targeted
-    const MOTORWAY_SPEED = '598fbb1e-0137-42c0-8e19-903df10f39db' // targeted
-    const HOLIDAY_CARPOOLING = '102027d7-0229-48cb-9f2a-3d836d6665ff' // targeted
-    const SHORT_TRIPS = '9ec9c596-7675-470d-a306-1e63d5293aed' // targeted
+    // Action rules linked to the car in the catalogue
+    const ECO_DRIVING = 'actions . mobilités . écoconduite' // targeted
+    const DAILY_CARPOOLING = 'actions . mobilités . covoiturage quotidien' // targeted
+    const MOTORWAY_SPEED = 'actions . mobilités . réduire vitesse autoroute' // targeted
+    const HOLIDAY_CARPOOLING = 'actions . mobilités . covoiturage vacances' // targeted
+    const SHORT_TRIPS = 'actions . mobilités . petits trajets sans voiture' // targeted
     // Linked to the car and the plane, applies to everyone: not targeted
-    const LOW_CARBON_HOLIDAYS = '7b39a171-9db7-4f16-bfdd-9ee12c53006e'
-    const NOT_TARGETED_RULE_IDS = new Set([LOW_CARBON_HOLIDAYS])
+    const LOW_CARBON_HOLIDAYS = 'actions . mobilités . vacances bas carbone'
+    const NOT_TARGETED_RULE_NAMES = new Set([LOW_CARBON_HOLIDAYS])
 
     const evaluateCarAndPlane = async () => {
       const { user, simulation } = await createUserSimulation()
@@ -473,61 +468,55 @@ describe('getSimulationFootprintDetails', () => {
       return { user, simulation }
     }
 
-    type ActionRule = Omit<Rule, 'nom'>
+    /** How an action's rule evaluates for the simulation */
+    type ActionRuleEvaluation = (
+      evaluation: typeof ruleEvaluationFactory
+    ) => typeof ruleEvaluationFactory
 
     /** An action rule valued `impact`: 0 is assessed as applicable without impact */
-    const applicable = (impact = 0): ActionRule => ({
-      valeur: impact,
-      unité: 'kgCO2e',
-    })
-    const inapplicable: ActionRule = {
-      'non applicable si': 'oui',
-      valeur: 1,
-      unité: 'kgCO2e',
-    }
-    const unknownApplicability: ActionRule = {
-      question: 'Combien ?',
-      unité: 'kgCO2e',
-    }
+    const applicable =
+      (impact = 0): ActionRuleEvaluation =>
+      (evaluation) =>
+        evaluation.applicable(impact)
+    const inapplicable: ActionRuleEvaluation = (evaluation) =>
+      evaluation.notApplicable()
+    const unknownApplicability: ActionRuleEvaluation = (evaluation) =>
+      evaluation.notDefined()
 
-    /** Assesses the actions as the computation does, against a model holding each rule id's action rule */
-    const assessActionsWith = async (
+    /** Publishes an action linked to a rule of `ruleName`, evaluated for the simulation as given */
+    const createAssessedAction = async (
       simulationId: string,
-      rules: Record<string, ActionRule>
+      ruleName: string,
+      evaluate: ActionRuleEvaluation,
+      targeted: boolean | undefined
     ) => {
-      const engine = createTestEngine({
-        ...METRIC_RULE,
-        ...Object.fromEntries(
-          Object.entries(rules).map(([ruleId, rule], index) => [
-            `action ${index}`,
-            { ...rule, meta: { id: ruleId } },
-          ])
-        ),
-      })
-      // Its own logger: the spec's spies only see the service under test.
-      const assessActions = createAssessActions({ logger: createTestLogger() })
-      const assessed = await transaction((session) =>
-        assessActions(engine, simulationId, { session })
-      )
-      if (!assessed.success) {
-        throw assessed.error
-      }
+      const rule = await ruleFactory.create({ name: ruleName })
+      await actionFactory
+        .published()
+        .params({ ruleId: rule.id, targeted })
+        .create()
+      await evaluate(
+        ruleEvaluationFactory.rule(rule).params({ simulationId })
+      ).create()
+      return rule
     }
 
-    /** Publishes an action per rule id, then assesses them all */
+    /** Publishes an action per rule name, and gives the id of each one's rule */
     const createAssessedActions = async (
       simulationId: string,
-      rules: Record<string, ActionRule>
-    ) => {
-      await Promise.all(
-        Object.keys(rules).map((ruleId) =>
-          actionFactory
-            .published()
-            .params({ ruleId, targeted: !NOT_TARGETED_RULE_IDS.has(ruleId) })
-            .create()
+      evaluations: Record<string, ActionRuleEvaluation>
+    ): Promise<Record<string, number>> => {
+      const rules = await Promise.all(
+        Object.entries(evaluations).map(([ruleName, evaluate]) =>
+          createAssessedAction(
+            simulationId,
+            ruleName,
+            evaluate,
+            !NOT_TARGETED_RULE_NAMES.has(ruleName)
+          )
         )
       )
-      await assessActionsWith(simulationId, rules)
+      return Object.fromEntries(rules.map(({ name, id }) => [name, id]))
     }
 
     const sourceByRuleName = (
@@ -548,14 +537,14 @@ describe('getSimulationFootprintDetails', () => {
 
     it('returns the applicable linked actions, the most impactful first and those without a numeric impact last', async () => {
       const { user, simulation } = await evaluateCarAndPlane()
-      await createAssessedActions(simulation.id, {
+      const ruleIds = await createAssessedActions(simulation.id, {
         [ECO_DRIVING]: applicable(100),
         [MOTORWAY_SPEED]: applicable(),
         [DAILY_CARPOOLING]: applicable(500),
         [HOLIDAY_CARPOOLING]: inapplicable,
         [SHORT_TRIPS]: unknownApplicability,
         // Applicable, but linked to no footprint source
-        '00000000-0000-4000-8000-000000000000': applicable(1000),
+        'actions . linked to no source': applicable(1000),
       })
 
       const footprintSources = await getSimulationFootprintDetails({
@@ -565,16 +554,16 @@ describe('getSimulationFootprintDetails', () => {
       })
 
       expect(actionRuleIds(footprintSources, 'transport . voiture')).toEqual([
-        DAILY_CARPOOLING,
-        ECO_DRIVING,
-        MOTORWAY_SPEED,
+        ruleIds[DAILY_CARPOOLING],
+        ruleIds[ECO_DRIVING],
+        ruleIds[MOTORWAY_SPEED],
       ])
       expect(actionRuleIds(footprintSources, 'transport . avion')).toEqual([])
     })
 
     it('shows an action linked to several sources in each of them', async () => {
       const { user, simulation } = await evaluateCarAndPlane()
-      await createAssessedActions(simulation.id, {
+      const ruleIds = await createAssessedActions(simulation.id, {
         [LOW_CARBON_HOLIDAYS]: applicable(200),
       })
 
@@ -585,39 +574,39 @@ describe('getSimulationFootprintDetails', () => {
       })
 
       expect(actionRuleIds(footprintSources, 'transport . voiture')).toEqual([
-        LOW_CARBON_HOLIDAYS,
+        ruleIds[LOW_CARBON_HOLIDAYS],
       ])
       expect(actionRuleIds(footprintSources, 'transport . avion')).toEqual([
-        LOW_CARBON_HOLIDAYS,
+        ruleIds[LOW_CARBON_HOLIDAYS],
       ])
     })
 
     it.each([
       {
         situation: 'a targeted action is shown',
-        ruleIds: [ECO_DRIVING, LOW_CARBON_HOLIDAYS],
+        ruleNames: [ECO_DRIVING, LOW_CARBON_HOLIDAYS],
         introText:
           'Découvrez des solutions pour vous déplacer avec un **bonus santé** et des **économies à la clé** !',
       },
       {
         situation: 'only actions for everyone are shown',
-        ruleIds: [LOW_CARBON_HOLIDAYS],
+        ruleNames: [LOW_CARBON_HOLIDAYS],
         introText:
           'Vous semblez avoir un usage modéré de la voiture, bravo ! Découvrez encore plus de pistes pour vous déplacer sans polluer et embarquer vos proches.',
       },
       {
         situation: 'no action is shown',
-        ruleIds: [],
+        ruleNames: [],
         introText:
           "Nous n'avons pas encore de contenus spécifiques à vous proposer.",
       },
     ])(
       'chooses the intro text when $situation',
-      async ({ ruleIds, introText }) => {
+      async ({ ruleNames, introText }) => {
         const { user, simulation } = await evaluateCarAndPlane()
         await createAssessedActions(simulation.id, {
           ...Object.fromEntries(
-            ruleIds.map((ruleId) => [ruleId, applicable(100)])
+            ruleNames.map((ruleName) => [ruleName, applicable(100)])
           ),
           // A targeted action that does not apply does not count
           [SHORT_TRIPS]: inapplicable,
@@ -637,11 +626,12 @@ describe('getSimulationFootprintDetails', () => {
 
     it('counts an action not known to be targeted as one for everyone', async () => {
       const { user, simulation } = await evaluateCarAndPlane()
-      await actionFactory
-        .published()
-        .params({ ruleId: ECO_DRIVING, targeted: undefined })
-        .create()
-      await assessActionsWith(simulation.id, { [ECO_DRIVING]: applicable(100) })
+      await createAssessedAction(
+        simulation.id,
+        ECO_DRIVING,
+        applicable(100),
+        undefined
+      )
 
       const footprintSources = await getSimulationFootprintDetails({
         simulationId: simulation.id,

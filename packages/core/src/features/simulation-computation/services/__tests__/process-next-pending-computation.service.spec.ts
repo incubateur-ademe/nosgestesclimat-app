@@ -2,51 +2,66 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { failure, success } from '../../../../lib/result.ts'
 import { prisma } from '../../../../prisma/client.ts'
 import { emptyDatabase } from '../../../../test-utils/empty-database.ts'
-import { ActionAssessmentPublicodesError } from '../../../actions/errors/action-assessment.error.ts'
-import { actionFactory } from '../../../actions/factories/action.factory.ts'
-import {
-  createActionAssessments,
-  findActionAssessmentsBySimulation,
-} from '../../../actions/repositories/action-assessments.repository.ts'
 import { serializeModel } from '../../../models/helpers/model-versions.ts'
 import { upsertRules } from '../../../models/repositories/rules.repository.ts'
 import type { Rule } from '../../../models/types/rule.ts'
 import { PublicRulesEvaluationError } from '../../../simulations/errors/simulations.error.ts'
 import { simulationFactory } from '../../../simulations/factories/simulation.factory.ts'
-import { createRuleEvaluations } from '../../../simulations/repository/rule-evaluations.repository.ts'
+import {
+  createRuleEvaluations,
+  findPublicRuleEvaluationsBySimulation,
+} from '../../../simulations/repository/rule-evaluations.repository.ts'
 import { SimulationComputationFailedError } from '../../errors/simulation-computation.error.ts'
 import { createTestEngine } from '../../factories/engine.factory.ts'
 import { findSimulationComputation } from '../../repositories/simulation-computations.repository.ts'
 import {
   createProcessNextPendingComputation,
-  type AssessActions,
   type EvaluateSimulation,
   type ResolvePublicRules,
 } from '../process-next-pending-computation.service.ts'
 
-const assessActions = vi.fn<AssessActions>()
 const evaluateSimulation = vi.fn<EvaluateSimulation>()
 const resolvePublicRules = vi.fn<ResolvePublicRules>()
 
 const processNextPendingComputation = createProcessNextPendingComputation({
-  assessActions,
   evaluateSimulation,
   resolvePublicRules,
 })
 
 /**
- * Stands for any write `assessActions` makes through its session. The action
- * is created beforehand: PGlite has a single connection, so a query outside
- * the open transaction would hang.
+ * Stands for `evaluateSimulation` storing the evaluation of an action rule,
+ * then ending with `outcome`. The rule is stored beforehand, as the resolver
+ * does: PGlite has a single connection, so a query outside the open
+ * transaction would hang.
  */
-const fakeActionsAssessing = async (): Promise<AssessActions> => {
-  const action = await actionFactory.published().create()
-  return async (_engine, simulationId, { session }) => {
-    await createActionAssessments(
-      [{ simulationId, actionId: action.id, applicable: true, impact: 1 }],
+const fakeActionRuleEvaluation = async (
+  outcome: () => ReturnType<EvaluateSimulation> = () =>
+    Promise.resolve(success())
+): Promise<EvaluateSimulation> => {
+  const actionRules = await upsertRules([
+    {
+      name: 'actions . transport . voiture . covoiturage',
+      public: true,
+      title: null,
+      description: null,
+      appliesToWaterMetric: false,
+    },
+  ])
+  return async (_engine, simulationId, _publicRules, { session }) => {
+    await createRuleEvaluations(
+      actionRules.map((rule) => ({
+        simulationId,
+        createdAt: new Date(),
+        name: rule.name,
+        metric: null,
+        applicable: true,
+        value: 1,
+        missingVariables: [],
+      })),
+      actionRules,
       { session }
     )
-    return success()
+    return outcome()
   }
 }
 
@@ -55,7 +70,6 @@ describe('processNextPendingComputation', () => {
   const getEngine = () => engine
 
   beforeEach(() => {
-    assessActions.mockResolvedValue(success())
     evaluateSimulation.mockResolvedValue(success())
     resolvePublicRules.mockResolvedValue([])
   })
@@ -63,7 +77,6 @@ describe('processNextPendingComputation', () => {
   afterEach(async () => {
     vi.restoreAllMocks()
     vi.clearAllMocks()
-    assessActions.mockReset()
     evaluateSimulation.mockReset()
     resolvePublicRules.mockReset()
     await emptyDatabase(prisma)
@@ -73,11 +86,10 @@ describe('processNextPendingComputation', () => {
     const result = await processNextPendingComputation(getEngine)
 
     expect(result).toEqual(success(false))
-    expect(assessActions).not.toHaveBeenCalled()
     expect(evaluateSimulation).not.toHaveBeenCalled()
   })
 
-  it('evaluates the claimed simulation in its situation, commits the writes and marks its job completed', async () => {
+  it('evaluates the claimed simulation in its situation, commits its evaluations and marks its job completed', async () => {
     const situatedEngine = createTestEngine({
       transport: null,
       'transport . voiture': null,
@@ -89,23 +101,18 @@ describe('processNextPendingComputation', () => {
       .params({ situation: { 'transport . voiture . km': 12000 } })
       .create()
 
-    assessActions.mockImplementation(await fakeActionsAssessing())
+    const evaluateActionRule = await fakeActionRuleEvaluation()
     let evaluatedKm: unknown
-    evaluateSimulation.mockImplementation((evaluatedEngine) => {
+    evaluateSimulation.mockImplementation((evaluatedEngine, ...args) => {
       evaluatedKm = evaluatedEngine.evaluate(
         'transport . voiture . km'
       ).nodeValue
-      return Promise.resolve(success())
+      return evaluateActionRule(evaluatedEngine, ...args)
     })
 
     const result = await processNextPendingComputation(() => situatedEngine)
 
     expect(result).toEqual(success(true))
-    expect(assessActions).toHaveBeenCalledExactlyOnceWith(
-      situatedEngine,
-      simulation.id,
-      { session: expect.anything() }
-    )
     expect(evaluateSimulation).toHaveBeenCalledExactlyOnceWith(
       situatedEngine,
       simulation.id,
@@ -114,50 +121,29 @@ describe('processNextPendingComputation', () => {
     )
     expect(evaluatedKm).toBe(12000)
 
-    expect(await findActionAssessmentsBySimulation(simulation.id)).toHaveLength(
-      1
-    )
+    expect(
+      await findPublicRuleEvaluationsBySimulation(simulation.id)
+    ).toMatchObject([
+      { name: 'actions . transport . voiture . covoiturage', applicable: true },
+    ])
     const computation = await findSimulationComputation(simulation.id)
     expect(computation!.status).toBe('completed')
     expect(computation!.completedAt).not.toBeNull()
   })
 
-  // The worker reports the failure: only the assessment knows what failed.
-  it('marks the job failed without evaluating the simulation when the actions cannot be assessed', async () => {
+  // A simulation has both its footprint and its personalized actions, or
+  // neither: the action rules are evaluated with the other public rules.
+  it('leaves no rule evaluation, action rules included, and marks the job failed when the evaluation throws', async () => {
     const simulation = await simulationFactory
       .withStatus('full_result_seen')
       .withPendingComputation()
       .create()
-    const assessmentError = new ActionAssessmentPublicodesError({
-      message: 'No actions found in database. Cannot assess actions.',
-    })
-    assessActions.mockResolvedValue(failure(assessmentError))
 
-    const result = await processNextPendingComputation(getEngine)
-
-    expect(result).toEqual(
-      failure(expect.any(SimulationComputationFailedError))
+    evaluateSimulation.mockImplementation(
+      await fakeActionRuleEvaluation(() =>
+        Promise.reject(new Error('Engine evaluation failed'))
+      )
     )
-    expect(result).toMatchObject({
-      error: {
-        simulationId: simulation.id,
-        model: serializeModel(simulation.model),
-        cause: assessmentError,
-      },
-    })
-    expect(evaluateSimulation).not.toHaveBeenCalled()
-    const computation = await findSimulationComputation(simulation.id)
-    expect(computation!.status).toBe('failed')
-  })
-
-  it('keeps the action assessments and marks the job failed when the evaluation throws', async () => {
-    const simulation = await simulationFactory
-      .withStatus('full_result_seen')
-      .withPendingComputation()
-      .create()
-
-    assessActions.mockImplementation(await fakeActionsAssessing())
-    evaluateSimulation.mockRejectedValue(new Error('Engine evaluation failed'))
 
     const result = await processNextPendingComputation(getEngine)
 
@@ -172,25 +158,27 @@ describe('processNextPendingComputation', () => {
       model: serializeModel(simulation.model),
     })
 
-    expect(await findActionAssessmentsBySimulation(simulation.id)).toHaveLength(
-      1
+    expect(await findPublicRuleEvaluationsBySimulation(simulation.id)).toEqual(
+      []
     )
     const computation = await findSimulationComputation(simulation.id)
     expect(computation!.status).toBe('failed')
   })
 
   // The stored evaluations of a computed simulation are complete for its
-  // model: the job fails rather than completing without some of them. The
-  // action assessments do not depend on them: they are kept.
-  it('keeps the action assessments, marks the job failed and fails with the public rules that cannot be evaluated', async () => {
+  // model: the job fails rather than completing without some of them.
+  it('leaves no rule evaluation, marks the job failed and fails with the public rules that cannot be evaluated', async () => {
     const simulation = await simulationFactory
       .withStatus('full_result_seen')
       .withPendingComputation()
       .create()
 
-    assessActions.mockImplementation(await fakeActionsAssessing())
     const evaluationError = new PublicRulesEvaluationError(1)
-    evaluateSimulation.mockResolvedValue(failure(evaluationError))
+    evaluateSimulation.mockImplementation(
+      await fakeActionRuleEvaluation(() =>
+        Promise.resolve(failure(evaluationError))
+      )
+    )
 
     const result = await processNextPendingComputation(getEngine)
 
@@ -206,8 +194,8 @@ describe('processNextPendingComputation', () => {
       },
     })
 
-    expect(await findActionAssessmentsBySimulation(simulation.id)).toHaveLength(
-      1
+    expect(await findPublicRuleEvaluationsBySimulation(simulation.id)).toEqual(
+      []
     )
     const computation = await findSimulationComputation(simulation.id)
     expect(computation!.status).toBe('failed')
@@ -219,14 +207,14 @@ describe('processNextPendingComputation', () => {
       .withStaleProcessingComputation()
       .create()
 
-    assessActions.mockImplementation(await fakeActionsAssessing())
+    evaluateSimulation.mockImplementation(await fakeActionRuleEvaluation())
 
     const result = await processNextPendingComputation(getEngine)
 
     expect(result).toEqual(success(true))
-    expect(await findActionAssessmentsBySimulation(simulation.id)).toHaveLength(
-      1
-    )
+    expect(
+      await findPublicRuleEvaluationsBySimulation(simulation.id)
+    ).toHaveLength(1)
     const computation = await findSimulationComputation(simulation.id)
     expect(computation!.status).toBe('completed')
     expect(computation!.completedAt).not.toBeNull()

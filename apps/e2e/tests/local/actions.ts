@@ -47,12 +47,12 @@ export const test = base.extend<{
         ? await userFactory.verified().create()
         : await userFactory.unverified().create()
 
-      await seedAssessedSimulation(catalogue, user.id)
+      await seedAssessedSimulation(user.id, catalogue)
       await Promise.all(
         plan.map((key) =>
           actionFactory.chosen({
             userId: user.id,
-            actionId: catalogue[key].id,
+            actionId: catalogue[key].action.id,
           })
         )
       )

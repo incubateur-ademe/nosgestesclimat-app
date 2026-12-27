@@ -3,14 +3,27 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { prisma } from '../../../../prisma/client.ts'
 import { emptyDatabase } from '../../../../test-utils/empty-database.ts'
 import type { ISOSupportedLanguage } from '../../../geo/types/language.ts'
+import { ruleFactory } from '../../../models/factories/rule.factory.ts'
+import type { Rule } from '../../../models/types/rule.ts'
+import { ruleEvaluationFactory } from '../../../simulations/factories/rule-evaluation.factory.ts'
 import { simulationFactory } from '../../../simulations/factories/simulation.factory.ts'
 import { userFactory } from '../../../users/factories/user.factory.ts'
 import { food, housing, transport } from '../../data/themes/index.ts'
-import { actionAssessmentFactory } from '../../factories/action-assessment.factory.ts'
 import { actionFactory } from '../../factories/action.factory.ts'
-import type { Action, ActionEvaluation } from '../../types/action.ts'
+import type { Action, ActionAssessment } from '../../types/action.ts'
 import type { ThemeRow } from '../../types/theme.ts'
 import { getActionsPlan } from '../get-actions-plan.service.ts'
+
+/** An action linked to a rule of its own, published unless told otherwise. */
+const createActionWithRule = async (factory = actionFactory.published()) => {
+  const rule = await ruleFactory.create()
+  const action = await factory.create({ ruleId: rule.id })
+  return { action, rule }
+}
+
+/** The evaluation of `rule` for `simulation`, to be given its applicability. */
+const evaluationOf = (rule: Rule, simulation: { id: string }) =>
+  ruleEvaluationFactory.rule(rule).params({ simulationId: simulation.id })
 
 describe('getActionsPlan', () => {
   afterEach(async () => {
@@ -18,17 +31,14 @@ describe('getActionsPlan', () => {
   })
 
   it('returns an empty plan when the user has no committed action', async () => {
-    const action = await actionFactory.published().create()
+    const { rule } = await createActionWithRule()
     const user = await userFactory.create()
     const simulation = await simulationFactory
       .withStatus('full_result_seen')
       .params({ userId: user.id })
       .withCompletedComputation()
       .create()
-    await actionAssessmentFactory
-      .params({ simulationId: simulation.id, actionId: action.id })
-      .applicable({ impact: 1000 })
-      .create()
+    await evaluationOf(rule, simulation).applicable(1000).create()
 
     const result = await getActionsPlan(user.id, 'fr')
 
@@ -109,15 +119,16 @@ describe('getActionsPlan', () => {
   })
 
   it('returns the plan summary and the committed actions grouped by theme, in theme order', async () => {
-    const [foodAction, housingAction] = await Promise.all([
-      actionFactory
-        .published()
-        .params({ theme: toActionTheme(food) })
-        .create(),
-      actionFactory
-        .published()
-        .params({ theme: toActionTheme(housing) })
-        .create(),
+    const [
+      { action: foodAction, rule: foodRule },
+      { action: housingAction, rule: housingRule },
+    ] = await Promise.all([
+      createActionWithRule(
+        actionFactory.published().params({ theme: toActionTheme(food) })
+      ),
+      createActionWithRule(
+        actionFactory.published().params({ theme: toActionTheme(housing) })
+      ),
       // A visible action of a theme the user did not commit to
       actionFactory
         .published()
@@ -131,14 +142,8 @@ describe('getActionsPlan', () => {
       .withCompletedComputation()
       .create()
     await Promise.all([
-      actionAssessmentFactory
-        .params({ simulationId: simulation.id, actionId: foodAction.id })
-        .applicable({ impact: 500 })
-        .create(),
-      actionAssessmentFactory
-        .params({ simulationId: simulation.id, actionId: housingAction.id })
-        .applicable({ impact: 1000 })
-        .create(),
+      evaluationOf(foodRule, simulation).applicable(500).create(),
+      evaluationOf(housingRule, simulation).applicable(1000).create(),
     ])
     await Promise.all([
       actionFactory.chosen({ actionId: foodAction.id, userId: user.id }),
@@ -175,16 +180,15 @@ describe('getActionsPlan', () => {
   })
 
   it('orders the actions of a theme by descending impact when the computation is completed', async () => {
-    const [low, high] = await Promise.all([
-      actionFactory
-        .published()
-        .params({ theme: toActionTheme(food) })
-        .create(),
-      actionFactory
-        .published()
-        .params({ theme: toActionTheme(food) })
-        .create(),
-    ])
+    const [{ action: low, rule: lowRule }, { action: high, rule: highRule }] =
+      await Promise.all([
+        createActionWithRule(
+          actionFactory.published().params({ theme: toActionTheme(food) })
+        ),
+        createActionWithRule(
+          actionFactory.published().params({ theme: toActionTheme(food) })
+        ),
+      ])
     const user = await userFactory.create()
     const simulation = await simulationFactory
       .withStatus('full_result_seen')
@@ -192,14 +196,8 @@ describe('getActionsPlan', () => {
       .withCompletedComputation()
       .create()
     await Promise.all([
-      actionAssessmentFactory
-        .params({ simulationId: simulation.id, actionId: low.id })
-        .applicable({ impact: 200 })
-        .create(),
-      actionAssessmentFactory
-        .params({ simulationId: simulation.id, actionId: high.id })
-        .applicable({ impact: 1000 })
-        .create(),
+      evaluationOf(lowRule, simulation).applicable(200).create(),
+      evaluationOf(highRule, simulation).applicable(1000).create(),
     ])
     await Promise.all([
       actionFactory.chosen({ actionId: low.id, userId: user.id }),
@@ -223,15 +221,16 @@ describe('getActionsPlan', () => {
   })
 
   it('includes committed actions assessed as inapplicable, e.g. when user has applied the actions advices and taken another simulation', async () => {
-    const [applicableAction, inapplicableAction] = await Promise.all([
-      actionFactory
-        .published()
-        .params({ theme: toActionTheme(food) })
-        .create(),
-      actionFactory
-        .published()
-        .params({ theme: toActionTheme(housing) })
-        .create(),
+    const [
+      { action: applicableAction, rule: applicableRule },
+      { action: inapplicableAction, rule: inapplicableRule },
+    ] = await Promise.all([
+      createActionWithRule(
+        actionFactory.published().params({ theme: toActionTheme(food) })
+      ),
+      createActionWithRule(
+        actionFactory.published().params({ theme: toActionTheme(housing) })
+      ),
     ])
     const user = await userFactory.create()
     const simulation = await simulationFactory
@@ -240,17 +239,8 @@ describe('getActionsPlan', () => {
       .withCompletedComputation()
       .create()
     await Promise.all([
-      actionAssessmentFactory
-        .params({ simulationId: simulation.id, actionId: applicableAction.id })
-        .applicable({ impact: 1000 })
-        .create(),
-      actionAssessmentFactory
-        .params({
-          simulationId: simulation.id,
-          actionId: inapplicableAction.id,
-        })
-        .inapplicable()
-        .create(),
+      evaluationOf(applicableRule, simulation).applicable(1000).create(),
+      evaluationOf(inapplicableRule, simulation).notApplicable().create(),
     ])
     await Promise.all([
       actionFactory.chosen({ actionId: applicableAction.id, userId: user.id }),
@@ -393,7 +383,7 @@ const toExpectedTheme = (
  */
 const toExpectedCommittedAction = (
   action: Action,
-  assessment: ActionEvaluation | null
+  assessment: ActionAssessment | null
 ) => ({
   ...action,
   assessment,

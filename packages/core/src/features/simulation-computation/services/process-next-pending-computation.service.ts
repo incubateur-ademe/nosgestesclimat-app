@@ -1,7 +1,6 @@
 import type Engine from 'publicodes'
 import { failure, success, type Result } from '../../../lib/result.ts'
 import { transaction, type Transaction } from '../../../lib/transaction.ts'
-import type { ActionAssessmentPublicodesError } from '../../actions/errors/action-assessment.error.ts'
 import { serializeModel } from '../../models/helpers/model-versions.ts'
 import type { Model } from '../../models/types/model.ts'
 import type { Rule } from '../../models/types/rule.ts'
@@ -13,16 +12,6 @@ import {
   markSimulationComputationCompleted,
   markSimulationComputationFailed,
 } from '../repositories/simulation-computations.repository.ts'
-
-/**
- * Writes through `session` only, and nothing when it fails. Idempotent, so a
- * retried job keeps the assessments of its first attempt.
- */
-export type AssessActions = (
-  engine: Engine,
-  simulationId: string,
-  options: { session: Transaction }
-) => Promise<Result<void, ActionAssessmentPublicodesError>>
 
 /**
  * Writes through `session` only, and nothing when it fails. Logs each rule it
@@ -45,7 +34,6 @@ export type ResolvePublicRules = (
 ) => Promise<Rule[]>
 
 interface ProcessNextPendingComputationDeps {
-  assessActions: AssessActions
   evaluateSimulation: EvaluateSimulation
   resolvePublicRules: ResolvePublicRules
 }
@@ -75,8 +63,8 @@ const failComputation = async (
  * Entry point called by the worker in a loop.
  *
  * A job completes with all of its simulation's rule evaluations, or fails
- * with none. The action assessments are committed apart: they survive a failed
- * job, which a retry does not assess again.
+ * with none: action rules are public rules, so a failed job leaves neither a
+ * footprint nor personalized actions.
  *
  * Returns `success(true)` when a job was processed, `success(false)` when the
  * queue was empty, and a failure otherwise, for the worker to report.
@@ -84,7 +72,7 @@ const failComputation = async (
 export function createProcessNextPendingComputation(
   deps: ProcessNextPendingComputationDeps
 ) {
-  const { assessActions, evaluateSimulation, resolvePublicRules } = deps
+  const { evaluateSimulation, resolvePublicRules } = deps
   return async function processNextPendingComputation(
     getEngine: (model: Model) => Promise<Engine> | Engine
   ): Promise<Result<boolean, SimulationComputationFailedError>> {
@@ -103,14 +91,6 @@ export function createProcessNextPendingComputation(
         // Outside the transaction: the resolver caches the ids of the rules it
         // stores, which a rollback must not take away.
         const publicRules = await resolvePublicRules(engine, model)
-        // Committed apart, so a failed evaluation does not take them away.
-        const assessed = await transaction((session) =>
-          assessActions(engine, id, { session })
-        )
-        // Nothing to evaluate the simulation for: the actions are part of it.
-        if (!assessed.success) {
-          return failComputation(job.simulation, assessed.error)
-        }
         // A reclaimed job whose earlier attempt crashed left no evaluation
         // behind: they were never committed.
         computed = await transaction(async (session) => {

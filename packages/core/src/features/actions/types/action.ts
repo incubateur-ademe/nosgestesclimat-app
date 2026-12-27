@@ -19,12 +19,8 @@ export interface Action {
    */
   longDescription: string
   theme: Pick<Theme, 'id' | 'key' | 'slug' | 'trackingId' | 'title' | 'emoji'>
-  /** Publicodes rule. Using an id is more stable than the rule name */
-  ruleId: string
-  /**
-   * Model rule used to evaluate actions.
-   */
-  ruleIdV2: number | null
+  /** Id of the action's rule: its public rule's default-metric Rule row. */
+  ruleId: number
   /**
    * Whether the action's applicability varies between people, meaning its
    * rule has no hard-coded `applicable si: oui` / `non`.
@@ -63,8 +59,7 @@ export interface ActionTranslationInput {
 
 export interface NewAction {
   trackingId: string
-  ruleId: string
-  ruleIdV2: number | null
+  ruleId: number
   themeId: string
   targeted?: boolean | null
   publishedAt?: Date | null
@@ -105,7 +100,8 @@ export type ActionChoice = {
 // state that they won't commit to a given action.
 export type ActionChoiceType = 'committed' // | 'rejected'
 
-export type ActionEvaluation =
+/** What a simulation says about an action, as personalized actions carry it */
+export type ActionAssessment =
   // Case 1. The action is applicable, with an impact or with none
   | {
       applicable: true
@@ -122,19 +118,9 @@ export type ActionEvaluation =
       impact: undefined
     }
 
-export type NewActionAssessment = {
-  simulationId: string
-  actionId: string
-} & ActionEvaluation
-
-export type ActionAssessment = NewActionAssessment & {
-  id: string
-  createdAt: Date
-}
-
 export interface PersonalizedAction extends Action {
   choice: Pick<ActionChoice, 'type' | 'chosenAt'> | null
-  assessment: ActionEvaluation | null
+  assessment: ActionAssessment | null
 }
 
 /** An action optionally enriched with user-specific data, when available */
