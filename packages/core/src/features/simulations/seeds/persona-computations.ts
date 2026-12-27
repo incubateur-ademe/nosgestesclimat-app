@@ -27,14 +27,20 @@ export interface PersonaComputation {
  * only a copy of its persona's answers, so reading one twice is pure waste.
  */
 const computationCache = new Map<PersonaName, PersonaComputation>()
-const personaEnginesCache = new Map<PersonaName, Engine<DottedName>>()
 
-const readPersona = (name: PersonaName): Persona => personas[name] as Persona
+export const getPersona = (name: PersonaName): Persona =>
+  personas[name] as Persona
 
 let modelEngine: Engine<DottedName> | undefined
 
-/** The model's engine, parsed once: each persona's engine is a copy of it. */
-const getModelEngine = (): Engine<DottedName> => {
+/**
+ * The model's engine, parsed once and shared by every seeded simulation. Its
+ * situation is set per persona group and its evaluation cache reset between
+ * groups, so the memory a full evaluation retains stays bounded to one persona
+ * at a time: caching one engine per persona instead retains a full evaluation
+ * cache each (~20 MB) and ooms the postdeploy container.
+ */
+export const getModelEngine = (): Engine<DottedName> => {
   modelEngine ??= createTestEngine(
     rules as Parameters<typeof createTestEngine>[0]
   ) as unknown as Engine<DottedName>
@@ -43,26 +49,9 @@ const getModelEngine = (): Engine<DottedName> => {
 }
 
 /**
- * The model's engine, in the situation of the persona: what the persona's
- * computation and simulations are evaluated with. Kept for the process'
- * lifetime, it evaluates the model once per persona however many simulations
- * are drawn from it.
- */
-export const getPersonaEngine = (name: PersonaName): Engine<DottedName> => {
-  const cached = personaEnginesCache.get(name)
-  if (cached) return cached
-
-  const personaEngine = getModelEngine().shallowCopy()
-  personaEngine.setSituation(readPersona(name).situation)
-
-  personaEnginesCache.set(name, personaEngine)
-
-  return personaEngine
-}
-
-/**
  * The computation of a persona, computed on first ask and kept for the
- * process' lifetime.
+ * process' lifetime. The engine's situation must already be the persona's: the
+ * computation evaluates the engine.
  */
 export const getPersonaComputation = (
   name: PersonaName,
@@ -71,7 +60,7 @@ export const getPersonaComputation = (
   const cached = computationCache.get(name)
   if (cached) return cached
 
-  const persona = readPersona(name)
+  const persona = getPersona(name)
   const computation: PersonaComputation = {
     name: persona.nom,
     situation: persona.situation,
