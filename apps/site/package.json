@@ -79,7 +79,7 @@
     "framer-motion": "^15.0.3",
     "fuse.js": "7.5.0",
     "gray-matter": "^4.0.3",
-    "html-to-image": "^1.11.13",
+    "html-to-image": "^2.0.1",
     "i18next": "^27.2.16",
     "ioredis": "^6.2.0",
     "iron-session": "^8.0.4",
